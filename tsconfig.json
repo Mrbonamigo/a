@@ -14,15 +14,10 @@
   },
   "include": [
     "apps/**/*.ts",
-    "packages/**/*.ts",
-    "global.d.ts"
+    "packages/**/*.ts"
   ],
   "exclude": [
     "dist",
-    "node_modules",
-    "apps/web/next-env.d.ts",
-    "apps/web/.next",
-    "apps/web/out",
-    "apps/web/app/**/*.tsx"
+    "node_modules"
   ]
 }
