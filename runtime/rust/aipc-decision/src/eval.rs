@@ -5,7 +5,8 @@
 //!
 //! Semantics (normative, see `docs/language/aipl-3.md`):
 //! - A reference that does not resolve, or a comparison between incompatible types, is an
-//!   evaluation *error*, never `false`. The caller decides how errors combine (fail closed).
+//!   evaluation *error* ("unknown"), never `false`. `and`/`or`/`not` follow Kleene three-valued
+//!   logic; an expression that stays unknown is reported to the caller, which fails closed.
 //! - Ordered comparisons work on numbers, or on two strings of the same built-in ordered
 //!   enumeration (risk level, data classification, audit level). Plain strings are not
 //!   ordered: comparing them lexically would silently depend on spelling.
@@ -98,22 +99,36 @@ fn eval(
         return Err(EvalError::TooDeep);
     }
     match condition {
-        // Errors propagate: `all` is not allowed to hide an error behind a later `false`,
-        // and `any` is not allowed to hide one behind a later `true`. Fail closed is decided
-        // by the caller with full information.
+        // Three-valued (Kleene) logic: an operand that cannot be evaluated is "unknown".
+        // `all` is false as soon as one operand is definitely false and `any` is true as soon
+        // as one is definitely true, because the unknown operand cannot change the result.
+        // Otherwise an unknown operand makes the whole expression unknown (an error), and the
+        // caller fails closed.
         ConditionExpression::All { operands } => {
-            let mut result = true;
+            let mut first_error = None;
             for operand in operands {
-                result &= eval(operand, ctx, depth + 1)?;
+                match eval(operand, ctx, depth + 1) {
+                    Ok(false) => return Ok(false),
+                    Ok(true) => {}
+                    Err(error) => {
+                        first_error.get_or_insert(error);
+                    }
+                }
             }
-            Ok(result)
+            first_error.map_or(Ok(true), Err)
         }
         ConditionExpression::Any { operands } => {
-            let mut result = false;
+            let mut first_error = None;
             for operand in operands {
-                result |= eval(operand, ctx, depth + 1)?;
+                match eval(operand, ctx, depth + 1) {
+                    Ok(true) => return Ok(true),
+                    Ok(false) => {}
+                    Err(error) => {
+                        first_error.get_or_insert(error);
+                    }
+                }
             }
-            Ok(result)
+            first_error.map_or(Ok(false), Err)
         }
         ConditionExpression::Not { operand } => Ok(!eval(operand, ctx, depth + 1)?),
         ConditionExpression::Comparison {
@@ -423,6 +438,31 @@ mod tests {
                 evaluate_condition(&c, ctx),
                 Err(EvalError::UnresolvedReference(_))
             ));
+        });
+    }
+
+    #[test]
+    fn kleene_logic_short_circuits_only_when_determined() {
+        with(json!({"risk_level": "low"}), |ctx| {
+            let missing = cmp(ComparisonOperator::Eq, r("context.missing"), s("x"));
+            let f = cmp(ComparisonOperator::Eq, r("context.risk_level"), s("high"));
+            let t = cmp(ComparisonOperator::Eq, r("context.risk_level"), s("low"));
+            let all = ConditionExpression::All {
+                operands: vec![missing.clone(), f.clone()],
+            };
+            assert_eq!(evaluate_condition(&all, ctx), Ok(false));
+            let all = ConditionExpression::All {
+                operands: vec![missing.clone(), t.clone()],
+            };
+            assert!(evaluate_condition(&all, ctx).is_err());
+            let any = ConditionExpression::Any {
+                operands: vec![missing.clone(), t],
+            };
+            assert_eq!(evaluate_condition(&any, ctx), Ok(true));
+            let any = ConditionExpression::Any {
+                operands: vec![missing, f],
+            };
+            assert!(evaluate_condition(&any, ctx).is_err());
         });
     }
 

@@ -19,5 +19,7 @@
   "error.missing-file": "A source file is required.",
   "error.read-file": "The source file could not be read: {detail}",
   "status.passed": "Passed",
-  "status.failed": "Failed"
+  "status.failed": "Failed",
+  "command.test": "Run the in-language scenarios of an AIPL 3 file against the decision engine.",
+  "command.decide": "Evaluate one request (JSON file) against an AIPL 3 policy and explain the verdict."
 }

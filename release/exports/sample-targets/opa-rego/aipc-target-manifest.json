@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "aipc.compiler-target-artifact.v1",
+  "target": "opa-rego",
+  "policyName": "mcp_governance_standard",
+  "policyVersion": "1.0.0",
+  "generatedAt": "2026-05-31T00:00:00.000Z",
+  "sourceHash": "e7d5aec2d7bc3702d475f5ac2777af87b42a254dc32081447d306e430e4066d8",
+  "files": [
+    {
+      "path": "policy.rego",
+      "sha256": "35dce002fa49992d72f139c86a26384745340d434610f44aba7af20928340b75"
+    },
+    {
+      "path": "aipc_wrapper.rego",
+      "sha256": "72968b6f8330eca4ce76c1f5c976702e6015ac5ba9937c0556919bf5b1a6843f"
+    },
+    {
+      "path": "aipc_bundle.json",
+      "sha256": "91b40a1b83b9062fcd83caae60b73b73146327db1ec7d4312f338382f9af5bd5"
+    },
+    {
+      "path": "source-map.json",
+      "sha256": "b1056cffb3a4bbaa70263d8cdba9aebb771a4f265aac8fd29bb7ae0a22e231e1"
+    },
+    {
+      "path": "aipc_bundle_test.rego",
+      "sha256": "dbbc092cdcd17c16fccdf82de553fdfde54fbe85fa39f5b953157a3eb0f07a10"
+    }
+  ],
+  "metadata": {
+    "packageName": "aipc.mcp_governance_standard",
+    "testCommands": [
+      "opa test .",
+      "opa eval -d . data.aipc_bundle.policyName",
+      "opa eval -d . data.aipc.mcp_governance_standard.decision"
+    ],
+    "sourceMap": [
+      {
+        "ruleId": "mcp_governance_standard.allow_scoped_mcp_code_execution.1",
+        "ruleName": "allow_scoped_mcp_code_execution",
+        "regoSet": "matched_allow",
+        "exportedRuleRef": "data.aipc.mcp_governance_standard.matched_allow[\"mcp_governance_standard.allow_scoped_mcp_code_execution.1\"]"
+      },
+      {
+        "ruleId": "mcp_governance_standard.deny_untrusted_mcp_code_execution.2",
+        "ruleName": "deny_untrusted_mcp_code_execution",
+        "regoSet": "matched_deny",
+        "exportedRuleRef": "data.aipc.mcp_governance_standard.matched_deny[\"mcp_governance_standard.deny_untrusted_mcp_code_execution.2\"]"
+      }
+    ]
+  },
+  "limitations": [
+    "OPA bundle mirrors compiled AIPC policy artifacts; runtime approvals and external ledger hooks still require AIPC PDP or adapter integration.",
+    "Generated Rego is intended as an enforcement bridge, not as a replacement for AIPC plan/apply/drift controls."
+  ]
+}

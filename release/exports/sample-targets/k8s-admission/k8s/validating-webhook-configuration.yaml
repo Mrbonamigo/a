@@ -1,0 +1,24 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: aipc-mcp-governance-standard-agent-governance
+  labels:
+    app.kubernetes.io/name: aipc
+    aipc.cyravon.com/policy-name: mcp_governance_standard
+    aipc.cyravon.com/policy-version: 1.0.0
+webhooks:
+  - name: agent-governance.aipc.cyravon.com
+    admissionReviewVersions: ["v1"]
+    sideEffects: None
+    failurePolicy: Fail
+    rules:
+      - apiGroups: ["apps", "batch", ""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments", "jobs", "pods", "configmaps"]
+    clientConfig:
+      service:
+        namespace: aipc-system
+        name: aipc-pdp
+        path: /v1/decide
+        port: 443

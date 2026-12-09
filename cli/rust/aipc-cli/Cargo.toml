@@ -12,5 +12,7 @@ aipl-types = { path = "../../../core/rust/aipl-types" }
 aipl-ir = { path = "../../../core/rust/aipl-ir" }
 aipl-migrator = { path = "../../../core/rust/aipl-migrator" }
 aipl-analyzer = { path = "../../../core/rust/aipl-analyzer" }
+aipl-compiler = { path = "../../../core/rust/aipl-compiler" }
+aipc-decision = { path = "../../../runtime/rust/aipc-decision" }
 serde.workspace = true
 serde_json.workspace = true

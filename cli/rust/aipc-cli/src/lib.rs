@@ -10,7 +10,9 @@ use aipl_types::Requirement;
 use serde::Serialize;
 use serde_json::json;
 
-pub const COMMANDS: [&str; 12] = [
+pub const COMMANDS: [&str; 14] = [
+    "test",
+    "decide",
     "fmt",
     "lint",
     "check",
@@ -75,6 +77,14 @@ pub fn execute(command: &str, locale: &str, inputs: &[(&str, &str)]) -> CommandO
         return CommandOutput::failure(message(locale, "cli", "error.missing-file", &[]));
     }
     let (source_id, source) = inputs[0];
+    if aipl_compiler::v3::is_aipl3(source) {
+        return aipl3_command(command, locale, inputs);
+    }
+    if matches!(command, "test" | "decide") {
+        return CommandOutput::failure(format!(
+            "{source_id}: `{command}` needs an AIPL 3 source (first statement `aipl 3;`)"
+        ));
+    }
     let syntax = parse(source, locale);
     let migration = migrate_source(source_id, source);
     match command {
@@ -344,7 +354,11 @@ mod tests {
 
     #[test]
     fn all_language_commands_execute_without_workbench() {
-        for command in COMMANDS {
+        // `test` and `decide` are AIPL 3 commands, covered by tests/aipl3_examples.rs.
+        for command in COMMANDS
+            .into_iter()
+            .filter(|c| !matches!(*c, "test" | "decide"))
+        {
             let inputs = if command == "diff" {
                 vec![("left.aipl", SOURCE), ("right.aipl", SOURCE)]
             } else {
@@ -373,5 +387,158 @@ mod tests {
         let pt = execute("check", "pt-BR", &[("broken.aipl", "policy broken {")]);
         assert_ne!(pt.exit_code, 0);
         assert!(pt.stderr.contains("syntaxDiagnosticCount"));
+    }
+}
+
+/// Request accepted by `aipc decide <file.aipl> <request.json>`.
+#[derive(Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct CliDecisionRequest {
+    policy: Option<String>,
+    charter: Option<String>,
+    #[serde(default)]
+    principal: Option<String>,
+    action: String,
+    #[serde(default = "default_resource")]
+    resource: String,
+    #[serde(default)]
+    context: serde_json::Value,
+    #[serde(default)]
+    payload: serde_json::Value,
+    #[serde(default)]
+    resource_attributes: serde_json::Value,
+}
+
+fn default_resource() -> String {
+    "*".into()
+}
+
+fn aipl3_command(command: &str, locale: &str, inputs: &[(&str, &str)]) -> CommandOutput {
+    use aipl_compiler::v3::{ScenarioCase, compile_module};
+    let (source_id, source) = inputs[0];
+    let module = match compile_module(source_id, source) {
+        Ok(module) => module,
+        Err(errors) => {
+            let lines: Vec<String> = errors
+                .iter()
+                .map(|error| format!("{source_id}:{error}"))
+                .collect();
+            return CommandOutput::failure(lines.join("\n"));
+        }
+    };
+    match command {
+        "check" | "lint" | "verify" => CommandOutput::success(pretty(&json!({
+            "schemaVersion": "aipc.cli.check.v3",
+            "ok": true,
+            "language": "aipl 3",
+            "module": module.ir.module,
+            "semanticHash": module.ir.semantic_hash(),
+            "declarations": module.ir.declarations.len(),
+            "scenarios": module.scenarios.len(),
+        }))),
+        "expand" | "migrate" => CommandOutput::success(pretty(&module.ir)),
+        "normalize" => CommandOutput::success(module.ir.canonical_pretty_json()),
+        "explain" => explain(MigrationOutcome {
+            source_path: source_id.to_owned(),
+            ir: Some(module.ir),
+            quarantine: Vec::new(),
+            source_nodes: 0,
+            disposed_nodes: 0,
+            all_nodes_disposed: true,
+        }),
+        "test" => match aipc_decision::scenario::run_scenarios(&module) {
+            Err(error) => CommandOutput::failure(error),
+            Ok(results) => {
+                let failed = results.iter().filter(|result| !result.passed).count();
+                let mut lines = Vec::new();
+                for result in &results {
+                    let mark = if result.passed { "ok  " } else { "FAIL" };
+                    let detail = result.detail.clone().unwrap_or_default();
+                    lines.push(
+                        format!("{mark} {} (line {}) {detail}", result.id, result.line)
+                            .trim_end()
+                            .to_owned(),
+                    );
+                }
+                lines.push(format!(
+                    "{} scenarios, {} passed, {failed} failed",
+                    results.len(),
+                    results.len() - failed
+                ));
+                let text = lines.join("\n") + "\n";
+                if failed == 0 && !results.is_empty() {
+                    CommandOutput::success(text)
+                } else if results.is_empty() {
+                    CommandOutput::failure(format!("{source_id}: no scenarios declared\n"))
+                } else {
+                    CommandOutput {
+                        exit_code: 1,
+                        stdout: text,
+                        stderr: String::new(),
+                    }
+                }
+            }
+        },
+        "decide" => {
+            let Some((_, raw)) = inputs.get(1) else {
+                return CommandOutput::failure(message(locale, "cli", "error.missing-file", &[]));
+            };
+            let request: CliDecisionRequest = match serde_json::from_str(raw) {
+                Ok(request) => request,
+                Err(error) => {
+                    return CommandOutput::failure(format!("invalid request JSON: {error}"));
+                }
+            };
+            let policy_id = request.policy.clone().or_else(|| {
+                let ids: Vec<_> = module
+                    .ir
+                    .declarations
+                    .iter()
+                    .filter_map(|d| match d {
+                        Declaration::Policy(p) => Some(p.id.clone()),
+                        _ => None,
+                    })
+                    .collect();
+                (ids.len() == 1).then(|| ids[0].clone())
+            });
+            let Some(policy_id) = policy_id else {
+                return CommandOutput::failure(
+                    "request must name `policy` (the module has several)".into(),
+                );
+            };
+            let mut module = module;
+            module.scenarios = vec![ScenarioCase {
+                id: "cli".into(),
+                policy_id,
+                charter_id: request.charter.clone(),
+                principal_id: request.principal.clone().unwrap_or_else(|| {
+                    request
+                        .charter
+                        .as_ref()
+                        .and_then(|id| module.charters.iter().find(|c| &c.id == id))
+                        .map(|c| c.principal_id.clone())
+                        .unwrap_or_else(|| "cli:principal".into())
+                }),
+                action: request.action,
+                resource: request.resource,
+                context: request.context,
+                payload: if request.payload.is_null() {
+                    json!({})
+                } else {
+                    request.payload
+                },
+                resource_attributes: request.resource_attributes,
+                expected_effect: "permit".into(),
+                expected_approval_roles: None,
+                line: 0,
+            }];
+            match aipc_decision::scenario::run_scenarios(&module) {
+                Ok(mut results) => CommandOutput::success(pretty(&results.remove(0).actual)),
+                Err(error) => CommandOutput::failure(error),
+            }
+        }
+        other => {
+            CommandOutput::failure(format!("`{other}` is not available for AIPL 3 sources yet"))
+        }
     }
 }

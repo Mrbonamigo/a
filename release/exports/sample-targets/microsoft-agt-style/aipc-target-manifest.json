@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "aipc.compiler-target-artifact.v1",
+  "target": "microsoft-agt-style",
+  "policyName": "mcp_governance_standard",
+  "policyVersion": "1.0.0",
+  "generatedAt": "2026-05-31T00:00:00.000Z",
+  "sourceHash": "e7d5aec2d7bc3702d475f5ac2777af87b42a254dc32081447d306e430e4066d8",
+  "files": [
+    {
+      "path": "microsoft-agt-style/agent-governance-controls.json",
+      "sha256": "e61b12545771aea11fdf39d8bd9090830e9500a852f9757af63f342c35779025"
+    },
+    {
+      "path": "microsoft-agt-style/source-map.json",
+      "sha256": "c2c45ace252a2822b5e014b0f95716095f6f6e0b3913e5ccb1ffce513d500829"
+    },
+    {
+      "path": "microsoft-agt-style/README.md",
+      "sha256": "5558ac262663e46899c7abb2bb84c56d9da2d9fb9c7c2dc204796dabad13de7e"
+    }
+  ],
+  "metadata": {
+    "targetVersion": "microsoft.agt-style.review-format.v0",
+    "formatStatus": "integration-ready-neutral-format",
+    "controls": [
+      {
+        "controlId": "agt_control_1_allow_scoped_mcp_code_execution",
+        "agentNames": [
+          "research_agent"
+        ],
+        "toolNames": [
+          "mcp.code_exec"
+        ],
+        "actionNames": [
+          "mcp_code_execution"
+        ],
+        "effect": "allow",
+        "requiredApprovals": [
+          "dual"
+        ],
+        "evidenceMode": "audit-bound",
+        "sourceRuleId": "mcp_governance_standard.allow_scoped_mcp_code_execution.1"
+      },
+      {
+        "controlId": "agt_control_2_deny_untrusted_mcp_code_execution",
+        "agentNames": [
+          "research_agent"
+        ],
+        "toolNames": [],
+        "actionNames": [
+          "mcp_code_execution"
+        ],
+        "effect": "deny",
+        "requiredApprovals": [],
+        "evidenceMode": "audit-bound",
+        "sourceRuleId": "mcp_governance_standard.deny_untrusted_mcp_code_execution.2"
+      }
+    ]
+  },
+  "limitations": [
+    "Neutral export adapter only. Do not claim Microsoft certification or official AgentID compatibility without formal validation.",
+    "Buyer-specific mapping is expected for identity provider, KMS, SIEM, and runtime control surfaces."
+  ]
+}

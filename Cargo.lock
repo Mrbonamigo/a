@@ -50,8 +50,10 @@ dependencies = [
 name = "aipc-cli"
 version = "0.2.0"
 dependencies = [
+ "aipc-decision",
  "aipc-localization",
  "aipl-analyzer",
+ "aipl-compiler",
  "aipl-ir",
  "aipl-migrator",
  "aipl-syntax",

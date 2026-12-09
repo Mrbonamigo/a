@@ -19,5 +19,7 @@
   "error.missing-file": "[!! Á sóúrcé fílé ís réqúíréd. ~~ !!]",
   "error.read-file": "[!! Thé sóúrcé fílé cóúld nót bé réád: {detail} ~~ !!]",
   "status.passed": "[!! Pásséd ~~ !!]",
-  "status.failed": "[!! Fáíléd ~~ !!]"
+  "status.failed": "[!! Fáíléd ~~ !!]",
+  "command.test": "[!! Rún ÁÍPL 3 scénáríós ~~ !!]",
+  "command.decide": "[!! Éválúáté óné réqúést ~~ !!]"
 }
