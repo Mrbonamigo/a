@@ -68,7 +68,9 @@ paths:
     get:
       description: >-
         Public material for verifying this Node's decision envelopes offline: signer id,
-        signature scheme and, for the hybrid scheme, the trusted public keys. Never
+        signature scheme and, for the hybrid scheme, the trusted public keys
+        (`activeKeyIds` names the ones new decisions are signed with; the others are
+        earlier keys kept so decisions issued before a rotation still verify). Never
         contains private keys. Any authenticated session.
       security:
         - bearerSession: []

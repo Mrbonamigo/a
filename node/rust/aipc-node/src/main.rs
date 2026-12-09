@@ -986,6 +986,7 @@ fn handle_http<B: NodeBackend>(
             let body = match engine.verifier() {
                 aipc_decision::DecisionVerifier::Hybrid(trust) => json!({
                     "signerId": engine.signer_id,
+                    "activeKeyIds": engine.signing_key_ids(),
                     "signatureScheme": aipc_decision::SIGNATURE_SCHEME_HYBRID,
                     "signatureDomain": aipc_decision::DECISION_SIGNATURE_DOMAIN,
                     "trust": trust,
@@ -1662,7 +1663,19 @@ fn decision_engine() -> Result<DecisionEngine, String> {
                 std::path::Path::new(&path).display()
             )
         })?;
-        return decision_engine_from_bundle(&text);
+        let engine = decision_engine_from_bundle(&text)?;
+        let Some(trust_path) =
+            std::env::var_os("AIPC_DECISION_TRUST_FILE").filter(|v| !v.is_empty())
+        else {
+            return Ok(engine);
+        };
+        let trust = std::fs::read_to_string(&trust_path).map_err(|error| {
+            format!(
+                "cannot read AIPC_DECISION_TRUST_FILE {}: {error}",
+                std::path::Path::new(&trust_path).display()
+            )
+        })?;
+        return decision_engine_with_trust(engine, &trust);
     }
     let value = std::env::var("AIPC_DECISION_SIGNING_KEY").map_err(|_| {
         "AIPC_DECISION_KEY_FILE (recommended) or AIPC_DECISION_SIGNING_KEY is required".to_owned()
@@ -1674,6 +1687,34 @@ fn decision_engine() -> Result<DecisionEngine, String> {
         "warning: decisions are authenticated with the shared-key scheme hmac-sha256-v1; set AIPC_DECISION_KEY_FILE for asymmetric signatures"
     );
     DecisionEngine::new("aipc-node", value.as_bytes()).map_err(|error| error.to_string())
+}
+
+/// Adds the public keys of earlier decision keys (the trust file `aipc-authority-keys rotate`
+/// maintains), so decisions signed before a rotation still verify.
+fn decision_engine_with_trust(
+    engine: DecisionEngine,
+    text: &str,
+) -> Result<DecisionEngine, String> {
+    let trust: aipc_authority::AuthorityTrustStore = serde_json::from_str(text)
+        .map_err(|error| format!("invalid AIPC_DECISION_TRUST_FILE: {error}"))?;
+    let active = engine.signing_key_ids();
+    let signer_id = engine.signer_id.clone();
+    if !trust
+        .keys
+        .iter()
+        .any(|key| key.issuer_id == signer_id && active.contains(&key.key_id))
+    {
+        // A trust file that does not know the active key is the wrong file, or one that was
+        // not updated by the rotation; verifiers reading it would reject every new decision.
+        return Err(format!(
+            "AIPC_DECISION_TRUST_FILE does not list the active decision key {} of {signer_id}",
+            active.join(", ")
+        ));
+    }
+    let (engine, _) = engine
+        .with_previous_keys(trust.keys)
+        .map_err(|error| error.to_string())?;
+    Ok(engine)
 }
 
 fn decision_engine_from_bundle(text: &str) -> Result<DecisionEngine, String> {
@@ -3029,6 +3070,55 @@ policy node_guard {
         // Principal attribute comes from the signed Charter, not from the request.
         let read = decide("read", "payments.read", json!({}), calm, settled);
         assert_eq!(read["effect"], json!("permit"), "{read}");
+    }
+
+    /// The Node takes the trust file `aipc-authority-keys rotate` maintains, and refuses one
+    /// that does not know the key it is about to sign with.
+    #[test]
+    fn decision_trust_file_carries_previous_keys_and_must_know_the_active_one() {
+        let bundle = |key_id: &str| {
+            let (p384, mldsa) =
+                aipc_authority::AuthoritySigner::generate_hybrid_pair(key_id, "node-eu-1");
+            let public = vec![p384.trusted_key(), mldsa.trusted_key()];
+            let text = json!({
+                "schemaVersion": "aipc.authority-key-bundle.v2",
+                "issuerId": "node-eu-1",
+                "keyId": key_id,
+                "ecdsaP384SecretHex": p384.export_secret_hex(),
+                "mlDsa65SeedHex": mldsa.export_secret_hex(),
+            })
+            .to_string();
+            (text, public)
+        };
+        let (_, old_public) = bundle("dk1");
+        let (new_bundle, new_public) = bundle("dk2");
+        let trust = |keys: Vec<aipc_authority::TrustedAuthorityKey>| {
+            serde_json::to_string(&aipc_authority::AuthorityTrustStore::default().with_keys(keys))
+                .unwrap()
+        };
+
+        let rotated = trust([old_public.clone(), new_public.clone()].concat());
+        let engine =
+            decision_engine_with_trust(decision_engine_from_bundle(&new_bundle).unwrap(), &rotated)
+                .unwrap();
+        assert_eq!(engine.signing_key_ids(), ["dk2"]);
+        let aipc_decision::DecisionVerifier::Hybrid(published) = engine.verifier() else {
+            panic!("hybrid verifier expected");
+        };
+        let ids: std::collections::BTreeSet<&str> =
+            published.keys.iter().map(|k| k.key_id.as_str()).collect();
+        assert_eq!(ids, std::collections::BTreeSet::from(["dk1", "dk2"]));
+
+        // The trust file from before the rotation does not list dk2.
+        let stale = trust(old_public);
+        let error =
+            decision_engine_with_trust(decision_engine_from_bundle(&new_bundle).unwrap(), &stale)
+                .err()
+                .unwrap();
+        assert!(
+            error.contains("does not list the active decision key dk2"),
+            "{error}"
+        );
     }
 
     /// A Node configured with a hybrid key bundle signs decisions asymmetrically, and an
