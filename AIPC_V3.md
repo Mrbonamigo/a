@@ -40,7 +40,7 @@ behaviour; **debt** slows every future change.
 | 15 | debt | `package-lock.json` resolved every package from a private Artifactory mirror, so `npm ci` failed outside the original build machine. | Fixed: repointed to registry.npmjs.org. |
 | 16 | debt | `AIPC.slnx` references `workbench/dotnet/*` (the native Workbench of stages E15–E19) but that source is **not in the zip**. | Open: needs the source from the owner. |
 | 17 | debt | `DecisionCorrectnessProof` / `EnforcementCorrectnessProof` are boolean checklists computed by the code they "prove"; "100/100 release-ready" scores are produced by scripts that read committed JSON artifacts. | Open: rename/replace with traces and real verification (TLA+/Kani) post-launch. |
-| 18 | debt | Licensing is inconsistent: Cargo says Apache-2.0, `package.json` says UNLICENSED, the repo LICENSE is Apache-2.0. | Open: owner decision. |
+| 18 | debt | Licensing was inconsistent: Cargo said Apache-2.0, `package.json` said UNLICENSED. | License fields removed from all manifests while the license is decided with legal counsel; the repository `LICENSE.md` (Apache-2.0) is untouched. |
 | 19 | debt | Some TS tests rewrite tracked files under `release/` on every run. | Open. |
 
 ## What v3 adds
@@ -70,4 +70,4 @@ behaviour; **debt** slows every future change.
    shared evaluator instead of its own model.
 5. Decide the fate of the TypeScript engine (legacy wrapper over the Rust core via FFI/WASM,
    or retirement) so there is one engine in the product.
-6. Owner items: Workbench source (16), licensing (18).
+6. Owner items: Workbench source (16), final license (18).
