@@ -59,8 +59,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - name: Build Node
-        run: cargo build -p aipc-node --locked
+      - name: Build Node and CLI
+        run: cargo build -p aipc-node -p aipc-cli --locked
       - name: Build Workbench solution
         run: dotnet build AIPC.slnx -c Release
       - name: Workbench security unit tests
@@ -69,3 +69,5 @@ jobs:
           dotnet run --no-build -c Release --project workbench/dotnet/Aipc.AuthorityCanvas.Tests -- --security-unit
       - name: Workbench compiles real AIPL through the Node
         run: dotnet run --no-build -c Release --project workbench/dotnet/Aipc.Workbench.Tests -- target/debug/aipc-node examples/v2/e15
+      - name: Workbench Studio runs AIPL 3 through the CLI
+        run: dotnet run --no-build -c Release --project workbench/dotnet/Aipc.Authoring.Tests -- --aipl3-studio target/debug/aipc-cli examples/v3

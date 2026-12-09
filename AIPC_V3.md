@@ -71,8 +71,10 @@ behaviour; **debt** slows every future change.
 3. AIPL 3 in the Node: done for compile and decision (`/v2/compile/persist` refuses a policy
    whose scenarios fail, `/v2/compile/test` runs them on demand, `/v2/decisions` evaluates
    conditions; covered by an HTTP end-to-end test on the finance example). Still open: MCP
-   gateway path, porting the shipped examples and
-   `release/governance/aipc-self-governance.aipl` to AIPL 3, Workbench UI for scenarios.
+   gateway path, porting `release/governance/aipc-self-governance.aipl` to AIPL 3. The
+   Workbench Studio opens on an AIPL 3 example, runs scenarios, witnesses and the diff of the
+   current edit against a baseline, and shows compile errors, failing scenarios and dead rules
+   as content instead of a tool failure (checked in CI against the real CLI).
 3b. ~~Asymmetric hybrid signatures on decision envelopes (finding 20).~~ Done.
 4. ~~Make the semantic analyzer (witnesses, counterexamples, diff) run on `DecisionPolicy` and
    the shared evaluator instead of its own model.~~ Done for AIPL 3: `aipc_decision::analysis`

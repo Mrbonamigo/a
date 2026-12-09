@@ -12,6 +12,7 @@ public sealed partial class AuthoringPanel : UserControl
     private CompiledAuthoringDocument? _compiled;
     private string _locale = "pt-BR";
     private string? _repoRoot;
+    private string? _studioBaseline;
     private readonly SemaphoreSlim _loadGate = new(1, 1);
 
     public AuthoringPanel()
@@ -34,6 +35,8 @@ public sealed partial class AuthoringPanel : UserControl
         ConstitutionTab.Header = "Constitution";
         CharterTab.Header = "Charter Registry";
         LensesTab.Header = "AIPL Studio";
+        ScenariosButton.Content = _locale == "pt-BR" ? "Cenários" : "Scenarios";
+        BaselineButton.Content = _locale == "pt-BR" ? "Fixar base" : "Set baseline";
     }
 
     public void SelectAuthoring() => AuthoringTabs.SelectedIndex = 0;
@@ -95,8 +98,9 @@ public sealed partial class AuthoringPanel : UserControl
             _seed = JsonSerializer.Deserialize<AuthoringProjectPayload>(await File.ReadAllTextAsync(fixture), AuthoringJson.Options)
                 ?? throw new InvalidOperationException("Authoring project did not deserialize.");
             Populate(_seed);
-            var studioFile = Path.Combine(_repoRoot, "examples", "v2", "e07", "standalone-policy.aipl");
+            var studioFile = Path.Combine(_repoRoot, "examples", "v3", "finance-agent.aipl");
             StudioSourceBox.Text = await File.ReadAllTextAsync(studioFile);
+            _studioBaseline = StudioSourceBox.Text;
             ResetWorkflow();
             SetLocale(_locale);
             SetStatus("draft", false);
@@ -251,20 +255,34 @@ public sealed partial class AuthoringPanel : UserControl
     private async void WitnessButton_OnClick(object? sender, RoutedEventArgs e) => await RunStudioAsync("witness");
     private async void MigrateButton_OnClick(object? sender, RoutedEventArgs e) => await RunStudioAsync("migrate");
     private async void DiffButton_OnClick(object? sender, RoutedEventArgs e) => await RunStudioAsync("diff");
+    private async void ScenariosButton_OnClick(object? sender, RoutedEventArgs e) => await RunStudioAsync("test");
+    private void BaselineButton_OnClick(object? sender, RoutedEventArgs e)
+    {
+        _studioBaseline = StudioSourceBox.Text ?? string.Empty;
+        SetStatus(_locale == "pt-BR" ? "Base do diff fixada no texto atual" : "Diff baseline set to the current text", false);
+    }
+
+    // The diff compares the baseline (the text as loaded, or as last fixed with "Set baseline")
+    // with what is in the editor now, so it answers "what did my edit change".
     private async Task RunStudioAsync(string command)
     {
         try
         {
             var root = _repoRoot ?? FindRepositoryRoot();
-            var scratch = Path.Combine(root, ".runtime", "e16", "studio-current.aipl");
-            Directory.CreateDirectory(Path.GetDirectoryName(scratch)!);
+            var directory = Path.Combine(root, ".runtime", "e16");
+            var scratch = Path.Combine(directory, "studio-current.aipl");
+            Directory.CreateDirectory(directory);
             await File.WriteAllTextAsync(scratch, StudioSourceBox.Text ?? string.Empty);
-            var files = command == "diff"
-                ? new[] { Path.Combine(root, "examples", "v2", "e07", "standalone-policy.aipl"), Path.Combine(root, "examples", "v2", "e07", "standalone-policy-variant.aipl") }
-                : new[] { scratch };
-            using var result = await new AiplStudioClient().InvokeCliAsync(FindExecutable("AIPC_CLI_PATH", "aipc-cli.exe"), command, files, _locale);
-            LensOutputBox.Text = JsonSerializer.Serialize(result.RootElement, AuthoringJson.Options);
-            SetStatus($"AIPL {command}", false);
+            string[] files = [scratch];
+            if (command == "diff")
+            {
+                var baseline = Path.Combine(directory, "studio-baseline.aipl");
+                await File.WriteAllTextAsync(baseline, _studioBaseline ?? StudioSourceBox.Text ?? string.Empty);
+                files = [baseline, scratch];
+            }
+            var run = await new AiplStudioClient().RunAsync(FindExecutable("AIPC_CLI_PATH", "aipc-cli.exe"), command, files, _locale);
+            LensOutputBox.Text = run.Output;
+            SetStatus($"AIPL {command}", !run.Succeeded);
         }
         catch (Exception error) { SetStatus(error.Message, true); }
     }
