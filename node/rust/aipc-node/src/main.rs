@@ -17,8 +17,8 @@ use aipc_authority::{
     VerificationResult,
 };
 use aipc_decision::{
-    BudgetCheck, DecisionSelfCheck, DecisionEngine, DecisionEnvelope, DecisionPolicy,
-    DecisionRequest, compute_request_fingerprint, required_budget_checks,
+    BudgetCheck, DecisionEngine, DecisionEnvelope, DecisionPolicy, DecisionRequest,
+    DecisionSelfCheck, compute_request_fingerprint, required_budget_checks,
 };
 use aipc_enforcement::{
     AdapterKind, EnforcementCoordinator, EnforcementOutcome, EnforcementResult, TestAdapter,
@@ -1582,9 +1582,7 @@ fn issue_decision<B: NodeBackend + ?Sized>(
         let proof = backend
             .fetch_decision_self_check(&existing.decision_id)
             .map_err(map_node_error)?
-            .ok_or_else(|| {
-                ApiError::unprocessable("stored decision self-check is missing")
-            })?;
+            .ok_or_else(|| ApiError::unprocessable("stored decision self-check is missing"))?;
         return Ok(DecisionApiOutput {
             decision: existing,
             self_check: proof,

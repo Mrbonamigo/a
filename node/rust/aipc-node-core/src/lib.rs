@@ -13,9 +13,7 @@ use aipc_authority::{
     AuthorityGraph, AuthorityTrustStore, CharterEnvelope, ConstitutionAuthorityPolicy,
     RevocationRecord, VerificationResult, apply_revocation, verify_charter_chain,
 };
-use aipc_decision::{
-    BudgetCheck, DecisionSelfCheck, DecisionEnvelope, DecisionPolicy, Obligation,
-};
+use aipc_decision::{BudgetCheck, DecisionEnvelope, DecisionPolicy, DecisionSelfCheck, Obligation};
 use aipc_enforcement::EnforcementResult;
 use aipc_evidence::{
     AttestationEnvelope, ClaimRecord, EvidenceEnvelope, EvidenceLedger, LedgerCheckpoint,

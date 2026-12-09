@@ -592,7 +592,7 @@ mod tests {
         apply_revocation,
     };
     use aipc_decision::{
-        DecisionSelfCheck, DecisionEngine, DecisionPolicy, DecisionRequest, DecisionRule,
+        DecisionEngine, DecisionPolicy, DecisionRequest, DecisionRule, DecisionSelfCheck,
         RuleOutcome,
     };
 

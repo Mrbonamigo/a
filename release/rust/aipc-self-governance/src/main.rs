@@ -6,8 +6,8 @@ use aipc_authority::{
 };
 use aipc_crypto::sha256_digest;
 use aipc_decision::{
-    DecisionSelfCheck, DecisionEffect, DecisionEngine, DecisionEnvelope, DecisionPolicy,
-    DecisionRequest,
+    DecisionEffect, DecisionEngine, DecisionEnvelope, DecisionPolicy, DecisionRequest,
+    DecisionSelfCheck,
 };
 use aipl_ir::{Declaration, GovernanceIr};
 use serde::Serialize;
