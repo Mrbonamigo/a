@@ -42,7 +42,7 @@ behaviour; **debt** slows every future change.
 | 17 | debt | `DecisionCorrectnessProof` / `EnforcementCorrectnessProof` are boolean checklists computed by the code they "prove"; "100/100 release-ready" scores are produced by scripts that read committed JSON artifacts. | Open: rename/replace with traces and real verification (TLA+/Kani) post-launch. |
 | 18 | debt | Licensing was inconsistent: Cargo said Apache-2.0, `package.json` said UNLICENSED. | License fields removed from all manifests while the license is decided with legal counsel; the repository `LICENSE.md` (Apache-2.0) is untouched. |
 | 19 | debt | Some TS tests rewrite tracked files under `release/` on every run. | Open. |
-| 20 | high | Decision envelopes are authenticated with HMAC-SHA256 under one shared key (`AIPC_DECISION_SIGNING_KEY`, scheme `hmac-sha256-v1`), while Charters use hybrid ECDSA-P384 + ML-DSA-65 and attestations explicitly reject HMAC. Whoever can verify a decision can forge one, and a decision is not attributable to the Node by a third party (auditor, external gateway). | Open. Plan: hybrid asymmetric decision signatures as a new `signatureScheme`, HMAC kept only for v2 verification. |
+| 20 | high | Decision envelopes are authenticated with HMAC-SHA256 under one shared key (`AIPC_DECISION_SIGNING_KEY`, scheme `hmac-sha256-v1`), while Charters use hybrid ECDSA-P384 + ML-DSA-65 and attestations explicitly reject HMAC. Whoever can verify a decision can forge one, and a decision is not attributable to the Node by a third party (auditor, external gateway). | **Fixed.** New scheme `hybrid-ecdsa-p384-ml-dsa-65-v1`: the Node signs with a hybrid key bundle (`AIPC_DECISION_KEY_FILE`, same format as `aipc-authority-keys keygen`), enforcement verifies with public keys only, `/v2/decision-keys` publishes them for auditors. A verifier accepts exactly one scheme, so there is no downgrade to the MAC. `hmac-sha256-v1` remains as the fallback when no bundle is configured (startup warning) and stays byte-identical for v2. Remaining: key rotation story (several key ids are accepted by the trust store, but there is no rotation command yet). |
 
 ## What v3 adds
 
@@ -71,7 +71,7 @@ behaviour; **debt** slows every future change.
    conditions; covered by an HTTP end-to-end test on the finance example). Still open: MCP
    gateway path, porting the shipped examples and
    `release/governance/aipc-self-governance.aipl` to AIPL 3, Workbench UI for scenarios.
-3b. Asymmetric hybrid signatures on decision envelopes (finding 20).
+3b. ~~Asymmetric hybrid signatures on decision envelopes (finding 20).~~ Done.
 4. Make the semantic analyzer (witnesses, counterexamples, diff) run on `DecisionPolicy` and the
    shared evaluator instead of its own model.
 5. Decide the fate of the TypeScript engine (legacy wrapper over the Rust core via FFI/WASM,

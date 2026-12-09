@@ -11,9 +11,9 @@ pub use signing::{
     ALG_ECDSA_P384_SHA384, ALG_ML_DSA_65, AuthoritySigner, AuthorityTrustStore,
     CHARTER_SIGNATURE_DOMAIN, CharterSignature, DELEGATION_GRANT_SIGNATURE_DOMAIN,
     REVOCATION_SIGNATURE_DOMAIN, TrustedAuthorityKey, charter_signing_message,
-    delegation_grant_signing_message, mldsa65_sign_raw, mldsa65_verify_raw,
-    revocation_signing_message, verify_charter_signatures, verify_delegation_grant_signatures,
-    verify_revocation_signatures,
+    delegation_grant_signing_message, detached_signing_message, mldsa65_sign_raw,
+    mldsa65_verify_raw, revocation_signing_message, verify_charter_signatures,
+    verify_delegation_grant_signatures, verify_detached_signatures, verify_revocation_signatures,
 };
 
 pub const AUTHORITY_PROTOCOL_VERSION: &str = "aipc.authority.v2";

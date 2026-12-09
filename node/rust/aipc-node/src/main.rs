@@ -162,8 +162,8 @@ fn main() {
         }),
         "decision-json" => operational(|store| {
             let input: DecisionApiInput = read_stdin_json()?;
-            let signing_key = decision_signing_key()?;
-            print_json(&issue_decision(store, &signing_key, input).map_err(|error| error.message)?);
+            let engine = decision_engine()?;
+            print_json(&issue_decision(store, &engine, input).map_err(|error| error.message)?);
             Ok(())
         }),
         "decision-trace-json" => operational(|store| {
@@ -192,8 +192,8 @@ fn main() {
         }),
         "enforce-json" => operational(|store| {
             let input: EnforcementApiInput = read_stdin_json()?;
-            let mut coordinator = EnforcementCoordinator::new(decision_signing_key()?)
-                .map_err(|error| error.to_string())?;
+            let mut coordinator =
+                EnforcementCoordinator::with_verifier(decision_engine()?.verifier().clone());
             print_json(
                 &enforce_decision(store, &mut coordinator, input).map_err(|error| error.message)?,
             );
@@ -582,18 +582,18 @@ fn serve() -> Result<(), String> {
     let config = NodeConfig::from_env().map_err(|error| error.to_string())?;
     let listener = TcpListener::bind(&config.bind).map_err(|error| error.to_string())?;
     let store = Arc::new(PostgresStore::new(config).map_err(|error| error.to_string())?);
-    let signing_key = Arc::new(decision_signing_key()?);
-    let enforcement = Arc::new(Mutex::new(
-        EnforcementCoordinator::new(signing_key.as_slice()).map_err(|error| error.to_string())?,
-    ));
-    serve_listener(listener, store, enforcement, signing_key)
+    let engine = Arc::new(decision_engine()?);
+    let enforcement = Arc::new(Mutex::new(EnforcementCoordinator::with_verifier(
+        engine.verifier().clone(),
+    )));
+    serve_listener(listener, store, enforcement, engine)
 }
 
 fn serve_listener<B: NodeBackend + 'static>(
     listener: TcpListener,
     backend: Arc<B>,
     enforcement: Arc<Mutex<EnforcementCoordinator>>,
-    signing_key: Arc<Vec<u8>>,
+    engine: Arc<DecisionEngine>,
 ) -> Result<(), String> {
     let active_connections = Arc::new(AtomicUsize::new(0));
     for stream in listener.incoming() {
@@ -610,11 +610,11 @@ fn serve_listener<B: NodeBackend + 'static>(
                 };
                 let backend = Arc::clone(&backend);
                 let enforcement = Arc::clone(&enforcement);
-                let signing_key = Arc::clone(&signing_key);
+                let engine = Arc::clone(&engine);
                 thread::spawn(move || {
                     let _guard = guard;
                     if let Err(error) =
-                        handle_http(backend.as_ref(), &enforcement, &signing_key, &mut stream)
+                        handle_http(backend.as_ref(), &enforcement, &engine, &mut stream)
                     {
                         let _ = http_response(
                             &mut stream,
@@ -670,7 +670,7 @@ fn map_node_error(error: NodeError) -> ApiError {
 fn handle_http<B: NodeBackend>(
     backend: &B,
     enforcement: &Mutex<EnforcementCoordinator>,
-    signing_key: &[u8],
+    engine: &DecisionEngine,
     stream: &mut TcpStream,
 ) -> Result<(), ApiError> {
     stream
@@ -850,8 +850,25 @@ fn handle_http<B: NodeBackend>(
             if !allowed {
                 return Err(ApiError::forbidden("forbidden"));
             }
-            let output = issue_decision(backend, signing_key, input)?;
+            let output = issue_decision(backend, engine, input)?;
             http_json(stream, 201, &output)
+        }
+        ("GET", "/v2/decision-keys") => {
+            // Public verification material only; any authenticated party may read it.
+            let body = match engine.verifier() {
+                aipc_decision::DecisionVerifier::Hybrid(trust) => json!({
+                    "signerId": engine.signer_id,
+                    "signatureScheme": aipc_decision::SIGNATURE_SCHEME_HYBRID,
+                    "signatureDomain": aipc_decision::DECISION_SIGNATURE_DOMAIN,
+                    "trust": trust,
+                }),
+                aipc_decision::DecisionVerifier::Hmac(_) => json!({
+                    "signerId": engine.signer_id,
+                    "signatureScheme": aipc_decision::SIGNATURE_SCHEME_HMAC,
+                    "trust": Value::Null,
+                }),
+            };
+            http_json(stream, 200, &body)
         }
         ("POST", "/v2/enforcement/reference") => {
             require_any_role(&session, &["enforcement_gateway"])?;
@@ -1257,7 +1274,7 @@ struct DecisionApiOutput {
 
 fn issue_decision<B: NodeBackend + ?Sized>(
     backend: &B,
-    signing_key: &[u8],
+    engine: &DecisionEngine,
     input: DecisionApiInput,
 ) -> Result<DecisionApiOutput, ApiError> {
     let policy = backend
@@ -1302,8 +1319,8 @@ fn issue_decision<B: NodeBackend + ?Sized>(
     let ancestors = backend
         .fetch_charter_ancestors(&charter)
         .map_err(map_node_error)?;
-    let engine = DecisionEngine::new("aipc-node", signing_key)
-        .map_err(|error| ApiError::internal(error.to_string()))?
+    let engine = engine
+        .clone()
         .with_constitution(backend.constitution().clone());
 
     let server_now = now_epoch();
@@ -1495,13 +1512,70 @@ fn make_adapter(input: &EnforcementApiInput) -> Result<TestAdapter, ApiError> {
     Ok(adapter)
 }
 
-fn decision_signing_key() -> Result<Vec<u8>, String> {
-    let value = std::env::var("AIPC_DECISION_SIGNING_KEY")
-        .map_err(|_| "AIPC_DECISION_SIGNING_KEY is required".to_owned())?;
-    if value.as_bytes().len() < 32 {
+/// Private key bundle written by `aipc-authority-keys keygen` (never the trust file).
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct DecisionKeyBundle {
+    schema_version: String,
+    issuer_id: String,
+    key_id: String,
+    ecdsa_p384_secret_hex: String,
+    ml_dsa_65_seed_hex: String,
+}
+
+/// Builds the engine that signs this Node's decisions.
+///
+/// `AIPC_DECISION_KEY_FILE` (a hybrid key bundle from `aipc-authority-keys keygen`)
+/// selects asymmetric ECDSA P-384 + ML-DSA-65 signatures; the bundle's issuer becomes
+/// the decision `signerId`. Without it the Node falls back to the v2 shared-key MAC in
+/// `AIPC_DECISION_SIGNING_KEY`, which any verifier can forge.
+fn decision_engine() -> Result<DecisionEngine, String> {
+    if let Some(path) = std::env::var_os("AIPC_DECISION_KEY_FILE").filter(|v| !v.is_empty()) {
+        let text = std::fs::read_to_string(&path).map_err(|error| {
+            format!(
+                "cannot read AIPC_DECISION_KEY_FILE {}: {error}",
+                std::path::Path::new(&path).display()
+            )
+        })?;
+        return decision_engine_from_bundle(&text);
+    }
+    let value = std::env::var("AIPC_DECISION_SIGNING_KEY").map_err(|_| {
+        "AIPC_DECISION_KEY_FILE (recommended) or AIPC_DECISION_SIGNING_KEY is required".to_owned()
+    })?;
+    if value.len() < 32 {
         return Err("AIPC_DECISION_SIGNING_KEY must contain at least 32 bytes".into());
     }
-    Ok(value.into_bytes())
+    eprintln!(
+        "warning: decisions are authenticated with the shared-key scheme hmac-sha256-v1; set AIPC_DECISION_KEY_FILE for asymmetric signatures"
+    );
+    DecisionEngine::new("aipc-node", value.as_bytes()).map_err(|error| error.to_string())
+}
+
+fn decision_engine_from_bundle(text: &str) -> Result<DecisionEngine, String> {
+    let bundle: DecisionKeyBundle = serde_json::from_str(text)
+        .map_err(|error| format!("invalid decision key bundle: {error}"))?;
+    if bundle.schema_version != "aipc.authority-key-bundle.v2" {
+        return Err(format!(
+            "unsupported decision key bundle schemaVersion: {}",
+            bundle.schema_version
+        ));
+    }
+    let signers = vec![
+        aipc_authority::AuthoritySigner::ecdsa_p384_from_hex(
+            &bundle.key_id,
+            &bundle.issuer_id,
+            &bundle.ecdsa_p384_secret_hex,
+        )
+        .map_err(|error| error.to_string())?,
+        aipc_authority::AuthoritySigner::ml_dsa_65_from_hex(
+            &bundle.key_id,
+            &bundle.issuer_id,
+            &bundle.ml_dsa_65_seed_hex,
+        )
+        .map_err(|error| error.to_string())?,
+    ];
+    DecisionEngine::with_hybrid_signers(bundle.issuer_id, signers)
+        .map_err(|error| error.to_string())
 }
 
 #[derive(Deserialize)]
@@ -2257,14 +2331,23 @@ mod tests {
     fn spawn_test_server(backend: Arc<MemoryBackend>) -> std::net::SocketAddr {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = listener.local_addr().unwrap();
-        let signing_key = Arc::new(b"01234567890123456789012345678901".to_vec());
-        let coordinator = Arc::new(Mutex::new(
-            EnforcementCoordinator::new(signing_key.as_slice()).unwrap(),
-        ));
-        thread::spawn(move || {
-            let _ = serve_listener(listener, backend, coordinator, signing_key);
-        });
+        let engine = DecisionEngine::new("aipc-node", b"01234567890123456789012345678901").unwrap();
+        spawn_test_server_with(backend, listener, engine);
         addr
+    }
+
+    fn spawn_test_server_with(
+        backend: Arc<MemoryBackend>,
+        listener: TcpListener,
+        engine: DecisionEngine,
+    ) {
+        let engine = Arc::new(engine);
+        let coordinator = Arc::new(Mutex::new(EnforcementCoordinator::with_verifier(
+            engine.verifier().clone(),
+        )));
+        thread::spawn(move || {
+            let _ = serve_listener(listener, backend, coordinator, engine);
+        });
     }
 
     fn send_raw_http(addr: std::net::SocketAddr, raw: &[u8]) -> (u16, String) {
@@ -2825,6 +2908,141 @@ policy node_guard {
         // Principal attribute comes from the signed Charter, not from the request.
         let read = decide("read", "payments.read", json!({}), calm, settled);
         assert_eq!(read["effect"], json!("permit"), "{read}");
+    }
+
+    /// A Node configured with a hybrid key bundle signs decisions asymmetrically, and an
+    /// outside party verifies them using nothing but what `/v2/decision-keys` publishes.
+    #[test]
+    fn http_decisions_are_verifiable_by_third_parties_with_public_keys() {
+        let (signers, constitution) = test_authority();
+        let backend = Arc::new(MemoryBackend::new(constitution));
+        backend.add_session("tok-auth", "issuer", &["charter_authority"]);
+        backend.add_session("tok-gw", "gateway", &["enforcement_gateway"]);
+        backend.add_session("tok-audit", "auditor-1", &["auditor"]);
+        backend.state.lock().unwrap().policies.insert(
+            "reads".into(),
+            DecisionPolicy {
+                id: "reads".into(),
+                semantic_hash: format!("sha256:{}", "c".repeat(64)),
+                rules: vec![aipc_decision::DecisionRule {
+                    id: "allow-read".into(),
+                    action: "read".into(),
+                    resource: "*".into(),
+                    outcome: aipc_decision::RuleOutcome::Permit {
+                        obligations: vec![],
+                    },
+                    condition: None,
+                    layer: Default::default(),
+                }],
+            },
+        );
+
+        // Same bundle format `aipc-authority-keys keygen` writes.
+        let (p384, mldsa) =
+            aipc_authority::AuthoritySigner::generate_hybrid_pair("dk1", "node-eu-1");
+        let bundle = json!({
+            "schemaVersion": "aipc.authority-key-bundle.v2",
+            "issuerId": "node-eu-1",
+            "keyId": "dk1",
+            "ecdsaP384SecretHex": p384.export_secret_hex(),
+            "mlDsa65SeedHex": mldsa.export_secret_hex(),
+        })
+        .to_string();
+        let engine = decision_engine_from_bundle(&bundle).unwrap();
+        assert!(decision_engine_from_bundle(&bundle.replace("bundle.v2", "bundle.v9")).is_err());
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        spawn_test_server_with(Arc::clone(&backend), listener, engine);
+
+        let now = now_epoch();
+        let mut charter = CharterEnvelope::issue_signed(
+            CharterDraft {
+                id: "charter-reader".into(),
+                version: "1".into(),
+                principal: PrincipalIdentity {
+                    id: "agent-1".into(),
+                    kind: PrincipalKind::Workload,
+                    provider: "local".into(),
+                    subject: "agent-1".into(),
+                    active: true,
+                },
+                owner_id: Some("owner".into()),
+                sponsor_id: Some("sponsor".into()),
+                purpose: Some("Read records".into()),
+                capabilities: vec!["read".into()],
+                prohibitions: vec![],
+                budgets: vec![],
+                parent_charter_id: None,
+                delegated_by: None,
+                issued_at_epoch: now - 60,
+                expires_at_epoch: now + 3600,
+                attributes: Default::default(),
+            },
+            &signers[0],
+        )
+        .unwrap();
+        charter.add_signature(&signers[1]).unwrap();
+        let (status, body) = send_json_http(
+            addr,
+            "POST",
+            "/v2/charters",
+            Some("tok-auth"),
+            Some(&serde_json::to_value(&charter).unwrap()),
+        );
+        assert_eq!(status, 201, "{body}");
+
+        let (status, body) = send_json_http(
+            addr,
+            "POST",
+            "/v2/decisions",
+            Some("tok-gw"),
+            Some(&json!({
+                "request": {
+                    "requestId": "r-hybrid",
+                    "principalId": "agent-1",
+                    "charterId": "charter-reader",
+                    "action": "read",
+                    "resource": "record",
+                    "payload": {"k": 1},
+                    "toolSchemaHash": format!("sha256:{}", "a".repeat(64)),
+                    "nonce": "n-hybrid",
+                    "idempotencyKey": "i-hybrid",
+                    "requestedAtEpoch": now
+                },
+                "policyId": "reads"
+            })),
+        );
+        assert_eq!(status, 201, "{body}");
+        let decision: aipc_decision::DecisionEnvelope =
+            serde_json::from_value(body["decision"].clone()).unwrap();
+        assert_eq!(decision.effect, aipc_decision::DecisionEffect::Permit);
+        assert_eq!(decision.signer_id, "node-eu-1");
+        assert_eq!(decision.signatures.len(), 2);
+
+        // The auditor fetches public keys and verifies offline.
+        assert_eq!(
+            send_json_http(addr, "GET", "/v2/decision-keys", None, None).0,
+            401
+        );
+        let (status, keys) =
+            send_json_http(addr, "GET", "/v2/decision-keys", Some("tok-audit"), None);
+        assert_eq!(status, 200, "{keys}");
+        assert_eq!(keys["signerId"], json!("node-eu-1"));
+        assert_eq!(
+            keys["signatureScheme"],
+            json!(aipc_decision::SIGNATURE_SCHEME_HYBRID)
+        );
+        let published = keys.to_string();
+        assert!(!published.contains(&p384.export_secret_hex()));
+        assert!(!published.contains(&mldsa.export_secret_hex()));
+        let verifier = aipc_decision::DecisionVerifier::hybrid(
+            serde_json::from_value(keys["trust"].clone()).unwrap(),
+        )
+        .unwrap();
+        assert!(verifier.verify(&decision).unwrap());
+        let mut tampered = decision.clone();
+        tampered.resource = "vault".into();
+        assert!(!verifier.verify(&tampered).unwrap());
     }
 
     #[test]

@@ -306,6 +306,26 @@ impl AuthoritySigner {
         self.sign_message(&message)
     }
 
+    /// Signs a content digest under an explicit domain-separation label. Used for
+    /// artifacts other than Charters (for example decision envelopes) that reuse the
+    /// hybrid signature layout; see [`detached_signing_message`].
+    pub fn sign_detached(
+        &self,
+        domain: &str,
+        schema_version: &str,
+        content_sha256: &str,
+    ) -> Result<CharterSignature, AuthorityError> {
+        let message = detached_signing_message(
+            domain,
+            schema_version,
+            &self.issuer_id,
+            content_sha256,
+            self.alg(),
+            &self.key_id,
+        )?;
+        self.sign_message(&message)
+    }
+
     fn sign_message(&self, message: &[u8]) -> Result<CharterSignature, AuthorityError> {
         let signature_hex = match &self.key {
             AuthoritySigningKey::EcdsaP384(key) => {
@@ -404,6 +424,69 @@ pub fn revocation_signing_message(
         revocation.effective_at_epoch,
     )
     .into_bytes()
+}
+
+/// Canonical bytes covered by a detached signature: the same line layout as a Charter
+/// signature under a caller-chosen domain label. No field may contain a line break,
+/// otherwise two different inputs could produce the same message.
+pub fn detached_signing_message(
+    domain: &str,
+    schema_version: &str,
+    issuer_id: &str,
+    content_sha256: &str,
+    alg: &str,
+    key_id: &str,
+) -> Result<Vec<u8>, AuthorityError> {
+    for field in [
+        domain,
+        schema_version,
+        issuer_id,
+        content_sha256,
+        alg,
+        key_id,
+    ] {
+        if field.contains(['\n', '\r']) {
+            return Err(AuthorityError::Contract(
+                "signed fields must not contain line breaks".into(),
+            ));
+        }
+    }
+    Ok(format!(
+        "{domain}\nschemaVersion={schema_version}\nissuerId={issuer_id}\ncontentSha256={content_sha256}\nalg={alg}\nkeyId={key_id}\n"
+    )
+    .into_bytes())
+}
+
+/// Verifies detached signatures produced by [`AuthoritySigner::sign_detached`]: every
+/// required algorithm needs a valid signature from a trusted key of `issuer_id`.
+pub fn verify_detached_signatures(
+    kind: &str,
+    domain: &str,
+    schema_version: &str,
+    issuer_id: &str,
+    content_sha256: &str,
+    signatures: &[CharterSignature],
+    trust: &AuthorityTrustStore,
+) -> Result<(), String> {
+    let canonical = |alg: &str, key_id: &str| {
+        detached_signing_message(
+            domain,
+            schema_version,
+            issuer_id,
+            content_sha256,
+            alg,
+            key_id,
+        )
+    };
+    if signatures
+        .iter()
+        .any(|signature| canonical(&signature.alg, &signature.key_id).is_err())
+    {
+        return Err(format!("{kind} signature fields are not canonical"));
+    }
+    verify_signatures_for_issuer(kind, issuer_id, signatures, trust, |alg, key_id| {
+        canonical(alg, key_id).expect("checked above")
+    })
 }
 
 /// Returns `Ok(())` when every required algorithm has at least one valid signature from a trusted

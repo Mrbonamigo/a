@@ -4,28 +4,197 @@
   "title": "AIPC Signed Decision v2",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "decisionId", "requestId", "principalId", "charterId", "action", "resource", "effect", "reasonCodes", "obligations", "issuedAtEpoch", "expiresAtEpoch", "nonce", "idempotencyKey", "policyHash", "charterHash", "toolSchemaHash", "payloadSha256", "signerId", "signatureScheme", "signature"],
+  "required": [
+    "schemaVersion",
+    "decisionId",
+    "requestId",
+    "principalId",
+    "charterId",
+    "action",
+    "resource",
+    "effect",
+    "reasonCodes",
+    "obligations",
+    "issuedAtEpoch",
+    "expiresAtEpoch",
+    "nonce",
+    "idempotencyKey",
+    "policyHash",
+    "charterHash",
+    "toolSchemaHash",
+    "payloadSha256",
+    "signerId",
+    "signatureScheme",
+    "signature"
+  ],
   "properties": {
-    "schemaVersion": { "const": "aipc.decision.v2" },
-    "decisionId": { "type": "string", "minLength": 1 },
-    "requestId": { "type": "string", "minLength": 1 },
-    "principalId": { "type": "string", "minLength": 1 },
-    "charterId": { "type": "string", "minLength": 1 },
-    "action": { "type": "string", "minLength": 1 },
-    "resource": { "type": "string", "minLength": 1 },
-    "effect": { "enum": ["permit", "forbid", "defer", "quarantine", "transform", "rate_limited"] },
-    "reasonCodes": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-    "obligations": { "type": "array", "items": { "type": "object", "required": ["kind"] } },
-    "issuedAtEpoch": { "type": "integer" },
-    "expiresAtEpoch": { "type": "integer" },
-    "nonce": { "type": "string", "minLength": 1 },
-    "idempotencyKey": { "type": "string", "minLength": 1 },
-    "policyHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
-    "charterHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-    "toolSchemaHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
-    "payloadSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-    "signerId": { "type": "string", "minLength": 1 },
-    "signatureScheme": { "const": "hmac-sha256-v1" },
-    "signature": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
-  }
+    "schemaVersion": {
+      "const": "aipc.decision.v2"
+    },
+    "decisionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "principalId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "charterId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resource": {
+      "type": "string",
+      "minLength": 1
+    },
+    "effect": {
+      "enum": [
+        "permit",
+        "forbid",
+        "defer",
+        "quarantine",
+        "transform",
+        "rate_limited"
+      ]
+    },
+    "reasonCodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "obligations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind"
+        ]
+      }
+    },
+    "issuedAtEpoch": {
+      "type": "integer"
+    },
+    "expiresAtEpoch": {
+      "type": "integer"
+    },
+    "nonce": {
+      "type": "string",
+      "minLength": 1
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policyHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "charterHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "toolSchemaHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "payloadSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signerId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "signatureScheme": {
+      "enum": [
+        "hmac-sha256-v1",
+        "hybrid-ecdsa-p384-ml-dsa-65-v1"
+      ],
+      "description": "hmac-sha256-v1: shared-key MAC (v2). hybrid-ecdsa-p384-ml-dsa-65-v1: both asymmetric signatures in `signatures` are required."
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "hmac-sha256-v1: the MAC. Hybrid scheme: SHA-256 of the envelope serialized without `signature` and `signatures`, which is the digest the signatures cover."
+    },
+    "contextSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 over the canonical JSON of the asserted context and resource attributes; omitted when the request carried neither."
+    },
+    "matchedRuleIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Rules that applied to this decision; omitted when empty."
+    },
+    "signatures": {
+      "type": "array",
+      "description": "Hybrid scheme only. Each signature covers the UTF-8 message `aipc.decision-signature.v1\\nschemaVersion=<schemaVersion>\\nissuerId=<signerId>\\ncontentSha256=<signature>\\nalg=<alg>\\nkeyId=<keyId>\\n`.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "alg",
+          "keyId",
+          "signature"
+        ],
+        "properties": {
+          "alg": {
+            "enum": [
+              "ecdsa-p384-sha384",
+              "ml-dsa-65"
+            ]
+          },
+          "keyId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "signature": {
+            "type": "string",
+            "pattern": "^[0-9a-f]+$"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "signatureScheme": {
+            "const": "hybrid-ecdsa-p384-ml-dsa-65-v1"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "signatures"
+        ],
+        "properties": {
+          "signatures": {
+            "minItems": 2
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "signatures"
+          ]
+        }
+      }
+    }
+  ]
 }

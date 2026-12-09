@@ -64,6 +64,17 @@ paths:
           description: Missing, expired, or revoked session
         '422':
           description: The source does not compile; body is the compile result
+  /v2/decision-keys:
+    get:
+      description: >-
+        Public material for verifying this Node's decision envelopes offline: signer id,
+        signature scheme and, for the hybrid scheme, the trusted public keys. Never
+        contains private keys. Any authenticated session.
+      security:
+        - bearerSession: []
+      responses:
+        '200': { description: Decision verification material }
+        '401': { description: 'Missing, expired, or revoked session' }
   /v2/policies/{fingerprint}:
     get:
       security:

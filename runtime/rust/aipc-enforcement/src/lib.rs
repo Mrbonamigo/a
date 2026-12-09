@@ -5,8 +5,8 @@ use aipc_authority::{
     verify_charter_chain,
 };
 use aipc_decision::{
-    DecisionEffect, DecisionEnvelope, DecisionError, Obligation, ReplayGuard, ReplayOutcome,
-    validate_for_enforcement,
+    DecisionEffect, DecisionEnvelope, DecisionError, DecisionVerifier, Obligation, ReplayGuard,
+    ReplayOutcome, validate_for_enforcement_with,
 };
 use aipl_ir::sha256_digest;
 use serde::{Deserialize, Serialize};
@@ -126,7 +126,7 @@ pub struct EnforcementResult {
 }
 
 pub struct EnforcementCoordinator {
-    verification_key: Vec<u8>,
+    verifier: DecisionVerifier,
     replay: ReplayGuard,
     results: BTreeMap<String, EnforcementResult>,
 }
@@ -139,11 +139,17 @@ impl EnforcementCoordinator {
                 "decision verification key must contain at least 32 bytes".into(),
             ));
         }
-        Ok(Self {
-            verification_key: key.to_vec(),
+        Ok(Self::with_verifier(DecisionVerifier::Hmac(key.to_vec())))
+    }
+
+    /// Coordinator that accepts decisions under the verifier's scheme only. With
+    /// `DecisionVerifier::Hybrid` it holds public keys and cannot mint decisions.
+    pub fn with_verifier(verifier: DecisionVerifier) -> Self {
+        Self {
+            verifier,
             replay: ReplayGuard::default(),
             results: BTreeMap::new(),
-        })
+        }
     }
 
     pub fn enforce(
@@ -157,9 +163,9 @@ impl EnforcementCoordinator {
         now_epoch: i64,
         adapter: &mut dyn EnforcementAdapter,
     ) -> Result<EnforcementResult, EnforcementError> {
-        validate_for_enforcement(
+        validate_for_enforcement_with(
             decision,
-            &self.verification_key,
+            &self.verifier,
             now_epoch,
             expected_tool_schema_hash,
             payload,

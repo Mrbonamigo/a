@@ -3,8 +3,9 @@ use std::collections::{BTreeMap, BTreeSet};
 pub mod eval;
 
 use aipc_authority::{
-    AuthorityDisposition, CharterEnvelope, ConstitutionAuthorityPolicy, verify_charter,
-    verify_charter_chain,
+    ALG_ECDSA_P384_SHA384, ALG_ML_DSA_65, AuthorityDisposition, AuthoritySigner,
+    AuthorityTrustStore, CharterEnvelope, CharterSignature, ConstitutionAuthorityPolicy,
+    verify_charter, verify_charter_chain, verify_detached_signatures,
 };
 use aipc_crypto::{constant_time_eq, hmac_sha256, sha256_digest};
 use aipl_ir::{Declaration, GovernanceIr};
@@ -20,6 +21,13 @@ use serde_json::Value;
 
 pub const DECISION_PROTOCOL_VERSION: &str = "aipc.decision.v2";
 pub const MAX_DECISION_TTL_SECONDS: i64 = 300;
+/// v2 scheme: HMAC-SHA256 under a key shared by issuer and verifier. Whoever can verify
+/// can also forge; kept for v2 deployments and for verifying their envelopes.
+pub const SIGNATURE_SCHEME_HMAC: &str = "hmac-sha256-v1";
+/// v3 scheme: ECDSA P-384 and ML-DSA-65 signatures, both required, over the envelope
+/// digest. Verifiers hold public keys only.
+pub const SIGNATURE_SCHEME_HYBRID: &str = "hybrid-ecdsa-p384-ml-dsa-65-v1";
+pub const DECISION_SIGNATURE_DOMAIN: &str = "aipc.decision-signature.v1";
 pub const DEFAULT_MAX_CLOCK_SKEW_SECONDS: i64 = 60;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -560,7 +568,85 @@ pub struct DecisionEnvelope {
     pub matched_rule_ids: Vec<String>,
     pub signer_id: String,
     pub signature_scheme: String,
+    /// `hmac-sha256-v1`: the MAC. Hybrid scheme: the SHA-256 digest that `signatures` cover.
     pub signature: String,
+    /// Asymmetric signatures of the hybrid scheme; absent in `hmac-sha256-v1` envelopes.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub signatures: Vec<CharterSignature>,
+}
+
+/// Private side of decision signing.
+#[derive(Debug, Clone)]
+enum DecisionSigner {
+    Hmac(Vec<u8>),
+    Hybrid(std::sync::Arc<Vec<AuthoritySigner>>),
+}
+
+/// What a verifier needs to check a decision envelope. A verifier accepts exactly one
+/// scheme, so an attacker cannot downgrade a hybrid deployment to the shared-key MAC.
+#[derive(Debug, Clone)]
+pub enum DecisionVerifier {
+    /// Shared key of the v2 `hmac-sha256-v1` scheme.
+    Hmac(Vec<u8>),
+    /// Public keys trusted to sign decisions, keyed by `signerId` as issuer.
+    Hybrid(AuthorityTrustStore),
+}
+
+impl DecisionVerifier {
+    pub fn hmac(key: impl AsRef<[u8]>) -> Result<Self, DecisionError> {
+        let key = key.as_ref();
+        if key.len() < 32 {
+            return Err(DecisionError::Contract(
+                "decision verification key must contain at least 32 bytes".into(),
+            ));
+        }
+        Ok(Self::Hmac(key.to_vec()))
+    }
+
+    /// Verifier for the hybrid scheme. Both algorithms are always required, whatever the
+    /// trust store says, so stripping one signature fails closed.
+    pub fn hybrid(mut trust: AuthorityTrustStore) -> Result<Self, DecisionError> {
+        if trust.keys.is_empty() {
+            return Err(DecisionError::Contract(
+                "decision trust store declares no keys".into(),
+            ));
+        }
+        trust.required_algs = vec![ALG_ECDSA_P384_SHA384.into(), ALG_ML_DSA_65.into()];
+        Ok(Self::Hybrid(trust))
+    }
+
+    pub fn verify(&self, envelope: &DecisionEnvelope) -> Result<bool, DecisionError> {
+        match self {
+            Self::Hmac(key) => {
+                if envelope.signature_scheme != SIGNATURE_SCHEME_HMAC
+                    || !envelope.signatures.is_empty()
+                {
+                    return Ok(false);
+                }
+                Ok(constant_time_eq(
+                    &hmac_envelope(envelope, key)?,
+                    &envelope.signature,
+                ))
+            }
+            Self::Hybrid(trust) => {
+                if envelope.signature_scheme != SIGNATURE_SCHEME_HYBRID
+                    || envelope.signature != envelope_digest(envelope)?
+                {
+                    return Ok(false);
+                }
+                Ok(verify_detached_signatures(
+                    "Decision",
+                    DECISION_SIGNATURE_DOMAIN,
+                    &envelope.schema_version,
+                    &envelope.signer_id,
+                    &envelope.signature,
+                    &envelope.signatures,
+                    trust,
+                )
+                .is_ok())
+            }
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -580,7 +666,8 @@ pub struct DecisionCorrectnessProof {
 #[derive(Debug, Clone)]
 pub struct DecisionEngine {
     pub signer_id: String,
-    signing_key: Vec<u8>,
+    signer: DecisionSigner,
+    verifier: DecisionVerifier,
     pub ttl_seconds: i64,
     pub max_clock_skew_seconds: i64,
     /// Constitution used to verify Charters, including the trusted authority keys.
@@ -601,11 +688,78 @@ impl DecisionEngine {
         }
         Ok(Self {
             signer_id: signer_id.into(),
-            signing_key: key.to_vec(),
+            signer: DecisionSigner::Hmac(key.to_vec()),
+            verifier: DecisionVerifier::Hmac(key.to_vec()),
             ttl_seconds: 60,
             max_clock_skew_seconds: DEFAULT_MAX_CLOCK_SKEW_SECONDS,
             constitution: ConstitutionAuthorityPolicy::default(),
         })
+    }
+
+    /// Engine that signs decisions with the hybrid asymmetric scheme. `signers` must hold
+    /// an ECDSA P-384 and an ML-DSA-65 key whose issuer is `signer_id`.
+    pub fn with_hybrid_signers(
+        signer_id: impl Into<String>,
+        signers: Vec<AuthoritySigner>,
+    ) -> Result<Self, DecisionError> {
+        let signer_id = signer_id.into();
+        for alg in [ALG_ECDSA_P384_SHA384, ALG_ML_DSA_65] {
+            if !signers.iter().any(|signer| signer.alg() == alg) {
+                return Err(DecisionError::Contract(format!(
+                    "hybrid decision signing requires a {alg} key"
+                )));
+            }
+        }
+        if let Some(foreign) = signers.iter().find(|s| s.issuer_id() != signer_id) {
+            return Err(DecisionError::Contract(format!(
+                "decision signing key {} belongs to {}, not to signer {signer_id}",
+                foreign.key_id(),
+                foreign.issuer_id()
+            )));
+        }
+        let trust = AuthorityTrustStore::default()
+            .with_keys(signers.iter().map(AuthoritySigner::trusted_key));
+        Ok(Self {
+            signer_id,
+            signer: DecisionSigner::Hybrid(std::sync::Arc::new(signers)),
+            verifier: DecisionVerifier::hybrid(trust)?,
+            ttl_seconds: 60,
+            max_clock_skew_seconds: DEFAULT_MAX_CLOCK_SKEW_SECONDS,
+            constitution: ConstitutionAuthorityPolicy::default(),
+        })
+    }
+
+    /// Public material a third party needs to verify this engine's decisions.
+    pub fn verifier(&self) -> &DecisionVerifier {
+        &self.verifier
+    }
+
+    fn sign(&self, envelope: &mut DecisionEnvelope) -> Result<(), DecisionError> {
+        envelope.signature.clear();
+        envelope.signatures.clear();
+        match &self.signer {
+            DecisionSigner::Hmac(key) => {
+                envelope.signature_scheme = SIGNATURE_SCHEME_HMAC.into();
+                envelope.signature = hmac_envelope(envelope, key)?;
+            }
+            DecisionSigner::Hybrid(signers) => {
+                envelope.signature_scheme = SIGNATURE_SCHEME_HYBRID.into();
+                let digest = envelope_digest(envelope)?;
+                for signer in signers.iter() {
+                    envelope.signatures.push(
+                        signer
+                            .sign_detached(
+                                DECISION_SIGNATURE_DOMAIN,
+                                &envelope.schema_version,
+                                &digest,
+                            )
+                            .map_err(|error| DecisionError::Contract(error.to_string()))?,
+                    );
+                }
+                envelope.signature = digest;
+            }
+        }
+        Ok(())
     }
 
     pub fn with_constitution(mut self, constitution: ConstitutionAuthorityPolicy) -> Self {
@@ -791,11 +945,12 @@ impl DecisionEngine {
             context_sha256: context_digest(request)?,
             matched_rule_ids: matched_rules.clone(),
             signer_id: self.signer_id.clone(),
-            signature_scheme: "hmac-sha256-v1".into(),
+            signature_scheme: String::new(),
             signature: String::new(),
+            signatures: Vec::new(),
         };
-        envelope.signature = sign_envelope(&envelope, &self.signing_key)?;
-        let signature_valid = verify_signature(&envelope, &self.signing_key)?;
+        self.sign(&mut envelope)?;
+        let signature_valid = self.verifier.verify(&envelope)?;
         let matched_rule = matched_rules.first().cloned();
         let correct = charter_result.verifiable && signature_valid && matched_rule.is_some()
             || matches!(effect, DecisionEffect::Forbid | DecisionEffect::Quarantine)
@@ -1076,23 +1231,50 @@ pub fn envelope_request_fingerprint(envelope: &DecisionEnvelope) -> String {
     format!("sha256:{}", sha256_digest(&bytes))
 }
 
+/// Verifies a v2 `hmac-sha256-v1` envelope with the shared key.
 pub fn verify_signature(envelope: &DecisionEnvelope, key: &[u8]) -> Result<bool, DecisionError> {
-    Ok(constant_time_eq(
-        &sign_envelope(envelope, key)?,
-        &envelope.signature,
-    ))
+    DecisionVerifier::Hmac(key.to_vec()).verify(envelope)
 }
 
-fn sign_envelope(envelope: &DecisionEnvelope, key: &[u8]) -> Result<String, DecisionError> {
+/// Canonical bytes every scheme authenticates: the envelope with its signature material
+/// removed. The scheme name stays in, so a signature cannot be moved between schemes.
+fn unsigned_bytes(envelope: &DecisionEnvelope) -> Result<Vec<u8>, DecisionError> {
     let mut unsigned = envelope.clone();
     unsigned.signature.clear();
-    let payload = serde_json::to_vec(&unsigned).map_err(serialization)?;
-    Ok(hmac_sha256(key, &payload))
+    unsigned.signatures.clear();
+    serde_json::to_vec(&unsigned).map_err(serialization)
 }
 
+fn hmac_envelope(envelope: &DecisionEnvelope, key: &[u8]) -> Result<String, DecisionError> {
+    Ok(hmac_sha256(key, &unsigned_bytes(envelope)?))
+}
+
+fn envelope_digest(envelope: &DecisionEnvelope) -> Result<String, DecisionError> {
+    Ok(sha256_digest(&unsigned_bytes(envelope)?))
+}
+
+/// v2 entry point: validates an `hmac-sha256-v1` envelope with the shared key.
 pub fn validate_for_enforcement(
     envelope: &DecisionEnvelope,
     key: &[u8],
+    now_epoch: i64,
+    expected_tool_schema_hash: &str,
+    expected_payload: &Value,
+) -> Result<(), DecisionError> {
+    validate_for_enforcement_with(
+        envelope,
+        &DecisionVerifier::Hmac(key.to_vec()),
+        now_epoch,
+        expected_tool_schema_hash,
+        expected_payload,
+    )
+}
+
+/// Validates an envelope before enforcement: protocol, validity window, bindings to the
+/// tool schema and payload, and the signature under the verifier's single scheme.
+pub fn validate_for_enforcement_with(
+    envelope: &DecisionEnvelope,
+    verifier: &DecisionVerifier,
     now_epoch: i64,
     expected_tool_schema_hash: &str,
     expected_payload: &Value,
@@ -1119,7 +1301,7 @@ pub fn validate_for_enforcement(
     if envelope.payload_sha256 != sha256_digest(&payload) {
         return Err(DecisionError::PayloadMismatch);
     }
-    if !verify_signature(envelope, key)? {
+    if !verifier.verify(envelope)? {
         return Err(DecisionError::InvalidSignature);
     }
     Ok(())
@@ -1468,6 +1650,152 @@ mod tests {
             Err(DecisionError::ToolSchemaMismatch)
         );
     }
+    fn decision_signers(issuer: &str) -> Vec<AuthoritySigner> {
+        vec![
+            AuthoritySigner::ecdsa_p384("node-k1", issuer, &[3u8; 48]).unwrap(),
+            AuthoritySigner::ml_dsa_65("node-k1", issuer, &[3u8; 32]).unwrap(),
+        ]
+    }
+
+    fn hybrid_engine() -> DecisionEngine {
+        let constitution = engine().constitution.clone();
+        DecisionEngine::with_hybrid_signers("aipc-node", decision_signers("aipc-node"))
+            .unwrap()
+            .with_constitution(constitution)
+    }
+
+    fn permit_read() -> DecisionPolicy {
+        policy(
+            RuleOutcome::Permit {
+                obligations: vec![],
+            },
+            "read",
+        )
+    }
+
+    /// A third party holding only public keys verifies a hybrid decision, and nothing
+    /// short of both private keys produces an envelope it accepts.
+    #[test]
+    fn hybrid_decision_signatures_verify_with_public_keys_only() {
+        let engine = hybrid_engine();
+        let (decision, proof) = engine
+            .decide(&request("read"), &charter(), &permit_read(), 500)
+            .unwrap();
+        assert!(proof.correct && proof.signature_valid);
+        assert_eq!(decision.signature_scheme, SIGNATURE_SCHEME_HYBRID);
+        assert_eq!(decision.signatures.len(), 2);
+
+        // The verifier is rebuilt from public keys alone, as an auditor would.
+        let public = AuthorityTrustStore::default().with_keys(
+            decision_signers("aipc-node")
+                .iter()
+                .map(AuthoritySigner::trusted_key),
+        );
+        let verifier = DecisionVerifier::hybrid(public.clone()).unwrap();
+        assert!(verifier.verify(&decision).unwrap());
+        let payload = serde_json::json!({"value":"secret"});
+        validate_for_enforcement_with(
+            &decision,
+            &verifier,
+            500,
+            &decision.tool_schema_hash,
+            &payload,
+        )
+        .unwrap();
+
+        // Any change to the signed content breaks it.
+        let mut widened = decision.clone();
+        widened.action = "delete".into();
+        assert!(!verifier.verify(&widened).unwrap());
+        let mut flipped = decision.clone();
+        flipped.effect = DecisionEffect::Forbid;
+        assert!(!verifier.verify(&flipped).unwrap());
+        // Recomputing the digest does not help without the private keys.
+        widened.signature = envelope_digest(&widened).unwrap();
+        assert!(!verifier.verify(&widened).unwrap());
+
+        // Stripping either signature fails closed, even if the trust store on disk
+        // was edited to require only one algorithm.
+        for alg in [ALG_ECDSA_P384_SHA384, ALG_ML_DSA_65] {
+            let mut stripped = decision.clone();
+            stripped.signatures.retain(|signature| signature.alg != alg);
+            assert!(!verifier.verify(&stripped).unwrap(), "{alg}");
+            let lax =
+                DecisionVerifier::hybrid(public.clone().with_required_algs(vec![alg.to_string()]))
+                    .unwrap();
+            let mut only = decision.clone();
+            only.signatures.retain(|signature| signature.alg == alg);
+            assert!(!lax.verify(&only).unwrap(), "{alg}");
+        }
+
+        // Keys of another issuer, or unknown keys, are not accepted for this signer.
+        let rogue = DecisionEngine::with_hybrid_signers(
+            "aipc-node",
+            vec![
+                AuthoritySigner::ecdsa_p384("node-k1", "aipc-node", &[4u8; 48]).unwrap(),
+                AuthoritySigner::ml_dsa_65("node-k1", "aipc-node", &[4u8; 32]).unwrap(),
+            ],
+        )
+        .unwrap()
+        .with_constitution(engine.constitution.clone());
+        let (forged, _) = rogue
+            .decide(&request("read"), &charter(), &permit_read(), 500)
+            .unwrap();
+        assert!(!verifier.verify(&forged).unwrap());
+        let mut renamed = decision.clone();
+        renamed.signer_id = "other-node".into();
+        assert!(!verifier.verify(&renamed).unwrap());
+
+        // Signing keys must belong to the signer and cover both algorithms.
+        assert!(
+            DecisionEngine::with_hybrid_signers("aipc-node", decision_signers("else")).is_err()
+        );
+        let mut one = decision_signers("aipc-node");
+        one.pop();
+        assert!(DecisionEngine::with_hybrid_signers("aipc-node", one).is_err());
+    }
+
+    /// Each verifier accepts one scheme: knowing the old shared key buys nothing against
+    /// a hybrid verifier, and a hybrid envelope is not accepted as a MAC.
+    #[test]
+    fn decision_signature_scheme_cannot_be_downgraded() {
+        const KEY: &[u8] = b"01234567890123456789012345678901";
+        let (hmac_decision, _) = engine()
+            .decide(&request("read"), &charter(), &permit_read(), 500)
+            .unwrap();
+        let (hybrid_decision, _) = hybrid_engine()
+            .decide(&request("read"), &charter(), &permit_read(), 500)
+            .unwrap();
+        let hybrid = hybrid_engine().verifier().clone();
+        let hmac = DecisionVerifier::hmac(KEY).unwrap();
+        assert!(hmac.verify(&hmac_decision).unwrap());
+        assert!(hybrid.verify(&hybrid_decision).unwrap());
+        assert!(!hybrid.verify(&hmac_decision).unwrap());
+        assert!(!hmac.verify(&hybrid_decision).unwrap());
+
+        // Attacker who knows the MAC key relabels a hybrid envelope as HMAC and MACs it.
+        let mut relabelled = hybrid_decision.clone();
+        relabelled.signature_scheme = SIGNATURE_SCHEME_HMAC.into();
+        relabelled.effect = DecisionEffect::Permit;
+        relabelled.signature = hmac_envelope(&relabelled, KEY).unwrap();
+        assert!(!hybrid.verify(&relabelled).unwrap());
+        assert!(
+            !hmac.verify(&relabelled).unwrap(),
+            "MAC envelopes carry no signatures"
+        );
+
+        // And the reverse: a MAC envelope relabelled as hybrid with a matching digest.
+        let mut promoted = hmac_decision.clone();
+        promoted.signature_scheme = SIGNATURE_SCHEME_HYBRID.into();
+        promoted.signature = envelope_digest(&promoted).unwrap();
+        assert!(!hybrid.verify(&promoted).unwrap());
+
+        // v2 envelopes keep their wire shape: no `signatures` member is emitted.
+        let wire = serde_json::to_value(&hmac_decision).unwrap();
+        assert!(wire.get("signatures").is_none());
+        assert_eq!(wire["signatureScheme"], "hmac-sha256-v1");
+    }
+
     #[test]
     fn nonce_replay_and_idempotency_are_distinct() {
         let (decision, _) = engine()
