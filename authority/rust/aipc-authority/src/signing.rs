@@ -123,7 +123,9 @@ impl AuthoritySigner {
         secret_scalar: &[u8],
     ) -> Result<Self, AuthorityError> {
         let key = SigningKey::from_slice(secret_scalar).map_err(|_| {
-            AuthorityError::Contract("authority signing key must be a valid 48-byte P-384 scalar".into())
+            AuthorityError::Contract(
+                "authority signing key must be a valid 48-byte P-384 scalar".into(),
+            )
         })?;
         Ok(Self {
             key_id: key_id.into(),
@@ -327,7 +329,10 @@ impl AuthoritySigner {
 }
 
 /// Raw deterministic FIPS 204 ML-DSA-65 signing helper for cross-implementation interoperability tests.
-pub fn mldsa65_sign_raw(seed_32: &[u8], message: &[u8]) -> Result<(Vec<u8>, Vec<u8>), AuthorityError> {
+pub fn mldsa65_sign_raw(
+    seed_32: &[u8],
+    message: &[u8],
+) -> Result<(Vec<u8>, Vec<u8>), AuthorityError> {
     let signer = AuthoritySigner::ml_dsa_65("raw", "raw", seed_32)?;
     let pub_bytes = hex_decode(&signer.trusted_key().public_key)
         .ok_or_else(|| AuthorityError::Contract("internal public key encode failed".into()))?;
@@ -389,8 +394,7 @@ pub fn revocation_signing_message(
     alg: &str,
     key_id: &str,
 ) -> Vec<u8> {
-    let reason_json =
-        serde_json::to_string(&revocation.reason).expect("String must serialize");
+    let reason_json = serde_json::to_string(&revocation.reason).expect("String must serialize");
     format!(
         "{REVOCATION_SIGNATURE_DOMAIN}\nid={}\nsubjectId={}\nissuerId={}\nreason={reason_json}\nissuedAtEpoch={}\neffectiveAtEpoch={}\nalg={alg}\nkeyId={key_id}\n",
         revocation.id,
@@ -485,11 +489,7 @@ fn verify_signatures_for_issuer(
     Ok(())
 }
 
-fn verify_message(
-    message: &[u8],
-    signature: &CharterSignature,
-    key: &TrustedAuthorityKey,
-) -> bool {
+fn verify_message(message: &[u8], signature: &CharterSignature, key: &TrustedAuthorityKey) -> bool {
     match key.alg.as_str() {
         ALG_ECDSA_P384_SHA384 => {
             let Some(public) = hex_decode(&key.public_key) else {

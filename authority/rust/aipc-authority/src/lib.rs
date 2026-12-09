@@ -2,6 +2,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use aipl_ir::sha256_digest;
 use aipl_types::UnitValue;
+use aipl_types::pattern::pattern_covers;
 use serde::{Deserialize, Serialize};
 
 pub mod signing;
@@ -78,6 +79,10 @@ pub struct CharterDraft {
     pub delegated_by: Option<String>,
     pub issued_at_epoch: i64,
     pub expires_at_epoch: i64,
+    /// Signed principal attributes readable from AIPL conditions as `principal.*`.
+    /// Omitted from the canonical form when empty, so v2 Charter digests are unchanged.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub attributes: BTreeMap<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -114,7 +119,10 @@ impl CharterEnvelope {
     }
 
     /// Issues a Charter and signs it with the authority's key in one step.
-    pub fn issue_signed(draft: CharterDraft, signer: &AuthoritySigner) -> Result<Self, AuthorityError> {
+    pub fn issue_signed(
+        draft: CharterDraft,
+        signer: &AuthoritySigner,
+    ) -> Result<Self, AuthorityError> {
         let mut charter = Self::issue(draft, signer.issuer_id())?;
         charter.add_signature(signer)?;
         Ok(charter)
@@ -123,8 +131,9 @@ impl CharterEnvelope {
     /// Adds (or replaces) this signer's signature. Call again after any change to the draft.
     pub fn add_signature(&mut self, signer: &AuthoritySigner) -> Result<(), AuthorityError> {
         let signature = signer.sign(self)?;
-        self.signatures
-            .retain(|existing| !(existing.key_id == signature.key_id && existing.alg == signature.alg));
+        self.signatures.retain(|existing| {
+            !(existing.key_id == signature.key_id && existing.alg == signature.alg)
+        });
         self.signatures.push(signature);
         Ok(())
     }
@@ -284,13 +293,13 @@ fn verify_charter_inner(
             );
         }
     }
-    let capabilities: BTreeSet<_> = charter.draft.capabilities.iter().collect();
-    if let Some(overlap) = charter
-        .draft
-        .prohibitions
-        .iter()
-        .find(|item| capabilities.contains(item))
-    {
+    if let Some(overlap) = charter.draft.prohibitions.iter().find(|prohibition| {
+        charter
+            .draft
+            .capabilities
+            .iter()
+            .any(|capability| capability == *prohibition)
+    }) {
         forbid(
             &mut disposition,
             &mut issues,
@@ -403,9 +412,13 @@ fn enforce_non_amplification(
     disposition: &mut AuthorityDisposition,
     issues: &mut Vec<AuthorityIssue>,
 ) {
-    let parent_capabilities: BTreeSet<_> = parent.draft.capabilities.iter().collect();
     for capability in &child.draft.capabilities {
-        if !parent_capabilities.contains(capability) {
+        if !parent
+            .draft
+            .capabilities
+            .iter()
+            .any(|granted| pattern_covers(granted, capability))
+        {
             forbid(
                 disposition,
                 issues,
@@ -415,9 +428,14 @@ fn enforce_non_amplification(
             );
         }
     }
-    let child_prohibitions: BTreeSet<_> = child.draft.prohibitions.iter().collect();
     for prohibition in &parent.draft.prohibitions {
-        if !child_prohibitions.contains(prohibition) {
+        // A child may restate a parent prohibition more broadly, never drop or narrow it.
+        if !child
+            .draft
+            .prohibitions
+            .iter()
+            .any(|kept| pattern_covers(kept, prohibition))
+        {
             forbid(
                 disposition,
                 issues,
@@ -572,8 +590,9 @@ impl DelegationGrant {
     /// Signs (or re-signs) this DelegationGrant with the delegator's authority key.
     pub fn sign(&mut self, signer: &AuthoritySigner) -> Result<(), AuthorityError> {
         let signature = signer.sign_delegation_grant(self)?;
-        self.signatures
-            .retain(|existing| !(existing.key_id == signature.key_id && existing.alg == signature.alg));
+        self.signatures.retain(|existing| {
+            !(existing.key_id == signature.key_id && existing.alg == signature.alg)
+        });
         self.signatures.push(signature);
         Ok(())
     }
@@ -606,17 +625,13 @@ pub fn verify_grant(
             delegated_by: Some(grant.delegator_id.clone()),
             issued_at_epoch: grant.issued_at_epoch,
             expires_at_epoch: grant.expires_at_epoch,
+            attributes: Default::default(),
         },
         &grant.delegator_id,
     )
     .expect("grant serialization");
-    let mut result = verify_charter_inner(
-        &synthetic,
-        Some(delegator),
-        now_epoch,
-        constitution,
-        false,
-    );
+    let mut result =
+        verify_charter_inner(&synthetic, Some(delegator), now_epoch, constitution, false);
     let expected_delegator_digest = charter_digest(&delegator.draft).unwrap_or_default();
     if expected_delegator_digest != delegator.content_sha256
         || delegator.attestation.payload_sha256 != delegator.content_sha256
@@ -662,7 +677,8 @@ pub fn verify_grant(
             "delegation grant has been revoked",
         );
     }
-    result.verifiable = result.disposition == AuthorityDisposition::Permit && result.issues.is_empty();
+    result.verifiable =
+        result.disposition == AuthorityDisposition::Permit && result.issues.is_empty();
     result
 }
 
@@ -790,8 +806,9 @@ impl RevocationRecord {
     /// Signs (or re-signs) this RevocationRecord with the issuer's authority key.
     pub fn sign(&mut self, signer: &AuthoritySigner) -> Result<(), AuthorityError> {
         let signature = signer.sign_revocation(self)?;
-        self.signatures
-            .retain(|existing| !(existing.key_id == signature.key_id && existing.alg == signature.alg));
+        self.signatures.retain(|existing| {
+            !(existing.key_id == signature.key_id && existing.alg == signature.alg)
+        });
         self.signatures.push(signature);
         Ok(())
     }
@@ -911,6 +928,7 @@ mod tests {
                 delegated_by: None,
                 issued_at_epoch: 100,
                 expires_at_epoch: 1000,
+                attributes: Default::default(),
             },
             &signers(),
         )
@@ -932,7 +950,12 @@ mod tests {
         sign_charter(&mut charter, &signers());
         let result = verify_charter(&charter, None, 500, &constitution());
         assert_eq!(result.disposition, AuthorityDisposition::Forbid);
-        assert!(result.issues.iter().all(|issue| issue.code != "AIPC-AUTH-SIGNATURE"));
+        assert!(
+            result
+                .issues
+                .iter()
+                .all(|issue| issue.code != "AIPC-AUTH-SIGNATURE")
+        );
         assert!(!result.verifiable);
     }
 
@@ -1048,15 +1071,11 @@ mod tests {
                 delegated_by: Some("delegator".into()),
                 issued_at_epoch: 200,
                 expires_at_epoch: 900,
+                attributes: Default::default(),
             },
             &signers(),
         );
-        let result = verify_charter_chain(
-            &child,
-            &[parent, child.clone()],
-            500,
-            &constitution(),
-        );
+        let result = verify_charter_chain(&child, &[parent, child.clone()], 500, &constitution());
         assert_eq!(result.disposition, AuthorityDisposition::Forbid);
         assert!(
             result
@@ -1080,7 +1099,10 @@ mod tests {
         let result = verify_charter(&forged, None, 500, &constitution());
         assert!(!result.verifiable);
         assert!(has_issue(&result, "AIPC-AUTH-SIGNATURE"));
-        assert!(!has_issue(&result, "AIPC-AUTH-INTEGRITY"), "hash is consistent; only the signature catches it");
+        assert!(
+            !has_issue(&result, "AIPC-AUTH-INTEGRITY"),
+            "hash is consistent; only the signature catches it"
+        );
     }
 
     #[test]
@@ -1099,7 +1121,8 @@ mod tests {
 
     #[test]
     fn signature_from_untrusted_key_is_refused() {
-        let rogue = AuthoritySigner::ecdsa_p384("test-authority-key", "issuer", &[9u8; 48]).unwrap();
+        let rogue =
+            AuthoritySigner::ecdsa_p384("test-authority-key", "issuer", &[9u8; 48]).unwrap();
         let charter = CharterEnvelope::issue_signed(root().draft, &rogue).unwrap();
         let result = verify_charter(&charter, None, 500, &constitution());
         assert!(has_issue(&result, "AIPC-AUTH-SIGNATURE"));
@@ -1118,21 +1141,31 @@ mod tests {
         };
         let result = verify_charter(&charter, None, 500, &trust);
         assert!(has_issue(&result, "AIPC-AUTH-SIGNATURE"));
-        assert!(other.sign(&charter).is_err(), "a signer refuses to sign for a different issuer");
+        assert!(
+            other.sign(&charter).is_err(),
+            "a signer refuses to sign for a different issuer"
+        );
     }
 
     #[test]
     fn required_algorithms_are_an_and_not_an_or() {
         let mut trust = constitution();
-        trust.trusted_authorities.required_algs = vec![ALG_ECDSA_P384_SHA384.into(), "slh-dsa-sha2-128s".into()];
+        trust.trusted_authorities.required_algs =
+            vec![ALG_ECDSA_P384_SHA384.into(), "slh-dsa-sha2-128s".into()];
         let result = verify_charter(&root(), None, 500, &trust);
-        assert!(has_issue(&result, "AIPC-AUTH-SIGNATURE"), "missing the second required signature must fail closed");
+        assert!(
+            has_issue(&result, "AIPC-AUTH-SIGNATURE"),
+            "missing the second required signature must fail closed"
+        );
     }
 
     #[test]
     fn signature_is_deterministic_and_bound_to_key_id() {
         let charter = root();
-        assert_eq!(signer().sign(&charter).unwrap(), signer().sign(&charter).unwrap());
+        assert_eq!(
+            signer().sign(&charter).unwrap(),
+            signer().sign(&charter).unwrap()
+        );
         let mut relabeled = charter.clone();
         relabeled.signatures[0].key_id = "another-key".into();
         let mut trust = constitution();
@@ -1140,7 +1173,10 @@ mod tests {
         alias.key_id = "another-key".into();
         trust.trusted_authorities.keys.push(alias);
         let result = verify_charter(&relabeled, None, 500, &trust);
-        assert!(has_issue(&result, "AIPC-AUTH-SIGNATURE"), "key id is inside the signed message");
+        assert!(
+            has_issue(&result, "AIPC-AUTH-SIGNATURE"),
+            "key id is inside the signed message"
+        );
     }
 
     #[test]
@@ -1158,7 +1194,10 @@ mod tests {
         let back: AuthorityTrustStore = serde_json::from_str(&json).unwrap();
         assert_eq!(back, constitution().trusted_authorities);
         assert!(json.contains("\"publicKey\""));
-        assert!(!json.contains("0707070707"), "trust store must never contain the private scalar");
+        assert!(
+            !json.contains("0707070707"),
+            "trust store must never contain the private scalar"
+        );
     }
 
     #[test]
@@ -1175,7 +1214,8 @@ mod tests {
             signatures: vec![],
         };
         grant.sign(&delegator_signer()).unwrap();
-        let mldsa_delegator = AuthoritySigner::ml_dsa_65("test-delegator-key", "delegator", &[13u8; 32]).unwrap();
+        let mldsa_delegator =
+            AuthoritySigner::ml_dsa_65("test-delegator-key", "delegator", &[13u8; 32]).unwrap();
         grant.sign(&mldsa_delegator).unwrap();
         let result = verify_grant(&grant, &parent, 500, &grant_constitution());
         assert!(result.verifiable);
@@ -1217,7 +1257,11 @@ mod tests {
         assert!(has_issue(&tampered_result, "AIPC-AUTH-GRANT-SIGNATURE"));
 
         let wrong_issuer_signer = signer();
-        assert!(wrong_issuer_signer.sign_delegation_grant(&unsigned).is_err());
+        assert!(
+            wrong_issuer_signer
+                .sign_delegation_grant(&unsigned)
+                .is_err()
+        );
 
         let mut impersonated = unsigned.clone();
         let forged_sig = signer().sign_delegation_grant(&DelegationGrant {
@@ -1227,7 +1271,10 @@ mod tests {
         assert!(forged_sig.is_ok());
         impersonated.signatures.push(forged_sig.unwrap());
         let wrong_issuer_result = verify_grant(&impersonated, &parent, 500, &grant_constitution());
-        assert_eq!(wrong_issuer_result.disposition, AuthorityDisposition::Forbid);
+        assert_eq!(
+            wrong_issuer_result.disposition,
+            AuthorityDisposition::Forbid
+        );
         assert!(has_issue(&wrong_issuer_result, "AIPC-AUTH-GRANT-SIGNATURE"));
 
         let mut multi_alg = grant_constitution();
@@ -1264,7 +1311,8 @@ mod tests {
             signatures: vec![],
         };
         grant.sign(&delegator_signer()).unwrap();
-        let mldsa_delegator = AuthoritySigner::ml_dsa_65("test-delegator-key", "delegator", &[13u8; 32]).unwrap();
+        let mldsa_delegator =
+            AuthoritySigner::ml_dsa_65("test-delegator-key", "delegator", &[13u8; 32]).unwrap();
         grant.sign(&mldsa_delegator).unwrap();
         let result = verify_grant(&grant, &unsigned_parent, 500, &grant_constitution());
         assert_eq!(result.disposition, AuthorityDisposition::Forbid);
@@ -1303,7 +1351,9 @@ mod tests {
             unsigned.sign(&s).unwrap();
         }
         let mut downgraded_rev = unsigned.clone();
-        downgraded_rev.signatures.retain(|sig| sig.alg != ALG_ML_DSA_65);
+        downgraded_rev
+            .signatures
+            .retain(|sig| sig.alg != ALG_ML_DSA_65);
         assert!(apply_revocation(&mut charter, &downgraded_rev, 500, &trust).is_err());
         assert_eq!(charter.status, CharterStatus::Active);
 
@@ -1317,7 +1367,9 @@ mod tests {
 
         // Stripping ML-DSA-65 from a signed Charter must also fail closed by default.
         let mut downgraded_charter = root();
-        downgraded_charter.signatures.retain(|sig| sig.alg != ALG_ML_DSA_65);
+        downgraded_charter
+            .signatures
+            .retain(|sig| sig.alg != ALG_ML_DSA_65);
         let downgraded_result = verify_charter(&downgraded_charter, None, 500, &constitution());
         assert!(!downgraded_result.verifiable);
         assert!(has_issue(&downgraded_result, "AIPC-AUTH-SIGNATURE"));

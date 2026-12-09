@@ -182,7 +182,11 @@ mod tests {
     #[test]
     fn locate_node_never_loads_ancestral_target_debug() {
         let tmp = TempDirGuard::new("ancestral");
-        let ancestral_node = tmp.0.join("target").join("debug").join(node_executable_name());
+        let ancestral_node = tmp
+            .0
+            .join("target")
+            .join("debug")
+            .join(node_executable_name());
         fs::create_dir_all(ancestral_node.parent().expect("parent")).expect("create target/debug");
         fs::write(&ancestral_node, b"fake").expect("write fake node");
 
@@ -246,7 +250,10 @@ mod tests {
         let isolated_cli = tmp.0.join("isolated").join("aipc-cli.exe");
         fs::create_dir_all(isolated_cli.parent().expect("parent")).expect("create isolated");
         fs::write(&isolated_cli, b"cli").expect("write cli");
-        let dev_node = dev_root.join("target").join("debug").join(node_executable_name());
+        let dev_node = dev_root
+            .join("target")
+            .join("debug")
+            .join(node_executable_name());
         fs::create_dir_all(dev_node.parent().expect("parent")).expect("create dev target");
         fs::write(&dev_node, b"node").expect("write dev node");
 

@@ -409,7 +409,10 @@ pub fn compile_to_governance_ir(source_name: &str, source: &str) -> Result<Gover
     })
 }
 
-fn compile_v2_module_to_ir(source_name: &str, lines: &[(usize, &str)]) -> Result<GovernanceIr, String> {
+fn compile_v2_module_to_ir(
+    source_name: &str,
+    lines: &[(usize, &str)],
+) -> Result<GovernanceIr, String> {
     let header = lines[0].1;
     let rest = header
         .strip_prefix("module ")
@@ -459,7 +462,9 @@ fn compile_v2_module_to_ir(source_name: &str, lines: &[(usize, &str)]) -> Result
         } else if let Some(r) = line.strip_prefix("policy ") {
             (BlockKind::Policy, r)
         } else {
-            return Err(format!("unexpected top-level declaration at line {line_no}: {line}"));
+            return Err(format!(
+                "unexpected top-level declaration at line {line_no}: {line}"
+            ));
         };
         let block_id = rest
             .strip_suffix('{')
@@ -547,7 +552,9 @@ fn compile_v2_module_to_ir(source_name: &str, lines: &[(usize, &str)]) -> Result
             }
         }
         if !closed {
-            return Err(format!("unclosed block {block_id} starting at line {line_no}"));
+            return Err(format!(
+                "unclosed block {block_id} starting at line {line_no}"
+            ));
         }
 
         match kind {

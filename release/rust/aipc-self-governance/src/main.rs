@@ -34,7 +34,10 @@ struct CompiledGovernanceContext {
     constitution: ConstitutionAuthorityPolicy,
 }
 
-fn build_governance_context(aipl_source: &str, now: i64) -> Result<CompiledGovernanceContext, String> {
+fn build_governance_context(
+    aipl_source: &str,
+    now: i64,
+) -> Result<CompiledGovernanceContext, String> {
     let ir = aipl_compiler::compile_to_governance_ir(
         "release/governance/aipc-self-governance.aipl",
         aipl_source,
@@ -75,8 +78,9 @@ fn build_governance_context(aipl_source: &str, now: i64) -> Result<CompiledGover
 
     let signer = AuthoritySigner::ecdsa_p384("e22-release-authority", &authority_id, &[23u8; 48])
         .map_err(|e| e.to_string())?;
-    let mldsa_signer = AuthoritySigner::ml_dsa_65("e22-release-authority", &authority_id, &[23u8; 32])
-        .map_err(|e| e.to_string())?;
+    let mldsa_signer =
+        AuthoritySigner::ml_dsa_65("e22-release-authority", &authority_id, &[23u8; 32])
+            .map_err(|e| e.to_string())?;
     let constitution = ConstitutionAuthorityPolicy {
         trusted_authorities: AuthorityTrustStore::default()
             .with_key(signer.trusted_key())
@@ -105,11 +109,14 @@ fn build_governance_context(aipl_source: &str, now: i64) -> Result<CompiledGover
             delegated_by: None,
             issued_at_epoch: now - 60,
             expires_at_epoch: now + 86_400,
+            attributes: Default::default(),
         },
         &signer,
     )
     .map_err(|e| e.to_string())?;
-    charter.add_signature(&mldsa_signer).map_err(|e| e.to_string())?;
+    charter
+        .add_signature(&mldsa_signer)
+        .map_err(|e| e.to_string())?;
 
     let mut expired_break_glass_charter = CharterEnvelope::issue_signed(
         CharterDraft {
@@ -132,6 +139,7 @@ fn build_governance_context(aipl_source: &str, now: i64) -> Result<CompiledGover
             delegated_by: None,
             issued_at_epoch: now - 3600,
             expires_at_epoch: now - 10,
+            attributes: Default::default(),
         },
         &signer,
     )
@@ -176,6 +184,8 @@ fn evaluate_change(
         nonce: format!("nonce:{change_id}:{now}"),
         idempotency_key: format!("idem:{change_id}"),
         requested_at_epoch: now,
+        context: serde_json::Value::Null,
+        resource_attributes: serde_json::Value::Null,
     };
     let (decision, correctness) = engine
         .decide(&request, charter, &ctx.policy, now)

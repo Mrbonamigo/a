@@ -1,20 +1,13 @@
-use std::{
-    fs,
-    path::PathBuf,
-    process::Command,
-};
+use std::{fs, path::PathBuf, process::Command};
 
 use aipc_evidence::{
-    AttestationEnvelope, EvidenceEnvelope, EvidenceLedger, EvidenceType, LedgerCheckpoint,
-    ProducerRole, ProofBundle, VerifierTrustStore, evaluate_claim, ClaimCriticality, ClaimRecord,
-    ClaimRequirement, ClaimState,
+    AttestationEnvelope, ClaimCriticality, ClaimRecord, ClaimRequirement, ClaimState,
+    EvidenceEnvelope, EvidenceLedger, EvidenceType, LedgerCheckpoint, ProducerRole, ProofBundle,
+    VerifierTrustStore, evaluate_claim,
 };
 
 fn temp_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!(
-        "aipc-verifier-cli-{name}-{}",
-        std::process::id()
-    ));
+    let dir = std::env::temp_dir().join(format!("aipc-verifier-cli-{name}-{}", std::process::id()));
     if dir.exists() {
         fs::remove_dir_all(&dir).unwrap();
     }
@@ -53,7 +46,11 @@ fn aipc_verifier_cli_keygen_export_trust_attest_and_checkpoint_work_end_to_end()
         ])
         .output()
         .unwrap();
-    assert!(keygen_out.status.success(), "{}", String::from_utf8_lossy(&keygen_out.stderr));
+    assert!(
+        keygen_out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&keygen_out.stderr)
+    );
     let keygen_stdout = String::from_utf8(keygen_out.stdout).unwrap();
     assert!(!keygen_stdout.contains("secretScalarHex"));
     assert!(!keygen_stdout.contains("secretHex"));
@@ -92,8 +89,18 @@ fn aipc_verifier_cli_keygen_export_trust_attest_and_checkpoint_work_end_to_end()
     assert!(!trust_raw.contains("secretScalarHex"));
     assert!(!trust_raw.contains("secretHex"));
     let verifier_trust: VerifierTrustStore = serde_json::from_str(&trust_raw).unwrap();
-    assert!(verifier_trust.required_algs.iter().any(|a| a == "ml-dsa-65"));
-    assert!(verifier_trust.required_algs.iter().any(|a| a == "ecdsa-p384-sha384"));
+    assert!(
+        verifier_trust
+            .required_algs
+            .iter()
+            .any(|a| a == "ml-dsa-65")
+    );
+    assert!(
+        verifier_trust
+            .required_algs
+            .iter()
+            .any(|a| a == "ecdsa-p384-sha384")
+    );
     verifier_trust.validate_public_only().unwrap();
 
     let export_custody = Command::new(bin)
@@ -130,7 +137,11 @@ fn aipc_verifier_cli_keygen_export_trust_attest_and_checkpoint_work_end_to_end()
     )
     .unwrap();
     ledger.append(evidence.clone()).unwrap();
-    fs::write(&evidence_path, serde_json::to_vec_pretty(&evidence).unwrap()).unwrap();
+    fs::write(
+        &evidence_path,
+        serde_json::to_vec_pretty(&evidence).unwrap(),
+    )
+    .unwrap();
     fs::write(&ledger_path, serde_json::to_vec_pretty(&ledger).unwrap()).unwrap();
 
     let attest_out = Command::new(bin)
@@ -151,7 +162,11 @@ fn aipc_verifier_cli_keygen_export_trust_attest_and_checkpoint_work_end_to_end()
         ])
         .output()
         .unwrap();
-    assert!(attest_out.status.success(), "{}", String::from_utf8_lossy(&attest_out.stderr));
+    assert!(
+        attest_out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&attest_out.stderr)
+    );
     let attestation: AttestationEnvelope =
         serde_json::from_slice(&fs::read(&attestation_path).unwrap()).unwrap();
 
@@ -175,7 +190,13 @@ fn aipc_verifier_cli_keygen_export_trust_attest_and_checkpoint_work_end_to_end()
         limitations: vec![],
         evaluated_at_epoch: None,
     };
-    let evaluated = evaluate_claim(&claim, &ledger.entries, &[attestation.clone()], &verifier_trust, 120);
+    let evaluated = evaluate_claim(
+        &claim,
+        &ledger.entries,
+        &[attestation.clone()],
+        &verifier_trust,
+        120,
+    );
     assert_eq!(evaluated.state, ClaimState::Verified);
 
     // 4. checkpoint externally & verify anchor (including ProofBundle as ledger input).
@@ -204,10 +225,18 @@ fn aipc_verifier_cli_keygen_export_trust_attest_and_checkpoint_work_end_to_end()
         ])
         .output()
         .unwrap();
-    assert!(cp_out.status.success(), "{}", String::from_utf8_lossy(&cp_out.stderr));
+    assert!(
+        cp_out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&cp_out.stderr)
+    );
     let checkpoint: LedgerCheckpoint =
         serde_json::from_slice(&fs::read(&checkpoint_path).unwrap()).unwrap();
-    assert!(ledger.verify_against_anchor(&checkpoint, &custody_trust).is_ok());
+    assert!(
+        ledger
+            .verify_against_anchor(&checkpoint, &custody_trust)
+            .is_ok()
+    );
 
     fs::remove_dir_all(&dir).unwrap();
 }

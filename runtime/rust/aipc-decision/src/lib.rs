@@ -1,12 +1,18 @@
 use std::collections::{BTreeMap, BTreeSet};
 
+pub mod eval;
+
 use aipc_authority::{
     AuthorityDisposition, CharterEnvelope, ConstitutionAuthorityPolicy, verify_charter,
     verify_charter_chain,
 };
 use aipc_crypto::{constant_time_eq, hmac_sha256, sha256_digest};
 use aipl_ir::{Declaration, GovernanceIr};
-use aipl_types::{Effect, EvidenceKind, Policy as AiplPolicy, Requirement, UnitValue};
+use aipl_types::pattern::{any_match, glob_match};
+use aipl_types::{
+    ConditionExpression, Effect, EvidenceKind, Policy as AiplPolicy, Requirement, UnitValue,
+};
+use eval::{EvalContext, evaluate_condition};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -56,15 +62,64 @@ pub enum RuleOutcome {
         limit: u64,
         window_seconds: u64,
     },
+    Quarantine {
+        reason: String,
+    },
+}
+
+impl RuleOutcome {
+    /// Restrictive outcomes apply when their condition cannot be evaluated (fail closed);
+    /// enabling outcomes do not.
+    pub fn is_restrictive(&self) -> bool {
+        matches!(
+            self,
+            Self::Forbid { .. } | Self::Quarantine { .. } | Self::DeferForApproval { .. }
+        )
+    }
+
+    /// Combining precedence: the highest rank among applicable rules wins (deny overrides).
+    fn rank(&self) -> u8 {
+        match self {
+            Self::Forbid { .. } => 6,
+            Self::Quarantine { .. } => 5,
+            Self::DeferForApproval { .. } => 4,
+            Self::RateLimit { .. } => 3,
+            Self::Transform { .. } => 2,
+            Self::Permit { .. } => 1,
+        }
+    }
+}
+
+/// The authority layer a rule came from. Informational: deny-overrides combining already
+/// makes a constitutional `forbid` impossible to neutralize from a lower layer.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RuleLayer {
+    Constitution,
+    Charter,
+    #[default]
+    Policy,
+}
+
+fn is_default_layer(layer: &RuleLayer) -> bool {
+    *layer == RuleLayer::Policy
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DecisionRule {
     pub id: String,
+    /// Action pattern; `*` matches any run of characters.
     pub action: String,
+    /// Resource pattern; `*` matches any run of characters.
     pub resource: String,
     pub outcome: RuleOutcome,
+    /// Optional AIPL condition. Evaluation errors make restrictive rules apply and enabling
+    /// rules not apply.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub condition: Option<ConditionExpression>,
+    #[serde(default, skip_serializing_if = "is_default_layer")]
+    pub layer: RuleLayer,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -124,11 +179,17 @@ impl DecisionPolicy {
         }
         let mut rules = Vec::new();
         for rule in &policy.rules {
-            if rule.condition.is_some() {
-                return Err(DecisionError::UnsupportedPolicyConstruct(format!(
-                    "rule {} uses conditional `when` expressions which are not yet supported by runtime v2",
-                    rule.id
-                )));
+            let layer = if rule.tags.iter().any(|tag| tag == "constitution") {
+                RuleLayer::Constitution
+            } else if rule.tags.iter().any(|tag| tag == "charter") {
+                RuleLayer::Charter
+            } else {
+                RuleLayer::Policy
+            };
+            if let Some(condition) = &rule.condition {
+                validate_condition_shape(condition, 0).map_err(|detail| {
+                    DecisionError::UnsupportedPolicyConstruct(format!("rule {}: {detail}", rule.id))
+                })?;
             }
             if rule.target.actions.is_empty() || rule.target.resources.is_empty() {
                 return Err(DecisionError::UnsupportedPolicyConstruct(format!(
@@ -161,6 +222,8 @@ impl DecisionPolicy {
                     action,
                     resource,
                     outcome: outcome.clone(),
+                    condition: rule.condition.clone(),
+                    layer,
                 });
             }
         }
@@ -276,10 +339,72 @@ fn lower_rule_outcome(rule: &aipl_types::PolicyRule) -> Result<RuleOutcome, Deci
                 roles: approval_roles,
             })
         }
-        Effect::Quarantine => Err(DecisionError::UnsupportedPolicyConstruct(format!(
-            "rule {} uses quarantine effect which is not supported by DecisionPolicy lowering",
-            rule.id
-        ))),
+        Effect::Quarantine => Ok(RuleOutcome::Quarantine {
+            reason: rule
+                .reason
+                .clone()
+                .unwrap_or_else(|| format!("quarantined by policy rule {}", rule.id)),
+        }),
+    }
+}
+
+/// Static checks on a condition before it is accepted into a runtime policy: bounded depth,
+/// references rooted in a known namespace, numeric literals that parse.
+fn validate_condition_shape(condition: &ConditionExpression, depth: usize) -> Result<(), String> {
+    use aipl_types::ValueExpression;
+    fn value(expr: &ValueExpression, depth: usize) -> Result<(), String> {
+        if depth > eval::MAX_CONDITION_DEPTH {
+            return Err("condition nesting is too deep".into());
+        }
+        match expr {
+            ValueExpression::Reference { path } => {
+                let root = path.first().map(String::as_str).unwrap_or_default();
+                let known = matches!(
+                    root,
+                    "principal" | "actor" | "resource" | "data" | "context" | "payload"
+                ) || (root == "action" && path.len() == 1);
+                if !known || path.iter().any(|segment| segment.is_empty()) {
+                    return Err(format!("unknown reference {}", path.join(".")));
+                }
+                if matches!(
+                    root,
+                    "principal" | "actor" | "resource" | "data" | "context" | "payload"
+                ) && path.len() < 2
+                {
+                    return Err(format!("reference {root} must name an attribute"));
+                }
+                Ok(())
+            }
+            ValueExpression::Number { value } => {
+                if value.parse::<f64>().is_ok_and(f64::is_finite) {
+                    Ok(())
+                } else {
+                    Err(format!("invalid number literal {value}"))
+                }
+            }
+            ValueExpression::Array { items } => {
+                items.iter().try_for_each(|item| value(item, depth + 1))
+            }
+            ValueExpression::String { .. } | ValueExpression::Boolean { .. } => Ok(()),
+        }
+    }
+    if depth > eval::MAX_CONDITION_DEPTH {
+        return Err("condition nesting is too deep".into());
+    }
+    match condition {
+        ConditionExpression::All { operands } | ConditionExpression::Any { operands } => {
+            if operands.is_empty() {
+                return Err("all()/any() need at least one operand".into());
+            }
+            operands
+                .iter()
+                .try_for_each(|item| validate_condition_shape(item, depth + 1))
+        }
+        ConditionExpression::Not { operand } => validate_condition_shape(operand, depth + 1),
+        ConditionExpression::Comparison { left, right, .. } => {
+            value(left, depth + 1)?;
+            value(right, depth + 1)
+        }
     }
 }
 
@@ -340,7 +465,10 @@ pub fn required_budget_checks(
 }
 
 /// Records consumed budget amounts in an in-memory usage map when a decision is permitted.
-pub fn record_budget_usage(usage: &mut BTreeMap<(String, String, i64), u64>, checks: &[BudgetCheck]) {
+pub fn record_budget_usage(
+    usage: &mut BTreeMap<(String, String, i64), u64>,
+    checks: &[BudgetCheck],
+) {
     for check in checks {
         let entry = usage
             .entry((
@@ -366,6 +494,12 @@ pub struct DecisionRequest {
     pub nonce: String,
     pub idempotency_key: String,
     pub requested_at_epoch: i64,
+    /// Request context asserted by the enforcement point (`context.*` in AIPL conditions).
+    #[serde(default, skip_serializing_if = "Value::is_null")]
+    pub context: Value,
+    /// Resource attributes asserted by the enforcement point (`resource.*`).
+    #[serde(default, skip_serializing_if = "Value::is_null")]
+    pub resource_attributes: Value,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -389,6 +523,13 @@ pub struct DecisionEnvelope {
     pub charter_hash: String,
     pub tool_schema_hash: String,
     pub payload_sha256: String,
+    /// SHA-256 over the canonical JSON of the asserted context and resource attributes.
+    /// Empty when the request carried neither (keeps v2 envelopes byte-identical).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub context_sha256: String,
+    /// Rules that applied to this decision, for explanation and audit.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub matched_rule_ids: Vec<String>,
     pub signer_id: String,
     pub signature_scheme: String,
     pub signature: String,
@@ -512,7 +653,7 @@ impl DecisionEngine {
         all_charters.push(charter);
         all_charters.extend(ancestors.iter());
 
-        let mut matched_rule = None;
+        let mut matched_rules: Vec<String> = Vec::new();
         let (effect, reason_codes, obligations) = if !charter_result.verifiable {
             let effect = match charter_result.disposition {
                 AuthorityDisposition::Quarantine => DecisionEffect::Quarantine,
@@ -535,22 +676,45 @@ impl DecisionEngine {
                 vec!["AIPC-DECISION-IDENTITY-MISMATCH".into()],
                 vec![],
             )
-        } else if charter.draft.prohibitions.contains(&request.action) {
+        } else if any_match(&charter.draft.prohibitions, &request.action)
+            || ancestors
+                .iter()
+                .any(|ancestor| any_match(&ancestor.draft.prohibitions, &request.action))
+        {
             (
                 DecisionEffect::Forbid,
                 vec!["AIPC-DECISION-CHARTER-PROHIBITION".into()],
                 vec![],
             )
-        } else if !charter.draft.capabilities.contains(&request.action) {
+        } else if !any_match(&charter.draft.capabilities, &request.action) {
             (
                 DecisionEffect::Forbid,
                 vec!["AIPC-DECISION-CAPABILITY-ABSENT".into()],
                 vec![],
             )
-        } else if let Some(rule) = select_matching_rule(policy, &request.action, &request.resource) {
-            matched_rule = Some(rule.id.clone());
-            match &rule.outcome {
-                RuleOutcome::Permit { obligations } => {
+        } else {
+            let principal_attributes = Value::Object(
+                charter
+                    .draft
+                    .attributes
+                    .iter()
+                    .map(|(key, value)| (key.clone(), value.clone()))
+                    .collect(),
+            );
+            let ctx = EvalContext {
+                action: &request.action,
+                principal_id: &request.principal_id,
+                principal: &principal_attributes,
+                resource_id: &request.resource,
+                resource: &request.resource_attributes,
+                context: &request.context,
+                payload: &request.payload,
+            };
+            let evaluation = evaluate_policy(policy, &ctx);
+            matched_rules = evaluation.matched_rule_ids.clone();
+            let mut reason_codes = evaluation.reason_codes.clone();
+            match evaluation.outcome {
+                Some(outcome @ (RuleOutcome::Permit { .. } | RuleOutcome::Transform { .. })) => {
                     let checks = required_budget_checks(
                         &all_charters,
                         payload_bytes.len() as u64,
@@ -567,92 +731,66 @@ impl DecisionEngine {
                             .unwrap_or(0);
                         used.saturating_add(check.increment) > check.limit
                     }) {
+                        reason_codes.insert(0, "AIPC-DECISION-BUDGET-EXCEEDED".into());
                         (
                             DecisionEffect::RateLimited,
-                            vec!["AIPC-DECISION-BUDGET-EXCEEDED".into()],
+                            reason_codes,
                             vec![Obligation::RateLimit {
                                 limit: exceeded.limit,
                                 window_seconds: exceeded.window_seconds,
                             }],
                         )
+                    } else if let RuleOutcome::Transform {
+                        profile,
+                        obligations,
+                    } = outcome
+                    {
+                        let mut obligations = obligations;
+                        obligations.push(Obligation::Transform { profile });
+                        reason_codes.insert(0, "AIPC-DECISION-TRANSFORM".into());
+                        (DecisionEffect::Transform, reason_codes, obligations)
+                    } else if let RuleOutcome::Permit { obligations } = outcome {
+                        reason_codes.insert(0, "AIPC-DECISION-RULE-PERMIT".into());
+                        (DecisionEffect::Permit, reason_codes, obligations)
                     } else {
-                        (
-                            DecisionEffect::Permit,
-                            vec!["AIPC-DECISION-RULE-PERMIT".into()],
-                            obligations.clone(),
-                        )
+                        unreachable!("outcome is permit or transform")
                     }
                 }
-                RuleOutcome::Forbid { .. } => (
-                    DecisionEffect::Forbid,
-                    vec!["AIPC-DECISION-RULE-FORBID".into()],
-                    vec![],
-                ),
-                RuleOutcome::DeferForApproval { roles } => (
-                    DecisionEffect::Defer,
-                    vec!["AIPC-DECISION-APPROVAL-REQUIRED".into()],
-                    vec![Obligation::Approval {
-                        roles: roles.clone(),
-                    }],
-                ),
-                RuleOutcome::Transform {
-                    profile,
-                    obligations,
-                } => {
-                    let checks = required_budget_checks(
-                        &all_charters,
-                        payload_bytes.len() as u64,
-                        server_now_epoch,
-                    );
-                    if let Some(exceeded) = checks.iter().find(|check| {
-                        let used = budget_usage
-                            .get(&(
-                                check.charter_id.clone(),
-                                check.budget_id.clone(),
-                                check.window_bucket,
-                            ))
-                            .copied()
-                            .unwrap_or(0);
-                        used.saturating_add(check.increment) > check.limit
-                    }) {
-                        (
-                            DecisionEffect::RateLimited,
-                            vec!["AIPC-DECISION-BUDGET-EXCEEDED".into()],
-                            vec![Obligation::RateLimit {
-                                limit: exceeded.limit,
-                                window_seconds: exceeded.window_seconds,
-                            }],
-                        )
-                    } else {
-                        let mut obligations = obligations.clone();
-                        obligations.push(Obligation::Transform {
-                            profile: profile.clone(),
-                        });
-                        (
-                            DecisionEffect::Transform,
-                            vec!["AIPC-DECISION-TRANSFORM".into()],
-                            obligations,
-                        )
-                    }
+                Some(RuleOutcome::Forbid { .. }) => {
+                    reason_codes.insert(0, "AIPC-DECISION-RULE-FORBID".into());
+                    (DecisionEffect::Forbid, reason_codes, vec![])
                 }
-                RuleOutcome::RateLimit {
+                Some(RuleOutcome::Quarantine { .. }) => {
+                    reason_codes.insert(0, "AIPC-DECISION-RULE-QUARANTINE".into());
+                    (DecisionEffect::Quarantine, reason_codes, vec![])
+                }
+                Some(RuleOutcome::DeferForApproval { roles }) => {
+                    reason_codes.insert(0, "AIPC-DECISION-APPROVAL-REQUIRED".into());
+                    (
+                        DecisionEffect::Defer,
+                        reason_codes,
+                        vec![Obligation::Approval { roles }],
+                    )
+                }
+                Some(RuleOutcome::RateLimit {
                     limit,
                     window_seconds,
-                } => (
-                    DecisionEffect::RateLimited,
-                    vec!["AIPC-DECISION-RATE-LIMIT".into()],
-                    vec![Obligation::RateLimit {
-                        limit: *limit,
-                        window_seconds: *window_seconds,
-                    }],
-                ),
+                }) => {
+                    reason_codes.insert(0, "AIPC-DECISION-RATE-LIMIT".into());
+                    (
+                        DecisionEffect::RateLimited,
+                        reason_codes,
+                        vec![Obligation::RateLimit {
+                            limit,
+                            window_seconds,
+                        }],
+                    )
+                }
+                None => {
+                    reason_codes.insert(0, "AIPC-DECISION-NO-MATCHING-RULE".into());
+                    (DecisionEffect::Forbid, reason_codes, vec![])
+                }
             }
-        } else {
-            (
-                DecisionEffect::Forbid,
-                vec!["AIPC-DECISION-NO-MATCHING-RULE".into()],
-                vec![],
-            )
         };
         let mut envelope = DecisionEnvelope {
             schema_version: DECISION_PROTOCOL_VERSION.into(),
@@ -673,12 +811,15 @@ impl DecisionEngine {
             charter_hash: charter.content_sha256.clone(),
             tool_schema_hash: request.tool_schema_hash.clone(),
             payload_sha256: sha256_digest(&payload_bytes),
+            context_sha256: context_digest(request)?,
+            matched_rule_ids: matched_rules.clone(),
             signer_id: self.signer_id.clone(),
             signature_scheme: "hmac-sha256-v1".into(),
             signature: String::new(),
         };
         envelope.signature = sign_envelope(&envelope, &self.signing_key)?;
         let signature_valid = verify_signature(&envelope, &self.signing_key)?;
+        let matched_rule = matched_rules.first().cloned();
         let correct = charter_result.verifiable && signature_valid && matched_rule.is_some()
             || matches!(effect, DecisionEffect::Forbid | DecisionEffect::Quarantine)
                 && signature_valid;
@@ -692,30 +833,145 @@ impl DecisionEngine {
     }
 }
 
-fn select_matching_rule<'a>(
-    policy: &'a DecisionPolicy,
-    action: &str,
-    resource: &str,
-) -> Option<&'a DecisionRule> {
-    let matching: Vec<&DecisionRule> = policy
-        .rules
-        .iter()
-        .filter(|rule| {
-            rule.action == action && (rule.resource == resource || rule.resource == "*")
-        })
-        .collect();
-    if let Some(forbid_rule) = matching
-        .iter()
-        .copied()
-        .find(|rule| matches!(rule.outcome, RuleOutcome::Forbid { .. }))
-    {
-        return Some(forbid_rule);
+/// Result of evaluating every rule of a policy against one request.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PolicyEvaluation {
+    /// Combined outcome; `None` when no rule applied (the caller then forbids).
+    pub outcome: Option<RuleOutcome>,
+    /// Rules that applied, in policy order.
+    pub matched_rule_ids: Vec<String>,
+    /// Extra reason codes, e.g. condition evaluation errors (`rule-id: code`).
+    pub reason_codes: Vec<String>,
+}
+
+/// Evaluates every rule whose action and resource patterns match, then combines the applicable
+/// ones with deny-overrides precedence: forbid > quarantine > defer > rate limit > transform >
+/// permit. Approval roles and obligations of equally ranked rules are unioned.
+///
+/// A rule whose condition fails to evaluate applies if it is restrictive and does not apply if
+/// it is enabling, so a missing or ill-typed attribute can never widen access.
+pub fn evaluate_policy(policy: &DecisionPolicy, ctx: &EvalContext<'_>) -> PolicyEvaluation {
+    let mut applicable: Vec<&DecisionRule> = Vec::new();
+    let mut reason_codes = Vec::new();
+    for rule in &policy.rules {
+        if !glob_match(&rule.action, ctx.action) || !glob_match(&rule.resource, ctx.resource_id) {
+            continue;
+        }
+        let applies = match &rule.condition {
+            None => true,
+            Some(condition) => match evaluate_condition(condition, ctx) {
+                Ok(value) => value,
+                Err(error) => {
+                    reason_codes.push(format!("{}: {}", rule.id, error.code()));
+                    rule.outcome.is_restrictive()
+                }
+            },
+        };
+        if applies {
+            applicable.push(rule);
+        }
     }
-    matching
+    if !reason_codes.is_empty() {
+        reason_codes.insert(0, "AIPC-DECISION-CONDITION-ERROR".into());
+    }
+    let Some(top_rank) = applicable.iter().map(|rule| rule.outcome.rank()).max() else {
+        return PolicyEvaluation {
+            outcome: None,
+            matched_rule_ids: Vec::new(),
+            reason_codes,
+        };
+    };
+    let winners: Vec<&DecisionRule> = applicable
         .iter()
         .copied()
-        .find(|rule| rule.resource == resource)
-        .or_else(|| matching.into_iter().next())
+        .filter(|rule| rule.outcome.rank() == top_rank)
+        .collect();
+    let outcome = combine_outcomes(&winners);
+    PolicyEvaluation {
+        outcome: Some(outcome),
+        matched_rule_ids: winners.iter().map(|rule| rule.id.clone()).collect(),
+        reason_codes,
+    }
+}
+
+fn combine_outcomes(winners: &[&DecisionRule]) -> RuleOutcome {
+    let first = winners[0].outcome.clone();
+    match first {
+        RuleOutcome::Forbid { .. } | RuleOutcome::Quarantine { .. } => first,
+        RuleOutcome::DeferForApproval { .. } => {
+            let mut roles: Vec<String> = Vec::new();
+            for rule in winners {
+                if let RuleOutcome::DeferForApproval { roles: more } = &rule.outcome {
+                    for role in more {
+                        if !roles.contains(role) {
+                            roles.push(role.clone());
+                        }
+                    }
+                }
+            }
+            RuleOutcome::DeferForApproval { roles }
+        }
+        RuleOutcome::RateLimit { .. } => winners
+            .iter()
+            .filter_map(|rule| match rule.outcome {
+                RuleOutcome::RateLimit {
+                    limit,
+                    window_seconds,
+                } => Some((limit, window_seconds)),
+                _ => None,
+            })
+            // The tightest limit wins.
+            .min_by(|a, b| {
+                (a.0 as u128 * b.1.max(1) as u128).cmp(&(b.0 as u128 * a.1.max(1) as u128))
+            })
+            .map(|(limit, window_seconds)| RuleOutcome::RateLimit {
+                limit,
+                window_seconds,
+            })
+            .unwrap_or(first),
+        RuleOutcome::Transform { .. } | RuleOutcome::Permit { .. } => {
+            let mut obligations: Vec<Obligation> = Vec::new();
+            let mut profile = None;
+            for rule in winners {
+                let (more, rule_profile) = match &rule.outcome {
+                    RuleOutcome::Permit { obligations } => (obligations, None),
+                    RuleOutcome::Transform {
+                        obligations,
+                        profile,
+                    } => (obligations, Some(profile)),
+                    _ => continue,
+                };
+                if profile.is_none() {
+                    profile = rule_profile.cloned();
+                }
+                for obligation in more {
+                    if !obligations.contains(obligation) {
+                        obligations.push(obligation.clone());
+                    }
+                }
+            }
+            match profile {
+                Some(profile) => RuleOutcome::Transform {
+                    profile,
+                    obligations,
+                },
+                None => RuleOutcome::Permit { obligations },
+            }
+        }
+    }
+}
+
+fn context_digest(request: &DecisionRequest) -> Result<String, DecisionError> {
+    if request.context.is_null() && request.resource_attributes.is_null() {
+        return Ok(String::new());
+    }
+    let canonical = serde_json::json!({
+        "context": request.context,
+        "resourceAttributes": request.resource_attributes,
+    });
+    let bytes = serde_json::to_vec(&canonical).map_err(serialization)?;
+    Ok(sha256_digest(&bytes))
 }
 
 /// Computes a deterministic request fingerprint binding principal, charter, action, resource,
@@ -784,6 +1040,13 @@ pub fn validate_for_enforcement(
     if now_epoch >= envelope.expires_at_epoch {
         return Err(DecisionError::Expired);
     }
+    if envelope.issued_at_epoch > now_epoch.saturating_add(DEFAULT_MAX_CLOCK_SKEW_SECONDS)
+        || envelope.expires_at_epoch - envelope.issued_at_epoch > MAX_DECISION_TTL_SECONDS
+    {
+        return Err(DecisionError::Contract(
+            "decision validity window is outside protocol bounds".into(),
+        ));
+    }
     if envelope.tool_schema_hash != expected_tool_schema_hash {
         return Err(DecisionError::ToolSchemaMismatch);
     }
@@ -797,10 +1060,15 @@ pub fn validate_for_enforcement(
     Ok(())
 }
 
+/// In-process replay protection. Entries are kept only while the envelope they came from can
+/// still be enforced (until `expires_at_epoch` plus clock skew), so memory stays bounded by the
+/// decision rate times the TTL instead of growing forever. An expired envelope is rejected by
+/// `validate_for_enforcement` before it can reach this guard.
 #[derive(Debug, Default)]
 pub struct ReplayGuard {
-    nonces: BTreeSet<String>,
-    idempotency: BTreeMap<String, (String, String)>,
+    nonces: BTreeMap<String, i64>,
+    idempotency: BTreeMap<String, (String, String, i64)>,
+    expiry_queue: std::collections::BinaryHeap<std::cmp::Reverse<(i64, String, String)>>,
 }
 
 impl ReplayGuard {
@@ -814,20 +1082,64 @@ impl ReplayGuard {
         envelope: &DecisionEnvelope,
         request_fingerprint: &str,
     ) -> Result<ReplayOutcome, DecisionError> {
-        if let Some((existing_id, existing_fp)) = self.idempotency.get(&envelope.idempotency_key) {
+        self.prune(envelope.issued_at_epoch - DEFAULT_MAX_CLOCK_SKEW_SECONDS);
+        if let Some((existing_id, existing_fp, _)) = self.idempotency.get(&envelope.idempotency_key)
+        {
             if existing_id == &envelope.decision_id && existing_fp == request_fingerprint {
                 return Ok(ReplayOutcome::IdempotentReplay);
             }
             return Err(DecisionError::IdempotencyConflict);
         }
-        if !self.nonces.insert(envelope.nonce.clone()) {
+        if self.nonces.contains_key(&envelope.nonce) {
             return Err(DecisionError::NonceReplay);
         }
+        let retain_until = envelope
+            .expires_at_epoch
+            .saturating_add(DEFAULT_MAX_CLOCK_SKEW_SECONDS);
+        self.nonces.insert(envelope.nonce.clone(), retain_until);
         self.idempotency.insert(
             envelope.idempotency_key.clone(),
-            (envelope.decision_id.clone(), request_fingerprint.to_owned()),
+            (
+                envelope.decision_id.clone(),
+                request_fingerprint.to_owned(),
+                retain_until,
+            ),
         );
+        self.expiry_queue.push(std::cmp::Reverse((
+            retain_until,
+            envelope.nonce.clone(),
+            envelope.idempotency_key.clone(),
+        )));
         Ok(ReplayOutcome::Accepted)
+    }
+
+    /// Drops entries that can no longer be replayed at `now_epoch`.
+    pub fn prune(&mut self, now_epoch: i64) {
+        while let Some(std::cmp::Reverse((retain_until, _, _))) = self.expiry_queue.peek() {
+            if *retain_until >= now_epoch {
+                break;
+            }
+            let std::cmp::Reverse((retain_until, nonce, key)) =
+                self.expiry_queue.pop().expect("peeked");
+            if self.nonces.get(&nonce) == Some(&retain_until) {
+                self.nonces.remove(&nonce);
+            }
+            if self
+                .idempotency
+                .get(&key)
+                .is_some_and(|entry| entry.2 == retain_until)
+            {
+                self.idempotency.remove(&key);
+            }
+        }
+    }
+
+    pub fn len(&self) -> usize {
+        self.nonces.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.nonces.is_empty()
     }
 }
 
@@ -887,7 +1199,9 @@ impl std::error::Error for DecisionError {}
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aipc_authority::{AuthoritySigner, AuthorityTrustStore, CharterDraft, PrincipalIdentity, PrincipalKind};
+    use aipc_authority::{
+        AuthoritySigner, AuthorityTrustStore, CharterDraft, PrincipalIdentity, PrincipalKind,
+    };
 
     fn signer() -> AuthoritySigner {
         AuthoritySigner::ecdsa_p384("test-authority-key", "issuer", &[7u8; 48]).unwrap()
@@ -917,6 +1231,7 @@ mod tests {
                 delegated_by: None,
                 issued_at_epoch: 100,
                 expires_at_epoch: 1000,
+                attributes: Default::default(),
             },
             &signer(),
         )
@@ -936,6 +1251,8 @@ mod tests {
             nonce: format!("n-{action}"),
             idempotency_key: format!("i-{action}"),
             requested_at_epoch: 500,
+            context: serde_json::Value::Null,
+            resource_attributes: serde_json::Value::Null,
         }
     }
     fn policy(outcome: RuleOutcome, action: &str) -> DecisionPolicy {
@@ -947,6 +1264,8 @@ mod tests {
                 action: action.into(),
                 resource: "record".into(),
                 outcome,
+                condition: None,
+                layer: Default::default(),
             }],
         }
     }
@@ -969,10 +1288,25 @@ mod tests {
         forged.content_sha256 = aipc_authority::charter_content_digest(&forged.draft).unwrap();
         forged.attestation.payload_sha256 = forged.content_sha256.clone();
         let (decision, proof) = engine()
-            .decide(&request("delete_everything"), &forged, &policy(RuleOutcome::Permit { obligations: vec![] }, "delete_everything"), 500)
+            .decide(
+                &request("delete_everything"),
+                &forged,
+                &policy(
+                    RuleOutcome::Permit {
+                        obligations: vec![],
+                    },
+                    "delete_everything",
+                ),
+                500,
+            )
             .unwrap();
         assert_eq!(decision.effect, DecisionEffect::Forbid);
-        assert!(decision.reason_codes.iter().any(|code| code == "AIPC-AUTH-SIGNATURE"));
+        assert!(
+            decision
+                .reason_codes
+                .iter()
+                .any(|code| code == "AIPC-AUTH-SIGNATURE")
+        );
         assert!(!proof.charter_verified);
     }
 
@@ -980,7 +1314,17 @@ mod tests {
     fn engine_without_trusted_authority_refuses_every_charter() {
         let (decision, _) = DecisionEngine::new("node", b"01234567890123456789012345678901")
             .unwrap()
-            .decide(&request("read"), &charter(), &policy(RuleOutcome::Permit { obligations: vec![] }, "read"), 500)
+            .decide(
+                &request("read"),
+                &charter(),
+                &policy(
+                    RuleOutcome::Permit {
+                        obligations: vec![],
+                    },
+                    "read",
+                ),
+                500,
+            )
             .unwrap();
         assert_eq!(decision.effect, DecisionEffect::Forbid);
     }
@@ -1177,14 +1521,18 @@ policy runtime_guard {
             .unwrap();
         assert_eq!(permit_decision.effect, DecisionEffect::Permit);
         assert!(permit_proof.correct);
-        assert!(permit_decision
-            .obligations
-            .iter()
-            .any(|o| matches!(o, Obligation::Audit { level } if level == "full")));
-        assert!(permit_decision
-            .obligations
-            .iter()
-            .any(|o| matches!(o, Obligation::Audit { level } if level == "max_risk:low")));
+        assert!(
+            permit_decision
+                .obligations
+                .iter()
+                .any(|o| matches!(o, Obligation::Audit { level } if level == "full"))
+        );
+        assert!(
+            permit_decision
+                .obligations
+                .iter()
+                .any(|o| matches!(o, Obligation::Audit { level } if level == "max_risk:low"))
+        );
 
         let (forbid_decision, forbid_proof) = engine()
             .decide(&request("draft"), &charter(), policy, 500)
@@ -1205,7 +1553,8 @@ policy conditional {
   }
 }
 "#;
-        let bad_ir = aipl_compiler::compile_to_governance_ir("cond.aipl", unsupported_condition).unwrap();
+        let bad_ir =
+            aipl_compiler::compile_to_governance_ir("cond.aipl", unsupported_condition).unwrap();
         assert!(matches!(
             DecisionPolicy::from_governance_ir(&bad_ir),
             Err(DecisionError::UnsupportedPolicyConstruct(_))
@@ -1223,11 +1572,236 @@ policy quarantine_policy {
   }
 }
 "#;
+        // v3: quarantine is a first-class runtime outcome.
         let q_ir = aipl_compiler::compile_to_governance_ir("q.aipl", unsupported_effect).unwrap();
+        let lowered = DecisionPolicy::from_governance_ir(&q_ir).unwrap();
         assert!(matches!(
-            DecisionPolicy::from_governance_ir(&q_ir),
-            Err(DecisionError::UnsupportedPolicyConstruct(_))
+            lowered[0].rules[0].outcome,
+            RuleOutcome::Quarantine { .. }
         ));
+    }
+
+    fn rule(
+        id: &str,
+        action: &str,
+        resource: &str,
+        outcome: RuleOutcome,
+        condition: Option<ConditionExpression>,
+    ) -> DecisionRule {
+        DecisionRule {
+            id: id.into(),
+            action: action.into(),
+            resource: resource.into(),
+            outcome,
+            condition,
+            layer: RuleLayer::Policy,
+        }
+    }
+
+    fn when(source: &str) -> Option<ConditionExpression> {
+        let text = format!(
+            "policy p {{\n  default = forbid\n  rule r {{\n    effect = permit\n    when = {source}\n    target {{\n      actions = [\"a\"]\n      resources = [\"b\"]\n    }}\n  }}\n}}\n"
+        );
+        let ir = aipl_compiler::compile_to_governance_ir("w.aipl", &text).unwrap();
+        match &ir.declarations[0] {
+            Declaration::Policy(policy) => policy.rules[0].condition.clone(),
+            _ => panic!("expected policy"),
+        }
+    }
+
+    fn multi(rules: Vec<DecisionRule>) -> DecisionPolicy {
+        DecisionPolicy {
+            id: "p".into(),
+            semantic_hash: format!("sha256:{}", "b".repeat(64)),
+            rules,
+        }
+    }
+
+    fn permit() -> RuleOutcome {
+        RuleOutcome::Permit {
+            obligations: vec![],
+        }
+    }
+
+    #[test]
+    fn replay_guard_memory_is_bounded_by_ttl() {
+        let policy = policy(
+            RuleOutcome::Permit {
+                obligations: vec![],
+            },
+            "read",
+        );
+        let mut guard = ReplayGuard::default();
+        for i in 0..50 {
+            let mut req = request("read");
+            req.request_id = format!("r{i}");
+            req.nonce = format!("n{i}");
+            req.idempotency_key = format!("k{i}");
+            req.requested_at_epoch = 500 + i * 10;
+            let (decision, _) = engine()
+                .decide(&req, &charter(), &policy, 500 + i * 10)
+                .unwrap();
+            assert_eq!(guard.accept(&decision).unwrap(), ReplayOutcome::Accepted);
+            assert_eq!(
+                guard.accept(&decision).unwrap(),
+                ReplayOutcome::IdempotentReplay
+            );
+        }
+        // TTL 60s + 60s skew retention at 10s spacing keeps roughly 18 live entries, not 50.
+        assert!(guard.len() < 20, "guard kept {}", guard.len());
+    }
+
+    #[test]
+    fn conditions_gate_permits_on_payload_and_context() {
+        let policy = multi(vec![
+            rule(
+                "small",
+                "read",
+                "rec*",
+                permit(),
+                when("lt(payload.amount, 1000)"),
+            ),
+            rule(
+                "large",
+                "read",
+                "rec*",
+                RuleOutcome::DeferForApproval {
+                    roles: vec!["cfo".into()],
+                },
+                when("gte(payload.amount, 1000)"),
+            ),
+        ]);
+        let mut small = request("read");
+        small.payload = serde_json::json!({"amount": 10});
+        let (decision, _) = engine().decide(&small, &charter(), &policy, 500).unwrap();
+        assert_eq!(decision.effect, DecisionEffect::Permit);
+        assert_eq!(decision.matched_rule_ids, vec!["small".to_string()]);
+
+        let mut large = request("read");
+        large.payload = serde_json::json!({"amount": 5000});
+        let (decision, _) = engine().decide(&large, &charter(), &policy, 500).unwrap();
+        assert_eq!(decision.effect, DecisionEffect::Defer);
+        assert_eq!(
+            decision.obligations,
+            vec![Obligation::Approval {
+                roles: vec!["cfo".into()]
+            }]
+        );
+    }
+
+    #[test]
+    fn missing_attribute_never_widens_access() {
+        // Permit guarded by a condition on an absent attribute: does not apply.
+        // Forbid guarded by a condition on an absent attribute: applies (fail closed).
+        let policy = multi(vec![
+            rule("p", "read", "*", permit(), None),
+            rule(
+                "f",
+                "read",
+                "*",
+                RuleOutcome::Forbid {
+                    reason: "pii".into(),
+                },
+                when("eq(context.contains_pii, true)"),
+            ),
+        ]);
+        let (decision, _) = engine()
+            .decide(&request("read"), &charter(), &policy, 500)
+            .unwrap();
+        assert_eq!(decision.effect, DecisionEffect::Forbid);
+        assert!(
+            decision
+                .reason_codes
+                .iter()
+                .any(|code| code == "AIPC-DECISION-CONDITION-ERROR")
+        );
+
+        let mut clean = request("read");
+        clean.context = serde_json::json!({"contains_pii": false});
+        let (decision, _) = engine().decide(&clean, &charter(), &policy, 500).unwrap();
+        assert_eq!(decision.effect, DecisionEffect::Permit);
+        assert_ne!(decision.context_sha256, "");
+        assert!(verify_signature(&decision, b"01234567890123456789012345678901").unwrap());
+    }
+
+    #[test]
+    fn deny_overrides_and_approvals_union() {
+        let policy = multi(vec![
+            rule(
+                "d1",
+                "read",
+                "*",
+                RuleOutcome::DeferForApproval {
+                    roles: vec!["a".into()],
+                },
+                None,
+            ),
+            rule(
+                "d2",
+                "read",
+                "record",
+                RuleOutcome::DeferForApproval {
+                    roles: vec!["b".into(), "a".into()],
+                },
+                None,
+            ),
+            rule("p", "read", "*", permit(), None),
+        ]);
+        let (decision, _) = engine()
+            .decide(&request("read"), &charter(), &policy, 500)
+            .unwrap();
+        assert_eq!(decision.effect, DecisionEffect::Defer);
+        assert_eq!(
+            decision.obligations,
+            vec![Obligation::Approval {
+                roles: vec!["a".into(), "b".into()]
+            }]
+        );
+        assert_eq!(
+            decision.matched_rule_ids,
+            vec!["d1".to_string(), "d2".to_string()]
+        );
+
+        let policy = multi(vec![
+            rule(
+                "q",
+                "re*",
+                "*",
+                RuleOutcome::Quarantine { reason: "x".into() },
+                None,
+            ),
+            rule("p", "read", "*", permit(), None),
+        ]);
+        let (decision, _) = engine()
+            .decide(&request("read"), &charter(), &policy, 500)
+            .unwrap();
+        assert_eq!(decision.effect, DecisionEffect::Quarantine);
+    }
+
+    #[test]
+    fn principal_attributes_come_from_the_signed_charter() {
+        let mut draft = charter().draft;
+        draft
+            .attributes
+            .insert("department".into(), serde_json::json!("finance"));
+        let mut signed = CharterEnvelope::issue_signed(draft, &signer()).unwrap();
+        signed.add_signature(&signer_mldsa()).unwrap();
+        let policy = multi(vec![rule(
+            "p",
+            "read",
+            "*",
+            permit(),
+            when("eq(principal.department, \"finance\")"),
+        )]);
+        let (decision, _) = engine()
+            .decide(&request("read"), &signed, &policy, 500)
+            .unwrap();
+        assert_eq!(decision.effect, DecisionEffect::Permit);
+        // Without the attribute the permit cannot apply.
+        let (decision, _) = engine()
+            .decide(&request("read"), &charter(), &policy, 500)
+            .unwrap();
+        assert_eq!(decision.effect, DecisionEffect::Forbid);
     }
 
     #[test]
@@ -1238,7 +1812,12 @@ policy quarantine_policy {
             .decide(
                 &skewed,
                 &charter(),
-                &policy(RuleOutcome::Permit { obligations: vec![] }, "read"),
+                &policy(
+                    RuleOutcome::Permit {
+                        obligations: vec![],
+                    },
+                    "read",
+                ),
                 500,
             )
             .unwrap_err();
@@ -1251,7 +1830,12 @@ policy quarantine_policy {
             .decide(
                 &request("read"),
                 &charter(),
-                &policy(RuleOutcome::Permit { obligations: vec![] }, "read"),
+                &policy(
+                    RuleOutcome::Permit {
+                        obligations: vec![],
+                    },
+                    "read",
+                ),
                 500,
             )
             .unwrap();
@@ -1263,18 +1847,26 @@ policy quarantine_policy {
     #[test]
     fn charter_count_budget_blocks_third_call() {
         let mut budgeted_charter = charter();
-        budgeted_charter.draft.budgets.push(aipc_authority::AuthorityBudget {
-            id: "read-calls".into(),
-            limit: UnitValue::Count(2),
-            window_seconds: 60,
-        });
+        budgeted_charter
+            .draft
+            .budgets
+            .push(aipc_authority::AuthorityBudget {
+                id: "read-calls".into(),
+                limit: UnitValue::Count(2),
+                window_seconds: 60,
+            });
         budgeted_charter.content_sha256 =
             aipc_authority::charter_content_digest(&budgeted_charter.draft).unwrap();
         budgeted_charter.attestation.payload_sha256 = budgeted_charter.content_sha256.clone();
         budgeted_charter.add_signature(&signer()).unwrap();
         budgeted_charter.add_signature(&signer_mldsa()).unwrap();
 
-        let pol = policy(RuleOutcome::Permit { obligations: vec![] }, "read");
+        let pol = policy(
+            RuleOutcome::Permit {
+                obligations: vec![],
+            },
+            "read",
+        );
         let eng = engine();
         let mut usage = BTreeMap::new();
         let charters = [&budgeted_charter];
@@ -1300,9 +1892,10 @@ policy quarantine_policy {
             .decide_with_context(&req3, &budgeted_charter, &[], &pol, 500, &usage)
             .unwrap();
         assert_eq!(dec3.effect, DecisionEffect::RateLimited);
-        assert!(dec3
-            .reason_codes
-            .iter()
-            .any(|code| code == "AIPC-DECISION-BUDGET-EXCEEDED"));
+        assert!(
+            dec3.reason_codes
+                .iter()
+                .any(|code| code == "AIPC-DECISION-BUDGET-EXCEEDED")
+        );
     }
 }

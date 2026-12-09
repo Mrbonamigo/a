@@ -206,8 +206,10 @@ fn cmd_export_trust(args: &[String]) -> Result<(), String> {
         write_json_file(Path::new(&out), &store)?;
         println!(
             "{}",
-            serde_json::to_string(&json!({ "ok": true, "trustFile": out, "keyCount": store.keys.len() }))
-                .map_err(|e| e.to_string())?
+            serde_json::to_string(
+                &json!({ "ok": true, "trustFile": out, "keyCount": store.keys.len() })
+            )
+            .map_err(|e| e.to_string())?
         );
     } else {
         println!(
@@ -223,11 +225,15 @@ fn cmd_attest(args: &[String]) -> Result<(), String> {
     let evidence_path = PathBuf::from(required_flag(args, "--evidence")?);
     let attestation_id = required_flag(args, "--attestation-id")?;
     let issued_at = match optional_flag(args, "--issued-at") {
-        Some(raw) => raw.parse::<i64>().map_err(|_| "--issued-at must be an integer")?,
+        Some(raw) => raw
+            .parse::<i64>()
+            .map_err(|_| "--issued-at must be an integer")?,
         None => now_epoch(),
     };
     let expires_at = match optional_flag(args, "--expires-at") {
-        Some(raw) => raw.parse::<i64>().map_err(|_| "--expires-at must be an integer")?,
+        Some(raw) => raw
+            .parse::<i64>()
+            .map_err(|_| "--expires-at must be an integer")?,
         None => {
             let ttl = match optional_flag(args, "--ttl") {
                 Some(raw) => raw.parse::<i64>().map_err(|_| "--ttl must be an integer")?,
@@ -240,8 +246,9 @@ fn cmd_attest(args: &[String]) -> Result<(), String> {
     let (signers, _) = load_key_file(&key_path)?;
     let refs: Vec<&VerifierSigner> = signers.iter().collect();
     let evidence = read_evidence_envelope(&evidence_path)?;
-    let attestation = issue_hybrid_attestation(&refs, attestation_id, &evidence, issued_at, expires_at)
-        .map_err(|e| e.to_string())?;
+    let attestation =
+        issue_hybrid_attestation(&refs, attestation_id, &evidence, issued_at, expires_at)
+            .map_err(|e| e.to_string())?;
 
     if let Some(out) = optional_flag(args, "--out") {
         write_json_file(Path::new(&out), &attestation)?;
@@ -257,15 +264,17 @@ fn cmd_checkpoint(args: &[String]) -> Result<(), String> {
     let key_path = PathBuf::from(required_flag(args, "--key-file")?);
     let ledger_path = PathBuf::from(required_flag(args, "--ledger")?);
     let issued_at = match optional_flag(args, "--issued-at") {
-        Some(raw) => raw.parse::<i64>().map_err(|_| "--issued-at must be an integer")?,
+        Some(raw) => raw
+            .parse::<i64>()
+            .map_err(|_| "--issued-at must be an integer")?,
         None => now_epoch(),
     };
 
     let (signers, _) = load_key_file(&key_path)?;
     let refs: Vec<&VerifierSigner> = signers.iter().collect();
     let ledger = read_evidence_ledger(&ledger_path)?;
-    let checkpoint = issue_hybrid_checkpoint(&refs, &ledger, issued_at)
-        .map_err(|e| e.to_string())?;
+    let checkpoint =
+        issue_hybrid_checkpoint(&refs, &ledger, issued_at).map_err(|e| e.to_string())?;
 
     if let Some(out) = optional_flag(args, "--out") {
         write_json_file(Path::new(&out), &checkpoint)?;
@@ -282,8 +291,12 @@ fn read_evidence_envelope(path: &Path) -> Result<EvidenceEnvelope, String> {
     if let Ok(entry) = serde_json::from_slice::<LedgerEntry>(&bytes) {
         return Ok(entry.envelope);
     }
-    serde_json::from_slice::<EvidenceEnvelope>(&bytes)
-        .map_err(|e| format!("{}: expected EvidenceEnvelope or LedgerEntry ({e})", path.display()))
+    serde_json::from_slice::<EvidenceEnvelope>(&bytes).map_err(|e| {
+        format!(
+            "{}: expected EvidenceEnvelope or LedgerEntry ({e})",
+            path.display()
+        )
+    })
 }
 
 fn read_evidence_ledger(path: &Path) -> Result<EvidenceLedger, String> {

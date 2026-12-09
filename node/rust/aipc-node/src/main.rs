@@ -34,7 +34,9 @@ use aipc_measurement::{
     AssuranceMeasureBinding, MeasureReport, MeasurementEngine, MeasurementRequest, TelemetryEvent,
     core_measure_catalog,
 };
-use aipc_node_core::{AuthenticatedSession, HealthReport, NodeConfig, NodeError, PersistedPolicy, PostgresStore};
+use aipc_node_core::{
+    AuthenticatedSession, HealthReport, NodeConfig, NodeError, PersistedPolicy, PostgresStore,
+};
 use aipc_protocol::{COMPILE_PROTOCOL_VERSION, CompileRequest, CompileResult, Diagnostic};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -161,9 +163,7 @@ fn main() {
         "decision-json" => operational(|store| {
             let input: DecisionApiInput = read_stdin_json()?;
             let signing_key = decision_signing_key()?;
-            print_json(
-                &issue_decision(store, &signing_key, input).map_err(|error| error.message)?,
-            );
+            print_json(&issue_decision(store, &signing_key, input).map_err(|error| error.message)?);
             Ok(())
         }),
         "decision-trace-json" => operational(|store| {
@@ -195,14 +195,17 @@ fn main() {
             let mut coordinator = EnforcementCoordinator::new(decision_signing_key()?)
                 .map_err(|error| error.to_string())?;
             print_json(
-                &enforce_decision(store, &mut coordinator, input)
-                    .map_err(|error| error.message)?,
+                &enforce_decision(store, &mut coordinator, input).map_err(|error| error.message)?,
             );
             Ok(())
         }),
         "evidence-collect-json" => operational(|store| {
             let input: EvidenceCollectInput = read_stdin_json()?;
-            print_json(&collect_evidence(store, "reference-independent-collector", input)?);
+            print_json(&collect_evidence(
+                store,
+                "reference-independent-collector",
+                input,
+            )?);
             Ok(())
         }),
         "evidence-append-json" => operational(|store| {
@@ -694,9 +697,9 @@ fn handle_http<B: NodeBackend>(
         .find(|(name, _)| name.eq_ignore_ascii_case("authorization"))
         .and_then(|(_, value)| value.strip_prefix("Bearer "));
     let session = match token {
-        Some(value) if !value.trim().is_empty() => backend
-            .validate_session(value)
-            .map_err(map_node_error)?,
+        Some(value) if !value.trim().is_empty() => {
+            backend.validate_session(value).map_err(map_node_error)?
+        }
         _ => None,
     };
     let Some(session) = session else {
@@ -782,12 +785,8 @@ fn handle_http<B: NodeBackend>(
         }
         ("GET", path) if path.starts_with("/v2/charters/") && !path.ends_with("/revoke") => {
             let id = &path["/v2/charters/".len()..];
-            let has_global_read = session.has_any_role(&[
-                "auditor",
-                "policy_admin",
-                "charter_authority",
-                "operator",
-            ]);
+            let has_global_read =
+                session.has_any_role(&["auditor", "policy_admin", "charter_authority", "operator"]);
             match backend.fetch_charter(id).map_err(map_node_error)? {
                 Some(value) => {
                     let is_owner = value.draft.principal.id == session.principal_id
@@ -814,7 +813,8 @@ fn handle_http<B: NodeBackend>(
             let authorized_role = session.has_role("charter_authority")
                 || target_charter.as_ref().is_some_and(|charter| {
                     charter.draft.owner_id.as_deref() == Some(session.principal_id.as_str())
-                        || charter.draft.sponsor_id.as_deref() == Some(session.principal_id.as_str())
+                        || charter.draft.sponsor_id.as_deref()
+                            == Some(session.principal_id.as_str())
                 });
             if !authorized_role || revocation.issuer_id != session.principal_id {
                 return Err(ApiError::forbidden("forbidden"));
@@ -854,7 +854,9 @@ fn handle_http<B: NodeBackend>(
         ("POST", "/v2/evidence") => {
             let input: EvidenceAppendInput = parse_json(&request.body)?;
             if input.producer_id != session.principal_id {
-                return Err(ApiError::forbidden("producer_id must match authenticated principal"));
+                return Err(ApiError::forbidden(
+                    "producer_id must match authenticated principal",
+                ));
             }
             let role_ok = match input.producer_role {
                 ProducerRole::DecisionEngine | ProducerRole::EnforcementComponent => {
@@ -902,8 +904,7 @@ fn handle_http<B: NodeBackend>(
         ("POST", path) if path.starts_with("/v2/claims/") && path.ends_with("/evaluate") => {
             require_any_role(&session, &["auditor", "policy_admin"])?;
             let id = &path["/v2/claims/".len()..path.len() - "/evaluate".len()];
-            let output =
-                evaluate_registered_claim(backend, id).map_err(ApiError::unprocessable)?;
+            let output = evaluate_registered_claim(backend, id).map_err(ApiError::unprocessable)?;
             http_json(stream, 200, &output)
         }
         ("GET", path) if path.starts_with("/v2/proof-bundles/") => {
@@ -912,8 +913,7 @@ fn handle_http<B: NodeBackend>(
                 &["auditor", "policy_admin", "charter_authority", "operator"],
             )?;
             let id = &path["/v2/proof-bundles/".len()..];
-            let output =
-                build_and_verify_bundle(backend, id).map_err(ApiError::unprocessable)?;
+            let output = build_and_verify_bundle(backend, id).map_err(ApiError::unprocessable)?;
             http_json(stream, 200, &output)
         }
         ("GET", "/v2/measures/catalog") => {
@@ -929,9 +929,7 @@ fn handle_http<B: NodeBackend>(
                 &["auditor", "policy_admin", "operator", "enforcement_gateway"],
             )?;
             let event: TelemetryEvent = parse_json(&request.body)?;
-            backend
-                .persist_telemetry(&event)
-                .map_err(map_node_error)?;
+            backend.persist_telemetry(&event).map_err(map_node_error)?;
             http_json(stream, 201, &event)
         }
         ("POST", "/v2/measures/evaluate") => {
@@ -983,7 +981,8 @@ fn http_json<T: serde::Serialize>(
     status: u16,
     value: &T,
 ) -> Result<(), ApiError> {
-    let body = serde_json::to_string(value).map_err(|error| ApiError::internal(error.to_string()))?;
+    let body =
+        serde_json::to_string(value).map_err(|error| ApiError::internal(error.to_string()))?;
     http_response(stream, status, &body).map_err(|error| ApiError::internal(error.to_string()))
 }
 
@@ -1116,10 +1115,7 @@ fn read_http_body(
     deadline: Instant,
 ) -> Result<Vec<u8>, ApiError> {
     if content_length > MAX_BODY_BYTES {
-        return Err(ApiError::new(
-            413,
-            "request payload exceeds 1 MiB limit",
-        ));
+        return Err(ApiError::new(413, "request payload exceeds 1 MiB limit"));
     }
     if content_length == 0 {
         return Ok(Vec::new());
@@ -1235,7 +1231,9 @@ fn issue_decision<B: NodeBackend + ?Sized>(
         let proof = backend
             .fetch_decision_correctness(&existing.decision_id)
             .map_err(map_node_error)?
-            .ok_or_else(|| ApiError::unprocessable("stored decision correctness proof is missing"))?;
+            .ok_or_else(|| {
+                ApiError::unprocessable("stored decision correctness proof is missing")
+            })?;
         return Ok(DecisionApiOutput {
             decision: existing,
             correctness: proof,
@@ -1433,7 +1431,11 @@ fn make_adapter(input: &EnforcementApiInput) -> Result<TestAdapter, ApiError> {
             adapter.acknowledge = false;
             adapter.reversible = false;
         }
-        _ => return Err(ApiError::unprocessable("unsupported reference adapter behavior")),
+        _ => {
+            return Err(ApiError::unprocessable(
+                "unsupported reference adapter behavior",
+            ));
+        }
     }
     Ok(adapter)
 }
@@ -1482,7 +1484,9 @@ fn collect_evidence<B: NodeBackend + ?Sized>(
     let collector = ReferenceIndependentCollector {
         id: collector_id.into(),
     };
-    let ledger = backend.evidence_ledger().map_err(|error| error.to_string())?;
+    let ledger = backend
+        .evidence_ledger()
+        .map_err(|error| error.to_string())?;
     let mut envelope = collector
         .collect(
             &input.subject_id,
@@ -1584,7 +1588,10 @@ fn verify_and_persist_attestation<B: NodeBackend + ?Sized>(
         .starts_with("hmac")
         || attestation.signatures.is_empty()
     {
-        return Err("symmetric HMAC attestations are forbidden; provide external asymmetric signatures".into());
+        return Err(
+            "symmetric HMAC attestations are forbidden; provide external asymmetric signatures"
+                .into(),
+        );
     }
     if attestation.verifier_id == entry.envelope.producer_id {
         return Err("independent verifier cannot attest own evidence".into());
@@ -1606,7 +1613,9 @@ fn evaluate_registered_claim<B: NodeBackend + ?Sized>(
         .fetch_claim(id)
         .map_err(|error| error.to_string())?
         .ok_or("claim is not registered")?;
-    let ledger = backend.evidence_ledger().map_err(|error| error.to_string())?;
+    let ledger = backend
+        .evidence_ledger()
+        .map_err(|error| error.to_string())?;
     let attestations = backend.attestations().map_err(|error| error.to_string())?;
     let evaluated = evaluate_claim(
         &claim,
@@ -1636,7 +1645,9 @@ fn build_and_verify_bundle<B: NodeBackend + ?Sized>(
         .fetch_claim(claim_id)
         .map_err(|error| error.to_string())?
         .ok_or("claim is not registered")?;
-    let ledger = backend.evidence_ledger().map_err(|error| error.to_string())?;
+    let ledger = backend
+        .evidence_ledger()
+        .map_err(|error| error.to_string())?;
     let verification = ledger.verify();
     let head = verification.head_sha256.ok_or("evidence ledger is empty")?;
     let bundle = ProofBundle {
@@ -1925,7 +1936,10 @@ mod tests {
                 .insert(policy.id.clone(), policy.clone());
             Ok(())
         }
-        fn fetch_decision_policy(&self, policy_id: &str) -> Result<Option<DecisionPolicy>, NodeError> {
+        fn fetch_decision_policy(
+            &self,
+            policy_id: &str,
+        ) -> Result<Option<DecisionPolicy>, NodeError> {
             Ok(self.state.lock().unwrap().policies.get(policy_id).cloned())
         }
         fn enqueue_job(&self, _: &str, _: &str, _: &str) -> Result<(), NodeError> {
@@ -2054,13 +2068,12 @@ mod tests {
                 if existing_id == &decision.decision_id && existing_fp == request_fingerprint {
                     return Ok(());
                 }
-                return Err(NodeError::Conflict(
-                    "idempotency key conflict".into(),
-                ));
+                return Err(NodeError::Conflict("idempotency key conflict".into()));
             }
-            state
-                .idempotency
-                .insert(decision.idempotency_key.clone(), decision.decision_id.clone());
+            state.idempotency.insert(
+                decision.idempotency_key.clone(),
+                decision.decision_id.clone(),
+            );
             state.decisions.insert(
                 decision.decision_id.clone(),
                 (
@@ -2200,7 +2213,9 @@ mod tests {
 
     fn send_raw_http(addr: std::net::SocketAddr, raw: &[u8]) -> (u16, String) {
         let mut stream = TcpStream::connect(addr).unwrap();
-        stream.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
         stream.write_all(raw).unwrap();
         let mut buf = String::new();
         let _ = stream.read_to_string(&mut buf);
@@ -2210,7 +2225,10 @@ mod tests {
             .and_then(|line| line.split_whitespace().nth(1))
             .and_then(|code| code.parse::<u16>().ok())
             .unwrap_or(0);
-        let body = buf.split_once("\r\n\r\n").map(|(_, b)| b.to_owned()).unwrap_or_default();
+        let body = buf
+            .split_once("\r\n\r\n")
+            .map(|(_, b)| b.to_owned())
+            .unwrap_or_default();
         (status, body)
     }
 
@@ -2221,7 +2239,9 @@ mod tests {
         token: Option<&str>,
         body: Option<&Value>,
     ) -> (u16, Value) {
-        let payload = body.map(|v| serde_json::to_vec(v).unwrap()).unwrap_or_default();
+        let payload = body
+            .map(|v| serde_json::to_vec(v).unwrap())
+            .unwrap_or_default();
         let mut req = format!("{method} {path} HTTP/1.1\r\nHost: 127.0.0.1\r\n");
         if let Some(tok) = token {
             req.push_str(&format!("Authorization: Bearer {tok}\r\n"));
@@ -2253,7 +2273,8 @@ mod tests {
         let addr = spawn_test_server(Arc::clone(&backend));
 
         // 1. Unauthenticated giant Content-Length -> 401 immediately without allocating, and /health still works concurrently.
-        let giant_unauth = b"POST /v2/decisions HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 999999999\r\n\r\n";
+        let giant_unauth =
+            b"POST /v2/decisions HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 999999999\r\n\r\n";
         let (status_giant, _) = send_raw_http(addr, giant_unauth);
         assert_eq!(status_giant, 401);
 
@@ -2320,6 +2341,7 @@ policy node_guard {
                 delegated_by: None,
                 issued_at_epoch: now - 60,
                 expires_at_epoch: now + 3600,
+                attributes: Default::default(),
             },
             &signers[0],
         )
@@ -2437,7 +2459,13 @@ policy node_guard {
             },
             "policyId": "node_guard"
         });
-        let (st_d1, d1) = send_json_http(addr, "POST", "/v2/decisions", Some("tok-agent"), Some(&req1));
+        let (st_d1, d1) = send_json_http(
+            addr,
+            "POST",
+            "/v2/decisions",
+            Some("tok-agent"),
+            Some(&req1),
+        );
         assert_eq!(st_d1, 201);
         assert_eq!(d1["decision"]["effect"], "permit");
 
@@ -2456,7 +2484,13 @@ policy node_guard {
             },
             "policyId": "node_guard"
         });
-        let (st_conflict, _) = send_json_http(addr, "POST", "/v2/decisions", Some("tok-agent"), Some(&req_conflict));
+        let (st_conflict, _) = send_json_http(
+            addr,
+            "POST",
+            "/v2/decisions",
+            Some("tok-agent"),
+            Some(&req_conflict),
+        );
         assert_eq!(st_conflict, 409);
 
         let req2 = json!({
@@ -2474,7 +2508,13 @@ policy node_guard {
             },
             "policyId": "node_guard"
         });
-        let (st_d2, d2) = send_json_http(addr, "POST", "/v2/decisions", Some("tok-agent"), Some(&req2));
+        let (st_d2, d2) = send_json_http(
+            addr,
+            "POST",
+            "/v2/decisions",
+            Some("tok-agent"),
+            Some(&req2),
+        );
         assert_eq!(st_d2, 201);
         assert_eq!(d2["decision"]["effect"], "permit");
 
@@ -2493,10 +2533,19 @@ policy node_guard {
             },
             "policyId": "node_guard"
         });
-        let (st_d3, d3) = send_json_http(addr, "POST", "/v2/decisions", Some("tok-agent"), Some(&req3));
+        let (st_d3, d3) = send_json_http(
+            addr,
+            "POST",
+            "/v2/decisions",
+            Some("tok-agent"),
+            Some(&req3),
+        );
         assert_eq!(st_d3, 201);
         assert_eq!(d3["decision"]["effect"], "rate_limited");
-        assert_eq!(d3["decision"]["reasonCodes"][0], "AIPC-DECISION-BUDGET-EXCEEDED");
+        assert_eq!(
+            d3["decision"]["reasonCodes"][0],
+            "AIPC-DECISION-BUDGET-EXCEEDED"
+        );
 
         // Adversarial #4 over HTTP: revoke Charter after d2 was issued -> enforcement fails 422 before adapter!
         let (st_rev, _) = send_json_http(
@@ -2523,7 +2572,12 @@ policy node_guard {
             })),
         );
         assert_eq!(st_enf, 422);
-        assert!(enf_body["error"].as_str().unwrap().contains("CharterInvalid"));
+        assert!(
+            enf_body["error"]
+                .as_str()
+                .unwrap()
+                .contains("CharterInvalid")
+        );
     }
 
     #[test]
@@ -2786,10 +2840,8 @@ policy node_guard {
     fn http_proof_bundle_detects_rewritten_ledger_against_configured_anchor() {
         let _lock = ENV_LOCK.lock().unwrap();
         let prev_art_root = std::env::var_os("AIPC_EVIDENCE_ARTIFACT_ROOT");
-        let temp_root = std::env::temp_dir().join(format!(
-            "aipc-node-anchor-http-test-{}",
-            std::process::id()
-        ));
+        let temp_root =
+            std::env::temp_dir().join(format!("aipc-node-anchor-http-test-{}", std::process::id()));
         if temp_root.exists() {
             fs::remove_dir_all(&temp_root).unwrap();
         }
@@ -2851,7 +2903,8 @@ policy node_guard {
             None,
         )
         .unwrap();
-        envelope.artifact = Some(store_evidence_artifact(&envelope.payload_sha256, &envelope.payload).unwrap());
+        envelope.artifact =
+            Some(store_evidence_artifact(&envelope.payload_sha256, &envelope.payload).unwrap());
         let entry = ledger.append(envelope).unwrap().clone();
         let attestation = aipc_evidence::issue_hybrid_attestation(
             &[&external_p384, &external_mldsa],
@@ -2861,12 +2914,9 @@ policy node_guard {
             now + 300,
         )
         .unwrap();
-        let checkpoint = aipc_evidence::issue_hybrid_checkpoint(
-            &[&custody_p384, &custody_mldsa],
-            &ledger,
-            now,
-        )
-        .unwrap();
+        let checkpoint =
+            aipc_evidence::issue_hybrid_checkpoint(&[&custody_p384, &custody_mldsa], &ledger, now)
+                .unwrap();
 
         let backend = Arc::new(
             MemoryBackend::new(constitution)
@@ -2942,8 +2992,9 @@ policy node_guard {
             None,
         )
         .unwrap();
-        rewritten_env.artifact =
-            Some(store_evidence_artifact(&rewritten_env.payload_sha256, &rewritten_env.payload).unwrap());
+        rewritten_env.artifact = Some(
+            store_evidence_artifact(&rewritten_env.payload_sha256, &rewritten_env.payload).unwrap(),
+        );
         let rewritten_entry = rewritten.append(rewritten_env).unwrap().clone();
         let rewritten_att = aipc_evidence::issue_hybrid_attestation(
             &[&external_p384, &external_mldsa],
@@ -2969,11 +3020,13 @@ policy node_guard {
         assert_eq!(st_forged, 200);
         assert_eq!(forged_body["verification"]["valid"], false);
         assert_eq!(forged_body["verification"]["anchorValid"], false);
-        assert!(forged_body["verification"]["issues"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|v| v == "AIPC-EVIDENCE-ANCHOR-DIVERGENCE"));
+        assert!(
+            forged_body["verification"]["issues"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|v| v == "AIPC-EVIDENCE-ANCHOR-DIVERGENCE")
+        );
 
         match prev_art_root {
             Some(v) => unsafe { std::env::set_var("AIPC_EVIDENCE_ARTIFACT_ROOT", v) },

@@ -84,7 +84,12 @@ fn run() -> Result<(), String> {
         )?)
         .map_err(text)?;
     let attestation = independent
-        .issue_attestation("attestation:verified", &ledger.entries[0].envelope, 105, 500)
+        .issue_attestation(
+            "attestation:verified",
+            &ledger.entries[0].envelope,
+            105,
+            500,
+        )
         .map_err(text)?;
     let checkpoint = custody.issue_checkpoint(&ledger, 110).map_err(text)?;
 
@@ -207,7 +212,9 @@ fn run() -> Result<(), String> {
 
     let adversarial_ledger = three_entry_ledger()?;
     let good_chain = adversarial_ledger.verify();
-    let adv_checkpoint = custody.issue_checkpoint(&adversarial_ledger, 150).map_err(text)?;
+    let adv_checkpoint = custody
+        .issue_checkpoint(&adversarial_ledger, 150)
+        .map_err(text)?;
     let mut full_rewrite = EvidenceLedger::default();
     for index in 1..=3 {
         full_rewrite

@@ -54,7 +54,8 @@ fn main() {
     assert_eq!(system.schema_version, "aipc.e09.sample-system.v1");
     let key_file = env::var("AIPC_AUTHORITY_SIGNING_KEY_FILE")
         .expect("AIPC_AUTHORITY_SIGNING_KEY_FILE must point to the authority's key bundle or hex P-384 scalar");
-    let key_id = env::var("AIPC_AUTHORITY_KEY_ID").unwrap_or_else(|_| "e09-reference-authority".into());
+    let key_id =
+        env::var("AIPC_AUTHORITY_KEY_ID").unwrap_or_else(|_| "e09-reference-authority".into());
     let key_raw = fs::read_to_string(&key_file).expect("read authority signing key");
     let signers: Vec<AuthoritySigner> = if key_raw.trim_start().starts_with('{') {
         let bundle: serde_json::Value =
@@ -62,7 +63,9 @@ fn main() {
         let p384 = AuthoritySigner::ecdsa_p384_from_hex(
             &key_id,
             &system.issuer_id,
-            bundle["ecdsaP384SecretHex"].as_str().expect("ecdsaP384SecretHex"),
+            bundle["ecdsaP384SecretHex"]
+                .as_str()
+                .expect("ecdsaP384SecretHex"),
         )
         .expect("load P-384 key");
         let mldsa = AuthoritySigner::ml_dsa_65_from_hex(
@@ -95,7 +98,8 @@ fn main() {
     let mut charters = Vec::new();
     let mut coverage = Vec::new();
     for agent in system.active_agents {
-        let mut charter = CharterEnvelope::issue_signed(agent.charter_draft, signer).expect("issue Charter");
+        let mut charter =
+            CharterEnvelope::issue_signed(agent.charter_draft, signer).expect("issue Charter");
         for extra in &signers[1..] {
             charter.add_signature(extra).expect("sign Charter");
         }
@@ -169,8 +173,12 @@ fn main() {
         revoked_at_epoch: None,
         signatures: vec![],
     };
-    valid_grant.sign(&delegator_signer).expect("sign valid grant");
-    valid_grant.sign(&delegator_mldsa).expect("sign valid grant");
+    valid_grant
+        .sign(&delegator_signer)
+        .expect("sign valid grant");
+    valid_grant
+        .sign(&delegator_mldsa)
+        .expect("sign valid grant");
     let mut amplified_grant = DelegationGrant {
         id: "amplified-delegation".into(),
         capabilities: vec!["change_admin_setting".into()],
@@ -202,12 +210,16 @@ fn main() {
     let mut missing_owner = parent.clone();
     missing_owner.draft.owner_id = None;
     missing_owner = CharterEnvelope::issue_signed(missing_owner.draft, signer).unwrap();
-    for extra in &signers[1..] { missing_owner.add_signature(extra).unwrap(); }
+    for extra in &signers[1..] {
+        missing_owner.add_signature(extra).unwrap();
+    }
     let missing_owner_result = verify_charter(&missing_owner, None, now, &constitution);
     let mut missing_purpose = parent.clone();
     missing_purpose.draft.purpose = None;
     missing_purpose = CharterEnvelope::issue_signed(missing_purpose.draft, signer).unwrap();
-    for extra in &signers[1..] { missing_purpose.add_signature(extra).unwrap(); }
+    for extra in &signers[1..] {
+        missing_purpose.add_signature(extra).unwrap();
+    }
     let missing_purpose_result = verify_charter(&missing_purpose, None, now, &constitution);
     let mut tampered = parent.clone();
     tampered
@@ -217,11 +229,19 @@ fn main() {
     let tampered_result = verify_charter(&tampered, None, now, &constitution);
     // Stronger forgery: the attacker also recomputes the integrity digest, so only the signature catches it.
     let mut forged = parent.clone();
-    forged.draft.capabilities.push("unattested_capability".into());
+    forged
+        .draft
+        .capabilities
+        .push("unattested_capability".into());
     forged.content_sha256 = charter_content_digest(&forged.draft).unwrap();
     forged.attestation.payload_sha256 = forged.content_sha256.clone();
     let forged_result = verify_charter(&forged, None, now, &constitution);
-    assert!(forged_result.issues.iter().any(|issue| issue.code == "AIPC-AUTH-SIGNATURE"));
+    assert!(
+        forged_result
+            .issues
+            .iter()
+            .any(|issue| issue.code == "AIPC-AUTH-SIGNATURE")
+    );
     let unsigned = CharterEnvelope::issue(parent.draft.clone(), &system.issuer_id).unwrap();
     let unsigned_result = verify_charter(&unsigned, None, now, &constitution);
     let mut amplified_child = CharterEnvelope::issue_signed(
@@ -245,11 +265,14 @@ fn main() {
             delegated_by: Some(parent.draft.principal.id.clone()),
             issued_at_epoch: parent.draft.issued_at_epoch,
             expires_at_epoch: parent.draft.expires_at_epoch,
+            attributes: Default::default(),
         },
         signer,
     )
     .unwrap();
-    for extra in &signers[1..] { amplified_child.add_signature(extra).unwrap(); }
+    for extra in &signers[1..] {
+        amplified_child.add_signature(extra).unwrap();
+    }
     let mut revocation_probe = CharterEnvelope::issue_signed(
         CharterDraft {
             id: "revocation-probe-charter".into(),
@@ -271,11 +294,14 @@ fn main() {
             delegated_by: None,
             issued_at_epoch: 1767225600,
             expires_at_epoch: 1893456000,
+            attributes: Default::default(),
         },
         signer,
     )
     .unwrap();
-    for extra in &signers[1..] { revocation_probe.add_signature(extra).unwrap(); }
+    for extra in &signers[1..] {
+        revocation_probe.add_signature(extra).unwrap();
+    }
     let fixtures = evidence_output.join("service-fixtures");
     fs::create_dir_all(&fixtures).expect("create service fixtures");
     fs::write(
@@ -289,7 +315,11 @@ fn main() {
     )
     .unwrap();
     fs::write(fixtures.join("tampered.charter.json"), pretty(&tampered)).unwrap();
-    fs::write(fixtures.join("forged-rehashed.charter.json"), pretty(&forged)).unwrap();
+    fs::write(
+        fixtures.join("forged-rehashed.charter.json"),
+        pretty(&forged),
+    )
+    .unwrap();
     fs::write(fixtures.join("unsigned.charter.json"), pretty(&unsigned)).unwrap();
     fs::write(
         fixtures.join("amplified-child.charter.json"),
@@ -311,7 +341,9 @@ fn main() {
         effective_at_epoch: now - 1,
         signatures: vec![],
     };
-    for s in &signers { revocation.sign(s).expect("sign revocation"); }
+    for s in &signers {
+        revocation.sign(s).expect("sign revocation");
+    }
     apply_revocation(
         &mut revoked_charter,
         &revocation,
@@ -336,7 +368,11 @@ fn main() {
             missing_purpose_result.disposition,
         ),
         case("tampered-charter", "forbid", tampered_result.disposition),
-        case("forged-rehashed-charter", "forbid", forged_result.disposition),
+        case(
+            "forged-rehashed-charter",
+            "forbid",
+            forged_result.disposition,
+        ),
         case("unsigned-charter", "forbid", unsigned_result.disposition),
         case(
             "revoked-charter",

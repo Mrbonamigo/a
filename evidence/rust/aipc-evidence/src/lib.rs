@@ -189,7 +189,8 @@ impl EvidenceLedger {
                 "invalid checkpoint sequence or entryCount".into(),
             ));
         }
-        if self.entries.len() < anchor.entry_count || (anchor.sequence as usize) > self.entries.len()
+        if self.entries.len() < anchor.entry_count
+            || (anchor.sequence as usize) > self.entries.len()
         {
             return Err(EvidenceError::AnchorTruncated);
         }
@@ -777,7 +778,8 @@ mod tests {
     }
 
     fn independent_trust() -> VerifierTrustStore {
-        VerifierTrustStore::default().with_keys(independent_signers().iter().map(|s| s.trusted_key()))
+        VerifierTrustStore::default()
+            .with_keys(independent_signers().iter().map(|s| s.trusted_key()))
     }
 
     fn issue_independent_att(
@@ -950,7 +952,11 @@ mod tests {
     fn adversarial_critical_claim_rejects_hmac_untrusted_and_self_attestation() {
         let mut ledger = EvidenceLedger::default();
         let entry = ledger
-            .append(envelope("obs-adv", EvidenceType::IndependentObservation, 100))
+            .append(envelope(
+                "obs-adv",
+                EvidenceType::IndependentObservation,
+                100,
+            ))
             .unwrap()
             .clone();
 
@@ -1013,16 +1019,16 @@ mod tests {
         // 3. Default AND-logic over required_algs rejects when ML-DSA-65 is stripped.
         let valid_att = issue_independent_att("att-valid", &entry.envelope, 101, 200);
         let mut stripped_att = valid_att.clone();
-        stripped_att.signatures.retain(|sig| sig.alg != ALG_ML_DSA_65);
+        stripped_att
+            .signatures
+            .retain(|sig| sig.alg != ALG_ML_DSA_65);
         assert_eq!(
             evaluate_claim(&claim(), &ledger.entries, &[stripped_att], &trust, 120).state,
             ClaimState::Unproven
         );
 
-        let strict_trust = independent_trust().with_required_algs(vec![
-            ALG_ECDSA_P384_SHA384.into(),
-            ALG_ML_DSA_65.into(),
-        ]);
+        let strict_trust = independent_trust()
+            .with_required_algs(vec![ALG_ECDSA_P384_SHA384.into(), ALG_ML_DSA_65.into()]);
         assert_eq!(
             evaluate_claim(
                 &claim(),
@@ -1091,8 +1097,13 @@ mod tests {
             .with_key(custody_p384.trusted_key())
             .with_key(custody_mldsa.trusted_key());
 
-        let checkpoint = issue_hybrid_checkpoint(&[&custody_p384, &custody_mldsa], &ledger, 150).unwrap();
-        assert!(ledger.verify_against_anchor(&checkpoint, &custody_trust).is_ok());
+        let checkpoint =
+            issue_hybrid_checkpoint(&[&custody_p384, &custody_mldsa], &ledger, 150).unwrap();
+        assert!(
+            ledger
+                .verify_against_anchor(&checkpoint, &custody_trust)
+                .is_ok()
+        );
 
         // Stripping ML-DSA-65 signature from checkpoint fails closed.
         let mut downgraded_cp = checkpoint.clone();
@@ -1106,7 +1117,11 @@ mod tests {
         ledger
             .append(envelope("four", EvidenceType::IndependentObservation, 103))
             .unwrap();
-        assert!(ledger.verify_against_anchor(&checkpoint, &custody_trust).is_ok());
+        assert!(
+            ledger
+                .verify_against_anchor(&checkpoint, &custody_trust)
+                .is_ok()
+        );
 
         // Rewrite the entire ledger from sequence 1 onward, recomputing every SHA-256 hash cleanly.
         let mut rewritten = EvidenceLedger::default();

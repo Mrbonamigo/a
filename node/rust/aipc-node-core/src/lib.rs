@@ -113,7 +113,10 @@ impl NodeConfig {
 /// Reads the public authority keys the node trusts. The file holds public keys only.
 pub fn load_authority_trust(path: &Path) -> Result<AuthorityTrustStore, NodeError> {
     let text = fs::read_to_string(path).map_err(|error| {
-        NodeError::Config(format!("cannot read authority trust file {}: {error}", path.display()))
+        NodeError::Config(format!(
+            "cannot read authority trust file {}: {error}",
+            path.display()
+        ))
     })?;
     let store: AuthorityTrustStore = serde_json::from_str(&text)
         .map_err(|error| NodeError::Config(format!("invalid authority trust file: {error}")))?;
@@ -129,7 +132,10 @@ pub fn load_authority_trust(path: &Path) -> Result<AuthorityTrustStore, NodeErro
 /// empty key sets, and any symmetric `hmac*` algorithm.
 pub fn load_verifier_trust(path: &Path) -> Result<VerifierTrustStore, NodeError> {
     let text = fs::read_to_string(path).map_err(|error| {
-        NodeError::Config(format!("cannot read verifier trust file {}: {error}", path.display()))
+        NodeError::Config(format!(
+            "cannot read verifier trust file {}: {error}",
+            path.display()
+        ))
     })?;
     let store: VerifierTrustStore = serde_json::from_str(&text)
         .map_err(|error| NodeError::Config(format!("invalid verifier trust file: {error}")))?;
@@ -142,7 +148,10 @@ pub fn load_verifier_trust(path: &Path) -> Result<VerifierTrustStore, NodeError>
 /// Reads an externally signed ledger checkpoint anchor (`aipc.ledger-checkpoint.v2`).
 pub fn load_ledger_anchor(path: &Path) -> Result<LedgerCheckpoint, NodeError> {
     let text = fs::read_to_string(path).map_err(|error| {
-        NodeError::Config(format!("cannot read ledger anchor file {}: {error}", path.display()))
+        NodeError::Config(format!(
+            "cannot read ledger anchor file {}: {error}",
+            path.display()
+        ))
     })?;
     let checkpoint: LedgerCheckpoint = serde_json::from_str(&text)
         .map_err(|error| NodeError::Config(format!("invalid ledger anchor file: {error}")))?;
@@ -155,7 +164,8 @@ pub fn load_ledger_anchor(path: &Path) -> Result<LedgerCheckpoint, NodeError> {
     Ok(checkpoint)
 }
 
-fn load_optional_ledger_anchor() -> Result<Option<(LedgerCheckpoint, VerifierTrustStore)>, NodeError> {
+fn load_optional_ledger_anchor() -> Result<Option<(LedgerCheckpoint, VerifierTrustStore)>, NodeError>
+{
     match (
         optional("AIPC_LEDGER_ANCHOR_FILE"),
         optional("AIPC_CHECKPOINT_TRUST_FILE"),
@@ -166,7 +176,8 @@ fn load_optional_ledger_anchor() -> Result<Option<(LedgerCheckpoint, VerifierTru
             load_verifier_trust(Path::new(&trust_path))?,
         ))),
         _ => Err(NodeError::Config(
-            "AIPC_LEDGER_ANCHOR_FILE and AIPC_CHECKPOINT_TRUST_FILE must both be set together".into(),
+            "AIPC_LEDGER_ANCHOR_FILE and AIPC_CHECKPOINT_TRUST_FILE must both be set together"
+                .into(),
         )),
     }
 }
@@ -176,9 +187,7 @@ fn required(name: &str) -> Result<String, NodeError> {
 }
 
 fn optional(name: &str) -> Option<String> {
-    env::var(name)
-        .ok()
-        .filter(|value| !value.trim().is_empty())
+    env::var(name).ok().filter(|value| !value.trim().is_empty())
 }
 
 fn psql_on_path() -> bool {
@@ -661,10 +670,7 @@ impl PostgresStore {
             .ok_or_else(|| NodeError::Database("malformed decision idempotency row".into()))?;
         let envelope = serde_json::from_str(env_json)
             .map_err(|error| NodeError::Contract(error.to_string()))?;
-        Ok(Some((
-            envelope,
-            (!fp.is_empty()).then(|| fp.to_owned()),
-        )))
+        Ok(Some((envelope, (!fp.is_empty()).then(|| fp.to_owned()))))
     }
 
     pub fn check_and_consume_budgets(
@@ -710,7 +716,10 @@ impl PostgresStore {
                 if let Some(rest) = detail.split("AIPC-DECISION-BUDGET-EXCEEDED:").nth(1) {
                     let line = rest.lines().next().unwrap_or_default().trim();
                     let mut parts = line.split(':');
-                    let limit = parts.next().and_then(|s| s.parse::<u64>().ok()).unwrap_or(0);
+                    let limit = parts
+                        .next()
+                        .and_then(|s| s.parse::<u64>().ok())
+                        .unwrap_or(0);
                     let window = parts
                         .next()
                         .and_then(|s| s.parse::<u64>().ok())
@@ -1200,7 +1209,9 @@ impl PostgresStore {
     ) -> Result<String, NodeError> {
         for role in roles {
             if !VALID_ROLES.contains(&role.as_str()) {
-                return Err(NodeError::Contract(format!("invalid principal role: {role}")));
+                return Err(NodeError::Contract(format!(
+                    "invalid principal role: {role}"
+                )));
             }
         }
         let token_hash = sha256_digest(token.as_bytes());
@@ -1528,10 +1539,8 @@ mod tests {
         let trust = AuthorityTrustStore::default()
             .with_key(signer.trusted_key())
             .with_key(signer_mldsa.trusted_key());
-        let trust_path = env::temp_dir().join(format!(
-            "aipc-node-core-trust-{}.json",
-            std::process::id()
-        ));
+        let trust_path =
+            env::temp_dir().join(format!("aipc-node-core-trust-{}.json", std::process::id()));
         fs::write(&trust_path, serde_json::to_vec(&trust).unwrap()).unwrap();
 
         unsafe {
@@ -1556,7 +1565,10 @@ mod tests {
         assert!(config.db_admin_user.is_none());
         assert!(config.db_admin_password.is_none());
         assert!(config.pg_bin.is_none());
-        assert_eq!(config.artifact_root, PathBuf::from("data").join("artifacts"));
+        assert_eq!(
+            config.artifact_root,
+            PathBuf::from("data").join("artifacts")
+        );
         assert!(!config.artifact_root.to_string_lossy().contains("G:\\"));
         assert!(config.admin_credentials().is_err());
 
@@ -1571,7 +1583,8 @@ mod tests {
 
     #[test]
     fn migration_007_enforces_append_only_and_least_privilege() {
-        let sql = include_str!("../../../../database/postgresql/migrations/007_security_hardening.sql");
+        let sql =
+            include_str!("../../../../database/postgresql/migrations/007_security_hardening.sql");
         assert!(sql.contains("BEFORE TRUNCATE ON aipc.evidence_ledger"));
         assert!(sql.contains("BEFORE TRUNCATE ON aipc.audit_events"));
         assert!(sql.contains("BEFORE TRUNCATE ON aipc.evidence_attestations"));
@@ -1674,10 +1687,7 @@ mod tests {
             "AIPC_LEDGER_ANCHOR_FILE",
             "AIPC_CHECKPOINT_TRUST_FILE",
         ]);
-        let dir = env::temp_dir().join(format!(
-            "aipc-node-core-anchor-env-{}",
-            std::process::id()
-        ));
+        let dir = env::temp_dir().join(format!("aipc-node-core-anchor-env-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
 
         let auth_signer = AuthoritySigner::ecdsa_p384("k1", "issuer", &[5u8; 48]).unwrap();

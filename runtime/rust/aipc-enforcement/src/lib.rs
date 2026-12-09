@@ -640,6 +640,7 @@ mod tests {
                 delegated_by: None,
                 issued_at_epoch: 100,
                 expires_at_epoch: 1000,
+                attributes: Default::default(),
             },
             &auth_signer,
         )
@@ -657,6 +658,8 @@ mod tests {
             nonce: format!("nonce-{request_id}"),
             idempotency_key: format!("idem-{request_id}"),
             requested_at_epoch: 500,
+            context: serde_json::Value::Null,
+            resource_attributes: serde_json::Value::Null,
         };
         let policy = DecisionPolicy {
             id: "p".into(),
@@ -666,6 +669,8 @@ mod tests {
                 action: action.into(),
                 resource: "record".into(),
                 outcome,
+                condition: None,
+                layer: Default::default(),
             }],
         };
         let policy_constitution = constitution();

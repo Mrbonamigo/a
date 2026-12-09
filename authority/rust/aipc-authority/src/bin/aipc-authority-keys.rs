@@ -33,7 +33,12 @@ struct AuthorityKeyBundle {
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = env::args().skip(1).collect();
-    let result = match arguments.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
+    let result = match arguments
+        .iter()
+        .map(String::as_str)
+        .collect::<Vec<_>>()
+        .as_slice()
+    {
         ["keygen", issuer, key_id, secret_out, trust_out] => {
             keygen(issuer, key_id, secret_out, trust_out)
         }
@@ -60,7 +65,12 @@ fn main() -> ExitCode {
 
 const USAGE: &str = "usage:\n  aipc-authority-keys keygen <issuer-id> <key-id> <secret-out> <trust-out>\n  aipc-authority-keys sign <secret-file> <issuer-id> <key-id> < charter.json\n  aipc-authority-keys verify <trust-file> [now-epoch] < charter.json\n  aipc-authority-keys mldsa65-sign-raw <seed-hex> <message-hex>\n  aipc-authority-keys mldsa65-verify-raw <pubkey-hex> <message-hex> <signature-hex>";
 
-fn keygen(issuer: &str, key_id: &str, secret_out: &str, trust_out: &str) -> Result<ExitCode, String> {
+fn keygen(
+    issuer: &str,
+    key_id: &str,
+    secret_out: &str,
+    trust_out: &str,
+) -> Result<ExitCode, String> {
     let (p384_signer, mldsa_signer) = AuthoritySigner::generate_hybrid_pair(key_id, issuer);
     let bundle = AuthorityKeyBundle {
         schema_version: KEY_BUNDLE_SCHEMA_VERSION.into(),
@@ -102,7 +112,9 @@ fn keygen(issuer: &str, key_id: &str, secret_out: &str, trust_out: &str) -> Resu
         serde_json::to_vec_pretty(&trust).map_err(|error| error.to_string())?,
     )
     .map_err(|error| error.to_string())?;
-    eprintln!("hybrid secret key bundle written to {secret_out} (keep it off verifiers and out of the repository)");
+    eprintln!(
+        "hybrid secret key bundle written to {secret_out} (keep it off verifiers and out of the repository)"
+    );
     eprintln!("public keys added to {trust_out}");
     Ok(ExitCode::SUCCESS)
 }
@@ -145,18 +157,11 @@ fn load_signers_from_secret(
                 bundle.issuer_id, bundle.key_id
             ));
         }
-        let p384 = AuthoritySigner::ecdsa_p384_from_hex(
-            key_id,
-            issuer,
-            &bundle.ecdsa_p384_secret_hex,
-        )
-        .map_err(|e| e.to_string())?;
-        let mldsa = AuthoritySigner::ml_dsa_65_from_hex(
-            key_id,
-            issuer,
-            &bundle.ml_dsa_65_seed_hex,
-        )
-        .map_err(|e| e.to_string())?;
+        let p384 =
+            AuthoritySigner::ecdsa_p384_from_hex(key_id, issuer, &bundle.ecdsa_p384_secret_hex)
+                .map_err(|e| e.to_string())?;
+        let mldsa = AuthoritySigner::ml_dsa_65_from_hex(key_id, issuer, &bundle.ml_dsa_65_seed_hex)
+            .map_err(|e| e.to_string())?;
         return Ok(vec![p384, mldsa]);
     }
     let p384 = AuthoritySigner::ecdsa_p384_from_hex(key_id, issuer, trimmed)
@@ -213,8 +218,15 @@ fn cmd_mldsa65_verify_raw(pub_hex: &str, msg_hex: &str, sig_hex: &str) -> Result
     let msg = hex_decode(msg_hex.trim()).ok_or("message-hex must be valid hex")?;
     let sig = hex_decode(sig_hex.trim()).ok_or("signature-hex must be valid hex")?;
     let ok = mldsa65_verify_raw(&pk, &msg, &sig);
-    println!("{}", serde_json::to_string(&json!({ "valid": ok })).map_err(|e| e.to_string())?);
-    Ok(if ok { ExitCode::SUCCESS } else { ExitCode::from(1) })
+    println!(
+        "{}",
+        serde_json::to_string(&json!({ "valid": ok })).map_err(|e| e.to_string())?
+    );
+    Ok(if ok {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(1)
+    })
 }
 
 fn read_charter() -> Result<CharterEnvelope, String> {

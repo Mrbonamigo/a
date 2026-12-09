@@ -3,9 +3,9 @@ use aipc_authority::{
     PrincipalKind,
 };
 use aipl_analyzer::{
-    AnalysisReport, AuthorityLayer, LayeredRule, Obligation, ObligationKind, Predicate,
-    RuleScope, SemanticChange, SemanticProgram, analyze, constitutional_counterexamples,
-    semantic_diff, witnesses,
+    AnalysisReport, AuthorityLayer, LayeredRule, Obligation, ObligationKind, Predicate, RuleScope,
+    SemanticChange, SemanticProgram, analyze, constitutional_counterexamples, semantic_diff,
+    witnesses,
 };
 use aipl_ir::{Declaration, GOVERNANCE_IR_VERSION, GovernanceIr, sha256_digest};
 use aipl_types::{
@@ -180,7 +180,9 @@ pub enum AuthoringError {
     InvalidValidity,
     #[error("AIPC-AUTHOR-E1606: independent accepted reviewer and approver are required")]
     ApprovalSeparation,
-    #[error("AIPC-AUTHOR-E1607: amendment fields are incomplete or do not match the Constitution versions")]
+    #[error(
+        "AIPC-AUTHOR-E1607: amendment fields are incomplete or do not match the Constitution versions"
+    )]
     Amendment,
     #[error("AIPC-AUTHOR-E1608: Charter issue failed: {0}")]
     CharterIssue(String),
@@ -268,14 +270,18 @@ pub fn compile(project: &AuthoringProject) -> Result<CompiledAuthoringBundle, Au
     let analysis = analyze(&semantic);
     let witness_bundle = witnesses(&semantic);
     let counterexample_bundle = constitutional_counterexamples(&semantic);
-    let amendment_diff = project.amendment.as_ref().map_or_else(Vec::new, |amendment| {
-        semantic_diff(
-            &semantic_program_with_invariants(project, &amendment.previous_invariants),
-            &semantic,
-        )
-    });
-    let charter_envelope = CharterEnvelope::issue(runtime_charter(project), &project.constitution.authority_id)
-        .map_err(|error| AuthoringError::CharterIssue(error.to_string()))?;
+    let amendment_diff = project
+        .amendment
+        .as_ref()
+        .map_or_else(Vec::new, |amendment| {
+            semantic_diff(
+                &semantic_program_with_invariants(project, &amendment.previous_invariants),
+                &semantic,
+            )
+        });
+    let charter_envelope =
+        CharterEnvelope::issue(runtime_charter(project), &project.constitution.authority_id)
+            .map_err(|error| AuthoringError::CharterIssue(error.to_string()))?;
     let approval_trace: Vec<ReviewRecord> = project
         .workflow
         .reviews
@@ -327,10 +333,22 @@ fn validate(project: &AuthoringProject) -> Result<(), AuthoringError> {
     for (name, value) in [
         ("module", project.module.as_str()),
         ("constitution.id", project.constitution.id.as_str()),
-        ("constitution.version", project.constitution.version.as_str()),
-        ("constitution.authorityId", project.constitution.authority_id.as_str()),
-        ("constitution.purpose", project.constitution.purpose.as_str()),
-        ("constitution.selfGovernanceRule", project.constitution.self_governance_rule.as_str()),
+        (
+            "constitution.version",
+            project.constitution.version.as_str(),
+        ),
+        (
+            "constitution.authorityId",
+            project.constitution.authority_id.as_str(),
+        ),
+        (
+            "constitution.purpose",
+            project.constitution.purpose.as_str(),
+        ),
+        (
+            "constitution.selfGovernanceRule",
+            project.constitution.self_governance_rule.as_str(),
+        ),
         ("charter.id", project.charter.id.as_str()),
         ("charter.principalId", project.charter.principal_id.as_str()),
         ("charter.ownerId", project.charter.owner_id.as_str()),
@@ -346,11 +364,21 @@ fn validate(project: &AuthoringProject) -> Result<(), AuthoringError> {
         return Err(AuthoringError::MissingInvariant);
     }
     unique(
-        project.constitution.invariants.iter().map(|item| item.id.as_str()),
+        project
+            .constitution
+            .invariants
+            .iter()
+            .map(|item| item.id.as_str()),
         "constitution.invariants",
     )?;
-    unique(project.charter.capabilities.iter().map(String::as_str), "charter.capabilities")?;
-    unique(project.charter.prohibitions.iter().map(String::as_str), "charter.prohibitions")?;
+    unique(
+        project.charter.capabilities.iter().map(String::as_str),
+        "charter.capabilities",
+    )?;
+    unique(
+        project.charter.prohibitions.iter().map(String::as_str),
+        "charter.prohibitions",
+    )?;
     if project.charter.issued_at_epoch >= project.charter.expires_at_epoch {
         return Err(AuthoringError::InvalidValidity);
     }
@@ -366,7 +394,9 @@ fn validate(project: &AuthoringProject) -> Result<(), AuthoringError> {
     });
     if reviewer.is_none()
         || approver.is_none()
-        || reviewer.is_some_and(|review| approver.is_some_and(|approval| approval.actor_id == review.actor_id))
+        || reviewer.is_some_and(|review| {
+            approver.is_some_and(|approval| approval.actor_id == review.actor_id)
+        })
     {
         return Err(AuthoringError::ApprovalSeparation);
     }
@@ -383,9 +413,15 @@ fn validate(project: &AuthoringProject) -> Result<(), AuthoringError> {
     Ok(())
 }
 
-fn unique<'a>(values: impl Iterator<Item = &'a str>, field: &'static str) -> Result<(), AuthoringError> {
+fn unique<'a>(
+    values: impl Iterator<Item = &'a str>,
+    field: &'static str,
+) -> Result<(), AuthoringError> {
     let mut seen = BTreeSet::new();
-    if values.into_iter().any(|value| value.trim().is_empty() || !seen.insert(value)) {
+    if values
+        .into_iter()
+        .any(|value| value.trim().is_empty() || !seen.insert(value))
+    {
         return Err(AuthoringError::Duplicate(field));
     }
     Ok(())
@@ -394,16 +430,34 @@ fn unique<'a>(values: impl Iterator<Item = &'a str>, field: &'static str) -> Res
 fn evidence_requirements(form: &ConstitutionForm) -> Vec<EvidenceRequirement> {
     let verifier = Some(form.authority_id.clone());
     vec![
-        EvidenceRequirement { kind: EvidenceKind::ApprovalRecord, required: true, maximum_age_seconds: None, verifier_id: verifier.clone() },
-        EvidenceRequirement { kind: EvidenceKind::DecisionTrace, required: true, maximum_age_seconds: Some(300), verifier_id: verifier },
+        EvidenceRequirement {
+            kind: EvidenceKind::ApprovalRecord,
+            required: true,
+            maximum_age_seconds: None,
+            verifier_id: verifier.clone(),
+        },
+        EvidenceRequirement {
+            kind: EvidenceKind::DecisionTrace,
+            required: true,
+            maximum_age_seconds: Some(300),
+            verifier_id: verifier,
+        },
     ]
 }
 
 fn source_map(source_id: &str, line: usize) -> SourceMap {
     SourceMap {
         source_id: source_id.into(),
-        start: SourcePosition { offset: 0, line, column: 1 },
-        end: SourcePosition { offset: 0, line, column: 120 },
+        start: SourcePosition {
+            offset: 0,
+            line,
+            column: 1,
+        },
+        end: SourcePosition {
+            offset: 0,
+            line,
+            column: 120,
+        },
     }
 }
 
@@ -411,7 +465,10 @@ fn semantic_program(project: &AuthoringProject) -> SemanticProgram {
     semantic_program_with_invariants(project, &project.constitution.invariants)
 }
 
-fn semantic_program_with_invariants(project: &AuthoringProject, invariants: &[ConstitutionInvariant]) -> SemanticProgram {
+fn semantic_program_with_invariants(
+    project: &AuthoringProject,
+    invariants: &[ConstitutionInvariant],
+) -> SemanticProgram {
     let mut rules: Vec<LayeredRule> = invariants
         .iter()
         .map(|item| LayeredRule {
@@ -420,9 +477,15 @@ fn semantic_program_with_invariants(project: &AuthoringProject, invariants: &[Co
             authority_id: project.constitution.authority_id.clone(),
             delegation_id: None,
             effect: item.effect,
-            scope: RuleScope { actions: item.actions.clone(), resources: item.resources.clone() },
+            scope: RuleScope {
+                actions: item.actions.clone(),
+                resources: item.resources.clone(),
+            },
             predicates: vec![Predicate::Always],
-            obligations: vec![Obligation { id: item.proof_requirement.clone(), kind: ObligationKind::Evidence }],
+            obligations: vec![Obligation {
+                id: item.proof_requirement.clone(),
+                kind: ObligationKind::Evidence,
+            }],
             // Constitutional invariants are timeless. Charter validity is applied only
             // to delegated authority below, so mutation probes cannot bypass the root.
             valid_from: None,
@@ -430,32 +493,55 @@ fn semantic_program_with_invariants(project: &AuthoringProject, invariants: &[Co
             critical: true,
         })
         .collect();
-    rules.extend(project.charter.capabilities.iter().map(|action| LayeredRule {
-        id: format!("charter_permit_{action}"),
-        layer: AuthorityLayer::Charter,
-        authority_id: project.charter.principal_id.clone(),
-        delegation_id: project.charter.parent_charter_id.clone(),
-        effect: Effect::Permit,
-        scope: RuleScope { actions: vec![action.clone()], resources: vec!["*".into()] },
-        predicates: vec![Predicate::ActorEquals { actor: project.charter.principal_id.clone() }],
-        obligations: vec![Obligation { id: "decision_trace".into(), kind: ObligationKind::Audit }],
-        valid_from: Some(project.charter.issued_at_epoch),
-        valid_until: Some(project.charter.expires_at_epoch),
-        critical: true,
-    }));
-    rules.extend(project.charter.prohibitions.iter().map(|action| LayeredRule {
-        id: format!("charter_forbid_{action}"),
-        layer: AuthorityLayer::Charter,
-        authority_id: project.charter.principal_id.clone(),
-        delegation_id: project.charter.parent_charter_id.clone(),
-        effect: Effect::Forbid,
-        scope: RuleScope { actions: vec![action.clone()], resources: vec!["*".into()] },
-        predicates: vec![Predicate::Always],
-        obligations: vec![],
-        valid_from: Some(project.charter.issued_at_epoch),
-        valid_until: Some(project.charter.expires_at_epoch),
-        critical: true,
-    }));
+    rules.extend(
+        project
+            .charter
+            .capabilities
+            .iter()
+            .map(|action| LayeredRule {
+                id: format!("charter_permit_{action}"),
+                layer: AuthorityLayer::Charter,
+                authority_id: project.charter.principal_id.clone(),
+                delegation_id: project.charter.parent_charter_id.clone(),
+                effect: Effect::Permit,
+                scope: RuleScope {
+                    actions: vec![action.clone()],
+                    resources: vec!["*".into()],
+                },
+                predicates: vec![Predicate::ActorEquals {
+                    actor: project.charter.principal_id.clone(),
+                }],
+                obligations: vec![Obligation {
+                    id: "decision_trace".into(),
+                    kind: ObligationKind::Audit,
+                }],
+                valid_from: Some(project.charter.issued_at_epoch),
+                valid_until: Some(project.charter.expires_at_epoch),
+                critical: true,
+            }),
+    );
+    rules.extend(
+        project
+            .charter
+            .prohibitions
+            .iter()
+            .map(|action| LayeredRule {
+                id: format!("charter_forbid_{action}"),
+                layer: AuthorityLayer::Charter,
+                authority_id: project.charter.principal_id.clone(),
+                delegation_id: project.charter.parent_charter_id.clone(),
+                effect: Effect::Forbid,
+                scope: RuleScope {
+                    actions: vec![action.clone()],
+                    resources: vec!["*".into()],
+                },
+                predicates: vec![Predicate::Always],
+                obligations: vec![],
+                valid_from: Some(project.charter.issued_at_epoch),
+                valid_until: Some(project.charter.expires_at_epoch),
+                critical: true,
+            }),
+    );
     SemanticProgram {
         schema_version: aipl_analyzer::ANALYSIS_PROTOCOL_VERSION.into(),
         rules,
@@ -485,26 +571,54 @@ fn runtime_charter(project: &AuthoringProject) -> RuntimeCharterDraft {
         purpose: Some(project.charter.purpose.clone()),
         capabilities: project.charter.capabilities.clone(),
         prohibitions: project.charter.prohibitions.clone(),
-        budgets: project.charter.budgets.iter().map(|item| AuthorityBudget {
-            id: item.id.clone(),
-            limit: UnitValue::Count(item.count_limit),
-            window_seconds: item.window_seconds,
-        }).collect(),
+        budgets: project
+            .charter
+            .budgets
+            .iter()
+            .map(|item| AuthorityBudget {
+                id: item.id.clone(),
+                limit: UnitValue::Count(item.count_limit),
+                window_seconds: item.window_seconds,
+            })
+            .collect(),
         parent_charter_id: project.charter.parent_charter_id.clone(),
         delegated_by: project.charter.delegated_by.clone(),
         issued_at_epoch: project.charter.issued_at_epoch,
         expires_at_epoch: project.charter.expires_at_epoch,
+        attributes: Default::default(),
     }
 }
 
 fn source_navigation(project: &AuthoringProject) -> Vec<SourceNavigationEntry> {
     let mut entries = vec![
-        SourceNavigationEntry { declaration_id: project.constitution.id.clone(), field: "purpose".into(), source_id: "author://constitution".into(), line: 1, column: 1 },
-        SourceNavigationEntry { declaration_id: project.charter.id.clone(), field: "purpose".into(), source_id: "author://charter".into(), line: 1, column: 1 },
+        SourceNavigationEntry {
+            declaration_id: project.constitution.id.clone(),
+            field: "purpose".into(),
+            source_id: "author://constitution".into(),
+            line: 1,
+            column: 1,
+        },
+        SourceNavigationEntry {
+            declaration_id: project.charter.id.clone(),
+            field: "purpose".into(),
+            source_id: "author://charter".into(),
+            line: 1,
+            column: 1,
+        },
     ];
-    entries.extend(project.constitution.invariants.iter().map(|item| SourceNavigationEntry {
-        declaration_id: item.id.clone(), field: "invariant".into(), source_id: "author://constitution".into(), line: item.source_line, column: 1,
-    }));
+    entries.extend(
+        project
+            .constitution
+            .invariants
+            .iter()
+            .map(|item| SourceNavigationEntry {
+                declaration_id: item.id.clone(),
+                field: "invariant".into(),
+                source_id: "author://constitution".into(),
+                line: item.source_line,
+                column: 1,
+            }),
+    );
     entries
 }
 
@@ -513,7 +627,10 @@ mod tests {
     use super::*;
 
     fn project() -> AuthoringProject {
-        serde_json::from_str(include_str!("../../../../examples/v2/e16/reference-authoring-project.json")).unwrap()
+        serde_json::from_str(include_str!(
+            "../../../../examples/v2/e16/reference-authoring-project.json"
+        ))
+        .unwrap()
     }
 
     #[test]
@@ -524,7 +641,12 @@ mod tests {
         assert!(bundle.proof_hash.starts_with("sha256:"));
         assert_eq!(bundle.governance_ir.declarations.len(), 3);
         assert!(!bundle.witnesses.is_empty());
-        assert!(bundle.counterexamples.iter().all(|item| item.invariant_held));
+        assert!(
+            bundle
+                .counterexamples
+                .iter()
+                .all(|item| item.invariant_held)
+        );
         assert!(!bundle.amendment_diff.is_empty());
         assert_eq!(bundle.approval_trace.len(), 2);
         assert_eq!(bundle.charter_envelope.draft.id, "e16-reference-charter");
@@ -534,13 +656,19 @@ mod tests {
     fn author_cannot_self_review_or_self_approve() {
         let mut input = project();
         input.workflow.reviews[0].actor_id = input.workflow.author_id.clone();
-        assert!(matches!(compile(&input), Err(AuthoringError::ApprovalSeparation)));
+        assert!(matches!(
+            compile(&input),
+            Err(AuthoringError::ApprovalSeparation)
+        ));
     }
 
     #[test]
     fn missing_typed_owner_is_rejected_before_node_registration() {
         let mut input = project();
         input.charter.owner_id.clear();
-        assert!(matches!(compile(&input), Err(AuthoringError::EmptyField("charter.ownerId"))));
+        assert!(matches!(
+            compile(&input),
+            Err(AuthoringError::EmptyField("charter.ownerId"))
+        ));
     }
 }

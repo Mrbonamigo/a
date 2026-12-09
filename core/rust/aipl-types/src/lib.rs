@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+pub mod pattern;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct SourcePosition {
@@ -69,7 +71,7 @@ pub enum UnitValue {
     CurrencyMinorUnits { currency: String, amount: i64 },
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ValueExpression {
     Reference { path: Vec<String> },
@@ -90,9 +92,11 @@ pub enum ComparisonOperator {
     Lte,
     Gt,
     Gte,
+    /// Glob match: `*` stands for any run of characters (AIPL 3).
+    Like,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ConditionExpression {
     All {

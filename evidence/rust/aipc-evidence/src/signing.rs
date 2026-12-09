@@ -228,8 +228,9 @@ impl VerifierSigner {
         kind: VerifierKind,
         secret_scalar_hex: &str,
     ) -> Result<Self, EvidenceError> {
-        let mut bytes = hex_decode(secret_scalar_hex.trim())
-            .ok_or_else(|| EvidenceError::Crypto("verifier signing key must be valid hex".into()))?;
+        let mut bytes = hex_decode(secret_scalar_hex.trim()).ok_or_else(|| {
+            EvidenceError::Crypto("verifier signing key must be valid hex".into())
+        })?;
         let result = Self::ecdsa_p384(key_id, verifier_id, verifier_type, kind, &bytes);
         zeroize_slice(&mut bytes);
         result
@@ -291,8 +292,9 @@ impl VerifierSigner {
         kind: VerifierKind,
         seed_hex: &str,
     ) -> Result<Self, EvidenceError> {
-        let mut bytes = hex_decode(seed_hex.trim())
-            .ok_or_else(|| EvidenceError::Crypto("verifier ML-DSA-65 seed must be valid hex".into()))?;
+        let mut bytes = hex_decode(seed_hex.trim()).ok_or_else(|| {
+            EvidenceError::Crypto("verifier ML-DSA-65 seed must be valid hex".into())
+        })?;
         let result = Self::ml_dsa_65(key_id, verifier_id, verifier_type, kind, &bytes);
         zeroize_slice(&mut bytes);
         result
@@ -504,12 +506,8 @@ pub fn issue_hybrid_attestation(
     expires_at_epoch: i64,
 ) -> Result<AttestationEnvelope, EvidenceError> {
     let first = signers.first().ok_or(EvidenceError::InvalidSignature)?;
-    let mut envelope = first.issue_attestation(
-        attestation_id,
-        evidence,
-        issued_at_epoch,
-        expires_at_epoch,
-    )?;
+    let mut envelope =
+        first.issue_attestation(attestation_id, evidence, issued_at_epoch, expires_at_epoch)?;
     for signer in &signers[1..] {
         signer.add_attestation_signature(&mut envelope)?;
     }
@@ -640,9 +638,7 @@ pub(crate) fn verify_signatures_for_signer(
             return Err(EvidenceError::InvalidSignature);
         };
         if let Some(prev) = &matched_key {
-            if prev.kind != verified_key.kind
-                || prev.verifier_type != verified_key.verifier_type
-            {
+            if prev.kind != verified_key.kind || prev.verifier_type != verified_key.verifier_type {
                 return Err(EvidenceError::IncompatibleVerifier);
             }
         } else {
