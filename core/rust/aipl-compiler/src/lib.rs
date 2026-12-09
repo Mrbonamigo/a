@@ -338,8 +338,11 @@ fn tokenize(source: &str) -> Vec<Token> {
     tokens
 }
 
-/// Returns `true` when `source` uses AIPL v2 `module` syntax or v1 `policy` with explicit `rule` blocks.
+/// Returns `true` when `source` is AIPL 3, uses AIPL v2 `module` syntax, or is v1 `policy` with explicit `rule` blocks.
 pub fn supports_decision_lowering(source: &str) -> bool {
+    if v3::is_aipl3(source) {
+        return true;
+    }
     let first_word = source
         .lines()
         .map(str::trim)

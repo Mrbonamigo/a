@@ -42,6 +42,7 @@ behaviour; **debt** slows every future change.
 | 17 | debt | `DecisionCorrectnessProof` / `EnforcementCorrectnessProof` are boolean checklists computed by the code they "prove"; "100/100 release-ready" scores are produced by scripts that read committed JSON artifacts. | Open: rename/replace with traces and real verification (TLA+/Kani) post-launch. |
 | 18 | debt | Licensing was inconsistent: Cargo said Apache-2.0, `package.json` said UNLICENSED. | License fields removed from all manifests while the license is decided with legal counsel; the repository `LICENSE.md` (Apache-2.0) is untouched. |
 | 19 | debt | Some TS tests rewrite tracked files under `release/` on every run. | Open. |
+| 20 | high | Decision envelopes are authenticated with HMAC-SHA256 under one shared key (`AIPC_DECISION_SIGNING_KEY`, scheme `hmac-sha256-v1`), while Charters use hybrid ECDSA-P384 + ML-DSA-65 and attestations explicitly reject HMAC. Whoever can verify a decision can forge one, and a decision is not attributable to the Node by a third party (auditor, external gateway). | Open. Plan: hybrid asymmetric decision signatures as a new `signatureScheme`, HMAC kept only for v2 verification. |
 
 ## What v3 adds
 
@@ -65,8 +66,12 @@ behaviour; **debt** slows every future change.
    path in one transaction (finding 13).~~ Done; `psql` is no longer needed at runtime
    (`pg_dump`/`pg_restore` only for `backup-verify`).
 2. Move the Node API to a maintained HTTP stack with TLS (finding 14).
-3. Expose AIPL 3 in the Node compile/decision API and the MCP gateway path; port the shipped
-   examples and `release/governance/aipc-self-governance.aipl` to AIPL 3.
+3. AIPL 3 in the Node: done for compile and decision (`/v2/compile/persist` refuses a policy
+   whose scenarios fail, `/v2/compile/test` runs them on demand, `/v2/decisions` evaluates
+   conditions; covered by an HTTP end-to-end test on the finance example). Still open: MCP
+   gateway path, porting the shipped examples and
+   `release/governance/aipc-self-governance.aipl` to AIPL 3, Workbench UI for scenarios.
+3b. Asymmetric hybrid signatures on decision envelopes (finding 20).
 4. Make the semantic analyzer (witnesses, counterexamples, diff) run on `DecisionPolicy` and the
    shared evaluator instead of its own model.
 5. Decide the fate of the TypeScript engine (legacy wrapper over the Rust core via FFI/WASM,

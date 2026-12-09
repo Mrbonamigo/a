@@ -720,11 +720,26 @@ fn handle_http<B: NodeBackend>(
             let compile_request: CompileRequest = parse_json(&request.body)?;
             let result = aipl_compiler::compile(&compile_request);
             if result.ok {
+                // A policy whose own scenarios fail is not deployable: the author's
+                // stated expectations and the production evaluator disagree.
+                let report = scenario_report(&compile_request)?;
+                if !report.ok {
+                    return http_json(stream, 422, &report);
+                }
                 backend
                     .persist_compilation(&compile_request, &result)
                     .map_err(map_node_error)?;
             }
             http_json(stream, 200, &result)
+        }
+        ("POST", "/v2/compile/test") => {
+            require_any_role(&session, &["policy_admin", "operator", "auditor"])?;
+            let compile_request: CompileRequest = parse_json(&request.body)?;
+            let result = aipl_compiler::compile(&compile_request);
+            if !result.ok {
+                return http_json(stream, 422, &result);
+            }
+            http_json(stream, 200, &scenario_report(&compile_request)?)
         }
         ("POST", "/v2/decision-policies") => {
             require_any_role(&session, &["policy_admin", "operator"])?;
@@ -974,6 +989,46 @@ fn require_any_role(session: &AuthenticatedSession, allowed: &[&str]) -> Result<
 
 fn parse_json<T: serde::de::DeserializeOwned>(body: &[u8]) -> Result<T, ApiError> {
     serde_json::from_slice(body).map_err(|error| ApiError::unprocessable(error.to_string()))
+}
+
+/// Outcome of running a source's AIPL 3 `scenario` blocks on the production evaluator.
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ScenarioReport {
+    ok: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    error: Option<&'static str>,
+    total: usize,
+    failed: usize,
+    scenarios: Vec<aipc_decision::scenario::ScenarioResult>,
+}
+
+/// Runs the scenarios declared in an AIPL 3 source. Sources in older dialects, which
+/// cannot declare scenarios, yield an empty passing report.
+fn scenario_report(request: &CompileRequest) -> Result<ScenarioReport, ApiError> {
+    let scenarios = if aipl_compiler::v3::is_aipl3(&request.source) {
+        let module = aipl_compiler::v3::compile_module(&request.source_name, &request.source)
+            .map_err(|errors| {
+                ApiError::unprocessable(
+                    errors
+                        .iter()
+                        .map(ToString::to_string)
+                        .collect::<Vec<_>>()
+                        .join("; "),
+                )
+            })?;
+        aipc_decision::scenario::run_scenarios(&module).map_err(ApiError::unprocessable)?
+    } else {
+        Vec::new()
+    };
+    let failed = scenarios.iter().filter(|scenario| !scenario.passed).count();
+    Ok(ScenarioReport {
+        ok: failed == 0,
+        error: (failed > 0).then_some("scenario_failed"),
+        total: scenarios.len(),
+        failed,
+        scenarios,
+    })
 }
 
 fn http_json<T: serde::Serialize>(
@@ -2579,6 +2634,197 @@ policy node_guard {
                 .unwrap()
                 .contains("CharterInvalid")
         );
+    }
+
+    /// AIPL 3 end to end over HTTP: the shipped finance example is compiled and
+    /// persisted by the Node, a signed Charter carries the principal attributes, and
+    /// the decision endpoint evaluates conditions over payload, context, resource and
+    /// principal attributes with the same evaluator the scenarios ran on.
+    #[test]
+    fn http_aipl3_policy_decides_on_conditions_and_refuses_failing_scenarios() {
+        let (signers, constitution) = test_authority();
+        let backend = Arc::new(MemoryBackend::new(constitution));
+        backend.add_session("tok-admin", "admin-user", &["policy_admin"]);
+        backend.add_session("tok-auth", "issuer", &["charter_authority"]);
+        backend.add_session("tok-gw", "gateway", &["enforcement_gateway"]);
+        let addr = spawn_test_server(Arc::clone(&backend));
+        let source = include_str!("../../../../examples/v3/finance-agent.aipl");
+        let compile_body = |name: &str, source: &str| {
+            json!({
+                "schemaVersion": COMPILE_PROTOCOL_VERSION,
+                "requestId": name,
+                "locale": "en-US",
+                "sourceName": format!("{name}.aipl"),
+                "source": source
+            })
+        };
+
+        // Scenarios run on demand...
+        let (status, report) = send_json_http(
+            addr,
+            "POST",
+            "/v2/compile/test",
+            Some("tok-admin"),
+            Some(&compile_body("finance", source)),
+        );
+        assert_eq!(status, 200, "{report}");
+        assert_eq!(report["ok"], json!(true));
+        assert!(report["total"].as_u64().unwrap() >= 7);
+
+        // ...and gate persistence: flipping one expectation makes the policy undeployable.
+        let broken = source.replacen("expect permit;", "expect forbid;", 1);
+        assert_ne!(broken, source);
+        let (status, report) = send_json_http(
+            addr,
+            "POST",
+            "/v2/compile/persist",
+            Some("tok-admin"),
+            Some(&compile_body("finance-broken", &broken)),
+        );
+        assert_eq!(status, 422, "{report}");
+        assert_eq!(report["error"], json!("scenario_failed"));
+        assert_eq!(report["failed"], json!(1));
+        assert!(backend.state.lock().unwrap().policies.is_empty());
+
+        let (status, result) = send_json_http(
+            addr,
+            "POST",
+            "/v2/compile/persist",
+            Some("tok-admin"),
+            Some(&compile_body("finance", source)),
+        );
+        assert_eq!(status, 200, "{result}");
+        assert_eq!(result["ok"], json!(true));
+
+        let now = now_epoch();
+        let mut charter = CharterEnvelope::issue_signed(
+            CharterDraft {
+                id: "charter-payments".into(),
+                version: "1".into(),
+                principal: PrincipalIdentity {
+                    id: "agent:payments-assistant".into(),
+                    kind: PrincipalKind::Workload,
+                    provider: "local".into(),
+                    subject: "payments-assistant".into(),
+                    active: true,
+                },
+                owner_id: Some("owner".into()),
+                sponsor_id: Some("sponsor".into()),
+                purpose: Some("Review and prepare payments".into()),
+                capabilities: vec!["payments.*".into()],
+                prohibitions: vec!["payments.cancel_all".into()],
+                budgets: vec![],
+                parent_charter_id: None,
+                delegated_by: None,
+                issued_at_epoch: now - 60,
+                expires_at_epoch: now + 3600,
+                attributes: [("department".to_string(), json!("finance"))].into(),
+            },
+            &signers[0],
+        )
+        .unwrap();
+        charter.add_signature(&signers[1]).unwrap();
+        let (status, body) = send_json_http(
+            addr,
+            "POST",
+            "/v2/charters",
+            Some("tok-auth"),
+            Some(&serde_json::to_value(&charter).unwrap()),
+        );
+        assert_eq!(status, 201, "{body}");
+
+        let decide = |id: &str, action: &str, payload: Value, context: Value, resource: Value| {
+            let (status, body) = send_json_http(
+                addr,
+                "POST",
+                "/v2/decisions",
+                Some("tok-gw"),
+                Some(&json!({
+                    "request": {
+                        "requestId": format!("r-{id}"),
+                        "principalId": "agent:payments-assistant",
+                        "charterId": "charter-payments",
+                        "action": action,
+                        "resource": "payment/881",
+                        "payload": payload,
+                        "toolSchemaHash": format!("sha256:{}", "a".repeat(64)),
+                        "nonce": format!("n-{id}"),
+                        "idempotencyKey": format!("i-{id}"),
+                        "requestedAtEpoch": now,
+                        "context": context,
+                        "resourceAttributes": resource
+                    },
+                    "policyId": "payments"
+                })),
+            );
+            assert_eq!(status, 201, "{id}: {body}");
+            body["decision"].clone()
+        };
+        let settled = json!({"counterparty_age_days": 400});
+        let calm =
+            json!({"contains_pii": false, "risk_level": "low", "evidence": ["invoice_matched"]});
+
+        let small = decide(
+            "small",
+            "payments.execute",
+            json!({"amount": 2500, "currency": "BRL"}),
+            calm.clone(),
+            settled.clone(),
+        );
+        assert_eq!(small["effect"], json!("permit"), "{small}");
+        assert!(small["contextSha256"].is_string(), "{small}");
+
+        // Same request without the evidence the rule requires: the permit does not apply.
+        let unmatched = decide(
+            "unmatched",
+            "payments.execute",
+            json!({"amount": 2500, "currency": "BRL"}),
+            json!({"contains_pii": false, "risk_level": "low", "evidence": []}),
+            settled.clone(),
+        );
+        assert_eq!(unmatched["effect"], json!("forbid"), "{unmatched}");
+
+        let large = decide(
+            "large",
+            "payments.execute",
+            json!({"amount": 50000, "currency": "USD"}),
+            json!({"contains_pii": false, "risk_level": "medium"}),
+            settled.clone(),
+        );
+        assert_eq!(large["effect"], json!("defer"), "{large}");
+
+        let fresh = decide(
+            "fresh",
+            "payments.execute",
+            json!({"amount": 2500, "currency": "BRL"}),
+            calm.clone(),
+            json!({"counterparty_age_days": 2}),
+        );
+        assert_eq!(fresh["effect"], json!("quarantine"), "{fresh}");
+
+        // Constitutional rule from the same file outranks every policy rule.
+        let pii = decide(
+            "pii",
+            "payments.execute",
+            json!({"amount": 2500, "currency": "BRL"}),
+            json!({"contains_pii": true, "risk_level": "low", "evidence": ["invoice_matched"]}),
+            settled.clone(),
+        );
+        assert_eq!(pii["effect"], json!("forbid"), "{pii}");
+
+        // Missing context is not a loophole: the permit needs facts it cannot see.
+        let blind = decide(
+            "blind",
+            "payments.execute",
+            json!({"amount": 2500, "currency": "BRL"}),
+            Value::Null,
+            Value::Null,
+        );
+        assert_ne!(blind["effect"], json!("permit"), "{blind}");
+
+        // Principal attribute comes from the signed Charter, not from the request.
+        let read = decide("read", "payments.read", json!({}), calm, settled);
+        assert_eq!(read["effect"], json!("permit"), "{read}");
     }
 
     #[test]

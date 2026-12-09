@@ -34,6 +34,36 @@ paths:
                 $ref: ../../compile/v1/compile-result.schema.json
         '401':
           description: Missing, expired, or revoked session
+        '422':
+          description: >-
+            The source compiles but at least one of its AIPL 3 scenarios fails on the
+            production evaluator; nothing is persisted.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScenarioReport' }
+  /v2/compile/test:
+    post:
+      description: >-
+        Runs the AIPL 3 scenarios declared in the source on the production evaluator
+        without persisting anything. Roles policy_admin, operator or auditor.
+      security:
+        - bearerSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+                $ref: ../../compile/v1/compile-request.schema.json
+      responses:
+        '200':
+          description: Scenario report (ok is false when a scenario fails)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScenarioReport' }
+        '401':
+          description: Missing, expired, or revoked session
+        '422':
+          description: The source does not compile; body is the compile result
   /v2/policies/{fingerprint}:
     get:
       security:
@@ -329,6 +359,26 @@ components:
       type: http
       scheme: bearer
   schemas:
+    ScenarioReport:
+      type: object
+      required: [ok, total, failed, scenarios]
+      properties:
+        ok: { type: boolean }
+        error: { type: string, enum: [scenario_failed] }
+        total: { type: integer }
+        failed: { type: integer }
+        scenarios:
+          type: array
+          items:
+            type: object
+            required: [id, line, passed, expected, actual]
+            properties:
+              id: { type: string }
+              line: { type: integer }
+              passed: { type: boolean }
+              expected: { type: string }
+              actual: { type: object }
+              detail: { type: [string, 'null'] }
     EvidenceAppendRequest:
       type: object
       additionalProperties: false
