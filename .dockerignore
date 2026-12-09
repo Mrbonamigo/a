@@ -1,0 +1,12 @@
+.git
+target
+node_modules
+dist
+**/bin/Debug
+**/bin/Release
+**/obj
+.runtime
+*.secret.json
+workbench
+observatory
+deploy/node/.env

@@ -104,6 +104,7 @@ behaviour; **debt** slows every future change.
    archive (buyer room, valuation, competitive analysis, `internal/`) was removed from the
    tree on the owner's decision; it does not belong in the product repository. It is still
    reachable in the git history, which has not been rewritten.
-   Still to do: a container image and compose file
-   for the Rust Node.
+   `deploy/node` has the container image and a compose file for
+   the Rust Node with PostgreSQL (TLS on both hops, unprivileged user, no default passwords),
+   started and exercised by CI.
 6. Owner items: final license (18), re-signing the release governance artifacts for v3 (23).

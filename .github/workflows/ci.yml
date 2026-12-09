@@ -102,3 +102,42 @@ jobs:
           # A signed file changed after signing must be caught.
           echo "// tampered" >> release/governance/aipc-self-governance.aipl
           if verify; then echo "tampered artifact was accepted"; exit 1; fi
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the Node with PostgreSQL from deploy/node
+        working-directory: deploy/node
+        run: |
+          set -euo pipefail
+          printf 'AIPC_DB_ADMIN_PASSWORD=%s\nAIPC_DB_PASSWORD=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > .env
+          docker compose up --build -d
+          for attempt in $(seq 1 60); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' "$(docker compose ps -q node)" 2>/dev/null || echo starting)
+            [ "$status" = healthy ] && break
+            sleep 3
+          done
+          docker compose ps -a
+          if [ "$status" != healthy ]; then docker compose logs --no-color | tail -150; exit 1; fi
+      - name: Node answers over verified TLS and evaluates a policy
+        working-directory: deploy/node
+        run: |
+          set -euo pipefail
+          docker compose cp node:/pki/ca.crt ./ca.crt
+          curl -fsS --cacert ca.crt https://localhost:48721/health
+          # Plaintext is not served.
+          if curl -fsS --max-time 5 http://localhost:48721/health; then echo "plaintext was served"; exit 1; fi
+          token=$(openssl rand -hex 32)
+          docker compose exec -T node aipc-node session-create ci-admin "$token" "$(( $(date +%s) + 600 ))" policy_admin
+          jq -n --rawfile source ../../examples/v3/finance-agent.aipl \
+            '{schemaVersion:"aipc.compile.v1", requestId:"ci", locale:"en-US", sourceName:"finance-agent.aipl", source:$source}' > request.json
+          curl -fsS --cacert ca.crt -H "authorization: Bearer $token" -H 'content-type: application/json' \
+            --data @request.json https://localhost:48721/v2/compile/test | tee report.json
+          jq -e '.ok == true and .total >= 7' report.json
+          # The Node runs as an unprivileged user.
+          [ "$(docker compose exec -T node id -u)" = 10001 ]
+      - name: Logs on failure
+        if: failure()
+        working-directory: deploy/node
+        run: docker compose logs --no-color | tail -200
