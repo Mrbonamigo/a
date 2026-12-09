@@ -806,14 +806,14 @@ impl PostgresStore {
                     &proof_json,
                 ],
             )
-            .map_err(|error| match pg::constraint(&error) {
-                Some(name) if name.contains("nonce") => {
-                    NodeError::Contract("decision nonce replay detected".into())
+            .map_err(|error| {
+                if pg::is_unique_violation(&error) {
+                    // Which constraint fires first under a race is arbitrary (primary
+                    // key, nonce or idempotency key), so classify after the fact.
+                    NodeError::Conflict(UNIQUE_RACE.into())
+                } else {
+                    db(error)
                 }
-                Some(name) if name.contains("idempotency") => NodeError::Conflict(
-                    "idempotency key already binds a different decision request".into(),
-                ),
-                _ => db(error),
             })?;
             tx.execute(
                 "INSERT INTO aipc.audit_events(event_type,actor_id,subject_id,payload) VALUES ('decision.issued',$1,$2,$3::text::jsonb)",
@@ -860,16 +860,22 @@ impl PostgresStore {
             Ok(false) => Err(NodeError::Conflict(
                 "idempotency key already binds a different decision request".into(),
             )),
-            // A concurrent writer won the race for this idempotency key: accept it if it
-            // recorded this very decision, otherwise report the conflict.
-            Err(NodeError::Conflict(detail)) => match self
-                .decision_by_idempotency_key(&decision.idempotency_key)?
-            {
-                Some((existing, existing_fp)) if replay_of(&existing, existing_fp.as_deref()) => {
-                    Ok(())
+            // A concurrent or earlier writer holds one of the unique keys. Same request:
+            // accept. Same idempotency key, other request: conflict. Otherwise the
+            // nonce (or the decision id) was already used: replay.
+            Err(NodeError::Conflict(detail)) if detail == UNIQUE_RACE => {
+                match self.decision_by_idempotency_key(&decision.idempotency_key)? {
+                    Some((existing, existing_fp))
+                        if replay_of(&existing, existing_fp.as_deref()) =>
+                    {
+                        Ok(())
+                    }
+                    Some(_) => Err(NodeError::Conflict(
+                        "idempotency key already binds a different decision request".into(),
+                    )),
+                    None => Err(NodeError::Contract("decision nonce replay detected".into())),
                 }
-                _ => Err(NodeError::Conflict(detail)),
-            },
+            }
             Err(other) => Err(other),
         }
     }
@@ -1492,6 +1498,9 @@ impl PostgresStore {
         Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
     }
 }
+
+/// Internal marker for a unique-constraint race in `persist_decision`.
+const UNIQUE_RACE: &str = "\u{0}unique-race";
 
 fn admin_script(client: &mut postgres::Client, sql: &str) -> Result<String, NodeError> {
     pg::simple_script(client, sql).map_err(|error| NodeError::Database(error.detail))

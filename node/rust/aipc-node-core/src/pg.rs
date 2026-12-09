@@ -319,9 +319,9 @@ pub(crate) fn describe(error: &postgres::Error) -> String {
     }
 }
 
-/// Constraint named by a server error, if any.
-pub(crate) fn constraint(error: &postgres::Error) -> Option<&str> {
-    error.as_db_error().and_then(|db| db.constraint())
+/// True when the server refused a statement for a unique-constraint violation.
+pub(crate) fn is_unique_violation(error: &postgres::Error) -> bool {
+    error.code() == Some(&postgres::error::SqlState::UNIQUE_VIOLATION)
 }
 
 #[cfg(test)]
