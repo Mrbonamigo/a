@@ -58,7 +58,7 @@ export interface McpToolCallDecision {
   resource: string;
   toolSchemaHash: string;
   decision: DecisionEnvelope;
-  correctness: Record<string, unknown>;
+  selfCheck: Record<string, unknown>;
 }
 
 export interface DecisionKeys {

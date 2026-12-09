@@ -23,7 +23,7 @@
           <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto,*" RowSpacing="8">
             <TextBlock Text="Reasons and obligations" FontWeight="SemiBold" />
             <ListBox x:Name="ObligationList" Grid.Row="1" Background="Transparent" BorderThickness="0" />
-            <TextBlock Grid.Row="2" Text="Decision / correctness / enforcement" FontWeight="SemiBold" />
+            <TextBlock Grid.Row="2" Text="Decision / self-check / enforcement" FontWeight="SemiBold" />
             <TextBox x:Name="DecisionJsonBox" Grid.Row="3" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Cascadia Mono, Consolas" FontSize="12" />
           </Grid>
         </Grid>

@@ -245,7 +245,7 @@ fn store_round_trips_on_real_postgres() {
     );
     assert_eq!(
         store
-            .fetch_decision_correctness(&envelope.decision_id)
+            .fetch_decision_self_check(&envelope.decision_id)
             .unwrap(),
         Some(proof.clone())
     );

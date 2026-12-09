@@ -137,9 +137,9 @@ policy policy_{marker.replace("-", "_")}_forbid {{
     permit_statuses = {item["kind"]: item["status"] for item in permit_result["obligationExecutions"]}
     transform_statuses = {item["kind"]: item["status"] for item in transform_result["obligationExecutions"]}
     gates = {
-        "permitObligationsCompleted": permit_result["proof"]["correct"] and permit_statuses == {"audit": "recorded", "acknowledge": "completed"},
-        "transformObligationsCompleted": transform_result["proof"]["correct"] and transform_statuses == {"acknowledge": "completed", "transform": "completed"},
-        "forbidPreventedDownstreamCall": forbid_result["outcome"] == "blocked" and forbid_result["proof"]["externalActionAttempted"] is False and forbid_result["proof"]["correct"],
+        "permitObligationsCompleted": permit_result["selfCheck"]["consistent"] and permit_statuses == {"audit": "recorded", "acknowledge": "completed"},
+        "transformObligationsCompleted": transform_result["selfCheck"]["consistent"] and transform_statuses == {"acknowledge": "completed", "transform": "completed"},
+        "forbidPreventedDownstreamCall": forbid_result["outcome"] == "blocked" and forbid_result["selfCheck"]["externalActionAttempted"] is False and forbid_result["selfCheck"]["consistent"],
     }
     failed = [name for name, value in gates.items() if not value]
     if failed:
@@ -150,7 +150,7 @@ policy policy_{marker.replace("-", "_")}_forbid {{
         "gates": gates,
         "permitObligations": permit_statuses,
         "transformObligations": transform_statuses,
-        "forbid": {"outcome": forbid_result["outcome"], "externalActionAttempted": forbid_result["proof"]["externalActionAttempted"]},
+        "forbid": {"outcome": forbid_result["outcome"], "externalActionAttempted": forbid_result["selfCheck"]["externalActionAttempted"]},
         "finalNodeBinaryTested": True,
     }
     OUTPUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

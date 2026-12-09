@@ -216,7 +216,7 @@ paths:
             schema:
               $ref: ../../runtime/v2/decision-issue-request.schema.json
       responses:
-        '201': { description: Signed decision and separate decision-correctness proof persisted }
+        '201': { description: Signed decision persisted, with the engine self-check (`selfCheck`) on its own output }
         '422': { description: Invalid, replayed, or unbound decision request }
   /v2/enforcement/reference:
     post:
@@ -230,7 +230,7 @@ paths:
               $ref: ../../runtime/v2/enforcement-request.schema.json
       responses:
         '200':
-          description: Enforcement result and separate enforcement-correctness proof
+          description: Enforcement result with the coordinator self-check (`selfCheck`)
           content:
             application/json:
               schema:

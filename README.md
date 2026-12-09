@@ -36,3 +36,5 @@ Tests: `cargo test --workspace` (the PostgreSQL store tests need a database, see
 `dotnet build AIPC.slnx` for the Workbench. CI runs all three.
 
 Signing a release: [docs/release/signing.md](docs/release/signing.md).
+
+Calling the Node over HTTP: [docs/node/http-api.md](docs/node/http-api.md).

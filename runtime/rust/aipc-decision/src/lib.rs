@@ -672,18 +672,23 @@ impl DecisionVerifier {
     }
 }
 
+/// What the engine observed about a decision it has just issued: whether the Charter
+/// verified, which rule matched, whether its own signature verifies.
+///
+/// This is a self-check, computed by the code it describes. It catches an engine that
+/// contradicts itself (for example a permit with no verifiable Charter); it is not a proof
+/// and not an independent verification. Independent checks are the decision signature,
+/// verifiable by anyone holding the public keys, and the evidence plane.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct DecisionCorrectnessProof {
+pub struct DecisionSelfCheck {
     pub schema_version: String,
     pub decision_id: String,
     pub charter_verified: bool,
     pub policy_rule_id: Option<String>,
-    pub effect_derived: bool,
-    pub hashes_bound: bool,
     pub signature_valid: bool,
     pub limitations: Vec<String>,
-    pub correct: bool,
+    pub consistent: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -860,7 +865,7 @@ impl DecisionEngine {
         charter: &CharterEnvelope,
         policy: &DecisionPolicy,
         server_now_epoch: i64,
-    ) -> Result<(DecisionEnvelope, DecisionCorrectnessProof), DecisionError> {
+    ) -> Result<(DecisionEnvelope, DecisionSelfCheck), DecisionError> {
         self.decide_with_context(
             request,
             charter,
@@ -879,7 +884,7 @@ impl DecisionEngine {
         policy: &DecisionPolicy,
         server_now_epoch: i64,
         budget_usage: &BTreeMap<(String, String, i64), u64>,
-    ) -> Result<(DecisionEnvelope, DecisionCorrectnessProof), DecisionError> {
+    ) -> Result<(DecisionEnvelope, DecisionSelfCheck), DecisionError> {
         validate_request(request)?;
         if !(1..=MAX_DECISION_TTL_SECONDS).contains(&self.ttl_seconds) {
             return Err(DecisionError::Contract(format!(
@@ -1024,14 +1029,14 @@ impl DecisionEngine {
         self.sign(&mut envelope)?;
         let signature_valid = self.verifier.verify(&envelope)?;
         let matched_rule = matched_rules.first().cloned();
-        let correct = charter_result.verifiable && signature_valid && matched_rule.is_some()
+        let consistent = charter_result.verifiable && signature_valid && matched_rule.is_some()
             || matches!(effect, DecisionEffect::Forbid | DecisionEffect::Quarantine)
                 && signature_valid;
-        let proof = DecisionCorrectnessProof {
-            schema_version: "aipc.decision-correctness-proof.v2".into(), decision_id: envelope.decision_id.clone(),
+        let proof = DecisionSelfCheck {
+            schema_version: "aipc.decision-self-check.v3".into(), decision_id: envelope.decision_id.clone(),
             charter_verified: charter_result.verifiable, policy_rule_id: matched_rule,
-            effect_derived: true, hashes_bound: true, signature_valid,
-            limitations: vec!["Decision correctness does not by itself prove that an external action was enforced.".into()], correct,
+            signature_valid,
+            limitations: vec!["A self-check of the engine on its own output: it is not an independent verification and says nothing about whether an external action was enforced.".into()], consistent,
         };
         Ok((envelope, proof))
     }
@@ -1709,7 +1714,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(decision.effect, DecisionEffect::Permit);
-        assert!(proof.correct && proof.signature_valid);
+        assert!(proof.consistent && proof.signature_valid);
     }
     #[test]
     fn charter_prohibition_overrides_permit_rule() {
@@ -1727,7 +1732,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(decision.effect, DecisionEffect::Forbid);
-        assert!(proof.correct);
+        assert!(proof.consistent);
     }
     #[test]
     fn signature_binds_payload_and_tool_schema() {
@@ -1854,7 +1859,7 @@ mod tests {
         let (decision, proof) = engine
             .decide(&request("read"), &charter(), &permit_read(), 500)
             .unwrap();
-        assert!(proof.correct && proof.signature_valid);
+        assert!(proof.consistent && proof.signature_valid);
         assert_eq!(decision.signature_scheme, SIGNATURE_SCHEME_HYBRID);
         assert_eq!(decision.signatures.len(), 2);
 
@@ -2098,7 +2103,7 @@ policy runtime_guard {
         let (permit_decision, permit_proof) =
             engine().decide(&low, &charter(), policy, 500).unwrap();
         assert_eq!(permit_decision.effect, DecisionEffect::Permit);
-        assert!(permit_proof.correct);
+        assert!(permit_proof.consistent);
         assert!(
             permit_decision
                 .obligations
@@ -2116,7 +2121,7 @@ policy runtime_guard {
             .decide(&request("draft"), &charter(), policy, 500)
             .unwrap();
         assert_eq!(forbid_decision.effect, DecisionEffect::Forbid);
-        assert!(forbid_proof.correct);
+        assert!(forbid_proof.consistent);
 
         let unsupported_condition = r#"
 policy conditional {

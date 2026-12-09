@@ -23,7 +23,7 @@ async function fakeNode(decide) {
 }
 
 const envelope = (effect, extra = {}) => ({ decisionId: 'dec-1', effect, reasonCodes: [], obligations: [], toolSchemaHash: 'sha256:x', signatureScheme: 'hybrid-ecdsa-p384-ml-dsa-65-v1', ...extra });
-const answer = (outcome, decision) => ({ status: 201, body: { outcome, action: 'mcp.search.web', resource: 'mcp/search/web', toolSchemaHash: 'sha256:x', decision, correctness: {} } });
+const answer = (outcome, decision) => ({ status: 201, body: { outcome, action: 'mcp.search.web', resource: 'mcp/search/web', toolSchemaHash: 'sha256:x', decision, selfCheck: {} } });
 
 function upstream(overrides = {}) {
   const calls = [];
