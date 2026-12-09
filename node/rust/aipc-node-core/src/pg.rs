@@ -54,7 +54,8 @@ impl DbTlsMode {
     }
 }
 
-pub(crate) fn is_loopback(host: &str) -> bool {
+/// True for `localhost`, loopback IP addresses and Unix socket paths.
+pub fn is_loopback(host: &str) -> bool {
     if host.starts_with('/') || host.eq_ignore_ascii_case("localhost") {
         return true;
     }

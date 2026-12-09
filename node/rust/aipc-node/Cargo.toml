@@ -16,6 +16,10 @@ aipc-protocol = { path = "../../../core/rust/aipc-protocol" }
 aipl-compiler = { path = "../../../core/rust/aipl-compiler" }
 serde.workspace = true
 serde_json.workspace = true
+httparse = "1"
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12", "logging"] }
+rustls-pemfile = "2"
 
 [dev-dependencies]
 aipl-types = { path = "../../../core/rust/aipl-types" }
+rcgen = "0.13"

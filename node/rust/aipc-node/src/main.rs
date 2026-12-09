@@ -2,7 +2,7 @@ use std::{
     collections::BTreeMap,
     fs,
     io::{self, Read, Write},
-    net::{TcpListener, TcpStream},
+    net::TcpListener,
     path::Path,
     sync::{
         Arc, Mutex,
@@ -43,6 +43,7 @@ use serde_json::{Value, json};
 
 const MAX_CONCURRENT_CONNECTIONS: usize = 64;
 const MAX_HEADER_BYTES: usize = 16 * 1024;
+const MAX_HEADER_COUNT: usize = 64;
 const MAX_BODY_BYTES: usize = 1_048_576;
 const IO_TIMEOUT: Duration = Duration::from_secs(5);
 const REQUEST_DEADLINE: Duration = Duration::from_secs(10);
@@ -308,6 +309,29 @@ fn compile_json(persist: bool) {
     };
     let result = aipl_compiler::compile(&request);
     if persist && result.ok {
+        // Same gate as POST /v2/compile/persist: failing scenarios block deployment.
+        match scenario_report(&request) {
+            Ok(report) if report.ok => {}
+            Ok(report) => {
+                let failed: Vec<&str> = report
+                    .scenarios
+                    .iter()
+                    .filter(|scenario| !scenario.passed)
+                    .map(|scenario| scenario.id.as_str())
+                    .collect();
+                eprintln!(
+                    "refusing to persist: {} scenario(s) failed: {}",
+                    report.failed,
+                    failed.join(", ")
+                );
+                print_json(&report);
+                std::process::exit(65);
+            }
+            Err(error) => {
+                eprintln!("{}", error.message);
+                std::process::exit(65);
+            }
+        }
         let store = NodeConfig::from_env()
             .and_then(PostgresStore::new)
             .unwrap_or_else(|error| {
@@ -578,19 +602,105 @@ impl Drop for ConnectionGuard {
     }
 }
 
+/// A byte stream carrying one HTTP exchange: a plain TCP socket or a TLS session.
+trait Connection: Read + Write {}
+impl<T: Read + Write> Connection for T {}
+
+/// How the API listener protects connections.
+///
+/// `AIPC_NODE_TLS_CERT_FILE` + `AIPC_NODE_TLS_KEY_FILE` (PEM) turn TLS on. Without
+/// them the Node serves plaintext only on a loopback bind address; any other address
+/// needs TLS, or `AIPC_NODE_TLS=disable-insecure` for deployments that terminate TLS
+/// in front of the Node, because bearer tokens and payloads would cross the network
+/// in the clear.
+fn listener_tls(bind: &str) -> Result<Option<Arc<rustls::ServerConfig>>, String> {
+    let setting = |name: &str| {
+        std::env::var(name)
+            .ok()
+            .filter(|value| !value.trim().is_empty())
+    };
+    listener_tls_from(
+        bind,
+        setting("AIPC_NODE_TLS_CERT_FILE"),
+        setting("AIPC_NODE_TLS_KEY_FILE"),
+        setting("AIPC_NODE_TLS"),
+    )
+}
+
+fn listener_tls_from(
+    bind: &str,
+    cert: Option<String>,
+    key: Option<String>,
+    mode: Option<String>,
+) -> Result<Option<Arc<rustls::ServerConfig>>, String> {
+    match (cert, key) {
+        (Some(cert), Some(key)) => {
+            let cert_pem = std::fs::read(&cert)
+                .map_err(|error| format!("cannot read AIPC_NODE_TLS_CERT_FILE {cert}: {error}"))?;
+            let key_pem = std::fs::read(&key)
+                .map_err(|error| format!("cannot read AIPC_NODE_TLS_KEY_FILE {key}: {error}"))?;
+            server_tls_config(&cert_pem, &key_pem).map(Some)
+        }
+        (None, None) => {
+            let host = bind.rsplit_once(':').map_or(bind, |(host, _)| host);
+            if aipc_node_core::is_loopback(host) {
+                return Ok(None);
+            }
+            match mode.as_deref() {
+                Some("disable-insecure") => {
+                    eprintln!(
+                        "warning: serving plaintext HTTP on {bind}; session tokens and payloads are readable on the network unless TLS is terminated in front of the Node"
+                    );
+                    Ok(None)
+                }
+                _ => Err(format!(
+                    "refusing to serve plaintext HTTP on non-loopback address {bind}: set AIPC_NODE_TLS_CERT_FILE and AIPC_NODE_TLS_KEY_FILE, or AIPC_NODE_TLS=disable-insecure"
+                )),
+            }
+        }
+        _ => Err("AIPC_NODE_TLS_CERT_FILE and AIPC_NODE_TLS_KEY_FILE must be set together".into()),
+    }
+}
+
+/// Builds the server TLS configuration (TLS 1.2 and 1.3, no client certificates;
+/// callers authenticate with session tokens).
+fn server_tls_config(cert_pem: &[u8], key_pem: &[u8]) -> Result<Arc<rustls::ServerConfig>, String> {
+    let certs = rustls_pemfile::certs(&mut &*cert_pem)
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|error| format!("invalid TLS certificate file: {error}"))?;
+    if certs.is_empty() {
+        return Err("TLS certificate file holds no certificates".into());
+    }
+    let key = rustls_pemfile::private_key(&mut &*key_pem)
+        .map_err(|error| format!("invalid TLS key file: {error}"))?
+        .ok_or("TLS key file holds no private key")?;
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+    let config = rustls::ServerConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions()
+        .map_err(|error| format!("TLS configuration: {error}"))?
+        .with_no_client_auth()
+        .with_single_cert(certs, key)
+        .map_err(|error| {
+            format!("TLS certificate and key do not form a usable identity: {error}")
+        })?;
+    Ok(Arc::new(config))
+}
+
 fn serve() -> Result<(), String> {
     let config = NodeConfig::from_env().map_err(|error| error.to_string())?;
+    let tls = listener_tls(&config.bind)?;
     let listener = TcpListener::bind(&config.bind).map_err(|error| error.to_string())?;
     let store = Arc::new(PostgresStore::new(config).map_err(|error| error.to_string())?);
     let engine = Arc::new(decision_engine()?);
     let enforcement = Arc::new(Mutex::new(EnforcementCoordinator::with_verifier(
         engine.verifier().clone(),
     )));
-    serve_listener(listener, store, enforcement, engine)
+    serve_listener(listener, tls, store, enforcement, engine)
 }
 
 fn serve_listener<B: NodeBackend + 'static>(
     listener: TcpListener,
+    tls: Option<Arc<rustls::ServerConfig>>,
     backend: Arc<B>,
     enforcement: Arc<Mutex<EnforcementCoordinator>>,
     engine: Arc<DecisionEngine>,
@@ -599,28 +709,43 @@ fn serve_listener<B: NodeBackend + 'static>(
     for stream in listener.incoming() {
         match stream {
             Ok(mut stream) => {
+                // Timeouts bound every read and write, including the TLS handshake.
+                if stream.set_read_timeout(Some(IO_TIMEOUT)).is_err()
+                    || stream.set_write_timeout(Some(IO_TIMEOUT)).is_err()
+                {
+                    continue;
+                }
                 let Some(guard) = ConnectionGuard::try_acquire(&active_connections) else {
-                    let _ = stream.set_write_timeout(Some(IO_TIMEOUT));
-                    let _ = http_response(
-                        &mut stream,
-                        503,
-                        r#"{"error":"service_unavailable","detail":"max concurrent connections reached"}"#,
-                    );
+                    // Over capacity. A TLS client gets a closed connection: answering
+                    // would require spending a handshake on a request we are shedding.
+                    if tls.is_none() {
+                        let _ = http_response(
+                            &mut stream,
+                            503,
+                            r#"{"error":"service_unavailable","detail":"max concurrent connections reached"}"#,
+                        );
+                    }
                     continue;
                 };
                 let backend = Arc::clone(&backend);
                 let enforcement = Arc::clone(&enforcement);
                 let engine = Arc::clone(&engine);
+                let tls = tls.clone();
                 thread::spawn(move || {
                     let _guard = guard;
-                    if let Err(error) =
-                        handle_http(backend.as_ref(), &enforcement, &engine, &mut stream)
-                    {
-                        let _ = http_response(
-                            &mut stream,
-                            error.status,
-                            &json!({"error": error.message}).to_string(),
-                        );
+                    match tls {
+                        None => {
+                            serve_connection(backend.as_ref(), &enforcement, &engine, &mut stream)
+                        }
+                        Some(config) => {
+                            let Ok(session) = rustls::ServerConnection::new(config) else {
+                                return;
+                            };
+                            let mut secure = rustls::StreamOwned::new(session, stream);
+                            serve_connection(backend.as_ref(), &enforcement, &engine, &mut secure);
+                            secure.conn.send_close_notify();
+                            let _ = secure.flush();
+                        }
                     }
                 });
             }
@@ -628,6 +753,21 @@ fn serve_listener<B: NodeBackend + 'static>(
         }
     }
     Ok(())
+}
+
+fn serve_connection<B: NodeBackend>(
+    backend: &B,
+    enforcement: &Mutex<EnforcementCoordinator>,
+    engine: &DecisionEngine,
+    stream: &mut dyn Connection,
+) {
+    if let Err(error) = handle_http(backend, enforcement, engine, stream) {
+        let _ = http_response(
+            stream,
+            error.status,
+            &json!({"error": error.message}).to_string(),
+        );
+    }
 }
 
 struct ApiError {
@@ -671,14 +811,8 @@ fn handle_http<B: NodeBackend>(
     backend: &B,
     enforcement: &Mutex<EnforcementCoordinator>,
     engine: &DecisionEngine,
-    stream: &mut TcpStream,
+    stream: &mut dyn Connection,
 ) -> Result<(), ApiError> {
-    stream
-        .set_read_timeout(Some(IO_TIMEOUT))
-        .map_err(|error| ApiError::internal(error.to_string()))?;
-    stream
-        .set_write_timeout(Some(IO_TIMEOUT))
-        .map_err(|error| ApiError::internal(error.to_string()))?;
     let deadline = Instant::now() + REQUEST_DEADLINE;
 
     let head = read_http_headers(stream, deadline)?;
@@ -1049,7 +1183,7 @@ fn scenario_report(request: &CompileRequest) -> Result<ScenarioReport, ApiError>
 }
 
 fn http_json<T: serde::Serialize>(
-    stream: &mut TcpStream,
+    stream: &mut dyn Connection,
     status: u16,
     value: &T,
 ) -> Result<(), ApiError> {
@@ -1088,10 +1222,13 @@ struct HttpRequest {
     body: Vec<u8>,
 }
 
-fn read_http_headers(stream: &mut TcpStream, deadline: Instant) -> Result<HttpHead, ApiError> {
+/// Reads and parses the request head. Framing is decided here and only here: the head
+/// is parsed by `httparse` (strict token and whitespace rules), a request has either no
+/// body or exactly one `Content-Length`, and `Transfer-Encoding` is refused, so there is
+/// a single interpretation of where a request ends.
+fn read_http_headers(stream: &mut dyn Connection, deadline: Instant) -> Result<HttpHead, ApiError> {
     let mut buffer = Vec::with_capacity(2048);
     let mut temporary = [0u8; 4096];
-    let header_end;
     loop {
         if Instant::now() > deadline {
             return Err(ApiError::new(408, "request header deadline exceeded"));
@@ -1102,86 +1239,78 @@ fn read_http_headers(stream: &mut TcpStream, deadline: Instant) -> Result<HttpHe
         if read == 0 {
             return Err(ApiError::bad_request("connection closed before headers"));
         }
-        if buffer.len() + read > MAX_HEADER_BYTES {
-            let probe_start = buffer.len().saturating_sub(3);
-            buffer.extend_from_slice(&temporary[..read]);
-            if let Some(index) = buffer[probe_start..]
-                .windows(4)
-                .position(|window| window == b"\r\n\r\n")
-            {
-                let end = probe_start + index + 4;
-                if end > MAX_HEADER_BYTES {
-                    return Err(ApiError::new(431, "request headers exceed 16 KiB limit"));
-                }
-                header_end = end;
-                break;
-            }
-            return Err(ApiError::new(431, "request headers exceed 16 KiB limit"));
-        }
         buffer.extend_from_slice(&temporary[..read]);
-        if let Some(index) = buffer.windows(4).position(|window| window == b"\r\n\r\n") {
-            header_end = index + 4;
-            break;
+        match parse_http_head(&buffer)? {
+            Some(head) => return Ok(head),
+            None if buffer.len() > MAX_HEADER_BYTES => {
+                return Err(ApiError::new(431, "request headers exceed 16 KiB limit"));
+            }
+            None => {}
         }
     }
+}
+
+/// Parses a complete request head from `buffer`, or returns `None` when more bytes are
+/// needed. Bytes after the head are kept as the start of the body.
+fn parse_http_head(buffer: &[u8]) -> Result<Option<HttpHead>, ApiError> {
+    let mut storage = [httparse::EMPTY_HEADER; MAX_HEADER_COUNT];
+    let mut request = httparse::Request::new(&mut storage);
+    let header_end = match request.parse(buffer) {
+        Ok(httparse::Status::Complete(length)) => length,
+        Ok(httparse::Status::Partial) => return Ok(None),
+        Err(httparse::Error::TooManyHeaders) => {
+            return Err(ApiError::new(431, "too many request headers"));
+        }
+        Err(error) => return Err(ApiError::bad_request(format!("malformed request: {error}"))),
+    };
     if header_end > MAX_HEADER_BYTES {
         return Err(ApiError::new(431, "request headers exceed 16 KiB limit"));
     }
-    let header_text = String::from_utf8(buffer[..header_end - 4].to_vec())
-        .map_err(|error| ApiError::bad_request(error.to_string()))?;
-    let mut lines = header_text.split("\r\n");
-    let first = lines
-        .next()
-        .ok_or_else(|| ApiError::bad_request("missing request line"))?;
-    let mut request_line = first.split_whitespace();
-    let method = request_line
-        .next()
-        .ok_or_else(|| ApiError::bad_request("missing method"))?
-        .to_owned();
-    let path = request_line
-        .next()
-        .ok_or_else(|| ApiError::bad_request("missing path"))?
-        .to_owned();
-    let headers: Vec<(String, String)> = lines
-        .filter(|line| !line.is_empty())
-        .filter_map(|line| line.split_once(':'))
-        .map(|(name, value)| (name.trim().to_owned(), value.trim().to_owned()))
-        .collect();
-
-    if headers
-        .iter()
-        .any(|(name, _)| name.eq_ignore_ascii_case("transfer-encoding"))
-    {
-        return Err(ApiError::new(501, "Transfer-Encoding is not supported"));
+    if request.version != Some(1) {
+        return Err(ApiError::new(505, "only HTTP/1.1 is supported"));
     }
-
-    let mut parsed_length: Option<usize> = None;
-    for (name, value) in &headers {
-        if name.eq_ignore_ascii_case("content-length") {
-            let len = value
+    let method = request.method.unwrap_or_default().to_owned();
+    let path = request.path.unwrap_or_default().to_owned();
+    if !path.starts_with('/') {
+        return Err(ApiError::bad_request(
+            "request target must be an origin-form path",
+        ));
+    }
+    let mut headers = Vec::with_capacity(request.headers.len());
+    let mut content_length: Option<usize> = None;
+    for header in request.headers.iter() {
+        let value = std::str::from_utf8(header.value)
+            .map_err(|_| ApiError::bad_request("header value is not UTF-8"))?
+            .trim();
+        if header.name.eq_ignore_ascii_case("transfer-encoding") {
+            return Err(ApiError::new(501, "Transfer-Encoding is not supported"));
+        }
+        if header.name.eq_ignore_ascii_case("content-length") {
+            // Digits only: `usize::from_str` would also accept a leading `+`.
+            if value.is_empty() || !value.bytes().all(|byte| byte.is_ascii_digit()) {
+                return Err(ApiError::bad_request("invalid Content-Length header"));
+            }
+            let length = value
                 .parse::<usize>()
                 .map_err(|_| ApiError::bad_request("invalid Content-Length header"))?;
-            if let Some(prev) = parsed_length {
-                if prev != len {
-                    return Err(ApiError::bad_request("conflicting Content-Length headers"));
-                }
-            } else {
-                parsed_length = Some(len);
+            if content_length.is_some_and(|previous| previous != length) {
+                return Err(ApiError::bad_request("conflicting Content-Length headers"));
             }
+            content_length = Some(length);
         }
+        headers.push((header.name.to_owned(), value.to_owned()));
     }
-
-    Ok(HttpHead {
+    Ok(Some(HttpHead {
         method,
         path,
         headers,
-        content_length: parsed_length.unwrap_or(0),
+        content_length: content_length.unwrap_or(0),
         initial_body: buffer[header_end..].to_vec(),
-    })
+    }))
 }
 
 fn read_http_body(
-    stream: &mut TcpStream,
+    stream: &mut dyn Connection,
     mut initial_body: Vec<u8>,
     content_length: usize,
     deadline: Instant,
@@ -1216,7 +1345,7 @@ fn read_http_body(
     Ok(body)
 }
 
-fn http_response(stream: &mut TcpStream, status: u16, body: &str) -> io::Result<()> {
+fn http_response(stream: &mut dyn Connection, status: u16, body: &str) -> io::Result<()> {
     let reason = match status {
         200 => "OK",
         201 => "Created",
@@ -1231,6 +1360,7 @@ fn http_response(stream: &mut TcpStream, status: u16, body: &str) -> io::Result<
         422 => "Unprocessable Entity",
         431 => "Request Header Fields Too Large",
         501 => "Not Implemented",
+        505 => "HTTP Version Not Supported",
         503 => "Service Unavailable",
         _ => "Internal Server Error",
     };
@@ -1947,6 +2077,7 @@ mod tests {
         PrincipalKind, apply_revocation,
     };
     use aipl_types::UnitValue;
+    use std::net::TcpStream;
 
     static ENV_LOCK: Mutex<()> = Mutex::new(());
 
@@ -2332,7 +2463,7 @@ mod tests {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = listener.local_addr().unwrap();
         let engine = DecisionEngine::new("aipc-node", b"01234567890123456789012345678901").unwrap();
-        spawn_test_server_with(backend, listener, engine);
+        spawn_test_server_with(backend, listener, engine, None);
         addr
     }
 
@@ -2340,13 +2471,14 @@ mod tests {
         backend: Arc<MemoryBackend>,
         listener: TcpListener,
         engine: DecisionEngine,
+        tls: Option<Arc<rustls::ServerConfig>>,
     ) {
         let engine = Arc::new(engine);
         let coordinator = Arc::new(Mutex::new(EnforcementCoordinator::with_verifier(
             engine.verifier().clone(),
         )));
         thread::spawn(move || {
-            let _ = serve_listener(listener, backend, coordinator, engine);
+            let _ = serve_listener(listener, tls, backend, coordinator, engine);
         });
     }
 
@@ -2952,7 +3084,7 @@ policy node_guard {
         assert!(decision_engine_from_bundle(&bundle.replace("bundle.v2", "bundle.v9")).is_err());
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = listener.local_addr().unwrap();
-        spawn_test_server_with(Arc::clone(&backend), listener, engine);
+        spawn_test_server_with(Arc::clone(&backend), listener, engine, None);
 
         let now = now_epoch();
         let mut charter = CharterEnvelope::issue_signed(
@@ -3043,6 +3175,184 @@ policy node_guard {
         let mut tampered = decision.clone();
         tampered.resource = "vault".into();
         assert!(!verifier.verify(&tampered).unwrap());
+    }
+
+    fn test_backend() -> Arc<MemoryBackend> {
+        let (_, constitution) = test_authority();
+        let backend = Arc::new(MemoryBackend::new(constitution));
+        backend.add_session("tok-admin", "admin-user", &["policy_admin"]);
+        backend
+    }
+
+    /// The listener serves the same API over TLS, and a TLS listener gives nothing to a
+    /// client that speaks plaintext or does not trust the certificate.
+    #[test]
+    fn http_api_is_served_over_tls() {
+        let identity = rcgen::generate_simple_self_signed(vec!["localhost".to_string()]).unwrap();
+        let cert_pem = identity.cert.pem();
+        let key_pem = identity.key_pair.serialize_pem();
+        let tls = server_tls_config(cert_pem.as_bytes(), key_pem.as_bytes()).unwrap();
+        assert!(server_tls_config(b"", key_pem.as_bytes()).is_err());
+        assert!(server_tls_config(cert_pem.as_bytes(), b"").is_err());
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let engine = DecisionEngine::new("aipc-node", b"01234567890123456789012345678901").unwrap();
+        spawn_test_server_with(test_backend(), listener, engine, Some(tls));
+
+        let client_config = |roots: rustls::RootCertStore| {
+            Arc::new(
+                rustls::ClientConfig::builder_with_provider(Arc::new(
+                    rustls::crypto::aws_lc_rs::default_provider(),
+                ))
+                .with_safe_default_protocol_versions()
+                .unwrap()
+                .with_root_certificates(roots)
+                .with_no_client_auth(),
+            )
+        };
+        let exchange = |config: Arc<rustls::ClientConfig>, request: &str| -> io::Result<String> {
+            let session = rustls::ClientConnection::new(config, "localhost".try_into().unwrap())
+                .map_err(io::Error::other)?;
+            let tcp = TcpStream::connect(addr)?;
+            tcp.set_read_timeout(Some(Duration::from_secs(5)))?;
+            let mut stream = rustls::StreamOwned::new(session, tcp);
+            stream.write_all(request.as_bytes())?;
+            let mut response = String::new();
+            stream.read_to_string(&mut response)?;
+            Ok(response)
+        };
+
+        let mut roots = rustls::RootCertStore::empty();
+        roots.add(identity.cert.der().clone()).unwrap();
+        let trusted = client_config(roots);
+        let health = exchange(
+            Arc::clone(&trusted),
+            "GET /health HTTP/1.1\r\nHost: localhost\r\n\r\n",
+        )
+        .unwrap();
+        assert!(health.starts_with("HTTP/1.1 200 OK"), "{health}");
+        assert!(health.contains("\"status\":\"ready\""), "{health}");
+
+        // Authentication works the same inside the tunnel.
+        let unauthorized = exchange(
+            Arc::clone(&trusted),
+            "GET /v2/decision-keys HTTP/1.1\r\nHost: localhost\r\n\r\n",
+        )
+        .unwrap();
+        assert!(unauthorized.starts_with("HTTP/1.1 401"), "{unauthorized}");
+        let keys = exchange(
+            trusted,
+            "GET /v2/decision-keys HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer tok-admin\r\n\r\n",
+        )
+        .unwrap();
+        assert!(keys.starts_with("HTTP/1.1 200 OK"), "{keys}");
+
+        // A client that does not trust the certificate never gets to send a request.
+        let stranger = client_config(rustls::RootCertStore::empty());
+        assert!(exchange(stranger, "GET /health HTTP/1.1\r\nHost: localhost\r\n\r\n").is_err());
+
+        // Plaintext against the TLS port yields no HTTP response at all.
+        let (status, body) =
+            send_raw_http(addr, b"GET /health HTTP/1.1\r\nHost: localhost\r\n\r\n");
+        assert_eq!(status, 0, "{body}");
+    }
+
+    #[test]
+    fn plaintext_listener_is_refused_off_loopback() {
+        for bind in ["127.0.0.1:48721", "localhost:48721", "[::1]:48721"] {
+            assert!(
+                listener_tls_from(bind, None, None, None).unwrap().is_none(),
+                "{bind}"
+            );
+        }
+        for bind in [
+            "0.0.0.0:48721",
+            "10.1.2.3:443",
+            "[::]:48721",
+            "node.internal:8443",
+        ] {
+            let refused = listener_tls_from(bind, None, None, None).unwrap_err();
+            assert!(refused.contains("refusing to serve plaintext"), "{refused}");
+            assert!(
+                listener_tls_from(bind, None, None, Some("disable-insecure".into()))
+                    .unwrap()
+                    .is_none()
+            );
+            assert!(listener_tls_from(bind, None, None, Some("off".into())).is_err());
+        }
+        assert!(listener_tls_from("127.0.0.1:1", Some("cert.pem".into()), None, None).is_err());
+        assert!(listener_tls_from("127.0.0.1:1", None, Some("key.pem".into()), None).is_err());
+    }
+
+    /// Requests whose framing is ambiguous or non-canonical are refused before any
+    /// handler runs, so the Node and a proxy in front of it cannot disagree about where
+    /// a request ends.
+    #[test]
+    fn http_parser_refuses_ambiguous_and_malformed_requests() {
+        let addr = spawn_test_server(test_backend());
+        let status = |raw: &str| send_raw_http(addr, raw.as_bytes()).0;
+        let auth = "Authorization: Bearer tok-admin\r\n";
+
+        assert_eq!(status("GET /health HTTP/1.1\r\nHost: x\r\n\r\n"), 200);
+        // Whitespace between header name and colon (classic smuggling vector).
+        assert_eq!(
+            status(&format!(
+                "POST /v2/jobs HTTP/1.1\r\n{auth}Content-Length : 2\r\n\r\n{{}}"
+            )),
+            400
+        );
+        // Obsolete line folding.
+        assert_eq!(
+            status(&format!(
+                "POST /v2/jobs HTTP/1.1\r\n{auth}X-A: 1\r\n folded\r\nContent-Length: 2\r\n\r\n{{}}"
+            )),
+            400
+        );
+        // Conflicting, signed and non-numeric lengths.
+        assert_eq!(
+            status(&format!(
+                "POST /v2/jobs HTTP/1.1\r\n{auth}Content-Length: 2\r\nContent-Length: 3\r\n\r\n{{}}"
+            )),
+            400
+        );
+        assert_eq!(
+            status(&format!(
+                "POST /v2/jobs HTTP/1.1\r\n{auth}Content-Length: +2\r\n\r\n{{}}"
+            )),
+            400
+        );
+        assert_eq!(
+            status(&format!(
+                "POST /v2/jobs HTTP/1.1\r\n{auth}Content-Length: 2, 2\r\n\r\n{{}}"
+            )),
+            400
+        );
+        // Transfer-Encoding in any casing, alone or next to Content-Length.
+        assert_eq!(
+            status(&format!(
+                "POST /v2/jobs HTTP/1.1\r\n{auth}transfer-ENCODING: chunked\r\nContent-Length: 2\r\n\r\n{{}}"
+            )),
+            501
+        );
+        // Garbage, wrong versions, non-origin targets, control bytes in the target.
+        assert_eq!(status("\x16\x03\x01\x02\x00\x01\x00\r\n\r\n"), 400);
+        assert_eq!(status("GET /health HTTP/1.0\r\n\r\n"), 505);
+        assert_eq!(
+            status("GET http://evil.example/health HTTP/1.1\r\n\r\n"),
+            400
+        );
+        assert_eq!(status("GET /he\x00alth HTTP/1.1\r\n\r\n"), 400);
+        // Header count and size limits.
+        let many: String = (0..80).map(|i| format!("X-{i}: v\r\n")).collect();
+        assert_eq!(status(&format!("GET /health HTTP/1.1\r\n{many}\r\n")), 431);
+        let huge = format!(
+            "GET /health HTTP/1.1\r\nX-Big: {}\r\n\r\n",
+            "a".repeat(20_000)
+        );
+        assert_eq!(status(&huge), 431);
+        // The server is still healthy afterwards.
+        assert_eq!(status("GET /health HTTP/1.1\r\nHost: x\r\n\r\n"), 200);
     }
 
     #[test]

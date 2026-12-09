@@ -7,7 +7,7 @@ use std::{
 };
 
 mod pg;
-pub use pg::DbTlsMode;
+pub use pg::{DbTlsMode, is_loopback};
 
 use aipc_authority::{
     AuthorityGraph, AuthorityTrustStore, CharterEnvelope, ConstitutionAuthorityPolicy,
