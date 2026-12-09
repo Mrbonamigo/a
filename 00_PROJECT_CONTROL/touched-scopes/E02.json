@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E02",
+  "createdAt": "2026-08-08T17:51:00Z",
+  "files": [
+    "design/**",
+    "tools/design_system/**",
+    "workbench/dotnet/Aipc.DesignSystem/**",
+    "workbench/dotnet/Aipc.DesignSystem.Gallery/**",
+    "workbench/dotnet/Aipc.Workbench.App/Aipc.Workbench.App.csproj",
+    "workbench/dotnet/Aipc.Workbench.App/App.axaml",
+    "workbench/dotnet/Aipc.Workbench.App/MainWindow.axaml",
+    "observatory/dotnet/Aipc.Observatory.Shared/**",
+    "canon/assets/**",
+    "docs/brand/**",
+    "release/evidence/e02/**",
+    "AIPC.slnx",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "publicContracts": [
+    "aipc.design-tokens.v1",
+    "Covenant Lattice mark geometry",
+    "semantic status presentation contract"
+  ],
+  "dependents": [
+    "Aipc.Workbench.App token consumption",
+    "Observatory CSS token package",
+    "Canon CSS token package",
+    "DesignSystem gallery"
+  ],
+  "baselineScopesInvalidated": [],
+  "greenV2ScopesInvalidated": ["e01-workbench-node-vertical-slice presentation only"],
+  "reason": "The E01 transport and compiler contracts remain unchanged; only the Workbench presentation consumes the new DesignSystem.",
+  "validation": [
+    "generate all token targets from one source",
+    "build Aipc.DesignSystem and Aipc.DesignSystem.Gallery",
+    "render the control gallery",
+    "contrast and color-independent status audit",
+    "scan product consumers for hardcoded visual values"
+  ]
+}
+

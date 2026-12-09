@@ -1,0 +1,18 @@
+{
+    "schemaVersion":  "aipc.conformance.profile.v2",
+    "profileId":  "aipc-adapter-conformant",
+    "title":  "AIPC Adapter Conformant",
+    "claimPermitted":  "Contract, permissions, schema pinning and semantic preservation.",
+    "includedPlanes":  [
+                           "cross_target_equivalence",
+                           "decision_protocol",
+                           "enforcement",
+                           "adversarial"
+                       ],
+    "normativeRequirementIds":  [
+                                    "AIPC-CONFORMANCE-PUBLIC-PROFILE"
+                                ],
+    "corpusVersion":  "2.0.0-e13",
+    "expirySeconds":  2592000,
+    "limitations":  "Profile definition is public; a claim requires complete linked corpus coverage and an unexpired signed result."
+}

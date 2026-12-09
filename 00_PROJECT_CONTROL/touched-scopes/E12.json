@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E12",
+  "createdAt": "2026-08-08T20:28:00Z",
+  "files": [
+    "measurement/rust/aipc-measurement/**",
+    "node/rust/aipc-node/**",
+    "node/rust/aipc-node-core/**",
+    "database/postgresql/migrations/006_governance_measurement.sql",
+    "protocols/measurement/v2/**",
+    "catalog/measures/**",
+    "examples/v2/e12/**",
+    "scripts/e12/**",
+    "release/evidence/e12/**",
+    "Cargo.toml",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "publicContracts": [
+    "aipc.governance-telemetry.v2",
+    "aipc.measure-report.v2",
+    "aipc.measure-state-vector.v2",
+    "aipc.measure-dashboard-data.v2",
+    "aipc.assurance-measure-binding.v2"
+  ],
+  "dependents": ["E13 conformance", "E18 Assurance", "E20 Observatory", "E21 Canon"],
+  "baselineScopesInvalidated": [],
+  "greenV2ScopesInvalidated": [
+    "E08 Node API and PostgreSQL schema extension only",
+    "E11 evidence/claim read integration only"
+  ],
+  "validation": [
+    "measurement crate tests",
+    "measurement service vertical slice",
+    "synthetic dataset",
+    "replay dataset",
+    "unknown-state cases",
+    "anti-gaming cases",
+    "Core 13 contract completeness",
+    "no aggregate Governance Score"
+  ]
+}

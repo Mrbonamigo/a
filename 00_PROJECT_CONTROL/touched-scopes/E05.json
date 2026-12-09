@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E05",
+  "createdAt": "2026-08-08T19:20:00Z",
+  "files": [
+    "core/rust/aipl-types/**",
+    "core/rust/aipl-ir/**",
+    "core/rust/aipl-migrator/**",
+    "protocols/ir/v2/**",
+    "docs/language/v2/type-catalog/**",
+    "examples/v2/e05/**",
+    "release/evidence/e05/**",
+    "Cargo.toml",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "publicContracts": ["typed AIPL AST", "aipc.governance-ir.v2", "canonical semantic hash", "v1 compatibility namespace"],
+  "dependents": ["E06 semantic kernel", "E07 CLI and LSP", "E08 Node persistence"],
+  "baselineScopesInvalidated": [],
+  "greenV2ScopesInvalidated": [],
+  "validation": ["changed crate tests", "migration corpus", "IR serialization", "schema catalog validation", "generic-map prohibition scan"]
+}

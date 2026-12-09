@@ -1,0 +1,121 @@
+policy "finance_transfer_standard" {
+  schema_version = "aipl.v1"
+  version = "1.0.0"
+  default = "deny"
+
+  ai_system "finance_ai_system" {
+    owner = "platform_security"
+    accountable_team = "ai_governance"
+    department = "security"
+    stage = "production"
+    risk_class = "high"
+    regulatory_profile = "finance_governance_profile"
+  }
+
+  agent "treasury_agent" {
+    owner = "platform_security"
+    runtime = "agent_runtime"
+    autonomy = "supervised_tool_use"
+    risk_class = "high"
+    tools = ["payments.wire_transfer"]
+    allowed_actions = ["execute_transfer"]
+    approvals = ["dual_payment_approval"]
+    evidence = "finance_transfer_evidence"
+  }
+
+  tool "payments.wire_transfer" {
+    owner = "platform_security"
+    kind = "runtime_tool"
+    trust_tier = "approved"
+    trust_status = "approved"
+    risk = "critical"
+    risk_class = "critical"
+    actions = ["execute_transfer"]
+    allowed_operations = ["execute_transfer"]
+    server = "approved_gateway"
+  }
+
+  data_source "finance.account_records" {
+    owner = "data_governance"
+    fields = ["id", "status", "risk_signal"]
+    classification = "restricted"
+    retention_days = 365
+    allowed_agents = ["treasury_agent"]
+    allowed_uses = ["governed_agent_action"]
+  }
+
+  action "execute_transfer" {
+    owner = "platform_security"
+    kind = "runtime_action"
+    risk = "critical"
+    risk_class = "critical"
+    related_tool = "payments.wire_transfer"
+  }
+
+  approval_workflow "dual_payment_approval" {
+    owner = "platform_security"
+    mode = "dual"
+    roles = ["security_engineer", "business_owner"]
+    approver_roles = ["security_engineer", "business_owner"]
+    escalation_sla = "PT30M"
+    evidence_required = ["policy_hash", "decision_trace", "approval_record"]
+  }
+
+  evidence_policy "finance_transfer_evidence" {
+    owner = "compliance"
+    retention_days = 365
+    redaction_profile = "buyer_safe"
+    required_artifacts = ["policy_hash", "decision_trace", "approval_record"]
+  }
+
+  memory_policy "finance_memory_policy" {
+    owner = "platform_security"
+    scope = "session"
+    retention = "ephemeral"
+    allowed_fields = ["case_id", "decision_id"]
+    forbidden_fields = ["raw_prompt", "secret", "token"]
+    pii_allowed = false
+    purge_trigger = "session_end"
+  }
+
+  deployment "finance_runtime_deployment" {
+    owner = "platform_engineering"
+    stage = "production"
+    environment = "production"
+    fail_mode = "closed"
+    allowed_decision_stages = ["production"]
+    runtime_targets = ["pdp", "mcp_gateway", "k8s_admission"]
+  }
+
+  regulatory_profile "finance_governance_profile" {
+    owner = "compliance"
+    frameworks = ["NIST_AI_RMF", "ISO_42001", "SOC2"]
+    jurisdictions = ["US", "EU"]
+    evidence_level = "proof_grade"
+    evidence_expectations = ["decision_trace", "redaction_profile", "approval_record"]
+  }
+
+  rule "allow_scoped_execute_transfer" {
+    effect = "allow"
+    target {
+      actions = ["execute_transfer"]
+      resources = ["payments.wire_transfer"]
+    }
+    when = all(eq(context.server_trust, "approved"), lte(context.risk_level, "medium"))
+    require = [approval("dual"), audit("full"), max_risk("medium")]
+    reason = "Allow only scoped finance transfer actions under approved runtime, approval, audit, and risk limits."
+    tags = ["finance", "standard-candidate", "evidence"]
+  }
+
+  rule "deny_untrusted_execute_transfer" {
+    effect = "deny"
+    target {
+      actions = ["execute_transfer"]
+      resources = ["untrusted_gateway"]
+    }
+    when = neq(context.server_trust, "approved")
+    require = [audit("full")]
+    reason = "Deny the action when the runtime or tool server trust status is not approved."
+    tags = ["finance", "fail-closed"]
+  }
+}

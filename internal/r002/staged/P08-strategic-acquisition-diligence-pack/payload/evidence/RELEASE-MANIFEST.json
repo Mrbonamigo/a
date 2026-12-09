@@ -1,0 +1,68 @@
+﻿{
+    "schemaVersion":  "aipc.reference-edition.release-manifest.v1",
+    "releaseId":  "AIPC-v2-Reference-Edition-R001",
+    "edition":  "Reference Edition",
+    "revision":  "R001",
+    "platform":  "windows-x64",
+    "status":  "released",
+    "payloadFiles":  1064,
+    "payloadBytes":  279367544,
+    "payloadAggregateSha256":  "5e9cb9103a852be760be3287763fd06e2a0781cac117495e46806f93c630cc97",
+    "payloadChecksumsSha256":  "118e7e3eb32db48c107959795befbeac5ff28a4cc7bdcba9d06a65301c44745c",
+    "evidenceRoomManifestSha256":  "767a3908b4ae4e807713ea37346bd038054bf2beef114e91639d64a08ba3c14f",
+    "sourceDestinationClosure":  "939/939",
+    "components":  [
+                       {
+                           "name":  "workbench",
+                           "files":  42,
+                           "bytes":  135592093,
+                           "aggregateSha256":  "d0a9c2f55ade60048ac08d7d88387c22db1a45d519690c624c5aff941184390a"
+                       },
+                       {
+                           "name":  "node",
+                           "files":  15,
+                           "bytes":  1488686,
+                           "aggregateSha256":  "45dab15b36ba54e34ea063691cac81f5a618a3680da7f876892dbe9b1df06d32"
+                       },
+                       {
+                           "name":  "observatory",
+                           "files":  218,
+                           "bytes":  42281877,
+                           "aggregateSha256":  "4ee9ae36e73246be94544360a1bb7eda250da55ce1544676a982d81d9e523213"
+                       },
+                       {
+                           "name":  "canon",
+                           "files":  11,
+                           "bytes":  48365,
+                           "aggregateSha256":  "52ddff0585a7d0ec027c84c1f48f681d152d53629ba3029f53fcf360a9183a63"
+                       },
+                       {
+                           "name":  "partner-kit",
+                           "files":  37,
+                           "bytes":  50721,
+                           "aggregateSha256":  "dbbc934c213878534229c87deb7785c0956331b3847f98c2fafce5dec3588f0f"
+                       },
+                       {
+                           "name":  "protocols",
+                           "files":  50,
+                           "bytes":  85745,
+                           "aggregateSha256":  "58c8fccc5cf5f6cefbd0f1f1e10d8d47b97ef421ed13e8a5ceef09a909c75fc9"
+                       },
+                       {
+                           "name":  "conformance",
+                           "files":  54,
+                           "bytes":  218051,
+                           "aggregateSha256":  "aef181ba20d39ee67afa4b599b46686ed4202b28d66498587812a851339cbe24"
+                       },
+                       {
+                           "name":  "governance",
+                           "files":  4,
+                           "bytes":  4954,
+                           "aggregateSha256":  "e8468b9ded329d8d0144e175427faded5933cbe528031884267e725793d67d3c"
+                       }
+                   ],
+    "installer":  "install/Install-AIPC-ReferenceEdition.ps1",
+    "limitations":  "docs/release-r001/FINAL_LIMITATIONS.md",
+    "privateKeysIncluded":  false,
+    "recompiledGreenScopes":  0
+}

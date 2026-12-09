@@ -1,0 +1,5 @@
+# E18 review source bound to the decision trace by policy semantic hash.
+policy runtime_outcome_review {
+  purpose "Trace a governed runtime decision to proof and observed outcome."
+  effect permit
+}

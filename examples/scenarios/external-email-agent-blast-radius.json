@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "aipc.blast-radius-scenario.v1",
+  "name": "external email action without send permission",
+  "description": "Enterprise ops agent can draft external email, but direct external send remains forbidden unless future approval-controlled policy is added.",
+  "agent": "enterprise_ops_agent",
+  "tool": "email.draft",
+  "action": "draft_external_email",
+  "resource": "external_email",
+  "dataClassification": "internal",
+  "recordsAffected": 1,
+  "financialExposureUsd": 5000,
+  "externalAction": true,
+  "regulatoryFrameworks": ["EU_AI_ACT", "NIST_AI_RMF", "ISO_42001"],
+  "toolChainDepth": 2,
+  "humanApprovalPresent": true,
+  "evidencePresent": true
+}

@@ -1,0 +1,1 @@
+{"schemaVersion":"aipc.project-control.touched-scope.v1","stage":"E23","files":["release/partner-kit/**","release/dotnet/Aipc.Partner.ConformanceSigner/**","release/evidence/e23/**","release/AIPC-Partner-Kit-Reference-R001.zip","00_PROJECT_CONTROL/**"],"frozenDependencies":["E13-E14","E20-E22"]}

@@ -1,0 +1,25 @@
+{
+  "name": "@aipc/premium-command-center",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Premium Next.js Command Center UI for AIPC buyer-grade agent governance review.",
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0 --port 4020",
+    "build": "next build",
+    "start": "next start --hostname 0.0.0.0 --port 4020",
+    "export": "next build"
+  },
+  "dependencies": {
+    "framer-motion": "^12.0.0",
+    "lucide-react": "^0.468.0",
+    "next": "^15.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.8.3"
+  }
+}

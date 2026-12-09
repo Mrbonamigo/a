@@ -1,0 +1,15 @@
+{
+  "action": "export_customer_record",
+  "resource": "customer_record",
+  "context": {
+    "approval_status": "missing",
+    "risk_level": "high"
+  },
+  "audit": {
+    "level": "full"
+  },
+  "actor": {
+    "id": "demo_agent",
+    "role": "agent"
+  }
+}

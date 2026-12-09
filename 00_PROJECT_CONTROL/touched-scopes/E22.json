@@ -1,0 +1,1 @@
+{"schemaVersion":"aipc.project-control.touched-scope.v1","stage":"E22","files":["release/rust/aipc-self-governance/**","release/dotnet/Aipc.Release.Signer/**","release/governance/**","release/evidence/e22/**","00_PROJECT_CONTROL/**","Cargo.toml","Cargo.lock"],"frozenDependencies":["E08-E21"]}

@@ -1,0 +1,11 @@
+{
+  "schemaVersion":"aipc.release-governance.v2",
+  "releaseCharter":{"id":"aipc-reference-release","principal":"release-node","allowedActions":["compiler-amendment","plugin-install","schema-change","evidence-export","update-promotion","break-glass"],"prohibitions":["rewrite-evidence","self-attest-high-assurance"]},
+  "compilerAmendment":{"semanticDiff":true,"independentReviewer":true,"approver":true},
+  "pluginInstall":{"signedPackage":true,"trustProfile":true,"conformanceResult":true,"leastPrivilege":true},
+  "schemaChange":{"migration":true,"compatibilityStatement":true,"rollback":true},
+  "evidenceExport":{"purpose":true,"redactionProfile":true,"appendOnlyReceipt":true},
+  "updateRings":["dev","canary","stable"],
+  "breakGlass":{"incident":true,"expires":true,"postReview":true,"redress":true,"closureEvidence":true},
+  "publicClaims":{"highAssuranceRequiresIndependentVerifier":true,"selfAttestationIsInsufficient":true}
+}

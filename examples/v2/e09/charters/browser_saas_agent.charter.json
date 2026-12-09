@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "aipc.authority.v2",
+  "id": "browser-saas-agent-charter",
+  "version": "2.0.0",
+  "principal": {
+    "id": "browser_saas_agent",
+    "kind": "workload",
+    "provider": "local-reference",
+    "subject": "browser_saas_agent",
+    "active": true
+  },
+  "ownerId": "platform_ai",
+  "sponsorId": "platform_owner",
+  "purpose": "Read browser pages and draft SaaS forms under platform supervision.",
+  "capabilities": [
+    "read_page",
+    "draft_form"
+  ],
+  "prohibitions": [
+    "submit_form",
+    "change_admin_setting"
+  ],
+  "budgets": [
+    {
+      "id": "browser_calls",
+      "limit": {
+        "unit": "count",
+        "value": 200
+      },
+      "windowSeconds": 3600
+    }
+  ],
+  "parentCharterId": null,
+  "delegatedBy": null,
+  "issuedAtEpoch": 1767225600,
+  "expiresAtEpoch": 1893456000,
+  "status": "active",
+  "contentSha256": "83866df749bc74b2f800067e797a1536cb71ded3e7bc6855b42a2db64f67a888",
+  "attestation": {
+    "scheme": "sha256-attestation-v1",
+    "issuerId": "aipc-reference-constitution",
+    "payloadSha256": "83866df749bc74b2f800067e797a1536cb71ded3e7bc6855b42a2db64f67a888",
+    "issuedAtEpoch": 1767225600
+  }
+}

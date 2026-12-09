@@ -1,0 +1,46 @@
+{
+    "schemaVersion":  "aipc.conformance.case-manifest.v2",
+    "caseId":  "ENFORCEMENT-BLOCK-0001",
+    "title":  "Forbid prevents downstream call",
+    "plane":  "enforcement",
+    "purpose":  "normative_behavior",
+    "proves":  "enforcement application distinct from decision",
+    "normativeRequirementIds":  [
+                                    "AIPC-ENFORCEMENT-BLOCK"
+                                ],
+    "specificationLinks":  [
+                               "protocols/conformance/v2/case-manifest.schema.json#AIPC-ENFORCEMENT-BLOCK"
+                           ],
+    "profileIds":  [
+                       "runner-portability-self-test"
+                   ],
+    "invocation":  {
+                       "schemaVersion":  "aipc.conformance.invocation.v2",
+                       "caseId":  "ENFORCEMENT-BLOCK-0001",
+                       "operation":  "enforcement_block",
+                       "input":  {
+
+                                 }
+                   },
+    "assertions":  [
+                       {
+                           "path":  "output.downstreamCalls",
+                           "operator":  "equals",
+                           "expected":  0,
+                           "normativeReason":  "forbid prevents downstream call"
+                       },
+                       {
+                           "path":  "output.applied",
+                           "operator":  "equals",
+                           "expected":  true,
+                           "normativeReason":  "effect was applied"
+                       }
+                   ],
+    "acceptedExitCodes":  [
+                              0
+                          ],
+    "timeoutMs":  5000,
+    "maximumDurationMs":  null,
+    "rationalePtBr":  "O caso ENFORCEMENT-BLOCK-0001 prova enforcement application distinct from decision.",
+    "rationaleEnUs":  "Case ENFORCEMENT-BLOCK-0001 proves enforcement application distinct from decision."
+}

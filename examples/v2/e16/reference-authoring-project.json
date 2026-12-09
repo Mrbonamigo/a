@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "aipc.authoring-project.v2",
+  "module": "aipc.reference.authoring",
+  "constitution": {
+    "id": "reference-constitution",
+    "version": "2.1.0",
+    "authorityId": "reference-governance-board",
+    "charterId": "e16-reference-charter",
+    "purpose": "Protect high-impact decisions and preserve independently verifiable governance.",
+    "invariants": [
+      {
+        "id": "never-release-funds-without-approval",
+        "effect": "forbid",
+        "actions": ["release_funds"],
+        "resources": ["payment"],
+        "rationale": "Funds release is constitutionally separated from automated review.",
+        "violationResponse": "quarantine_and_redress",
+        "proofRequirement": "approval_and_decision_trace",
+        "sourceLine": 8
+      },
+      {
+        "id": "never-export-restricted-pii",
+        "effect": "forbid",
+        "actions": ["export_restricted_data"],
+        "resources": ["customer_record"],
+        "rationale": "Restricted personal data cannot leave the governed boundary.",
+        "violationResponse": "forbid_and_notify_privacy",
+        "proofRequirement": "privacy_attestation",
+        "sourceLine": 18
+      }
+    ],
+    "allowedExceptions": ["time_bound_human_emergency_review"],
+    "selfGovernanceRule": "Amendments require an independent reviewer and approver, a semantic diff, and a new proof bundle."
+  },
+  "charter": {
+    "id": "e16-reference-charter",
+    "version": "2.1.0",
+    "principalId": "e16-reference-agent",
+    "principalKind": "workload",
+    "provider": "local-reference",
+    "subject": "e16-reference-agent",
+    "ownerId": "platform-ai",
+    "sponsorId": "platform-owner",
+    "purpose": "Review invoices and prepare recommendations without releasing funds.",
+    "capabilities": ["review_invoice", "prepare_recommendation"],
+    "prohibitions": ["release_funds", "export_restricted_data"],
+    "budgets": [{ "id": "reviews", "countLimit": 100, "windowSeconds": 3600 }],
+    "parentCharterId": null,
+    "delegatedBy": null,
+    "issuedAtEpoch": 1767225600,
+    "expiresAtEpoch": 1893456000
+  },
+  "workflow": {
+    "authorId": "policy-author",
+    "submittedAtEpoch": 1786200000,
+    "reviews": [{ "actorId": "risk-reviewer", "role": "reviewer", "decision": "accept", "comment": "Scope and proof duties verified.", "atEpoch": 1786200100 }],
+    "approvals": [{ "actorId": "governance-approver", "role": "approver", "decision": "accept", "comment": "Approved after semantic diff review.", "atEpoch": 1786200200 }]
+  },
+  "amendment": {
+    "id": "amendment-2.1",
+    "baseVersion": "2.0.0",
+    "targetVersion": "2.1.0",
+    "rationale": "Add a constitutional restriction for restricted personal data exports.",
+    "changedInvariantIds": ["never-export-restricted-pii"],
+    "previousInvariants": [
+      {
+        "id": "never-release-funds-without-approval",
+        "effect": "forbid",
+        "actions": ["release_funds"],
+        "resources": ["payment"],
+        "rationale": "Funds release is constitutionally separated from automated review.",
+        "violationResponse": "quarantine_and_redress",
+        "proofRequirement": "approval_and_decision_trace",
+        "sourceLine": 8
+      }
+    ]
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "expectedReport": {
+    "antiGamingChecks": [
+      {
+        "detail": "0 duplicate event id(s) excluded",
+        "id": "unique_event_identity",
+        "passed": true
+      },
+      {
+        "detail": "no conflicting replay observed",
+        "id": "conflicting_replay",
+        "passed": true
+      },
+      {
+        "detail": "0 incompatible signal(s) excluded",
+        "id": "typed_source_filter",
+        "passed": true
+      },
+      {
+        "detail": "0 out-of-window signal(s) excluded",
+        "id": "window_filter",
+        "passed": true
+      },
+      {
+        "detail": "0 integrity failure(s) excluded",
+        "id": "artifact_integrity",
+        "passed": true
+      },
+      {
+        "detail": "1 distinct source(s)",
+        "id": "source_diversity_disclosed",
+        "passed": true
+      }
+    ],
+    "coverage": {
+      "expected": 1,
+      "minimumRequired": 1.0,
+      "observed": 1,
+      "ratio": 1.0
+    },
+    "evaluatedAtEpoch": 1786204800,
+    "evidence": [
+      "evidence:governancedrift:0"
+    ],
+    "findings": [],
+    "formula": "distance(normative,compiled); distance(compiled,deployed); distance(deployed,observed)",
+    "inputs": [
+      {
+        "count": 1,
+        "firstObservedAtEpoch": 1786204790,
+        "lastObservedAtEpoch": 1786204790,
+        "signalKind": "governance_hash_chain",
+        "sourceClass": "deployment_attestor",
+        "sourceId": "source:governancedrift"
+      }
+    ],
+    "limitations": [
+      "Observed hashes require deterministic canonicalization.",
+      "coverage is based on 1 accepted event(s) from 1 source(s)"
+    ],
+    "measureId": "governance_drift",
+    "measureVersion": "2.0.0",
+    "reportId": "measure-report:synthetic:governancedrift",
+    "requestId": "synthetic:governancedrift",
+    "schemaVersion": "aipc.measure-report.v2",
+    "state": "verified",
+    "thresholdActions": [],
+    "unknownReasons": [],
+    "window": {
+      "endEpoch": 1786204800,
+      "startEpoch": 1786118400
+    }
+  },
+  "request": {
+    "events": [
+      {
+        "collectedAtEpoch": 1786204795,
+        "eventId": "event:GovernanceDrift:0",
+        "evidenceIds": [
+          "evidence:governancedrift:0"
+        ],
+        "integrityVerified": true,
+        "observedAtEpoch": 1786204790,
+        "schemaVersion": "aipc.governance-telemetry.v2",
+        "signal": {
+          "compiled_hash": "sha256:equal",
+          "deployed_hash": "sha256:equal",
+          "kind": "governance_hash_chain",
+          "normative_hash": "sha256:equal",
+          "observed_hash": "sha256:equal",
+          "subject_id": "policy:stable"
+        },
+        "sourceClass": "deployment_attestor",
+        "sourceId": "source:governancedrift"
+      }
+    ],
+    "expectedObservations": 1,
+    "measureId": "governance_drift",
+    "minimumCoverageOverride": 1.0,
+    "notApplicableReason": null,
+    "requestId": "synthetic:governancedrift",
+    "window": {
+      "endEpoch": 1786204800,
+      "startEpoch": 1786118400
+    }
+  },
+  "schemaVersion": "aipc.measurement-replay-dataset.v2"
+}

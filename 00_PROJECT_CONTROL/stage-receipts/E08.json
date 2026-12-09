@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E08",
+  "status": "green",
+  "closedAt": "2026-08-08T19:17:05Z",
+  "gate": "Workbench host can compile and persist a real policy through Node; PostgreSQL is authoritative.",
+  "result": {
+    "database": "aipc_e08",
+    "databaseAuthoritative": true,
+    "migrationsApplied": 2,
+    "migrationChecksumFailures": 0,
+    "workbenchPersistenceObserved": true,
+    "apiContractCasesPassed": 6,
+    "rustTestsPassed": 7,
+    "backupRestoreGate": true,
+    "packageCleanExtractionGate": true,
+    "buildWarnings": 0,
+    "buildErrors": 0,
+    "downloads": 0
+  },
+  "revalidatedDependencies": [
+    "e01-rust-compile-boundary Node and FFI",
+    "e01-workbench-node-vertical-slice persistence path",
+    "e07 AIPC CLI Node command extension only"
+  ],
+  "evidence": [
+    "release/evidence/e08/E08_NODE_FOUNDATION_REPORT.md",
+    "release/evidence/e08/migration-report.json",
+    "release/evidence/e08/api-contract-snapshot.json",
+    "release/evidence/e08/vertical-slice-report.json",
+    "release/evidence/e08/workbench-host-report.json",
+    "release/evidence/e08/health-report.json",
+    "release/evidence/e08/backup-restore-report.json",
+    "release/evidence/e08/local-service-package-report.json",
+    "release/evidence/e08/package-clean-extraction-report.json",
+    "release/evidence/e08/e08-closure-audit.json",
+    "protocols/node/v2/openapi.yaml",
+    "protocols/node/v2/node-ipc.schema.json",
+    "protocols/node/v2/health.schema.json",
+    "release/aipc-node-local-service-v2-windows-x64.zip"
+  ],
+  "limitations": [
+    "The E08 service is a loopback local foundation; production TLS, external identity, HA, KMS, WORM storage, and SIEM binding remain later environment integrations."
+  ]
+}

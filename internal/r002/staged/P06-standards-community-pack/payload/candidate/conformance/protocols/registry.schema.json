@@ -1,0 +1,7 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://aipc.local/protocols/conformance/v2/registry.schema.json",
+  "title":"AIPC Public Conformance Registry v2","type":"object","additionalProperties":false,
+  "required":["schemaVersion","generatedAtEpoch","entries"],
+  "properties":{"schemaVersion":{"const":"aipc.conformance.registry.v2"},"generatedAtEpoch":{"type":"integer"},"entries":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["implementationId","implementationVersion","implementationSha256","profileId","corpusVersion","resultId","status","resultDateEpoch","expiryEpoch","limitations","signedResultPath"],"properties":{"implementationId":{"type":"string"},"implementationVersion":{"type":"string"},"implementationSha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"profileId":{"type":"string"},"corpusVersion":{"type":"string"},"resultId":{"type":"string"},"status":{"enum":["passed","failed"]},"resultDateEpoch":{"type":"integer"},"expiryEpoch":{"type":"integer"},"limitations":{"type":"array","items":{"type":"string"}},"signedResultPath":{"type":"string"}}}}}
+}

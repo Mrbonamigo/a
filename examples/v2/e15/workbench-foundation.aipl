@@ -1,0 +1,5 @@
+# E15 native Workbench foundation source
+policy workbench_release_review {
+  purpose "Review a native Workbench release before an external action."
+  effect permit
+}

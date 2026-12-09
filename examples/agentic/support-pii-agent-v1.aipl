@@ -1,0 +1,88 @@
+policy "support_pii_agent_governance" {
+  schema_version = "aipl.v1"
+  version = "1.0.0"
+  default = "deny"
+
+  ai_system "support_ai" {
+    owner = "support_security"
+    department = "customer_support"
+    stage = "staging"
+    risk_class = "high"
+    regulatory_profile = "support_pii_profile"
+  }
+
+  data_source "customer_profile" {
+    classification = "restricted"
+    fields = ["email", "name", "account_id", "case_history"]
+    pii = true
+    retention = "365d"
+    allowed_agents = ["support_triage_agent"]
+  }
+
+  agent "support_triage_agent" {
+    owner = "support_security"
+    autonomy = "draft_only"
+    tools = ["crm.read", "ticket.update"]
+    allowed_actions = ["read_customer_profile", "update_ticket"]
+    forbidden_actions = ["export_customer_profile", "send_external_email"]
+    approvals = ["pii_export_review"]
+    evidence = "support_pii_evidence"
+  }
+
+  tool "crm.read" {
+    kind = "data_read"
+    server = "crm"
+    risk = "high"
+    actions = ["read_customer_profile"]
+    data_access = ["customer_profile"]
+    requires_approval = false
+  }
+
+
+  tool "ticket.update" {
+    kind = "saas_action"
+    server = "support_ticketing"
+    risk = "medium"
+    actions = ["update_ticket"]
+    data_access = ["customer_profile"]
+    requires_approval = false
+  }
+
+  approval_workflow "pii_export_review" {
+    mode = "dual"
+    roles = ["support_manager", "privacy_officer"]
+    timeout_minutes = 45
+    evidence_required = ["case_id", "business_reason", "policy_hash"]
+  }
+
+  evidence_policy "support_pii_evidence" {
+    log_prompts = false
+    log_tool_calls = true
+    hash_inputs = true
+    retention_days = 730
+    redaction_profile = "privacy_safe"
+  }
+
+  rule "allow_support_profile_read_with_full_audit" {
+    effect = "allow"
+    target {
+      actions = ["read_customer_profile"]
+      resources = ["customer_profile"]
+    }
+    when = all(eq(actor.department, "customer_support"), lte(context.risk_level, "high"))
+    require = [audit("full"), max_risk("high")]
+    reason = "Support can read restricted customer profile only with full audit."
+    tags = ["pii", "support", "agent"]
+  }
+
+  rule "deny_pii_export_by_default" {
+    effect = "deny"
+    target {
+      actions = ["export_customer_profile"]
+      resources = ["customer_profile"]
+    }
+    require = [audit("full")]
+    reason = "PII export is denied unless an explicit future approval-controlled rule is introduced."
+    tags = ["pii", "export", "deny-by-default"]
+  }
+}

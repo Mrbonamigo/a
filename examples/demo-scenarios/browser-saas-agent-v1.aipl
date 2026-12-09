@@ -1,0 +1,26 @@
+policy "browser_saas_agent_governance" {
+  schema_version = "aipl.v1"
+  version = "1.0.0"
+  default = "deny"
+
+  ai_system "browser_ops_ai" { owner = "platform_ai" department = "platform" stage = "staging" risk_class = "high" regulatory_profile = "browser_saas_profile" }
+
+  agent "browser_saas_agent" {
+    owner = "platform_ai"
+    autonomy = "supervised"
+    tools = ["browser.read", "saas.form_submit"]
+    allowed_actions = ["read_page", "draft_form"]
+    forbidden_actions = ["submit_form", "change_admin_setting"]
+    approvals = ["saas_action_approval"]
+    evidence = "browser_saas_evidence"
+  }
+
+  tool "browser.read" { kind = "browser_read" server = "approved_browser_runtime" risk = "medium" actions = ["read_page"] data_access = ["public_page", "internal_app"] requires_approval = false }
+  tool "saas.form_submit" { kind = "saas_write" server = "approved_browser_runtime" risk = "high" actions = ["submit_form", "change_admin_setting"] data_access = ["internal_app"] requires_approval = "saas_action_approval" }
+
+  approval_workflow "saas_action_approval" { mode = "manager" roles = ["platform_owner"] timeout_minutes = 45 evidence_required = ["target_url", "diff_preview", "policy_hash", "decision_trace"] }
+  evidence_policy "browser_saas_evidence" { log_prompts = true log_tool_calls = true hash_inputs = true retention_days = 365 redaction_profile = "buyer_safe" }
+
+  rule "allow_browser_read" { effect = "allow" target { actions = ["read_page"] resources = ["browser_page"] } require = [audit("standard"), max_risk("medium")] reason = "Browser read is allowed with audit." tags = ["browser", "read"] }
+  rule "deny_saas_write_without_approval" { effect = "deny" target { actions = ["submit_form", "change_admin_setting"] resources = ["saas_admin"] } require = [approval("manager:platform_owner"), audit("full")] reason = "SaaS writes require platform owner approval." tags = ["browser", "saas", "approval"] }
+}

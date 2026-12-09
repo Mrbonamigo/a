@@ -1,0 +1,15 @@
+[package]
+name = "aipc-self-governance"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aipc-authority = { path = "../../../authority/rust/aipc-authority" }
+aipc-crypto = { path = "../../../core/rust/aipc-crypto" }
+aipc-decision = { path = "../../../runtime/rust/aipc-decision" }
+aipl-compiler = { path = "../../../core/rust/aipl-compiler" }
+aipl-ir = { path = "../../../core/rust/aipl-ir" }
+serde.workspace = true
+serde_json.workspace = true

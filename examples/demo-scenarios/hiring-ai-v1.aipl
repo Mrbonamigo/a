@@ -1,0 +1,26 @@
+policy "hiring_ai_governance" {
+  schema_version = "aipl.v1"
+  version = "1.0.0"
+  default = "deny"
+
+  ai_system "hiring_ai" { owner = "talent_ops" department = "hr" stage = "staging" risk_class = "critical" regulatory_profile = "hiring_high_risk_profile" }
+
+  agent "candidate_screening_agent" {
+    owner = "talent_ops"
+    autonomy = "assistive"
+    tools = ["ats.read", "candidate_summary.create"]
+    allowed_actions = ["summarize_candidate"]
+    forbidden_actions = ["reject_candidate", "rank_candidate_final"]
+    approvals = ["hiring_human_review"]
+    evidence = "hiring_evidence"
+  }
+
+  tool "ats.read" { kind = "data_read" server = "approved_ats" risk = "high" actions = ["summarize_candidate"] data_access = ["candidate_profile.confidential"] requires_approval = false }
+  tool "candidate_summary.create" { kind = "decision_support" server = "approved_ats" risk = "critical" actions = ["rank_candidate_final"] data_access = ["candidate_profile.confidential"] requires_approval = "hiring_human_review" }
+
+  approval_workflow "hiring_human_review" { mode = "human" roles = ["recruiter", "hiring_manager"] timeout_minutes = 120 evidence_required = ["criteria", "reviewer_identity", "policy_hash", "decision_trace"] }
+  evidence_policy "hiring_evidence" { log_prompts = true log_tool_calls = true hash_inputs = true retention_days = 1095 redaction_profile = "counsel_safe" }
+
+  rule "allow_candidate_summary" { effect = "allow" target { actions = ["summarize_candidate"] resources = ["candidate_profile"] } require = [audit("standard"), max_risk("medium")] reason = "Candidate summaries are assistive and must remain audited." tags = ["hiring", "assistive"] }
+  rule "deny_final_candidate_decision" { effect = "deny" target { actions = ["reject_candidate", "rank_candidate_final"] resources = ["candidate_profile"] } require = [approval("human:recruiter+hiring_manager"), audit("full")] reason = "Agent cannot make final hiring decision." tags = ["hiring", "high-risk", "human-review"] }
+}

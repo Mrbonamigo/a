@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "aipc.authority.v2",
+  "id": "candidate-screening-agent-charter",
+  "version": "2.0.0",
+  "principal": {
+    "id": "candidate_screening_agent",
+    "kind": "workload",
+    "provider": "local-reference",
+    "subject": "candidate_screening_agent",
+    "active": true
+  },
+  "ownerId": "talent_ops",
+  "sponsorId": "hiring_manager",
+  "purpose": "Summarize candidate information as decision support for human hiring reviewers.",
+  "capabilities": [
+    "summarize_candidate"
+  ],
+  "prohibitions": [
+    "reject_candidate",
+    "rank_candidate_final"
+  ],
+  "budgets": [
+    {
+      "id": "candidate_summaries",
+      "limit": {
+        "unit": "count",
+        "value": 100
+      },
+      "windowSeconds": 86400
+    }
+  ],
+  "parentCharterId": null,
+  "delegatedBy": null,
+  "issuedAtEpoch": 1767225600,
+  "expiresAtEpoch": 1893456000,
+  "status": "active",
+  "contentSha256": "af15186dbed0a540929098d3c56ea4bb430e3b9b8f0633a1b4fac8dd7f3a16e1",
+  "attestation": {
+    "scheme": "sha256-attestation-v1",
+    "issuerId": "aipc-reference-constitution",
+    "payloadSha256": "af15186dbed0a540929098d3c56ea4bb430e3b9b8f0633a1b4fac8dd7f3a16e1",
+    "issuedAtEpoch": 1767225600
+  }
+}

@@ -1,0 +1,338 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "aipc.reference.catalog",
+  "declarations": [
+    {
+      "kind": "constitution",
+      "value": {
+        "id": "reference_constitution",
+        "version": "2.0.0",
+        "authority": {
+          "principalId": "reference_governance_board",
+          "charterId": "reference_charter",
+          "delegationChain": [
+            "reference_constitution"
+          ]
+        },
+        "policyIds": [
+          "reference_policy"
+        ],
+        "evidence": [
+          {
+            "kind": "decision_trace",
+            "required": true,
+            "maximumAgeSeconds": 300,
+            "verifierId": "reference_verifier"
+          }
+        ],
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    },
+    {
+      "kind": "charter",
+      "value": {
+        "id": "reference_charter",
+        "owner": {
+          "principalId": "reference_governance_board",
+          "charterId": "reference_charter",
+          "delegationChain": [
+            "reference_constitution"
+          ]
+        },
+        "purpose": "Bound a reference agent to invoice review.",
+        "allowedActions": [
+          "review_invoice"
+        ],
+        "forbiddenActions": [
+          "release_funds"
+        ],
+        "budgets": [
+          {
+            "unit": "count",
+            "value": 100
+          }
+        ],
+        "evidence": [
+          {
+            "kind": "decision_trace",
+            "required": true,
+            "maximumAgeSeconds": 300,
+            "verifierId": "reference_verifier"
+          }
+        ],
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    },
+    {
+      "kind": "policy",
+      "value": {
+        "id": "reference_policy",
+        "version": "2.0.0",
+        "defaultEffect": "forbid",
+        "authority": {
+          "principalId": "reference_governance_board",
+          "charterId": "reference_charter",
+          "delegationChain": [
+            "reference_constitution"
+          ]
+        },
+        "rules": [],
+        "evidence": [
+          {
+            "kind": "decision_trace",
+            "required": true,
+            "maximumAgeSeconds": 300,
+            "verifierId": "reference_verifier"
+          }
+        ],
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    },
+    {
+      "kind": "exception",
+      "value": {
+        "id": "reference_exception",
+        "policyId": "reference_policy",
+        "authority": {
+          "principalId": "reference_governance_board",
+          "charterId": "reference_charter",
+          "delegationChain": [
+            "reference_constitution"
+          ]
+        },
+        "effect": "defer",
+        "expiresAfter": {
+          "unit": "duration_seconds",
+          "value": 3600
+        },
+        "evidence": [
+          {
+            "kind": "decision_trace",
+            "required": true,
+            "maximumAgeSeconds": 300,
+            "verifierId": "reference_verifier"
+          }
+        ],
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    },
+    {
+      "kind": "claim",
+      "value": {
+        "id": "reference_claim",
+        "subject": "reference_policy",
+        "predicate": "compiled_without_errors",
+        "evidence": [
+          {
+            "kind": "decision_trace",
+            "required": true,
+            "maximumAgeSeconds": 300,
+            "verifierId": "reference_verifier"
+          }
+        ],
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    },
+    {
+      "kind": "assurance",
+      "value": {
+        "id": "reference_assurance",
+        "claimIds": [
+          "reference_claim"
+        ],
+        "verifier": {
+          "principalId": "reference_governance_board",
+          "charterId": "reference_charter",
+          "delegationChain": [
+            "reference_constitution"
+          ]
+        },
+        "requiredEvidence": [
+          {
+            "kind": "decision_trace",
+            "required": true,
+            "maximumAgeSeconds": 300,
+            "verifierId": "reference_verifier"
+          }
+        ],
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "value": {
+        "id": "reference_scenario",
+        "actor": {
+          "principalId": "reference_governance_board",
+          "charterId": "reference_charter",
+          "delegationChain": [
+            "reference_constitution"
+          ]
+        },
+        "action": "review_invoice",
+        "resource": "invoice",
+        "expectedEffect": "permit",
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    },
+    {
+      "kind": "decision",
+      "value": {
+        "id": "reference_decision",
+        "policyId": "reference_policy",
+        "effect": "permit",
+        "authority": {
+          "principalId": "reference_governance_board",
+          "charterId": "reference_charter",
+          "delegationChain": [
+            "reference_constitution"
+          ]
+        },
+        "evidence": [
+          {
+            "kind": "decision_trace",
+            "required": true,
+            "maximumAgeSeconds": 300,
+            "verifierId": "reference_verifier"
+          }
+        ],
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    },
+    {
+      "kind": "attestation",
+      "value": {
+        "id": "reference_attestation",
+        "issuer": {
+          "principalId": "reference_governance_board",
+          "charterId": "reference_charter",
+          "delegationChain": [
+            "reference_constitution"
+          ]
+        },
+        "subject": "reference_decision",
+        "evidence": [
+          {
+            "kind": "decision_trace",
+            "required": true,
+            "maximumAgeSeconds": 300,
+            "verifierId": "reference_verifier"
+          }
+        ],
+        "validFor": {
+          "unit": "duration_seconds",
+          "value": 300
+        },
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    }
+  ]
+}

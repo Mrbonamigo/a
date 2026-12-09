@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/protocols/runtime/v2/acknowledgement.schema.json",
+  "title": "AIPC Enforcement Acknowledgement v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["decisionId", "adapterId", "externalActionId", "applied", "acknowledged", "observedPayloadSha256", "acknowledgedAtEpoch"],
+  "properties": {
+    "decisionId": { "type": "string" }, "adapterId": { "type": "string" },
+    "externalActionId": { "type": ["string", "null"] }, "applied": { "type": "boolean" }, "acknowledged": { "type": "boolean" },
+    "observedPayloadSha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+    "acknowledgedAtEpoch": { "type": "integer" }
+  }
+}

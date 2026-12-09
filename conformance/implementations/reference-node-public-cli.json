@@ -1,0 +1,12 @@
+{
+    "implementationId":  "aipc-reference-node-public-cli",
+    "version":  "0.2.0",
+    "executable":  "G:\\AIPC v2\\AIPC\\target\\debug\\aipc-conformance-reference-adapter.exe",
+    "arguments":  [
+
+                  ],
+    "protocolVersion":  "aipc.conformance.invocation.v2",
+    "declaredLimitations":  [
+                                "Adapter invokes only documented public AIPC Node CLI operations; linked cases only."
+                            ]
+}

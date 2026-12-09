@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E12",
+  "status": "green",
+  "closedAt": "2026-08-08T20:56:00Z",
+  "gate": "Every measure report shows inputs, window, coverage, evidence, limitation, and state; unknown never becomes verified.",
+  "result": {
+    "coreMeasures": 13,
+    "rustTestsPassed": 13,
+    "closureChecksPassed": 35,
+    "syntheticReports": 13,
+    "unknownAndAntiGamingCases": 7,
+    "unknownCasesVerified": 0,
+    "replayDeterministic": true,
+    "bilingualCatalogs": 2,
+    "dashboardDataContracts": 2,
+    "siemMappings": 3,
+    "postgresAppendOnlyGuardsPassed": 4,
+    "normativeRevocationSampleFloor": 1000,
+    "aggregateGovernanceScore": false,
+    "workbenchBuilds": 0,
+    "unrelatedGreenStagesRecompiled": 0,
+    "unrelatedGreenStagesReaudited": 0,
+    "downloads": 0
+  },
+  "revalidatedDependencies": [
+    "E08 Node API and PostgreSQL schema extension only",
+    "E11 evidence identifier read/link boundary only"
+  ],
+  "evidence": [
+    "release/evidence/e12/E12_GOVERNANCE_MEASUREMENT_REPORT.md",
+    "release/evidence/e12/core-13-contracts.json",
+    "release/evidence/e12/core-13-synthetic-reports.json",
+    "release/evidence/e12/unknown-and-anti-gaming-report.json",
+    "release/evidence/e12/replay-verification.json",
+    "release/evidence/e12/sample-dashboard.pt-BR.json",
+    "release/evidence/e12/sample-dashboard.en-US.json",
+    "release/evidence/e12/siem-mapping-samples.json",
+    "release/evidence/e12/formulas-limitations-threshold-actions.json",
+    "release/evidence/e12/service-runtime-evidence.json",
+    "release/evidence/e12/database-guard-evidence.json",
+    "release/evidence/e12/targeted-validation-receipt.json",
+    "release/evidence/e12/e12-closure-audit.json",
+    "catalog/measures/core-13.pt-BR.json",
+    "catalog/measures/core-13.en-US.json",
+    "protocols/measurement/v2/governance-telemetry.schema.json",
+    "protocols/measurement/v2/measure-report.schema.json"
+  ],
+  "limitations": [
+    "Synthetic and replay datasets do not constitute production evidence.",
+    "SIEM mappings are transport contracts and do not claim deployed SIEM ingestion.",
+    "Exception weights and thresholds are versioned governance parameters, not a universal or aggregate Governance Score."
+  ]
+}

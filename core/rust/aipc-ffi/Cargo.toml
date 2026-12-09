@@ -1,0 +1,15 @@
+[package]
+name = "aipc-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+aipc-node-core = { path = "../../../node/rust/aipc-node-core" }
+aipc-protocol = { path = "../aipc-protocol" }
+aipl-compiler = { path = "../aipl-compiler" }
+serde_json.workspace = true

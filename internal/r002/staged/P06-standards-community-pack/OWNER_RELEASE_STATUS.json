@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "aipc.r002.owner-release-status.v1",
+  "packageId": "P06",
+  "status": "STAGED",
+  "ownerGate": "OD-21",
+  "allowedDeliveryMode": "Approved venue only after OD-21, rights review, and venue IPR review",
+  "expiryRule": "Supersede on normative artifact, conformance, versioning, or governance-proposal change.",
+  "publicationAuthorized": false,
+  "externalTransmissionAuthorized": false
+}

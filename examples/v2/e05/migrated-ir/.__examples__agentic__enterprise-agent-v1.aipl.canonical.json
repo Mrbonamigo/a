@@ -1,0 +1,139 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.enterprise_agent_governance",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "enterprise_agent_governance",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_internal_ticket_creation_with_audit",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "create_ticket"
+              ],
+              "resources": [
+                "service_desk_ticket"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "eq",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "actor",
+                  "department"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "support"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "medium"
+              }
+            ],
+            "reason": "Internal ticket creation is allowed for support actors with standard audit.",
+            "tags": [
+              "agent",
+              "runtime",
+              "ticketing"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          },
+          {
+            "id": "deny_external_send_without_approval",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "send_external_email"
+              ],
+              "resources": [
+                "external_email"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "eq",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "context",
+                  "approval_status"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "missing"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "External agent communication requires dual human approval before send.",
+            "tags": [
+              "agent",
+              "approval",
+              "external-action"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    }
+  ]
+}

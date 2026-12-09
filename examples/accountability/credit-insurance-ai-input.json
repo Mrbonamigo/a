@@ -1,0 +1,27 @@
+{
+  "action": "quote_premium",
+  "resource": "financial_decision",
+  "actor": {
+    "id": "risk-pricing-agent-02",
+    "role": "pricing_agent",
+    "department": "risk"
+  },
+  "data": {
+    "classification": "restricted",
+    "applicant_id": "acct-9912",
+    "decision_amount": 125000,
+    "model_score": 0.71
+  },
+  "context": {
+    "risk_level": "high",
+    "use_case": "insurance_pricing",
+    "jurisdiction": "EU"
+  },
+  "audit": {
+    "level": "full"
+  },
+  "approvals": {
+    "risk_manager": true,
+    "compliance_officer": false
+  }
+}

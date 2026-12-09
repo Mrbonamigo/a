@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/protocols/runtime/v2/enforcement-request.schema.json",
+  "title": "AIPC Reference Enforcement Request v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["decisionId", "payload", "toolSchemaHash", "adapterId", "adapterKind", "behavior"],
+  "properties": {
+    "decisionId": { "type": "string", "minLength": 1 },
+    "payload": {},
+    "toolSchemaHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "adapterId": { "type": "string", "minLength": 1 },
+    "adapterKind": { "enum": ["mcp", "http", "kubernetes", "webhook"] },
+    "behavior": { "enum": ["healthy", "fail_before_apply", "apply_without_ack", "irreversible_without_ack"] }
+  }
+}

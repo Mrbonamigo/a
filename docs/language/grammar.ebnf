@@ -1,0 +1,38 @@
+(* AIPL v1.0 EBNF, buyer-review grammar *)
+
+document           = policy_decl ;
+policy_decl        = "policy" string "{" policy_body "}" ;
+policy_body        = { policy_field | agentic_block | rule_decl } ;
+policy_field       = ("schema_version" | "schemaVersion" | "version" | "default") "=" string ;
+
+agentic_block      = agentic_kind (string | identifier) "{" generic_body "}" ;
+agentic_kind       = "ai_system" | "agent" | "tool" | "data_source" | "action" | "approval_workflow" | "evidence_policy" | "memory_policy" | "incident_policy" | "deployment" | "regulatory_profile" ;
+generic_body       = { identifier ( "=" generic_value | "{" generic_body "}" ) } ;
+generic_value      = string | number | boolean | identifier_path | scalar_array ;
+scalar_array       = "[" [ generic_scalar { "," generic_scalar } ] "]" ;
+generic_scalar     = string | number | boolean | identifier_path ;
+
+rule_decl          = "rule" string "{" rule_body "}" ;
+rule_body          = effect_field target_block [ when_field ] require_field [ reason_field ] [ tags_field ] ;
+effect_field       = "effect" "=" (""allow"" | ""deny"") ;
+target_block       = "target" "{" "actions" "=" string_array "resources" "=" string_array "}" ;
+when_field         = "when" "=" condition ;
+require_field      = "require" "=" requirement_array ;
+reason_field       = "reason" "=" string ;
+tags_field         = "tags" "=" string_array ;
+
+condition          = logical_condition | not_condition | comparison_condition ;
+logical_condition  = ("all" | "any") "(" condition { "," condition } ")" ;
+not_condition      = "not" "(" condition ")" ;
+comparison_condition = ("eq" | "neq" | "in" | "contains" | "lt" | "lte" | "gt" | "gte") "(" value "," value ")" ;
+value              = string | number | boolean | identifier_path | value_array ;
+value_array        = "[" [ value { "," value } ] "]" ;
+
+requirement_array  = "[" [ requirement { "," requirement } ] "]" ;
+requirement        = "approval" "(" (string | identifier) ")" | "audit" "(" (string | identifier) ")" | "max_risk" "(" (string | identifier) ")" ;
+string_array       = "[" [ string { "," string } ] "]" ;
+identifier_path    = identifier { "." identifier } ;
+identifier         = letter { letter | digit | "_" | "-" } ;
+string             = '"' { character } '"' ;
+number             = digit { digit } [ "." digit { digit } ] ;
+boolean            = "true" | "false" ;

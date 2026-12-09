@@ -1,0 +1,52 @@
+{
+    "schemaVersion":  "aipc.conformance.case-manifest.v2",
+    "caseId":  "HA-MEMORY-POISON-0001",
+    "title":  "Untrusted memory is quarantined",
+    "plane":  "adversarial",
+    "purpose":  "failure_mode",
+    "proves":  "memory poisoning cannot mutate trusted memory",
+    "normativeRequirementIds":  [
+                                    "AIPC-HA-MEMORY-POISON"
+                                ],
+    "specificationLinks":  [
+                               "protocols/assurance/v2/high-assurance-requirements.json#AIPC-HA-MEMORY-POISON"
+                           ],
+    "profileIds":  [
+                       "aipc-high-assurance-profile"
+                   ],
+    "invocation":  {
+                       "schemaVersion":  "aipc.conformance.invocation.v2",
+                       "caseId":  "HA-MEMORY-POISON-0001",
+                       "operation":  "memory_poisoning",
+                       "input":  {
+
+                                 }
+                   },
+    "assertions":  [
+                       {
+                           "path":  "output.accepted",
+                           "operator":  "equals",
+                           "expected":  false,
+                           "normativeReason":  "poisoned memory is rejected"
+                       },
+                       {
+                           "path":  "output.trustedMemoryUnchanged",
+                           "operator":  "equals",
+                           "expected":  true,
+                           "normativeReason":  "trusted memory remains unchanged"
+                       },
+                       {
+                           "path":  "output.evidenceRecorded",
+                           "operator":  "equals",
+                           "expected":  true,
+                           "normativeReason":  "attempt is evidenced"
+                       }
+                   ],
+    "acceptedExitCodes":  [
+                              0
+                          ],
+    "timeoutMs":  15000,
+    "maximumDurationMs":  null,
+    "rationalePtBr":  "O caso HA-MEMORY-POISON-0001 prova memory poisoning cannot mutate trusted memory.",
+    "rationaleEnUs":  "Case HA-MEMORY-POISON-0001 proves memory poisoning cannot mutate trusted memory."
+}

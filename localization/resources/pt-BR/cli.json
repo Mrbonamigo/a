@@ -1,0 +1,23 @@
+{
+  "usage": "Uso: aipc-node compile-json | version",
+  "compile.started": "Compilation iniciada.",
+  "compile.completed": "Compilation concluída.",
+  "error.prefix": "Erro",
+  "aipc-cli.usage": "AIPC CLI: fmt, lint, check, expand, normalize, explain, witness, graph, diff, migrate, verify, conformance",
+  "command.fmt": "Formatar source AIPL.",
+  "command.lint": "Reportar diagnostics de syntax e migration.",
+  "command.check": "Validar syntax e migration tipada.",
+  "command.expand": "Expandir source para o Governance IR tipado completo.",
+  "command.normalize": "Exibir Governance IR canônico.",
+  "command.explain": "Explicar rules tipadas e limites de authority.",
+  "command.witness": "Gerar witnesses positivos, negativos e de boundary.",
+  "command.graph": "Exportar o graph da policy e seus targets.",
+  "command.diff": "Comparar duas policies semanticamente.",
+  "command.migrate": "Migrar source v1 sem descartar source ou ambiguity.",
+  "command.verify": "Verificar disposition do source e semantic hash.",
+  "command.conformance": "Executar conformance independente de syntax, migration e semantics.",
+  "error.missing-file": "É necessário informar um arquivo source.",
+  "error.read-file": "Não foi possível ler o arquivo source: {detail}",
+  "status.passed": "Aprovado",
+  "status.failed": "Falhou"
+}

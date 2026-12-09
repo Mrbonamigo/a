@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/protocols/evidence/v2/proof-bundle.schema.json",
+  "title": "AIPC Proof Bundle v2",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "bundleId", "claim", "entries", "attestations", "ledgerHeadSha256"],
+  "properties": {
+    "schemaVersion": { "const": "aipc.proof-bundle.v2" }, "bundleId": { "type": "string" },
+    "claim": { "$ref": "claim.schema.json" }, "entries": { "type": "array", "items": { "type": "object" } },
+    "attestations": { "type": "array", "items": { "$ref": "attestation.schema.json" } },
+    "ledgerHeadSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

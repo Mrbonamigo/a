@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E05",
+  "status": "green",
+  "closedAt": "2026-08-08T20:15:00Z",
+  "gate": "No authority, evidence, or effect field uses a generic map; every v1 corpus node has a destination or quarantine.",
+  "result": {
+    "typedDeclarationTypes": 9,
+    "genericMapFindings": 0,
+    "v1CorpusFiles": 26,
+    "sourceNodes": 1413,
+    "disposedNodes": 1413,
+    "undisposedNodes": 0,
+    "quarantinedNodes": 1,
+    "changedCrateTestsPassed": 10,
+    "semanticHashFailures": 0
+  },
+  "evidence": [
+    "release/evidence/e05/e05-typed-ir-report.json",
+    "release/evidence/e05/migration-corpus-report.json",
+    "release/evidence/e05/v1-node-disposition-matrix.json",
+    "release/evidence/e05/migration-quarantine-report.json",
+    "release/evidence/e05/migration-ambiguity-report.json",
+    "release/evidence/e05/semantic-hash-stability-report.json",
+    "release/evidence/e05/no-generic-governance-maps-report.json",
+    "protocols/ir/v2/governance-ir.schema.json",
+    "docs/language/v2/type-catalog/TYPE_CATALOG.json",
+    "examples/v2/e05/canonical-governance-catalog.json"
+  ],
+  "limitations": []
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.dev/protocols/compile/v1/compile-request.schema.json",
+  "title": "AIPC compile request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "locale", "sourceName", "source"],
+  "properties": {
+    "schemaVersion": { "const": "aipc.compile.v1" },
+    "requestId": { "type": "string", "minLength": 1 },
+    "locale": { "enum": ["pt-BR", "en-US"] },
+    "sourceName": { "type": "string", "minLength": 1 },
+    "source": { "type": "string" }
+  }
+}
+

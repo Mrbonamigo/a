@@ -1,0 +1,23 @@
+{
+  "usage": "Usage: aipc-node compile-json | version",
+  "compile.started": "Compilation started.",
+  "compile.completed": "Compilation completed.",
+  "error.prefix": "Error",
+  "aipc-cli.usage": "AIPC CLI: fmt, lint, check, expand, normalize, explain, witness, graph, diff, migrate, verify, conformance",
+  "command.fmt": "Format AIPL source.",
+  "command.lint": "Report syntax and migration diagnostics.",
+  "command.check": "Validate syntax and typed migration.",
+  "command.expand": "Expand source to full typed Governance IR.",
+  "command.normalize": "Print canonical Governance IR.",
+  "command.explain": "Explain typed rules and authority boundaries.",
+  "command.witness": "Generate positive, negative, and boundary witnesses.",
+  "command.graph": "Export the policy and target graph.",
+  "command.diff": "Compare two policies semantically.",
+  "command.migrate": "Migrate v1 source without discarding source or ambiguity.",
+  "command.verify": "Verify source disposition and semantic hash.",
+  "command.conformance": "Run standalone syntax, migration, and semantic conformance.",
+  "error.missing-file": "A source file is required.",
+  "error.read-file": "The source file could not be read: {detail}",
+  "status.passed": "Passed",
+  "status.failed": "Failed"
+}

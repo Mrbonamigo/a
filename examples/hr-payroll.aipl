@@ -1,0 +1,37 @@
+policy "hr_payroll_access" {
+  version = "0.1.0"
+  default = "deny"
+
+  rule "allow_hr_benefits_view" {
+    effect = "allow"
+
+    target {
+      actions = ["view_employee_record"]
+      resources = ["employee_profile"]
+    }
+
+    when = all(
+      eq(actor.department, "hr"),
+      in(actor.role, ["benefits_specialist", "hr_manager"]),
+      in(data.classification, ["internal", "confidential"])
+    )
+
+    require = [audit("standard")]
+    reason = "HR staff can view employee records needed for benefits operations."
+    tags = ["hr", "benefits"]
+  }
+
+  rule "deny_salary_export_without_human_approval" {
+    effect = "deny"
+
+    target {
+      actions = ["export_salary_data"]
+      resources = ["payroll_dataset"]
+    }
+
+    when = eq(data.classification, "restricted")
+    require = [approval("human"), audit("full")]
+    reason = "Restricted salary exports require explicit human approval."
+    tags = ["hr", "payroll", "pii"]
+  }
+}

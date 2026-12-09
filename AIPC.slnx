@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/workbench/" />
+  <Folder Name="/workbench/dotnet/">
+    <Project Path="workbench/dotnet/Aipc.DesignSystem.Gallery/Aipc.DesignSystem.Gallery.csproj" />
+    <Project Path="workbench/dotnet/Aipc.DesignSystem/Aipc.DesignSystem.csproj" />
+    <Project Path="workbench/dotnet/Aipc.Localization/Aipc.Localization.csproj" />
+    <Project Path="workbench/dotnet/Aipc.Workbench.App/Aipc.Workbench.App.csproj" />
+    <Project Path="workbench/dotnet/Aipc.Workbench.Tests/Aipc.Workbench.Tests.csproj" />
+  </Folder>
+</Solution>

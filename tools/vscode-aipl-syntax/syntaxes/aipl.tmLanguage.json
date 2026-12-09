@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "AIPL",
+  "scopeName": "source.aipl",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#keywords" },
+    { "include": "#functions" },
+    { "include": "#identifiers" }
+  ],
+  "repository": {
+    "comments": { "patterns": [ { "name": "comment.line.number-sign.aipl", "match": "#.*$" }, { "name": "comment.line.double-slash.aipl", "match": "//.*$" } ] },
+    "strings": { "patterns": [ { "name": "string.quoted.double.aipl", "begin": "\"", "end": "\"", "patterns": [ { "name": "constant.character.escape.aipl", "match": "\\\\." } ] } ] },
+    "numbers": { "patterns": [ { "name": "constant.numeric.aipl", "match": "\\b[0-9]+(\\.[0-9]+)?\\b" } ] },
+    "keywords": { "patterns": [ { "name": "keyword.declaration.aipl", "match": "\\b(policy|ai_system|agent|tool|data_source|action|approval_workflow|evidence_policy|memory_policy|incident_policy|deployment|regulatory_profile|rule|target)\\b" }, { "name": "constant.language.aipl", "match": "\\b(true|false)\\b" } ] },
+    "functions": { "patterns": [ { "name": "support.function.condition.aipl", "match": "\\b(all|any|not|eq|neq|in|contains|lt|lte|gt|gte|approval|audit|max_risk)\\b(?=\\()" } ] },
+    "identifiers": { "patterns": [ { "name": "variable.other.aipl", "match": "\\b[A-Za-z_][A-Za-z0-9_-]*(\\.[A-Za-z_][A-Za-z0-9_-]*)*\\b" } ] }
+  }
+}

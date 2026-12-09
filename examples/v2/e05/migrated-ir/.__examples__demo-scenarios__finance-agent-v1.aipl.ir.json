@@ -1,0 +1,2298 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.finance_agent_governance",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "finance_agent_governance",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_payment_review_medium_risk",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "review_transfer"
+              ],
+              "resources": [
+                "payment_request"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "actor",
+                      "department"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "finance"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "lte",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "risk_level"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "medium"
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "medium"
+              }
+            ],
+            "reason": "Finance review is allowed for medium or lower risk payment requests.",
+            "tags": [
+              "finance",
+              "review",
+              "agent"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+              "start": {
+                "offset": 1568,
+                "line": 58,
+                "column": 3
+              },
+              "end": {
+                "offset": 1990,
+                "line": 68,
+                "column": 4
+              }
+            }
+          },
+          {
+            "id": "deny_autonomous_fund_release",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "release_funds",
+                "execute_transfer"
+              ],
+              "resources": [
+                "payment_request"
+              ]
+            },
+            "condition": null,
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Agentic systems cannot release funds autonomously.",
+            "tags": [
+              "finance",
+              "critical-action",
+              "deny-by-default"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+              "start": {
+                "offset": 1994,
+                "line": 70,
+                "column": 3
+              },
+              "end": {
+                "offset": 2323,
+                "line": 79,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 2325,
+            "line": 80,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "bb97b6e7d403078773b2f1eecd8ac379d80415e7241690783ce571311008c095",
+    "preservedSource": "policy \"finance_agent_governance\" {\n  schema_version = \"aipl.v1\"\n  version = \"1.0.0\"\n  default = \"deny\"\n\n  ai_system \"finance_ai\" {\n    owner = \"finance_controls\"\n    department = \"finance\"\n    stage = \"production\"\n    risk_class = \"critical\"\n    regulatory_profile = \"finance_agent_profile\"\n  }\n\n  agent \"payment_review_agent\" {\n    owner = \"finance_controls\"\n    autonomy = \"recommend_only\"\n    tools = [\"payments.read\", \"payment_recommendation.create\"]\n    allowed_actions = [\"review_transfer\", \"recommend_payment_hold\"]\n    forbidden_actions = [\"release_funds\", \"execute_transfer\"]\n    approvals = [\"finance_dual_control\"]\n    evidence = \"finance_decision_evidence\"\n  }\n\n\n  tool \"payments.read\" {\n    kind = \"data_read\"\n    server = \"payment_ops\"\n    risk = \"high\"\n    actions = [\"review_transfer\"]\n    data_access = [\"payment_request.confidential\"]\n    requires_approval = false\n  }\n\n  tool \"payment_recommendation.create\" {\n    kind = \"financial_action\"\n    server = \"payment_ops\"\n    risk = \"critical\"\n    actions = [\"recommend_payment_hold\"]\n    data_access = [\"payment_request.confidential\"]\n    requires_approval = \"finance_dual_control\"\n  }\n\n  approval_workflow \"finance_dual_control\" {\n    mode = \"dual\"\n    roles = [\"finance_manager\", \"controller\"]\n    timeout_minutes = 30\n    evidence_required = [\"amount\", \"counterparty\", \"policy_hash\", \"decision_trace\"]\n  }\n\n  evidence_policy \"finance_decision_evidence\" {\n    log_prompts = true\n    log_tool_calls = true\n    hash_inputs = true\n    retention_days = 2555\n    redaction_profile = \"counsel_safe\"\n  }\n\n  rule \"allow_payment_review_medium_risk\" {\n    effect = \"allow\"\n    target {\n      actions = [\"review_transfer\"]\n      resources = [\"payment_request\"]\n    }\n    when = all(eq(actor.department, \"finance\"), lte(context.risk_level, \"medium\"))\n    require = [audit(\"standard\"), max_risk(\"medium\")]\n    reason = \"Finance review is allowed for medium or lower risk payment requests.\"\n    tags = [\"finance\", \"review\", \"agent\"]\n  }\n\n  rule \"deny_autonomous_fund_release\" {\n    effect = \"deny\"\n    target {\n      actions = [\"release_funds\", \"execute_transfer\"]\n      resources = [\"payment_request\"]\n    }\n    require = [audit(\"full\")]\n    reason = \"Agentic systems cannot release funds autonomously.\"\n    tags = [\"finance\", \"critical-action\", \"deny-by-default\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:finance_agent_governance",
+        "name": "schema_version",
+        "rawValue": "\"aipl.v1\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 38,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 64,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "policy:finance_agent_governance",
+        "name": "version",
+        "rawValue": "\"1.0.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 67,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 84,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:finance_agent_governance",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 87,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 103,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:finance_ai",
+        "name": "owner",
+        "rawValue": "\"finance_controls\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 136,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 162,
+            "line": 7,
+            "column": 31
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:finance_ai",
+        "name": "department",
+        "rawValue": "\"finance\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 167,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 189,
+            "line": 8,
+            "column": 27
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:finance_ai",
+        "name": "stage",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 194,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 214,
+            "line": 9,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:finance_ai",
+        "name": "risk_class",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 219,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 242,
+            "line": 10,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:finance_ai",
+        "name": "regulatory_profile",
+        "rawValue": "\"finance_agent_profile\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 247,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 291,
+            "line": 11,
+            "column": 49
+          }
+        }
+      },
+      {
+        "nodePath": "agent:payment_review_agent",
+        "name": "owner",
+        "rawValue": "\"finance_controls\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 334,
+            "line": 15,
+            "column": 5
+          },
+          "end": {
+            "offset": 360,
+            "line": 15,
+            "column": 31
+          }
+        }
+      },
+      {
+        "nodePath": "agent:payment_review_agent",
+        "name": "autonomy",
+        "rawValue": "\"recommend_only\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 365,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 392,
+            "line": 16,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "agent:payment_review_agent",
+        "name": "tools",
+        "rawValue": "[\"payments.read\", \"payment_recommendation.create\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 397,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 455,
+            "line": 17,
+            "column": 63
+          }
+        }
+      },
+      {
+        "nodePath": "agent:payment_review_agent",
+        "name": "allowed_actions",
+        "rawValue": "[\"review_transfer\", \"recommend_payment_hold\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 460,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 523,
+            "line": 18,
+            "column": 68
+          }
+        }
+      },
+      {
+        "nodePath": "agent:payment_review_agent",
+        "name": "forbidden_actions",
+        "rawValue": "[\"release_funds\", \"execute_transfer\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 528,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 585,
+            "line": 19,
+            "column": 62
+          }
+        }
+      },
+      {
+        "nodePath": "agent:payment_review_agent",
+        "name": "approvals",
+        "rawValue": "[\"finance_dual_control\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 590,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 626,
+            "line": 20,
+            "column": 41
+          }
+        }
+      },
+      {
+        "nodePath": "agent:payment_review_agent",
+        "name": "evidence",
+        "rawValue": "\"finance_decision_evidence\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 631,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 669,
+            "line": 21,
+            "column": 43
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payments.read",
+        "name": "kind",
+        "rawValue": "\"data_read\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 705,
+            "line": 26,
+            "column": 5
+          },
+          "end": {
+            "offset": 723,
+            "line": 26,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payments.read",
+        "name": "server",
+        "rawValue": "\"payment_ops\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 728,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 750,
+            "line": 27,
+            "column": 27
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payments.read",
+        "name": "risk",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 755,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 768,
+            "line": 28,
+            "column": 18
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payments.read",
+        "name": "actions",
+        "rawValue": "[\"review_transfer\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 773,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 802,
+            "line": 29,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payments.read",
+        "name": "data_access",
+        "rawValue": "[\"payment_request.confidential\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 807,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 853,
+            "line": 30,
+            "column": 51
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payments.read",
+        "name": "requires_approval",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 858,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 883,
+            "line": 31,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payment_recommendation.create",
+        "name": "kind",
+        "rawValue": "\"financial_action\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 934,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 959,
+            "line": 35,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payment_recommendation.create",
+        "name": "server",
+        "rawValue": "\"payment_ops\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 964,
+            "line": 36,
+            "column": 5
+          },
+          "end": {
+            "offset": 986,
+            "line": 36,
+            "column": 27
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payment_recommendation.create",
+        "name": "risk",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 991,
+            "line": 37,
+            "column": 5
+          },
+          "end": {
+            "offset": 1008,
+            "line": 37,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payment_recommendation.create",
+        "name": "actions",
+        "rawValue": "[\"recommend_payment_hold\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1013,
+            "line": 38,
+            "column": 5
+          },
+          "end": {
+            "offset": 1049,
+            "line": 38,
+            "column": 41
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payment_recommendation.create",
+        "name": "data_access",
+        "rawValue": "[\"payment_request.confidential\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1054,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 1100,
+            "line": 39,
+            "column": 51
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payment_recommendation.create",
+        "name": "requires_approval",
+        "rawValue": "\"finance_dual_control\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1105,
+            "line": 40,
+            "column": 5
+          },
+          "end": {
+            "offset": 1147,
+            "line": 40,
+            "column": 47
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:finance_dual_control",
+        "name": "mode",
+        "rawValue": "\"dual\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1202,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1215,
+            "line": 44,
+            "column": 18
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:finance_dual_control",
+        "name": "roles",
+        "rawValue": "[\"finance_manager\", \"controller\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1220,
+            "line": 45,
+            "column": 5
+          },
+          "end": {
+            "offset": 1261,
+            "line": 45,
+            "column": 46
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:finance_dual_control",
+        "name": "timeout_minutes",
+        "rawValue": "30",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1266,
+            "line": 46,
+            "column": 5
+          },
+          "end": {
+            "offset": 1286,
+            "line": 46,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:finance_dual_control",
+        "name": "evidence_required",
+        "rawValue": "[\"amount\", \"counterparty\", \"policy_hash\", \"decision_trace\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1291,
+            "line": 47,
+            "column": 5
+          },
+          "end": {
+            "offset": 1370,
+            "line": 47,
+            "column": 84
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:finance_decision_evidence",
+        "name": "log_prompts",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1428,
+            "line": 51,
+            "column": 5
+          },
+          "end": {
+            "offset": 1446,
+            "line": 51,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:finance_decision_evidence",
+        "name": "log_tool_calls",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1451,
+            "line": 52,
+            "column": 5
+          },
+          "end": {
+            "offset": 1472,
+            "line": 52,
+            "column": 26
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:finance_decision_evidence",
+        "name": "hash_inputs",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1477,
+            "line": 53,
+            "column": 5
+          },
+          "end": {
+            "offset": 1495,
+            "line": 53,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:finance_decision_evidence",
+        "name": "retention_days",
+        "rawValue": "2555",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1500,
+            "line": 54,
+            "column": 5
+          },
+          "end": {
+            "offset": 1521,
+            "line": 54,
+            "column": 26
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:finance_decision_evidence",
+        "name": "redaction_profile",
+        "rawValue": "\"counsel_safe\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1526,
+            "line": 55,
+            "column": 5
+          },
+          "end": {
+            "offset": 1560,
+            "line": 55,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_payment_review_medium_risk",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1614,
+            "line": 59,
+            "column": 5
+          },
+          "end": {
+            "offset": 1630,
+            "line": 59,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"review_transfer\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1650,
+            "line": 61,
+            "column": 7
+          },
+          "end": {
+            "offset": 1679,
+            "line": 61,
+            "column": 36
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"payment_request\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1686,
+            "line": 62,
+            "column": 7
+          },
+          "end": {
+            "offset": 1717,
+            "line": 62,
+            "column": 38
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_payment_review_medium_risk",
+        "name": "when",
+        "rawValue": "all(eq(actor.department, \"finance\"), lte(context.risk_level, \"medium\"))",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1728,
+            "line": 64,
+            "column": 5
+          },
+          "end": {
+            "offset": 1806,
+            "line": 64,
+            "column": 83
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_payment_review_medium_risk",
+        "name": "require",
+        "rawValue": "[audit(\"standard\"), max_risk(\"medium\")]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1811,
+            "line": 65,
+            "column": 5
+          },
+          "end": {
+            "offset": 1860,
+            "line": 65,
+            "column": 54
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_payment_review_medium_risk",
+        "name": "reason",
+        "rawValue": "\"Finance review is allowed for medium or lower risk payment requests.\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1865,
+            "line": 66,
+            "column": 5
+          },
+          "end": {
+            "offset": 1944,
+            "line": 66,
+            "column": 84
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_payment_review_medium_risk",
+        "name": "tags",
+        "rawValue": "[\"finance\", \"review\", \"agent\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1949,
+            "line": 67,
+            "column": 5
+          },
+          "end": {
+            "offset": 1986,
+            "line": 67,
+            "column": 42
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_autonomous_fund_release",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 2036,
+            "line": 71,
+            "column": 5
+          },
+          "end": {
+            "offset": 2051,
+            "line": 71,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"release_funds\", \"execute_transfer\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 2071,
+            "line": 73,
+            "column": 7
+          },
+          "end": {
+            "offset": 2118,
+            "line": 73,
+            "column": 54
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"payment_request\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 2125,
+            "line": 74,
+            "column": 7
+          },
+          "end": {
+            "offset": 2156,
+            "line": 74,
+            "column": 38
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_autonomous_fund_release",
+        "name": "require",
+        "rawValue": "[audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 2167,
+            "line": 76,
+            "column": 5
+          },
+          "end": {
+            "offset": 2192,
+            "line": 76,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_autonomous_fund_release",
+        "name": "reason",
+        "rawValue": "\"Agentic systems cannot release funds autonomously.\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 2197,
+            "line": 77,
+            "column": 5
+          },
+          "end": {
+            "offset": 2258,
+            "line": 77,
+            "column": 66
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_autonomous_fund_release",
+        "name": "tags",
+        "rawValue": "[\"finance\", \"critical-action\", \"deny-by-default\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 2263,
+            "line": 78,
+            "column": 5
+          },
+          "end": {
+            "offset": 2319,
+            "line": 78,
+            "column": 61
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "policy:finance_agent_governance",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 2325,
+            "line": 80,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "policy:finance_agent_governance/field:schema_version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 38,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 64,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "policy:finance_agent_governance/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 67,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 84,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "policy:finance_agent_governance/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 87,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 103,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "policy:finance_agent_governance/ai_system:finance_ai",
+        "sourceKind": "ai_system",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 107,
+            "line": 6,
+            "column": 3
+          },
+          "end": {
+            "offset": 295,
+            "line": 12,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "ai_system:finance_ai/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 136,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 162,
+            "line": 7,
+            "column": 31
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "ai_system:finance_ai/field:department",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 167,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 189,
+            "line": 8,
+            "column": 27
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "ai_system:finance_ai/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 194,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 214,
+            "line": 9,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "ai_system:finance_ai/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 219,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 242,
+            "line": 10,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "ai_system:finance_ai/field:regulatory_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 247,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 291,
+            "line": 11,
+            "column": 49
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "policy:finance_agent_governance/agent:payment_review_agent",
+        "sourceKind": "agent",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 299,
+            "line": 14,
+            "column": 3
+          },
+          "end": {
+            "offset": 673,
+            "line": 22,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "agent:payment_review_agent/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 334,
+            "line": 15,
+            "column": 5
+          },
+          "end": {
+            "offset": 360,
+            "line": 15,
+            "column": 31
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "agent:payment_review_agent/field:autonomy",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 365,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 392,
+            "line": 16,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "agent:payment_review_agent/field:tools",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 397,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 455,
+            "line": 17,
+            "column": 63
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "agent:payment_review_agent/field:allowed_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 460,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 523,
+            "line": 18,
+            "column": 68
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "agent:payment_review_agent/field:forbidden_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 528,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 585,
+            "line": 19,
+            "column": 62
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "agent:payment_review_agent/field:approvals",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 590,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 626,
+            "line": 20,
+            "column": 41
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "agent:payment_review_agent/field:evidence",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 631,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 669,
+            "line": 21,
+            "column": 43
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "policy:finance_agent_governance/tool:payments.read",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 678,
+            "line": 25,
+            "column": 3
+          },
+          "end": {
+            "offset": 887,
+            "line": 32,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "tool:payments.read/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 705,
+            "line": 26,
+            "column": 5
+          },
+          "end": {
+            "offset": 723,
+            "line": 26,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "tool:payments.read/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 728,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 750,
+            "line": 27,
+            "column": 27
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "tool:payments.read/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 755,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 768,
+            "line": 28,
+            "column": 18
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "tool:payments.read/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 773,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 802,
+            "line": 29,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "tool:payments.read/field:data_access",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 807,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 853,
+            "line": 30,
+            "column": 51
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "tool:payments.read/field:requires_approval",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 858,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 883,
+            "line": 31,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "policy:finance_agent_governance/tool:payment_recommendation.create",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 891,
+            "line": 34,
+            "column": 3
+          },
+          "end": {
+            "offset": 1151,
+            "line": 41,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "tool:payment_recommendation.create/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 934,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 959,
+            "line": 35,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "tool:payment_recommendation.create/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 964,
+            "line": 36,
+            "column": 5
+          },
+          "end": {
+            "offset": 986,
+            "line": 36,
+            "column": 27
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "tool:payment_recommendation.create/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 991,
+            "line": 37,
+            "column": 5
+          },
+          "end": {
+            "offset": 1008,
+            "line": 37,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "tool:payment_recommendation.create/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1013,
+            "line": 38,
+            "column": 5
+          },
+          "end": {
+            "offset": 1049,
+            "line": 38,
+            "column": 41
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "tool:payment_recommendation.create/field:data_access",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1054,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 1100,
+            "line": 39,
+            "column": 51
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "tool:payment_recommendation.create/field:requires_approval",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1105,
+            "line": 40,
+            "column": 5
+          },
+          "end": {
+            "offset": 1147,
+            "line": 40,
+            "column": 47
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "policy:finance_agent_governance/approval_workflow:finance_dual_control",
+        "sourceKind": "approval_workflow",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1155,
+            "line": 43,
+            "column": 3
+          },
+          "end": {
+            "offset": 1374,
+            "line": 48,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "approval_workflow:finance_dual_control/field:mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1202,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1215,
+            "line": 44,
+            "column": 18
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "approval_workflow:finance_dual_control/field:roles",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1220,
+            "line": 45,
+            "column": 5
+          },
+          "end": {
+            "offset": 1261,
+            "line": 45,
+            "column": 46
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "approval_workflow:finance_dual_control/field:timeout_minutes",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1266,
+            "line": 46,
+            "column": 5
+          },
+          "end": {
+            "offset": 1286,
+            "line": 46,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "approval_workflow:finance_dual_control/field:evidence_required",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1291,
+            "line": 47,
+            "column": 5
+          },
+          "end": {
+            "offset": 1370,
+            "line": 47,
+            "column": 84
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "policy:finance_agent_governance/evidence_policy:finance_decision_evidence",
+        "sourceKind": "evidence_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1378,
+            "line": 50,
+            "column": 3
+          },
+          "end": {
+            "offset": 1564,
+            "line": 56,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "evidence_policy:finance_decision_evidence/field:log_prompts",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1428,
+            "line": 51,
+            "column": 5
+          },
+          "end": {
+            "offset": 1446,
+            "line": 51,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "evidence_policy:finance_decision_evidence/field:log_tool_calls",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1451,
+            "line": 52,
+            "column": 5
+          },
+          "end": {
+            "offset": 1472,
+            "line": 52,
+            "column": 26
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "evidence_policy:finance_decision_evidence/field:hash_inputs",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1477,
+            "line": 53,
+            "column": 5
+          },
+          "end": {
+            "offset": 1495,
+            "line": 53,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "evidence_policy:finance_decision_evidence/field:retention_days",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1500,
+            "line": 54,
+            "column": 5
+          },
+          "end": {
+            "offset": 1521,
+            "line": 54,
+            "column": 26
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "evidence_policy:finance_decision_evidence/field:redaction_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1526,
+            "line": 55,
+            "column": 5
+          },
+          "end": {
+            "offset": 1560,
+            "line": 55,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "rule:allow_payment_review_medium_risk/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1614,
+            "line": 59,
+            "column": 5
+          },
+          "end": {
+            "offset": 1630,
+            "line": 59,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "rule:allow_payment_review_medium_risk/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1635,
+            "line": 60,
+            "column": 5
+          },
+          "end": {
+            "offset": 1723,
+            "line": 63,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1650,
+            "line": 61,
+            "column": 7
+          },
+          "end": {
+            "offset": 1679,
+            "line": 61,
+            "column": 36
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1686,
+            "line": 62,
+            "column": 7
+          },
+          "end": {
+            "offset": 1717,
+            "line": 62,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "rule:allow_payment_review_medium_risk/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1728,
+            "line": 64,
+            "column": 5
+          },
+          "end": {
+            "offset": 1806,
+            "line": 64,
+            "column": 83
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "rule:allow_payment_review_medium_risk/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1811,
+            "line": 65,
+            "column": 5
+          },
+          "end": {
+            "offset": 1860,
+            "line": 65,
+            "column": 54
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "rule:allow_payment_review_medium_risk/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1865,
+            "line": 66,
+            "column": 5
+          },
+          "end": {
+            "offset": 1944,
+            "line": 66,
+            "column": 84
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "rule:allow_payment_review_medium_risk/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1949,
+            "line": 67,
+            "column": 5
+          },
+          "end": {
+            "offset": 1986,
+            "line": 67,
+            "column": 42
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "rule:deny_autonomous_fund_release/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 2036,
+            "line": 71,
+            "column": 5
+          },
+          "end": {
+            "offset": 2051,
+            "line": 71,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "rule:deny_autonomous_fund_release/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 2056,
+            "line": 72,
+            "column": 5
+          },
+          "end": {
+            "offset": 2162,
+            "line": 75,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 2071,
+            "line": 73,
+            "column": 7
+          },
+          "end": {
+            "offset": 2118,
+            "line": 73,
+            "column": 54
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 2125,
+            "line": 74,
+            "column": 7
+          },
+          "end": {
+            "offset": 2156,
+            "line": 74,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "rule:deny_autonomous_fund_release/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 2167,
+            "line": 76,
+            "column": 5
+          },
+          "end": {
+            "offset": 2192,
+            "line": 76,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "rule:deny_autonomous_fund_release/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 2197,
+            "line": 77,
+            "column": 5
+          },
+          "end": {
+            "offset": 2258,
+            "line": 77,
+            "column": 66
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "rule:deny_autonomous_fund_release/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 2263,
+            "line": 78,
+            "column": 5
+          },
+          "end": {
+            "offset": 2319,
+            "line": 78,
+            "column": 61
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "rule:allow_payment_review_medium_risk",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1568,
+            "line": 58,
+            "column": 3
+          },
+          "end": {
+            "offset": 1990,
+            "line": 68,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/finance-agent-v1.aipl",
+        "nodePath": "rule:deny_autonomous_fund_release",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/finance-agent-v1.aipl",
+          "start": {
+            "offset": 1994,
+            "line": 70,
+            "column": 3
+          },
+          "end": {
+            "offset": 2323,
+            "line": 79,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

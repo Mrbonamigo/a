@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "aipc.r002.package-manifest.v1",
+  "packageId": "P07",
+  "title": "Enterprise Buyer Pack",
+  "audience": "Approved CISO, platform leader, enterprise architect, or technical procurement reviewer",
+  "purpose": "Explain the buyer problem, product surfaces, integration and proof model, deployment boundaries, evaluation journey, and limitations.",
+  "releaseState": "STAGED",
+  "entries": [
+    {
+      "path": "DEMO_PATH.md",
+      "bytes": 488,
+      "sha256": "5e53021d935ab21a52ab62c36dc4cf3316472146df6eeca567f283b19fbdc82a"
+    },
+    {
+      "path": "LICENSE_AND_RIGHTS.md",
+      "bytes": 419,
+      "sha256": "d7ec880dc41142bbaddcdf242ece0363ab1024def542982eadc5c020626bc8c4"
+    },
+    {
+      "path": "LIMITATIONS.md",
+      "bytes": 372,
+      "sha256": "141cdaa6106a43a04bf76a540e4062fd9672a5b7b89e32fdf3d31881db576483"
+    },
+    {
+      "path": "OWNER_RELEASE_STATUS.json",
+      "bytes": 394,
+      "sha256": "586c68b522caed53b0fa9630dd380a7640ab79547182c4ac6f863429accd2bbd"
+    },
+    {
+      "path": "payload/AIPC_IN_20_MINUTES.md",
+      "bytes": 4441,
+      "sha256": "a58cf89c58ef2d25a566bd562fd2a4eeb3d774c82b7d01b02e3962ea43d2150c"
+    },
+    {
+      "path": "payload/COMMERCIAL_VALUE_WITHOUT_VALUATION.md",
+      "bytes": 5348,
+      "sha256": "4523da1cf42ec5ccc0a75e244449db8655c01fadacd74eb77d7ad6656eb69ecb"
+    },
+    {
+      "path": "payload/evidence/FINAL_LIMITATIONS_R001.md",
+      "bytes": 878,
+      "sha256": "cedfcea0b967ff6c3418c814e6ea5de2aecf7c73cd0fa7dd93d4718a770be601"
+    },
+    {
+      "path": "payload/evidence/RELEASE-MANIFEST.json",
+      "bytes": 3353,
+      "sha256": "ea94618aa2cf2e1c766bd797152beb8f83d3549a94020367a3a86855d28ad9e9"
+    },
+    {
+      "path": "payload/manuals/AIPC-Buyer-Review-Guide.md",
+      "bytes": 1499,
+      "sha256": "0079bfa1aa64ee45cabf8d997c427737f19d1d52c262635dee6e2f991422fc6b"
+    },
+    {
+      "path": "payload/manuals/AIPC-Technical-Manual.md",
+      "bytes": 2290,
+      "sha256": "be57b060be84c68757c06b974d960c1615e0012d6f55bc28c3b89a4e86341e24"
+    },
+    {
+      "path": "payload/SELECTED_ADOPTER_BRIEF.md",
+      "bytes": 4224,
+      "sha256": "d1c46c5810963cf7aab3b7185290f1a2ec189b8b104873dce16e23a66533985b"
+    },
+    {
+      "path": "README_START_HERE.md",
+      "bytes": 741,
+      "sha256": "d4b2c17010efb724b4244ad328dd4728245517234a125eab2b744f4ce71dcf56"
+    },
+    {
+      "path": "REPRODUCIBILITY.md",
+      "bytes": 476,
+      "sha256": "518c49d2c7b3a9e2380ab9f8d4898ca0869a06de69f765dc4090b169985f7e19"
+    },
+    {
+      "path": "SCOPE_AND_CLAIMS.md",
+      "bytes": 523,
+      "sha256": "e33c5ca9834ccacb71271f28b9b7f9733a4a8b7db76aadce2e3ac61828d054dd"
+    },
+    {
+      "path": "SIGNATURE_STATUS.json",
+      "bytes": 238,
+      "sha256": "cac4c492ad7e8545b4b446805d74f699bd9030ad95a3d48b0a5e58e4f7f4f038"
+    },
+    {
+      "path": "VERSION_COMPATIBILITY.json",
+      "bytes": 332,
+      "sha256": "cdb2d92e3bd83f00bc69cf3f2816e9c9d2f40727bcd2c023dd628923f9fe3189"
+    }
+  ],
+  "fileCount": 16,
+  "payloadBytes": 26016
+}

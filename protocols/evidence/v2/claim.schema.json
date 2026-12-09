@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/protocols/evidence/v2/claim.schema.json",
+  "title": "AIPC Claim Ledger Record v2",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "claimId", "statement", "subjectId", "criticality", "requirements", "evidenceIds", "incidentIds", "state", "proofGaps", "limitations", "evaluatedAtEpoch"],
+  "properties": {
+    "schemaVersion": { "const": "aipc.claim.v2" }, "claimId": { "type": "string" },
+    "statement": { "type": "string" }, "subjectId": { "type": "string" },
+    "criticality": { "enum": ["standard", "critical"] },
+    "requirements": { "type": "array", "items": { "type": "object", "required": ["evidenceType", "maximumAgeSeconds", "compatibleVerifierTypes", "independentVerifierRequired", "minimumCount"] } },
+    "evidenceIds": { "type": "array", "items": { "type": "string" } }, "incidentIds": { "type": "array", "items": { "type": "string" } },
+    "state": { "enum": ["unproven", "verified", "stale", "invalidated", "limited"] },
+    "proofGaps": { "type": "array", "items": { "type": "object" } }, "limitations": { "type": "array", "items": { "type": "string" } },
+    "evaluatedAtEpoch": { "type": ["integer", "null"] }
+  }
+}

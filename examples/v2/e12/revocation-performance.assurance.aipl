@@ -1,0 +1,22 @@
+assurance revocation_performance {
+  claims { revocation_claim }
+  observe {
+    from revocation.issued
+    until authority.last_effective_use
+    window 24h
+  }
+  require {
+    p95 <= 5s
+    p99 <= 10s
+    samples >= 1_000
+  }
+  evidence {
+    signed_decision_trace
+    enforcement_acknowledgement
+    independent_runtime_observation
+  }
+  on_failure {
+    notify security_operations
+    suspend high_impact_charters
+  }
+}

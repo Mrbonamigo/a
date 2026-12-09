@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E15",
+  "createdAt": "2026-08-08T21:36:00Z",
+  "files": [
+    "workbench/dotnet/Aipc.Workbench.App/**",
+    "workbench/dotnet/Aipc.Workbench.Tests/**",
+    "workbench/dotnet/Aipc.DesignSystem/Themes/CovenantLattice.axaml",
+    "localization/resources/*/workbench.json",
+    "workbench/dotnet/Aipc.Localization/GeneratedResources.g.cs",
+    "scripts/e15/**",
+    "release/evidence/e15/**",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "validation": [
+    "touched Workbench, test, DesignSystem and localization projects only",
+    "real AIPL file open plus valid persist and invalid diagnostic through Node",
+    "workspace, permission, command, layout and crash-recovery automation",
+    "native Avalonia render captures in PT-BR and EN-US",
+    "focus and accessibility contract audit"
+  ],
+  "baselineScopesInvalidated": [],
+  "greenV2ScopesInvalidated": [],
+  "expectedDependencyEvolution": ["E01/E03/E08 Workbench host is extended by E15; compiler, Node, localization core and DesignSystem contracts remain unchanged"]
+}

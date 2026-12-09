@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.credit_insurance_ai_accountability",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "credit_insurance_ai_accountability",
+        "version": "0.1.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_financial_decision_with_dual_review",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "approve_credit_limit",
+                "quote_premium"
+              ],
+              "resources": [
+                "financial_decision"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "gte",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "risk_level"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "high"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "data",
+                      "classification"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "restricted"
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "dual",
+                "roles": [
+                  "risk_manager",
+                  "compliance_officer"
+                ]
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "High-impact financial AI decisions require dual-control and full auditability.",
+            "tags": [
+              "dual-control",
+              "financial-decision",
+              "high-impact"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          },
+          {
+            "id": "deny_financial_decision_without_review",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "approve_credit_limit",
+                "quote_premium"
+              ],
+              "resources": [
+                "financial_decision"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "gte",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "context",
+                  "risk_level"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "high"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Financial decisions remain blocked unless the stricter reviewed path is satisfied.",
+            "tags": [
+              "deny",
+              "financial-decision"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    }
+  ]
+}

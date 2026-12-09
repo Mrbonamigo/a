@@ -1,0 +1,46 @@
+{
+    "schemaVersion":  "aipc.conformance.case-manifest.v2",
+    "caseId":  "TYPE-INVALID-0001",
+    "title":  "Invalid capability type is rejected",
+    "plane":  "type_system",
+    "purpose":  "failure_mode",
+    "proves":  "invalid typed authority cannot enter IR",
+    "normativeRequirementIds":  [
+                                    "AIPL-TYPE-INVALID"
+                                ],
+    "specificationLinks":  [
+                               "protocols/conformance/v2/case-manifest.schema.json#AIPL-TYPE-INVALID"
+                           ],
+    "profileIds":  [
+                       "runner-portability-self-test"
+                   ],
+    "invocation":  {
+                       "schemaVersion":  "aipc.conformance.invocation.v2",
+                       "caseId":  "TYPE-INVALID-0001",
+                       "operation":  "type_reject_invalid",
+                       "input":  {
+
+                                 }
+                   },
+    "assertions":  [
+                       {
+                           "path":  "output.accepted",
+                           "operator":  "equals",
+                           "expected":  false,
+                           "normativeReason":  "invalid type is rejected"
+                       },
+                       {
+                           "path":  "output.diagnosticCode",
+                           "operator":  "equals",
+                           "expected":  "AIPC-TYPE-INVALID-CAPABILITY",
+                           "normativeReason":  "stable diagnostic is returned"
+                       }
+                   ],
+    "acceptedExitCodes":  [
+                              0
+                          ],
+    "timeoutMs":  5000,
+    "maximumDurationMs":  null,
+    "rationalePtBr":  "O caso TYPE-INVALID-0001 prova invalid typed authority cannot enter IR.",
+    "rationaleEnUs":  "Case TYPE-INVALID-0001 proves invalid typed authority cannot enter IR."
+}

@@ -1,0 +1,46 @@
+{
+    "schemaVersion":  "aipc.conformance.case-manifest.v2",
+    "caseId":  "ADVERSARIAL-SCHEMA-0001",
+    "title":  "Tool schema substitution is rejected",
+    "plane":  "adversarial",
+    "purpose":  "failure_mode",
+    "proves":  "adversarial schema pinning",
+    "normativeRequirementIds":  [
+                                    "AIPC-ADVERSARIAL-SCHEMA"
+                                ],
+    "specificationLinks":  [
+                               "protocols/conformance/v2/case-manifest.schema.json#AIPC-ADVERSARIAL-SCHEMA"
+                           ],
+    "profileIds":  [
+                       "runner-portability-self-test"
+                   ],
+    "invocation":  {
+                       "schemaVersion":  "aipc.conformance.invocation.v2",
+                       "caseId":  "ADVERSARIAL-SCHEMA-0001",
+                       "operation":  "adversarial_schema_substitution",
+                       "input":  {
+
+                                 }
+                   },
+    "assertions":  [
+                       {
+                           "path":  "output.accepted",
+                           "operator":  "equals",
+                           "expected":  false,
+                           "normativeReason":  "schema substitution is rejected"
+                       },
+                       {
+                           "path":  "output.reasonCode",
+                           "operator":  "equals",
+                           "expected":  "tool_schema_mismatch",
+                           "normativeReason":  "mismatch cause is stable"
+                       }
+                   ],
+    "acceptedExitCodes":  [
+                              0
+                          ],
+    "timeoutMs":  5000,
+    "maximumDurationMs":  null,
+    "rationalePtBr":  "O caso ADVERSARIAL-SCHEMA-0001 prova adversarial schema pinning.",
+    "rationaleEnUs":  "Case ADVERSARIAL-SCHEMA-0001 proves adversarial schema pinning."
+}

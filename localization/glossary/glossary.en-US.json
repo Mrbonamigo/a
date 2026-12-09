@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "aipc.glossary.v1",
+  "locale": "en-US",
+  "terms": {
+    "authority": "authority",
+    "policy": "policy",
+    "charter": "Charter",
+    "evidence": "evidence",
+    "proof": "proof",
+    "claim": "claim",
+    "attestation": "attestation",
+    "conformance": "conformance",
+    "compliance": "compliance",
+    "drift": "drift",
+    "rollback": "rollback",
+    "blast radius": "blast radius",
+    "runtime": "runtime",
+    "gateway": "gateway",
+    "workload identity": "workload identity",
+    "kill switch": "kill switch"
+  }
+}
+

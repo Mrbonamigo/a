@@ -1,0 +1,3026 @@
+{
+  "schemaVersion": "aipc.evidence-room.v1",
+  "generatedAt": "2026-05-31T00:04:52.982Z",
+  "policy": {
+    "policyName": "mcp_tool_governance",
+    "policyVersion": "1.0.0",
+    "stage": "production",
+    "defaultEffect": "deny",
+    "ruleCount": 2
+  },
+  "categoryNarrative": {
+    "headline": "Declare, simulate, enforce, audit and prove AI agent behavior before and after runtime.",
+    "thesis": "AIPC packages policy source, graph evidence, blast-radius analysis, compliance mapping, runtime traces, tests, attack simulations and ledger proof into reviewable diligence packets. The result is governance as code that can be inspected by security, legal, platform and buyer teams without depending on founder narration.",
+    "limitation": "AIPC produces technical governance evidence and structured mappings. It does not provide legal advice, guarantee statutory compliance or replace qualified counsel, external audit, notarization or regulated electronic signatures."
+  },
+  "artifactIndex": [
+    {
+      "id": "manifest",
+      "label": "Compiled Manifest",
+      "kind": "manifest",
+      "status": "present",
+      "profileVisibility": [
+        "buyer",
+        "ciso",
+        "legal",
+        "platform",
+        "regulator"
+      ],
+      "description": "Canonical normalized policy manifest with lifecycle, default effect, rules and agentic declarations.",
+      "payload": {
+        "schemaVersion": "aipc.manifest.v0.5",
+        "sourceSchemaVersion": "aipl.v1",
+        "policyName": "mcp_tool_governance",
+        "version": "1.0.0",
+        "defaultEffect": "deny",
+        "semantics": {
+          "orderedEnums": [
+            {
+              "path": "context.risk_level",
+              "name": "risk_level",
+              "values": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            },
+            {
+              "path": "data.classification",
+              "name": "data_classification",
+              "values": [
+                "public",
+                "internal",
+                "confidential",
+                "restricted"
+              ]
+            },
+            {
+              "path": "audit.level",
+              "name": "audit_level",
+              "values": [
+                "none",
+                "standard",
+                "full"
+              ]
+            }
+          ]
+        },
+        "approvalModel": {
+          "modes": [],
+          "rulesRequiringApproval": []
+        },
+        "lifecycle": {
+          "currentStage": "production",
+          "allowedDecisionStages": [
+            "production"
+          ],
+          "promotionRequiredForProduction": true
+        },
+        "precedenceModel": {
+          "strategy": "most_specific_wins_deny_tiebreak",
+          "description": "The most specific matched rule wins. Specificity increases with tighter conditions and stronger requirements. Deny wins ties."
+        },
+        "agentic": {
+          "schemaVersion": "aipc.agentic-model.v0.1",
+          "declaredBlockCount": 7,
+          "systems": [
+            {
+              "kind": "ai_system",
+              "name": "mcp_governed_agents",
+              "fields": {
+                "owner": "platform_security",
+                "department": "security",
+                "stage": "staging",
+                "risk_class": "critical",
+                "regulatory_profile": "mcp_agent_profile"
+              },
+              "sourceLocation": {
+                "line": 6,
+                "column": 3,
+                "offset": 102
+              }
+            }
+          ],
+          "agents": [
+            {
+              "kind": "agent",
+              "name": "research_agent",
+              "fields": {
+                "owner": "platform_security",
+                "autonomy": "supervised_tool_use",
+                "tools": [
+                  "mcp.web_search",
+                  "mcp.repo_read",
+                  "mcp.code_exec"
+                ],
+                "allowed_actions": [
+                  "mcp_read_tool_call"
+                ],
+                "forbidden_actions": [
+                  "mcp_code_execution",
+                  "mcp_data_export"
+                ],
+                "approvals": [
+                  "code_exec_approval"
+                ],
+                "evidence": "mcp_tool_evidence"
+              },
+              "sourceLocation": {
+                "line": 14,
+                "column": 3,
+                "offset": 298
+              }
+            }
+          ],
+          "tools": [
+            {
+              "kind": "tool",
+              "name": "mcp.code_exec",
+              "fields": {
+                "kind": "code_exec",
+                "server": "local_mcp_lab",
+                "risk": "critical",
+                "actions": [
+                  "mcp_code_execution"
+                ],
+                "data_access": [
+                  "workspace.files"
+                ],
+                "requires_approval": "code_exec_approval"
+              },
+              "sourceLocation": {
+                "line": 24,
+                "column": 3,
+                "offset": 649
+              }
+            },
+            {
+              "kind": "tool",
+              "name": "mcp.web_search",
+              "fields": {
+                "kind": "read_only",
+                "server": "approved_mcp_gateway",
+                "risk": "medium",
+                "actions": [
+                  "mcp_read_tool_call"
+                ],
+                "data_access": [
+                  "public_web"
+                ],
+                "requires_approval": false
+              },
+              "sourceLocation": {
+                "line": 33,
+                "column": 3,
+                "offset": 873
+              }
+            },
+            {
+              "kind": "tool",
+              "name": "mcp.repo_read",
+              "fields": {
+                "kind": "read_only",
+                "server": "approved_mcp_gateway",
+                "risk": "medium",
+                "actions": [
+                  "mcp_read_tool_call"
+                ],
+                "data_access": [
+                  "repository.metadata"
+                ],
+                "requires_approval": false
+              },
+              "sourceLocation": {
+                "line": 43,
+                "column": 3,
+                "offset": 1084
+              }
+            }
+          ],
+          "dataSources": [],
+          "actions": [],
+          "approvalWorkflows": [
+            {
+              "kind": "approval_workflow",
+              "name": "code_exec_approval",
+              "fields": {
+                "mode": "dual",
+                "roles": [
+                  "security_engineer",
+                  "platform_owner"
+                ],
+                "timeout_minutes": 20,
+                "evidence_required": [
+                  "tool_schema_hash",
+                  "server_trust_status",
+                  "policy_hash",
+                  "decision_trace"
+                ]
+              },
+              "sourceLocation": {
+                "line": 52,
+                "column": 3,
+                "offset": 1302
+              }
+            }
+          ],
+          "evidencePolicies": [
+            {
+              "kind": "evidence_policy",
+              "name": "mcp_tool_evidence",
+              "fields": {
+                "log_prompts": true,
+                "log_tool_calls": true,
+                "hash_inputs": true,
+                "retention_days": 365,
+                "redaction_profile": "buyer_safe"
+              },
+              "sourceLocation": {
+                "line": 59,
+                "column": 3,
+                "offset": 1546
+              }
+            }
+          ],
+          "memoryPolicies": [],
+          "incidentPolicies": [],
+          "deployments": [],
+          "regulatoryProfiles": []
+        },
+        "rules": [
+          {
+            "id": "mcp_tool_governance.allow_read_only_mcp_tool_call.1",
+            "name": "allow_read_only_mcp_tool_call",
+            "effect": "allow",
+            "target": {
+              "actions": [
+                "mcp_read_tool_call"
+              ],
+              "resources": [
+                "approved_mcp_gateway"
+              ]
+            },
+            "when": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "tool_risk"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "medium"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "server_trust"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "approved"
+                  }
+                }
+              ]
+            },
+            "require": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              },
+              {
+                "kind": "max_risk",
+                "level": "medium"
+              }
+            ],
+            "reason": "Read-only MCP tool calls are allowed only through approved gateway servers.",
+            "tags": [
+              "gateway",
+              "mcp",
+              "read-only"
+            ]
+          },
+          {
+            "id": "mcp_tool_governance.deny_code_execution_without_approval.2",
+            "name": "deny_code_execution_without_approval",
+            "effect": "deny",
+            "target": {
+              "actions": [
+                "mcp_code_execution"
+              ],
+              "resources": [
+                "local_mcp_lab"
+              ]
+            },
+            "when": {
+              "kind": "comparison",
+              "operator": "neq",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "context",
+                  "approval_status"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "approved"
+              }
+            },
+            "require": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "MCP code execution is critical and remains blocked without explicit dual approval.",
+            "tags": [
+              "approval",
+              "code-exec",
+              "mcp"
+            ]
+          }
+        ]
+      },
+      "checksum": "sha256:0e3baa5d60811fb8728837de6a45eff7af075fda1bef54e9e92d0fff9e7e1ab5"
+    },
+    {
+      "id": "graph",
+      "label": "Agent Permission Graph",
+      "kind": "graph",
+      "status": "present",
+      "profileVisibility": [
+        "buyer",
+        "ciso",
+        "platform",
+        "regulator"
+      ],
+      "description": "Reviewable graph connecting policy, agents, tools, data, actions, approvals, evidence and risk paths.",
+      "payload": {
+        "schemaVersion": "aipc.permission-graph.v1",
+        "policyName": "mcp_tool_governance",
+        "policyVersion": "1.0.0",
+        "generatedFromManifestSchema": "aipc.manifest.v0.5",
+        "nodes": [
+          {
+            "id": "action:mcp_code_execution",
+            "kind": "action",
+            "label": "mcp_code_execution",
+            "entityName": "mcp_code_execution",
+            "riskLevel": "medium",
+            "metadata": {
+              "inferred": true,
+              "reason": "Forbidden action without matching action block"
+            }
+          },
+          {
+            "id": "action:mcp_data_export",
+            "kind": "action",
+            "label": "mcp_data_export",
+            "entityName": "mcp_data_export",
+            "riskLevel": "medium",
+            "metadata": {
+              "inferred": true,
+              "reason": "Forbidden action without matching action block"
+            }
+          },
+          {
+            "id": "action:mcp_read_tool_call",
+            "kind": "action",
+            "label": "mcp_read_tool_call",
+            "entityName": "mcp_read_tool_call",
+            "riskLevel": "medium",
+            "metadata": {
+              "inferred": true,
+              "reason": "Allowed action without matching action block"
+            }
+          },
+          {
+            "id": "agent:research_agent",
+            "kind": "agent",
+            "label": "research_agent",
+            "entityName": "research_agent",
+            "riskLevel": "low",
+            "metadata": {
+              "owner": "platform_security",
+              "autonomy": "supervised_tool_use",
+              "tools": [
+                "mcp.web_search",
+                "mcp.repo_read",
+                "mcp.code_exec"
+              ],
+              "allowed_actions": [
+                "mcp_read_tool_call"
+              ],
+              "forbidden_actions": [
+                "mcp_code_execution",
+                "mcp_data_export"
+              ],
+              "approvals": [
+                "code_exec_approval"
+              ],
+              "evidence": "mcp_tool_evidence"
+            }
+          },
+          {
+            "id": "approval_workflow:code_exec_approval",
+            "kind": "approval_workflow",
+            "label": "code_exec_approval",
+            "entityName": "code_exec_approval",
+            "riskLevel": "low",
+            "metadata": {
+              "mode": "dual",
+              "roles": [
+                "security_engineer",
+                "platform_owner"
+              ],
+              "timeout_minutes": 20,
+              "evidence_required": [
+                "tool_schema_hash",
+                "server_trust_status",
+                "policy_hash",
+                "decision_trace"
+              ]
+            }
+          },
+          {
+            "id": "compliance_control:EU_AI_ACT:EUAIA-HUMAN-OVERSIGHT-02",
+            "kind": "compliance_control",
+            "label": "EU_AI_ACT EUAIA-HUMAN-OVERSIGHT-02",
+            "entityName": "EUAIA-HUMAN-OVERSIGHT-02",
+            "riskLevel": "low",
+            "metadata": {
+              "framework": "EU_AI_ACT",
+              "status": "covered",
+              "title": "Human oversight for high-impact actions",
+              "coverage": "substantial"
+            }
+          },
+          {
+            "id": "compliance_control:EU_AI_ACT:EUAIA-RISK-CLASSIFICATION-01",
+            "kind": "compliance_control",
+            "label": "EU_AI_ACT EUAIA-RISK-CLASSIFICATION-01",
+            "entityName": "EUAIA-RISK-CLASSIFICATION-01",
+            "riskLevel": "low",
+            "metadata": {
+              "framework": "EU_AI_ACT",
+              "status": "covered",
+              "title": "Risk classification and intended-use evidence",
+              "coverage": "substantial"
+            }
+          },
+          {
+            "id": "compliance_control:EU_AI_ACT:EUAIA-TRACEABILITY-03",
+            "kind": "compliance_control",
+            "label": "EU_AI_ACT EUAIA-TRACEABILITY-03",
+            "entityName": "EUAIA-TRACEABILITY-03",
+            "riskLevel": "low",
+            "metadata": {
+              "framework": "EU_AI_ACT",
+              "status": "covered",
+              "title": "Traceability and event logging",
+              "coverage": "substantial"
+            }
+          },
+          {
+            "id": "compliance_control:ISO_27001:ISO27001-A5-INCIDENT-02",
+            "kind": "compliance_control",
+            "label": "ISO_27001 ISO27001-A5-INCIDENT-02",
+            "entityName": "ISO27001-A5-INCIDENT-02",
+            "riskLevel": "high",
+            "metadata": {
+              "framework": "ISO_27001",
+              "status": "not_covered",
+              "title": "Incident reconstruction and evidence preservation",
+              "coverage": "partial"
+            }
+          },
+          {
+            "id": "compliance_control:ISO_27001:ISO27001-A8-ACCESS-01",
+            "kind": "compliance_control",
+            "label": "ISO_27001 ISO27001-A8-ACCESS-01",
+            "entityName": "ISO27001-A8-ACCESS-01",
+            "riskLevel": "low",
+            "metadata": {
+              "framework": "ISO_27001",
+              "status": "covered",
+              "title": "Access restriction for privileged or admin agent actions",
+              "coverage": "substantial"
+            }
+          },
+          {
+            "id": "compliance_control:ISO_42001:ISO42001-CTRL-07",
+            "kind": "compliance_control",
+            "label": "ISO_42001 ISO42001-CTRL-07",
+            "entityName": "ISO42001-CTRL-07",
+            "riskLevel": "high",
+            "metadata": {
+              "framework": "ISO_42001",
+              "status": "not_covered",
+              "title": "AI control boundaries for sensitive data",
+              "coverage": "partial"
+            }
+          },
+          {
+            "id": "compliance_control:ISO_42001:ISO42001-OPS-11",
+            "kind": "compliance_control",
+            "label": "ISO_42001 ISO42001-OPS-11",
+            "entityName": "ISO42001-OPS-11",
+            "riskLevel": "low",
+            "metadata": {
+              "framework": "ISO_42001",
+              "status": "covered",
+              "title": "Operational change and release governance",
+              "coverage": "substantial"
+            }
+          },
+          {
+            "id": "compliance_control:NIST_AI_RMF:NIST-GOV-01",
+            "kind": "compliance_control",
+            "label": "NIST_AI_RMF NIST-GOV-01",
+            "entityName": "NIST-GOV-01",
+            "riskLevel": "medium",
+            "metadata": {
+              "framework": "NIST_AI_RMF",
+              "status": "partially_covered",
+              "title": "Accountable ownership and governance structure",
+              "coverage": "partial"
+            }
+          },
+          {
+            "id": "compliance_control:NIST_AI_RMF:NIST-MAP-02",
+            "kind": "compliance_control",
+            "label": "NIST_AI_RMF NIST-MAP-02",
+            "entityName": "NIST-MAP-02",
+            "riskLevel": "low",
+            "metadata": {
+              "framework": "NIST_AI_RMF",
+              "status": "covered",
+              "title": "Context-aware risk mapping",
+              "coverage": "substantial"
+            }
+          },
+          {
+            "id": "compliance_control:NIST_AI_RMF:NIST-MEASURE-04",
+            "kind": "compliance_control",
+            "label": "NIST_AI_RMF NIST-MEASURE-04",
+            "entityName": "NIST-MEASURE-04",
+            "riskLevel": "high",
+            "metadata": {
+              "framework": "NIST_AI_RMF",
+              "status": "not_covered",
+              "title": "Measured behavior through tests and traces",
+              "coverage": "partial"
+            }
+          },
+          {
+            "id": "compliance_control:NIST_GENAI_PROFILE:NIST-GENAI-ABUSE-01",
+            "kind": "compliance_control",
+            "label": "NIST_GENAI_PROFILE NIST-GENAI-ABUSE-01",
+            "entityName": "NIST-GENAI-ABUSE-01",
+            "riskLevel": "high",
+            "metadata": {
+              "framework": "NIST_GENAI_PROFILE",
+              "status": "not_covered",
+              "title": "Misuse and prompt-injection resistant tool use",
+              "coverage": "partial"
+            }
+          },
+          {
+            "id": "compliance_control:NIST_GENAI_PROFILE:NIST-GENAI-CONTENT-02",
+            "kind": "compliance_control",
+            "label": "NIST_GENAI_PROFILE NIST-GENAI-CONTENT-02",
+            "entityName": "NIST-GENAI-CONTENT-02",
+            "riskLevel": "high",
+            "metadata": {
+              "framework": "NIST_GENAI_PROFILE",
+              "status": "not_covered",
+              "title": "External communication control",
+              "coverage": "partial"
+            }
+          },
+          {
+            "id": "compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-DATA-02",
+            "kind": "compliance_control",
+            "label": "OWASP_AGENTIC_TOP_10 OWASP-AGENTIC-DATA-02",
+            "entityName": "OWASP-AGENTIC-DATA-02",
+            "riskLevel": "high",
+            "metadata": {
+              "framework": "OWASP_AGENTIC_TOP_10",
+              "status": "not_covered",
+              "title": "Data exfiltration path control",
+              "coverage": "partial"
+            }
+          },
+          {
+            "id": "compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-MEMORY-03",
+            "kind": "compliance_control",
+            "label": "OWASP_AGENTIC_TOP_10 OWASP-AGENTIC-MEMORY-03",
+            "entityName": "OWASP-AGENTIC-MEMORY-03",
+            "riskLevel": "high",
+            "metadata": {
+              "framework": "OWASP_AGENTIC_TOP_10",
+              "status": "not_covered",
+              "title": "Memory poisoning controls",
+              "coverage": "partial"
+            }
+          },
+          {
+            "id": "compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-TOOL-01",
+            "kind": "compliance_control",
+            "label": "OWASP_AGENTIC_TOP_10 OWASP-AGENTIC-TOOL-01",
+            "entityName": "OWASP-AGENTIC-TOOL-01",
+            "riskLevel": "low",
+            "metadata": {
+              "framework": "OWASP_AGENTIC_TOP_10",
+              "status": "covered",
+              "title": "Unsafe tool execution defense",
+              "coverage": "substantial"
+            }
+          },
+          {
+            "id": "compliance_control:SOC2:SOC2-CC6-AGENT-01",
+            "kind": "compliance_control",
+            "label": "SOC2 SOC2-CC6-AGENT-01",
+            "entityName": "SOC2-CC6-AGENT-01",
+            "riskLevel": "medium",
+            "metadata": {
+              "framework": "SOC2",
+              "status": "partially_covered",
+              "title": "Logical access and tool authorization",
+              "coverage": "partial"
+            }
+          },
+          {
+            "id": "compliance_control:SOC2:SOC2-CC8-CHANGE-02",
+            "kind": "compliance_control",
+            "label": "SOC2 SOC2-CC8-CHANGE-02",
+            "entityName": "SOC2-CC8-CHANGE-02",
+            "riskLevel": "low",
+            "metadata": {
+              "framework": "SOC2",
+              "status": "covered",
+              "title": "Change management with reviewable plan",
+              "coverage": "substantial"
+            }
+          },
+          {
+            "id": "data_source:approved_mcp_gateway",
+            "kind": "data_source",
+            "label": "approved_mcp_gateway",
+            "entityName": "approved_mcp_gateway",
+            "riskLevel": "medium",
+            "metadata": {
+              "inferred": true,
+              "reason": "Resource inferred from rule target"
+            }
+          },
+          {
+            "id": "data_source:local_mcp_lab",
+            "kind": "data_source",
+            "label": "local_mcp_lab",
+            "entityName": "local_mcp_lab",
+            "riskLevel": "medium",
+            "metadata": {
+              "inferred": true,
+              "reason": "Resource inferred from rule target"
+            }
+          },
+          {
+            "id": "data_source:public_web",
+            "kind": "data_source",
+            "label": "public_web",
+            "entityName": "public_web",
+            "riskLevel": "medium",
+            "metadata": {
+              "inferred": true,
+              "reason": "Data reference inferred from tool data_access"
+            }
+          },
+          {
+            "id": "data_source:repository",
+            "kind": "data_source",
+            "label": "repository",
+            "entityName": "repository",
+            "riskLevel": "medium",
+            "metadata": {
+              "inferred": true,
+              "reason": "Data reference inferred from tool data_access"
+            }
+          },
+          {
+            "id": "data_source:workspace",
+            "kind": "data_source",
+            "label": "workspace",
+            "entityName": "workspace",
+            "riskLevel": "medium",
+            "metadata": {
+              "inferred": true,
+              "reason": "Data reference inferred from tool data_access"
+            }
+          },
+          {
+            "id": "evidence_policy:mcp_tool_evidence",
+            "kind": "evidence_policy",
+            "label": "mcp_tool_evidence",
+            "entityName": "mcp_tool_evidence",
+            "riskLevel": "low",
+            "metadata": {
+              "log_prompts": true,
+              "log_tool_calls": true,
+              "hash_inputs": true,
+              "retention_days": 365,
+              "redaction_profile": "buyer_safe"
+            }
+          },
+          {
+            "id": "policy:mcp_tool_governance",
+            "kind": "policy",
+            "label": "mcp_tool_governance@1.0.0",
+            "entityName": "mcp_tool_governance",
+            "riskLevel": "critical",
+            "metadata": {
+              "version": "1.0.0",
+              "defaultEffect": "deny",
+              "stage": "production",
+              "sourceSchemaVersion": "aipl.v1"
+            }
+          },
+          {
+            "id": "rule:mcp_tool_governance.allow_read_only_mcp_tool_call.1",
+            "kind": "rule",
+            "label": "allow_read_only_mcp_tool_call",
+            "entityName": "allow_read_only_mcp_tool_call",
+            "riskLevel": "medium",
+            "metadata": {
+              "effect": "allow",
+              "actions": [
+                "mcp_read_tool_call"
+              ],
+              "resources": [
+                "approved_mcp_gateway"
+              ],
+              "require": [
+                {
+                  "kind": "audit",
+                  "level": "standard"
+                },
+                {
+                  "kind": "max_risk",
+                  "level": "medium"
+                }
+              ],
+              "tags": [
+                "gateway",
+                "mcp",
+                "read-only"
+              ]
+            }
+          },
+          {
+            "id": "rule:mcp_tool_governance.deny_code_execution_without_approval.2",
+            "kind": "rule",
+            "label": "deny_code_execution_without_approval",
+            "entityName": "deny_code_execution_without_approval",
+            "riskLevel": "critical",
+            "metadata": {
+              "effect": "deny",
+              "actions": [
+                "mcp_code_execution"
+              ],
+              "resources": [
+                "local_mcp_lab"
+              ],
+              "require": [
+                {
+                  "kind": "audit",
+                  "level": "full"
+                }
+              ],
+              "tags": [
+                "approval",
+                "code-exec",
+                "mcp"
+              ]
+            }
+          },
+          {
+            "id": "tool:mcp.code_exec",
+            "kind": "tool",
+            "label": "mcp.code_exec",
+            "entityName": "mcp.code_exec",
+            "riskLevel": "critical",
+            "metadata": {
+              "kind": "code_exec",
+              "server": "local_mcp_lab",
+              "risk": "critical",
+              "actions": [
+                "mcp_code_execution"
+              ],
+              "data_access": [
+                "workspace.files"
+              ],
+              "requires_approval": "code_exec_approval"
+            }
+          },
+          {
+            "id": "tool:mcp.repo_read",
+            "kind": "tool",
+            "label": "mcp.repo_read",
+            "entityName": "mcp.repo_read",
+            "riskLevel": "medium",
+            "metadata": {
+              "kind": "read_only",
+              "server": "approved_mcp_gateway",
+              "risk": "medium",
+              "actions": [
+                "mcp_read_tool_call"
+              ],
+              "data_access": [
+                "repository.metadata"
+              ],
+              "requires_approval": false
+            }
+          },
+          {
+            "id": "tool:mcp.web_search",
+            "kind": "tool",
+            "label": "mcp.web_search",
+            "entityName": "mcp.web_search",
+            "riskLevel": "medium",
+            "metadata": {
+              "kind": "read_only",
+              "server": "approved_mcp_gateway",
+              "risk": "medium",
+              "actions": [
+                "mcp_read_tool_call"
+              ],
+              "data_access": [
+                "public_web"
+              ],
+              "requires_approval": false
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "accesses_data:rule:mcp_tool_governance.allow_read_only_mcp_tool_call.1->data_source:approved_mcp_gateway",
+            "from": "rule:mcp_tool_governance.allow_read_only_mcp_tool_call.1",
+            "to": "data_source:approved_mcp_gateway",
+            "kind": "accesses_data",
+            "label": "targets resource",
+            "riskLevel": "medium",
+            "metadata": {
+              "ruleName": "allow_read_only_mcp_tool_call",
+              "resource": "approved_mcp_gateway"
+            }
+          },
+          {
+            "id": "accesses_data:rule:mcp_tool_governance.deny_code_execution_without_approval.2->data_source:local_mcp_lab",
+            "from": "rule:mcp_tool_governance.deny_code_execution_without_approval.2",
+            "to": "data_source:local_mcp_lab",
+            "kind": "accesses_data",
+            "label": "targets resource",
+            "riskLevel": "critical",
+            "metadata": {
+              "ruleName": "deny_code_execution_without_approval",
+              "resource": "local_mcp_lab"
+            }
+          },
+          {
+            "id": "accesses_data:tool:mcp.code_exec->data_source:workspace",
+            "from": "tool:mcp.code_exec",
+            "to": "data_source:workspace",
+            "kind": "accesses_data",
+            "label": "accesses data",
+            "riskLevel": "medium",
+            "metadata": {
+              "tool": "mcp.code_exec",
+              "dataSource": "workspace.files"
+            }
+          },
+          {
+            "id": "accesses_data:tool:mcp.repo_read->data_source:repository",
+            "from": "tool:mcp.repo_read",
+            "to": "data_source:repository",
+            "kind": "accesses_data",
+            "label": "accesses data",
+            "riskLevel": "medium",
+            "metadata": {
+              "tool": "mcp.repo_read",
+              "dataSource": "repository.metadata"
+            }
+          },
+          {
+            "id": "accesses_data:tool:mcp.web_search->data_source:public_web",
+            "from": "tool:mcp.web_search",
+            "to": "data_source:public_web",
+            "kind": "accesses_data",
+            "label": "accesses data",
+            "riskLevel": "medium",
+            "metadata": {
+              "tool": "mcp.web_search",
+              "dataSource": "public_web"
+            }
+          },
+          {
+            "id": "allows_action:agent:research_agent->action:mcp_read_tool_call",
+            "from": "agent:research_agent",
+            "to": "action:mcp_read_tool_call",
+            "kind": "allows_action",
+            "label": "allows action",
+            "riskLevel": "medium",
+            "metadata": {
+              "agent": "research_agent",
+              "action": "mcp_read_tool_call"
+            }
+          },
+          {
+            "id": "allows_action:rule:mcp_tool_governance.allow_read_only_mcp_tool_call.1->action:mcp_read_tool_call",
+            "from": "rule:mcp_tool_governance.allow_read_only_mcp_tool_call.1",
+            "to": "action:mcp_read_tool_call",
+            "kind": "allows_action",
+            "label": "allows action",
+            "riskLevel": "medium",
+            "metadata": {
+              "ruleName": "allow_read_only_mcp_tool_call"
+            }
+          },
+          {
+            "id": "allows_action:tool:mcp.code_exec->action:mcp_code_execution",
+            "from": "tool:mcp.code_exec",
+            "to": "action:mcp_code_execution",
+            "kind": "allows_action",
+            "label": "performs action",
+            "riskLevel": "critical",
+            "metadata": {
+              "tool": "mcp.code_exec",
+              "action": "mcp_code_execution"
+            }
+          },
+          {
+            "id": "allows_action:tool:mcp.repo_read->action:mcp_read_tool_call",
+            "from": "tool:mcp.repo_read",
+            "to": "action:mcp_read_tool_call",
+            "kind": "allows_action",
+            "label": "performs action",
+            "riskLevel": "medium",
+            "metadata": {
+              "tool": "mcp.repo_read",
+              "action": "mcp_read_tool_call"
+            }
+          },
+          {
+            "id": "allows_action:tool:mcp.web_search->action:mcp_read_tool_call",
+            "from": "tool:mcp.web_search",
+            "to": "action:mcp_read_tool_call",
+            "kind": "allows_action",
+            "label": "performs action",
+            "riskLevel": "medium",
+            "metadata": {
+              "tool": "mcp.web_search",
+              "action": "mcp_read_tool_call"
+            }
+          },
+          {
+            "id": "covers_control:rule:mcp_tool_governance.allow_read_only_mcp_tool_call.1->compliance_control:EU_AI_ACT:EUAIA-TRACEABILITY-03",
+            "from": "rule:mcp_tool_governance.allow_read_only_mcp_tool_call.1",
+            "to": "compliance_control:EU_AI_ACT:EUAIA-TRACEABILITY-03",
+            "kind": "covers_control",
+            "label": "covers control",
+            "riskLevel": "low",
+            "metadata": {
+              "ruleName": "allow_read_only_mcp_tool_call"
+            }
+          },
+          {
+            "id": "covers_control:rule:mcp_tool_governance.allow_read_only_mcp_tool_call.1->compliance_control:NIST_AI_RMF:NIST-MAP-02",
+            "from": "rule:mcp_tool_governance.allow_read_only_mcp_tool_call.1",
+            "to": "compliance_control:NIST_AI_RMF:NIST-MAP-02",
+            "kind": "covers_control",
+            "label": "covers control",
+            "riskLevel": "low",
+            "metadata": {
+              "ruleName": "allow_read_only_mcp_tool_call"
+            }
+          },
+          {
+            "id": "covers_control:rule:mcp_tool_governance.deny_code_execution_without_approval.2->compliance_control:EU_AI_ACT:EUAIA-TRACEABILITY-03",
+            "from": "rule:mcp_tool_governance.deny_code_execution_without_approval.2",
+            "to": "compliance_control:EU_AI_ACT:EUAIA-TRACEABILITY-03",
+            "kind": "covers_control",
+            "label": "covers control",
+            "riskLevel": "low",
+            "metadata": {
+              "ruleName": "deny_code_execution_without_approval"
+            }
+          },
+          {
+            "id": "covers_control:rule:mcp_tool_governance.deny_code_execution_without_approval.2->compliance_control:ISO_27001:ISO27001-A8-ACCESS-01",
+            "from": "rule:mcp_tool_governance.deny_code_execution_without_approval.2",
+            "to": "compliance_control:ISO_27001:ISO27001-A8-ACCESS-01",
+            "kind": "covers_control",
+            "label": "covers control",
+            "riskLevel": "low",
+            "metadata": {
+              "ruleName": "deny_code_execution_without_approval"
+            }
+          },
+          {
+            "id": "covers_control:rule:mcp_tool_governance.deny_code_execution_without_approval.2->compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-TOOL-01",
+            "from": "rule:mcp_tool_governance.deny_code_execution_without_approval.2",
+            "to": "compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-TOOL-01",
+            "kind": "covers_control",
+            "label": "covers control",
+            "riskLevel": "low",
+            "metadata": {
+              "ruleName": "deny_code_execution_without_approval"
+            }
+          },
+          {
+            "id": "covers_control:rule:mcp_tool_governance.deny_code_execution_without_approval.2->compliance_control:SOC2:SOC2-CC6-AGENT-01",
+            "from": "rule:mcp_tool_governance.deny_code_execution_without_approval.2",
+            "to": "compliance_control:SOC2:SOC2-CC6-AGENT-01",
+            "kind": "covers_control",
+            "label": "covers control",
+            "riskLevel": "low",
+            "metadata": {
+              "ruleName": "deny_code_execution_without_approval"
+            }
+          },
+          {
+            "id": "declares:policy:mcp_tool_governance->agent:research_agent",
+            "from": "policy:mcp_tool_governance",
+            "to": "agent:research_agent",
+            "kind": "declares",
+            "label": "declares agent",
+            "riskLevel": "low",
+            "metadata": {}
+          },
+          {
+            "id": "declares:policy:mcp_tool_governance->approval_workflow:code_exec_approval",
+            "from": "policy:mcp_tool_governance",
+            "to": "approval_workflow:code_exec_approval",
+            "kind": "declares",
+            "label": "declares approval_workflow",
+            "riskLevel": "low",
+            "metadata": {}
+          },
+          {
+            "id": "declares:policy:mcp_tool_governance->evidence_policy:mcp_tool_evidence",
+            "from": "policy:mcp_tool_governance",
+            "to": "evidence_policy:mcp_tool_evidence",
+            "kind": "declares",
+            "label": "declares evidence_policy",
+            "riskLevel": "low",
+            "metadata": {}
+          },
+          {
+            "id": "declares:policy:mcp_tool_governance->rule:mcp_tool_governance.allow_read_only_mcp_tool_call.1",
+            "from": "policy:mcp_tool_governance",
+            "to": "rule:mcp_tool_governance.allow_read_only_mcp_tool_call.1",
+            "kind": "declares",
+            "label": "declares rule",
+            "riskLevel": "medium",
+            "metadata": {
+              "ruleId": "mcp_tool_governance.allow_read_only_mcp_tool_call.1"
+            }
+          },
+          {
+            "id": "declares:policy:mcp_tool_governance->rule:mcp_tool_governance.deny_code_execution_without_approval.2",
+            "from": "policy:mcp_tool_governance",
+            "to": "rule:mcp_tool_governance.deny_code_execution_without_approval.2",
+            "kind": "declares",
+            "label": "declares rule",
+            "riskLevel": "critical",
+            "metadata": {
+              "ruleId": "mcp_tool_governance.deny_code_execution_without_approval.2"
+            }
+          },
+          {
+            "id": "declares:policy:mcp_tool_governance->tool:mcp.code_exec",
+            "from": "policy:mcp_tool_governance",
+            "to": "tool:mcp.code_exec",
+            "kind": "declares",
+            "label": "declares tool",
+            "riskLevel": "critical",
+            "metadata": {}
+          },
+          {
+            "id": "declares:policy:mcp_tool_governance->tool:mcp.repo_read",
+            "from": "policy:mcp_tool_governance",
+            "to": "tool:mcp.repo_read",
+            "kind": "declares",
+            "label": "declares tool",
+            "riskLevel": "medium",
+            "metadata": {}
+          },
+          {
+            "id": "declares:policy:mcp_tool_governance->tool:mcp.web_search",
+            "from": "policy:mcp_tool_governance",
+            "to": "tool:mcp.web_search",
+            "kind": "declares",
+            "label": "declares tool",
+            "riskLevel": "medium",
+            "metadata": {}
+          },
+          {
+            "id": "forbids_action:agent:research_agent->action:mcp_code_execution",
+            "from": "agent:research_agent",
+            "to": "action:mcp_code_execution",
+            "kind": "forbids_action",
+            "label": "forbids action",
+            "riskLevel": "medium",
+            "metadata": {
+              "agent": "research_agent",
+              "action": "mcp_code_execution"
+            }
+          },
+          {
+            "id": "forbids_action:agent:research_agent->action:mcp_data_export",
+            "from": "agent:research_agent",
+            "to": "action:mcp_data_export",
+            "kind": "forbids_action",
+            "label": "forbids action",
+            "riskLevel": "medium",
+            "metadata": {
+              "agent": "research_agent",
+              "action": "mcp_data_export"
+            }
+          },
+          {
+            "id": "forbids_action:rule:mcp_tool_governance.deny_code_execution_without_approval.2->action:mcp_code_execution",
+            "from": "rule:mcp_tool_governance.deny_code_execution_without_approval.2",
+            "to": "action:mcp_code_execution",
+            "kind": "forbids_action",
+            "label": "denys action",
+            "riskLevel": "critical",
+            "metadata": {
+              "ruleName": "deny_code_execution_without_approval"
+            }
+          },
+          {
+            "id": "mapped_to_framework:policy:mcp_tool_governance->compliance_control:EU_AI_ACT:EUAIA-HUMAN-OVERSIGHT-02",
+            "from": "policy:mcp_tool_governance",
+            "to": "compliance_control:EU_AI_ACT:EUAIA-HUMAN-OVERSIGHT-02",
+            "kind": "mapped_to_framework",
+            "label": "mapped to framework",
+            "riskLevel": "low",
+            "metadata": {
+              "status": "covered"
+            }
+          },
+          {
+            "id": "mapped_to_framework:policy:mcp_tool_governance->compliance_control:EU_AI_ACT:EUAIA-RISK-CLASSIFICATION-01",
+            "from": "policy:mcp_tool_governance",
+            "to": "compliance_control:EU_AI_ACT:EUAIA-RISK-CLASSIFICATION-01",
+            "kind": "mapped_to_framework",
+            "label": "mapped to framework",
+            "riskLevel": "low",
+            "metadata": {
+              "status": "covered"
+            }
+          },
+          {
+            "id": "mapped_to_framework:policy:mcp_tool_governance->compliance_control:EU_AI_ACT:EUAIA-TRACEABILITY-03",
+            "from": "policy:mcp_tool_governance",
+            "to": "compliance_control:EU_AI_ACT:EUAIA-TRACEABILITY-03",
+            "kind": "mapped_to_framework",
+            "label": "mapped to framework",
+            "riskLevel": "low",
+            "metadata": {
+              "status": "covered"
+            }
+          },
+          {
+            "id": "mapped_to_framework:policy:mcp_tool_governance->compliance_control:ISO_27001:ISO27001-A5-INCIDENT-02",
+            "from": "policy:mcp_tool_governance",
+            "to": "compliance_control:ISO_27001:ISO27001-A5-INCIDENT-02",
+            "kind": "mapped_to_framework",
+            "label": "mapped to framework",
+            "riskLevel": "high",
+            "metadata": {
+              "status": "not_covered"
+            }
+          },
+          {
+            "id": "mapped_to_framework:policy:mcp_tool_governance->compliance_control:ISO_27001:ISO27001-A8-ACCESS-01",
+            "from": "policy:mcp_tool_governance",
+            "to": "compliance_control:ISO_27001:ISO27001-A8-ACCESS-01",
+            "kind": "mapped_to_framework",
+            "label": "mapped to framework",
+            "riskLevel": "low",
+            "metadata": {
+              "status": "covered"
+            }
+          },
+          {
+            "id": "mapped_to_framework:policy:mcp_tool_governance->compliance_control:ISO_42001:ISO42001-CTRL-07",
+            "from": "policy:mcp_tool_governance",
+            "to": "compliance_control:ISO_42001:ISO42001-CTRL-07",
+            "kind": "mapped_to_framework",
+            "label": "mapped to framework",
+            "riskLevel": "high",
+            "metadata": {
+              "status": "not_covered"
+            }
+          },
+          {
+            "id": "mapped_to_framework:policy:mcp_tool_governance->compliance_control:ISO_42001:ISO42001-OPS-11",
+            "from": "policy:mcp_tool_governance",
+            "to": "compliance_control:ISO_42001:ISO42001-OPS-11",
+            "kind": "mapped_to_framework",
+            "label": "mapped to framework",
+            "riskLevel": "low",
+            "metadata": {
+              "status": "covered"
+            }
+          },
+          {
+            "id": "mapped_to_framework:policy:mcp_tool_governance->compliance_control:NIST_AI_RMF:NIST-GOV-01",
+            "from": "policy:mcp_tool_governance",
+            "to": "compliance_control:NIST_AI_RMF:NIST-GOV-01",
+            "kind": "mapped_to_framework",
+            "label": "mapped to framework",
+            "riskLevel": "low",
+            "metadata": {
+              "status": "partially_covered"
+            }
+          },
+          {
+            "id": "mapped_to_framework:policy:mcp_tool_governance->compliance_control:NIST_AI_RMF:NIST-MAP-02",
+            "from": "policy:mcp_tool_governance",
+            "to": "compliance_control:NIST_AI_RMF:NIST-MAP-02",
+            "kind": "mapped_to_framework",
+            "label": "mapped to framework",
+            "riskLevel": "low",
+            "metadata": {
+              "status": "covered"
+            }
+          },
+          {
+            "id": "mapped_to_framework:policy:mcp_tool_governance->compliance_control:NIST_AI_RMF:NIST-MEASURE-04",
+            "from": "policy:mcp_tool_governance",
+            "to": "compliance_control:NIST_AI_RMF:NIST-MEASURE-04",
+            "kind": "mapped_to_framework",
+            "label": "mapped to framework",
+            "riskLevel": "high",
+            "metadata": {
+              "status": "not_covered"
+            }
+          },
+          {
+            "id": "mapped_to_framework:policy:mcp_tool_governance->compliance_control:NIST_GENAI_PROFILE:NIST-GENAI-ABUSE-01",
+            "from": "policy:mcp_tool_governance",
+            "to": "compliance_control:NIST_GENAI_PROFILE:NIST-GENAI-ABUSE-01",
+            "kind": "mapped_to_framework",
+            "label": "mapped to framework",
+            "riskLevel": "high",
+            "metadata": {
+              "status": "not_covered"
+            }
+          },
+          {
+            "id": "mapped_to_framework:policy:mcp_tool_governance->compliance_control:NIST_GENAI_PROFILE:NIST-GENAI-CONTENT-02",
+            "from": "policy:mcp_tool_governance",
+            "to": "compliance_control:NIST_GENAI_PROFILE:NIST-GENAI-CONTENT-02",
+            "kind": "mapped_to_framework",
+            "label": "mapped to framework",
+            "riskLevel": "high",
+            "metadata": {
+              "status": "not_covered"
+            }
+          },
+          {
+            "id": "mapped_to_framework:policy:mcp_tool_governance->compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-DATA-02",
+            "from": "policy:mcp_tool_governance",
+            "to": "compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-DATA-02",
+            "kind": "mapped_to_framework",
+            "label": "mapped to framework",
+            "riskLevel": "high",
+            "metadata": {
+              "status": "not_covered"
+            }
+          },
+          {
+            "id": "mapped_to_framework:policy:mcp_tool_governance->compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-MEMORY-03",
+            "from": "policy:mcp_tool_governance",
+            "to": "compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-MEMORY-03",
+            "kind": "mapped_to_framework",
+            "label": "mapped to framework",
+            "riskLevel": "high",
+            "metadata": {
+              "status": "not_covered"
+            }
+          },
+          {
+            "id": "mapped_to_framework:policy:mcp_tool_governance->compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-TOOL-01",
+            "from": "policy:mcp_tool_governance",
+            "to": "compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-TOOL-01",
+            "kind": "mapped_to_framework",
+            "label": "mapped to framework",
+            "riskLevel": "low",
+            "metadata": {
+              "status": "covered"
+            }
+          },
+          {
+            "id": "mapped_to_framework:policy:mcp_tool_governance->compliance_control:SOC2:SOC2-CC6-AGENT-01",
+            "from": "policy:mcp_tool_governance",
+            "to": "compliance_control:SOC2:SOC2-CC6-AGENT-01",
+            "kind": "mapped_to_framework",
+            "label": "mapped to framework",
+            "riskLevel": "low",
+            "metadata": {
+              "status": "partially_covered"
+            }
+          },
+          {
+            "id": "mapped_to_framework:policy:mcp_tool_governance->compliance_control:SOC2:SOC2-CC8-CHANGE-02",
+            "from": "policy:mcp_tool_governance",
+            "to": "compliance_control:SOC2:SOC2-CC8-CHANGE-02",
+            "kind": "mapped_to_framework",
+            "label": "mapped to framework",
+            "riskLevel": "low",
+            "metadata": {
+              "status": "covered"
+            }
+          },
+          {
+            "id": "requires_approval:tool:mcp.code_exec->approval_workflow:code_exec_approval",
+            "from": "tool:mcp.code_exec",
+            "to": "approval_workflow:code_exec_approval",
+            "kind": "requires_approval",
+            "label": "requires approval",
+            "riskLevel": "high",
+            "metadata": {
+              "tool": "mcp.code_exec",
+              "approval": "code_exec_approval"
+            }
+          },
+          {
+            "id": "requires_evidence:rule:mcp_tool_governance.allow_read_only_mcp_tool_call.1->evidence_policy:mcp_tool_evidence",
+            "from": "rule:mcp_tool_governance.allow_read_only_mcp_tool_call.1",
+            "to": "evidence_policy:mcp_tool_evidence",
+            "kind": "requires_evidence",
+            "label": "requires evidence",
+            "riskLevel": "medium",
+            "metadata": {
+              "ruleName": "allow_read_only_mcp_tool_call",
+              "auditLevel": "standard"
+            }
+          },
+          {
+            "id": "requires_evidence:rule:mcp_tool_governance.deny_code_execution_without_approval.2->evidence_policy:mcp_tool_evidence",
+            "from": "rule:mcp_tool_governance.deny_code_execution_without_approval.2",
+            "to": "evidence_policy:mcp_tool_evidence",
+            "kind": "requires_evidence",
+            "label": "requires evidence",
+            "riskLevel": "medium",
+            "metadata": {
+              "ruleName": "deny_code_execution_without_approval",
+              "auditLevel": "full"
+            }
+          },
+          {
+            "id": "uses_tool:agent:research_agent->tool:mcp.code_exec",
+            "from": "agent:research_agent",
+            "to": "tool:mcp.code_exec",
+            "kind": "uses_tool",
+            "label": "uses tool",
+            "riskLevel": "critical",
+            "metadata": {
+              "agent": "research_agent",
+              "tool": "mcp.code_exec"
+            }
+          },
+          {
+            "id": "uses_tool:agent:research_agent->tool:mcp.repo_read",
+            "from": "agent:research_agent",
+            "to": "tool:mcp.repo_read",
+            "kind": "uses_tool",
+            "label": "uses tool",
+            "riskLevel": "medium",
+            "metadata": {
+              "agent": "research_agent",
+              "tool": "mcp.repo_read"
+            }
+          },
+          {
+            "id": "uses_tool:agent:research_agent->tool:mcp.web_search",
+            "from": "agent:research_agent",
+            "to": "tool:mcp.web_search",
+            "kind": "uses_tool",
+            "label": "uses tool",
+            "riskLevel": "medium",
+            "metadata": {
+              "agent": "research_agent",
+              "tool": "mcp.web_search"
+            }
+          }
+        ],
+        "riskPaths": [],
+        "summary": {
+          "nodeCount": 34,
+          "edgeCount": 50,
+          "agentCount": 1,
+          "toolCount": 3,
+          "dataSourceCount": 5,
+          "actionCount": 3,
+          "approvalWorkflowCount": 1,
+          "evidencePolicyCount": 1,
+          "riskPathCount": 0,
+          "criticalRiskPathCount": 0
+        }
+      },
+      "checksum": "sha256:cc02e240d83a51a5a42ffebc5e2638b22aa6ab55dda58301344cdaf65f6c957e"
+    },
+    {
+      "id": "plan",
+      "label": "Plan Review Artifact",
+      "kind": "plan",
+      "status": "missing",
+      "profileVisibility": [
+        "buyer",
+        "ciso",
+        "platform"
+      ],
+      "description": "Terraform-like pre-apply review with semantic, compliance, risk and blast-radius deltas.",
+      "missingReason": "Artifact was not supplied for this evidence-room generation run."
+    },
+    {
+      "id": "blast_radius",
+      "label": "Blast Radius Report",
+      "kind": "blast_radius",
+      "status": "present",
+      "profileVisibility": [
+        "buyer",
+        "ciso",
+        "legal",
+        "regulator"
+      ],
+      "description": "Explainable worst-case risk analysis across financial, data, external action, regulatory, escalation and oversight dimensions.",
+      "payload": {
+        "schemaVersion": "aipc.blast-radius.v1",
+        "generatedAt": "2026-05-31T00:04:52.959Z",
+        "policyName": "mcp_tool_governance",
+        "policyVersion": "1.0.0",
+        "scenario": {
+          "name": "mcp_tool_governance default operational scenario",
+          "description": "Default deterministic scenario inferred from the permission graph and policy metadata.",
+          "agent": "research_agent",
+          "tool": "mcp.code_exec",
+          "dataClassification": "internal",
+          "recordsAffected": 1000,
+          "financialExposureUsd": 0,
+          "externalAction": false,
+          "regulatoryFrameworks": [
+            "EU_AI_ACT",
+            "NIST_AI_RMF",
+            "ISO_42001"
+          ],
+          "toolChainDepth": 3,
+          "humanApprovalPresent": true,
+          "evidencePresent": true,
+          "notes": []
+        },
+        "score": 44,
+        "level": "medium",
+        "dimensions": [
+          {
+            "key": "financial_exposure",
+            "label": "Financial exposure",
+            "score": 10,
+            "level": "low",
+            "explanation": "No direct financial amount supplied or inferred. No explicit financial surface was detected.",
+            "factors": [
+              "No direct financial amount supplied or inferred.",
+              "No explicit financial surface was detected."
+            ],
+            "requiredControls": [
+              "Require dual approval for fund movement, payment release, financial recommendations, and high-value external commitments.",
+              "Include transaction amount, counterparty, policy hash, approver identity, and decision trace in evidence."
+            ]
+          },
+          {
+            "key": "data_exposure",
+            "label": "Data exposure",
+            "score": 50,
+            "level": "medium",
+            "explanation": "Highest data classification is internal. Scenario touches approximately 1000 record(s).",
+            "factors": [
+              "Highest data classification is internal.",
+              "Scenario touches approximately 1000 record(s)."
+            ],
+            "requiredControls": [
+              "Apply redaction profiles by persona and bind sensitive data access to evidence retention.",
+              "Block data export paths unless approval, purpose and retention controls are present."
+            ]
+          },
+          {
+            "key": "external_action_exposure",
+            "label": "External action exposure",
+            "score": 31,
+            "level": "low",
+            "explanation": "Scenario does not explicitly include an external action. 0 external/SaaS-like graph node(s) and 2 high-impact action node(s) were detected.",
+            "factors": [
+              "Scenario does not explicitly include an external action.",
+              "0 external/SaaS-like graph node(s) and 2 high-impact action node(s) were detected."
+            ],
+            "requiredControls": [
+              "Use deny-by-default for external sends, destructive actions, code execution, admin changes, and identity changes.",
+              "Route external actions through approval workflows with expiry and evidence requirements."
+            ]
+          },
+          {
+            "key": "regulatory_exposure",
+            "label": "Regulatory exposure",
+            "score": 100,
+            "level": "critical",
+            "explanation": "Scenario references EU_AI_ACT, NIST_AI_RMF, ISO_42001. 7 not-covered and 2 partially-covered compliance control node(s) are visible in the graph.",
+            "factors": [
+              "Scenario references EU_AI_ACT, NIST_AI_RMF, ISO_42001.",
+              "7 not-covered and 2 partially-covered compliance control node(s) are visible in the graph."
+            ],
+            "requiredControls": [
+              "Generate compliance matrix with evidence-present/evidence-missing status and limitation notes.",
+              "Attach framework version metadata and avoid legal-conformance claims without counsel review."
+            ]
+          },
+          {
+            "key": "tool_chain_escalation",
+            "label": "Tool-chain escalation",
+            "score": 54,
+            "level": "medium",
+            "explanation": "Scenario tool-chain depth is 3. 1 critical/code/financial/admin tool(s) and 0 missing-approval path(s) were detected.",
+            "factors": [
+              "Scenario tool-chain depth is 3.",
+              "1 critical/code/financial/admin tool(s) and 0 missing-approval path(s) were detected."
+            ],
+            "requiredControls": [
+              "Classify tools by risk before discovery/use and block unknown high-impact tools by default.",
+              "Require approval for code execution, data export, admin, identity, financial and external-send tools."
+            ]
+          },
+          {
+            "key": "human_oversight_gap",
+            "label": "Human oversight gap",
+            "score": 20,
+            "level": "low",
+            "explanation": "At least one approval path exists. At least one evidence path exists. 0 ownerless agent(s) detected.",
+            "factors": [
+              "At least one approval path exists.",
+              "At least one evidence path exists.",
+              "0 ownerless agent(s) detected."
+            ],
+            "requiredControls": [
+              "Make human approval a first-class workflow with roles, timeout, expiry and required evidence.",
+              "Require owners for every production agent and include ownership in incident reconstruction artifacts."
+            ]
+          }
+        ],
+        "worstCasePath": {
+          "title": "Regulatory exposure dominates the scenario",
+          "nodes": [
+            "compliance_control:ISO_27001:ISO27001-A5-INCIDENT-02",
+            "compliance_control:ISO_42001:ISO42001-CTRL-07",
+            "compliance_control:NIST_AI_RMF:NIST-MEASURE-04",
+            "compliance_control:NIST_GENAI_PROFILE:NIST-GENAI-ABUSE-01",
+            "compliance_control:NIST_GENAI_PROFILE:NIST-GENAI-CONTENT-02",
+            "compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-DATA-02"
+          ],
+          "severity": "medium",
+          "explanation": "Scenario references EU_AI_ACT, NIST_AI_RMF, ISO_42001. 7 not-covered and 2 partially-covered compliance control node(s) are visible in the graph."
+        },
+        "contributingFactors": [
+          "Financial exposure: No direct financial amount supplied or inferred.",
+          "Financial exposure: No explicit financial surface was detected.",
+          "Data exposure: Highest data classification is internal.",
+          "Data exposure: Scenario touches approximately 1000 record(s).",
+          "External action exposure: Scenario does not explicitly include an external action.",
+          "External action exposure: 0 external/SaaS-like graph node(s) and 2 high-impact action node(s) were detected.",
+          "Regulatory exposure: Scenario references EU_AI_ACT, NIST_AI_RMF, ISO_42001.",
+          "Regulatory exposure: 7 not-covered and 2 partially-covered compliance control node(s) are visible in the graph.",
+          "Tool-chain escalation: Scenario tool-chain depth is 3.",
+          "Tool-chain escalation: 1 critical/code/financial/admin tool(s) and 0 missing-approval path(s) were detected.",
+          "Human oversight gap: At least one approval path exists.",
+          "Human oversight gap: At least one evidence path exists."
+        ],
+        "requiredControls": [
+          "Require dual approval for fund movement, payment release, financial recommendations, and high-value external commitments.",
+          "Include transaction amount, counterparty, policy hash, approver identity, and decision trace in evidence.",
+          "Apply redaction profiles by persona and bind sensitive data access to evidence retention.",
+          "Block data export paths unless approval, purpose and retention controls are present.",
+          "Use deny-by-default for external sends, destructive actions, code execution, admin changes, and identity changes.",
+          "Route external actions through approval workflows with expiry and evidence requirements.",
+          "Generate compliance matrix with evidence-present/evidence-missing status and limitation notes.",
+          "Attach framework version metadata and avoid legal-conformance claims without counsel review.",
+          "Classify tools by risk before discovery/use and block unknown high-impact tools by default.",
+          "Require approval for code execution, data export, admin, identity, financial and external-send tools.",
+          "Make human approval a first-class workflow with roles, timeout, expiry and required evidence.",
+          "Require owners for every production agent and include ownership in incident reconstruction artifacts."
+        ],
+        "residualRisk": {
+          "level": "medium",
+          "explanation": "Medium exposure remains reviewable, but buyer demos should still show approval/evidence paths.",
+          "acceptedOnlyIf": [
+            "A named accountable owner accepts the residual risk for the specific deployment stage.",
+            "Approval and evidence gates are testable through policy tests or runtime decision traces.",
+            "The final Evidence Room packet states the remaining assumptions and limitations clearly."
+          ]
+        },
+        "explainability": {
+          "formula": "Average of six deterministic dimensions: financial, data, external action, regulatory, tool-chain escalation, and human oversight gap. Each dimension is scored 0-100 from graph metadata plus optional scenario fields.",
+          "notes": [
+            "This is an explainable governance simulator, not actuarial loss modelling.",
+            "Scores are intentionally conservative for external actions, restricted data, code execution, financial actions, and missing approvals.",
+            "Use scenario files to make buyer demos concrete without claiming a universal risk number."
+          ]
+        }
+      },
+      "checksum": "sha256:4d5aad8dab717e3677f1d3c253928c94ca92cfeebb3d085e7777e9a04a3bea5d"
+    },
+    {
+      "id": "compliance",
+      "label": "Compliance Matrix",
+      "kind": "compliance",
+      "status": "present",
+      "profileVisibility": [
+        "buyer",
+        "ciso",
+        "legal",
+        "platform",
+        "regulator"
+      ],
+      "description": "Technical governance mapping with covered controls, gaps, evidence requirements and remediation notes.",
+      "payload": {
+        "schemaVersion": "aipc.compliance-report.v1",
+        "policyName": "mcp_tool_governance",
+        "version": "1.0.0",
+        "summary": {
+          "totalControls": 17,
+          "applicableControls": 17,
+          "substantialCoverage": 8,
+          "partialCoverage": 9,
+          "coveredControls": 8,
+          "partiallyCoveredControls": 2,
+          "notCoveredControls": 7,
+          "notApplicableControls": 0,
+          "overallPosture": "moderate"
+        },
+        "frameworkSummaries": [
+          {
+            "framework": "EU_AI_ACT",
+            "totalControls": 3,
+            "applicableControls": 3,
+            "coveredControls": 3,
+            "partiallyCoveredControls": 0,
+            "notCoveredControls": 0
+          },
+          {
+            "framework": "ISO_27001",
+            "totalControls": 2,
+            "applicableControls": 2,
+            "coveredControls": 1,
+            "partiallyCoveredControls": 0,
+            "notCoveredControls": 1
+          },
+          {
+            "framework": "ISO_42001",
+            "totalControls": 2,
+            "applicableControls": 2,
+            "coveredControls": 1,
+            "partiallyCoveredControls": 0,
+            "notCoveredControls": 1
+          },
+          {
+            "framework": "NIST_AI_RMF",
+            "totalControls": 3,
+            "applicableControls": 3,
+            "coveredControls": 1,
+            "partiallyCoveredControls": 1,
+            "notCoveredControls": 1
+          },
+          {
+            "framework": "NIST_GENAI_PROFILE",
+            "totalControls": 2,
+            "applicableControls": 2,
+            "coveredControls": 0,
+            "partiallyCoveredControls": 0,
+            "notCoveredControls": 2
+          },
+          {
+            "framework": "OWASP_AGENTIC_TOP_10",
+            "totalControls": 3,
+            "applicableControls": 3,
+            "coveredControls": 1,
+            "partiallyCoveredControls": 0,
+            "notCoveredControls": 2
+          },
+          {
+            "framework": "SOC2",
+            "totalControls": 2,
+            "applicableControls": 2,
+            "coveredControls": 1,
+            "partiallyCoveredControls": 1,
+            "notCoveredControls": 0
+          }
+        ],
+        "controls": [
+          {
+            "framework": "EU_AI_ACT",
+            "controlId": "EUAIA-RISK-CLASSIFICATION-01",
+            "title": "Risk classification and intended-use evidence",
+            "rationale": "AI system block declares owner, risk class and regulatory profile.",
+            "coverage": "substantial",
+            "status": "covered",
+            "applicable": true,
+            "contributingRuleNames": [],
+            "evidenceRequirements": [
+              "manifest.json",
+              "graph.json"
+            ],
+            "evidenceArtifacts": [
+              "manifest.json",
+              "graph.json"
+            ],
+            "sourceMetadata": {
+              "packName": "eu-ai-act-agent-governance",
+              "packVersion": "2026.05",
+              "references": [
+                "EU_AI_ACT control mapping metadata 2026.05",
+                "AIPC technical governance evidence model"
+              ]
+            },
+            "gapSeverity": "high"
+          },
+          {
+            "framework": "EU_AI_ACT",
+            "controlId": "EUAIA-HUMAN-OVERSIGHT-02",
+            "title": "Human oversight for high-impact actions",
+            "rationale": "Show approval gates for risky, external, regulated or financial actions.",
+            "coverage": "substantial",
+            "status": "covered",
+            "applicable": true,
+            "contributingRuleNames": [],
+            "evidenceRequirements": [
+              "decision-trace.json / approval workflow artifact",
+              "runtime decision trace",
+              "ledger proof bundle"
+            ],
+            "evidenceArtifacts": [],
+            "sourceMetadata": {
+              "packName": "eu-ai-act-agent-governance",
+              "packVersion": "2026.05",
+              "references": [
+                "EU_AI_ACT control mapping metadata 2026.05",
+                "AIPC technical governance evidence model"
+              ]
+            },
+            "gapSeverity": "critical"
+          },
+          {
+            "framework": "EU_AI_ACT",
+            "controlId": "EUAIA-TRACEABILITY-03",
+            "title": "Traceability and event logging",
+            "rationale": "Policy requires audit evidence for one or more decisions.",
+            "coverage": "substantial",
+            "status": "covered",
+            "applicable": true,
+            "contributingRuleNames": [
+              "allow_read_only_mcp_tool_call",
+              "deny_code_execution_without_approval"
+            ],
+            "evidenceRequirements": [
+              "ledger proof or audit trace",
+              "runtime decision trace",
+              "ledger proof bundle"
+            ],
+            "evidenceArtifacts": [],
+            "sourceMetadata": {
+              "packName": "eu-ai-act-agent-governance",
+              "packVersion": "2026.05",
+              "references": [
+                "EU_AI_ACT control mapping metadata 2026.05",
+                "AIPC technical governance evidence model"
+              ]
+            },
+            "gapSeverity": "high"
+          },
+          {
+            "framework": "NIST_AI_RMF",
+            "controlId": "NIST-GOV-01",
+            "title": "Accountable ownership and governance structure",
+            "rationale": "2/5 agentic entities declare accountable owner metadata.",
+            "coverage": "partial",
+            "status": "partially_covered",
+            "applicable": true,
+            "contributingRuleNames": [],
+            "gap": "Show owners for policies, AI systems, agents and tools. Missing or partial evidence: control proof.",
+            "remediation": "Add owner fields to ai_system, agent and tool blocks.",
+            "evidenceRequirements": [
+              "manifest.json",
+              "graph.json"
+            ],
+            "evidenceArtifacts": [
+              "manifest.json",
+              "graph.json"
+            ],
+            "sourceMetadata": {
+              "packName": "nist-ai-rmf-agent-controls",
+              "packVersion": "2026.05",
+              "references": [
+                "NIST_AI_RMF control mapping metadata 2026.05",
+                "AIPC technical governance evidence model"
+              ]
+            },
+            "gapSeverity": "medium"
+          },
+          {
+            "framework": "NIST_AI_RMF",
+            "controlId": "NIST-MAP-02",
+            "title": "Context-aware risk mapping",
+            "rationale": "Rules include risk-level comparisons or max_risk requirements.",
+            "coverage": "substantial",
+            "status": "covered",
+            "applicable": true,
+            "contributingRuleNames": [
+              "allow_read_only_mcp_tool_call"
+            ],
+            "evidenceRequirements": [
+              "manifest.json",
+              "graph.json"
+            ],
+            "evidenceArtifacts": [
+              "manifest.json",
+              "graph.json"
+            ],
+            "sourceMetadata": {
+              "packName": "nist-ai-rmf-agent-controls",
+              "packVersion": "2026.05",
+              "references": [
+                "NIST_AI_RMF control mapping metadata 2026.05",
+                "AIPC technical governance evidence model"
+              ]
+            },
+            "gapSeverity": "high"
+          },
+          {
+            "framework": "NIST_AI_RMF",
+            "controlId": "NIST-MEASURE-04",
+            "title": "Measured behavior through tests and traces",
+            "rationale": "Show policy tests, golden traces and decision evidence for risk paths.",
+            "coverage": "partial",
+            "status": "not_covered",
+            "applicable": true,
+            "contributingRuleNames": [],
+            "gap": "Show policy tests, golden traces and decision evidence for risk paths. Missing or partial evidence: policy-test-report.json, runtime decision trace.",
+            "remediation": "Run aipc test with coverage and attach decision traces to the evidence bundle.",
+            "evidenceRequirements": [
+              "policy-test-report.json",
+              "runtime decision trace"
+            ],
+            "evidenceArtifacts": [],
+            "sourceMetadata": {
+              "packName": "nist-ai-rmf-agent-controls",
+              "packVersion": "2026.05",
+              "references": [
+                "NIST_AI_RMF control mapping metadata 2026.05",
+                "AIPC technical governance evidence model"
+              ]
+            },
+            "gapSeverity": "high"
+          },
+          {
+            "framework": "NIST_GENAI_PROFILE",
+            "controlId": "NIST-GENAI-ABUSE-01",
+            "title": "Misuse and prompt-injection resistant tool use",
+            "rationale": "Show attack simulations for prompt injection, tool misuse and exfiltration paths.",
+            "coverage": "partial",
+            "status": "not_covered",
+            "applicable": true,
+            "contributingRuleNames": [],
+            "gap": "Show attack simulations for prompt injection, tool misuse and exfiltration paths. Missing or partial evidence: attack-sim-report.json, graph.json.",
+            "remediation": "Run attack simulations for prompt injection, rogue tools, memory poisoning and data exfiltration.",
+            "evidenceRequirements": [
+              "attack-sim-report.json",
+              "graph.json"
+            ],
+            "evidenceArtifacts": [],
+            "sourceMetadata": {
+              "packName": "nist-genai-agentic-profile",
+              "packVersion": "2026.05",
+              "references": [
+                "NIST_GENAI_PROFILE control mapping metadata 2026.05",
+                "AIPC technical governance evidence model"
+              ]
+            },
+            "gapSeverity": "critical"
+          },
+          {
+            "framework": "NIST_GENAI_PROFILE",
+            "controlId": "NIST-GENAI-CONTENT-02",
+            "title": "External communication control",
+            "rationale": "Show approval or deny-by-default behavior for external send actions.",
+            "coverage": "partial",
+            "status": "not_covered",
+            "applicable": true,
+            "contributingRuleNames": [],
+            "gap": "Show approval or deny-by-default behavior for external send actions. Missing or partial evidence: decision-trace.json / approval workflow artifact, runtime decision trace.",
+            "remediation": "Gate external email, ticketing and SaaS write actions behind approval or deny rules.",
+            "evidenceRequirements": [
+              "decision-trace.json / approval workflow artifact",
+              "runtime decision trace"
+            ],
+            "evidenceArtifacts": [],
+            "sourceMetadata": {
+              "packName": "nist-genai-agentic-profile",
+              "packVersion": "2026.05",
+              "references": [
+                "NIST_GENAI_PROFILE control mapping metadata 2026.05",
+                "AIPC technical governance evidence model"
+              ]
+            },
+            "gapSeverity": "high"
+          },
+          {
+            "framework": "ISO_42001",
+            "controlId": "ISO42001-CTRL-07",
+            "title": "AI control boundaries for sensitive data",
+            "rationale": "Show data classification boundaries and access controls.",
+            "coverage": "partial",
+            "status": "not_covered",
+            "applicable": true,
+            "contributingRuleNames": [],
+            "gap": "Show data classification boundaries and access controls. Missing or partial evidence: control proof.",
+            "remediation": "Declare data_source classification and add data.classification policy conditions.",
+            "evidenceRequirements": [
+              "manifest.json",
+              "graph.json"
+            ],
+            "evidenceArtifacts": [
+              "manifest.json",
+              "graph.json"
+            ],
+            "sourceMetadata": {
+              "packName": "iso-42001-ai-management-system",
+              "packVersion": "2026.05",
+              "references": [
+                "ISO_42001 control mapping metadata 2026.05",
+                "AIPC technical governance evidence model"
+              ]
+            },
+            "gapSeverity": "high"
+          },
+          {
+            "framework": "ISO_42001",
+            "controlId": "ISO42001-OPS-11",
+            "title": "Operational change and release governance",
+            "rationale": "Lifecycle metadata declares 'production' stage.",
+            "coverage": "substantial",
+            "status": "covered",
+            "applicable": true,
+            "contributingRuleNames": [],
+            "evidenceRequirements": [
+              "manifest.json",
+              "ledger proof bundle"
+            ],
+            "evidenceArtifacts": [
+              "manifest.json"
+            ],
+            "sourceMetadata": {
+              "packName": "iso-42001-ai-management-system",
+              "packVersion": "2026.05",
+              "references": [
+                "ISO_42001 control mapping metadata 2026.05",
+                "AIPC technical governance evidence model"
+              ]
+            },
+            "gapSeverity": "medium"
+          },
+          {
+            "framework": "SOC2",
+            "controlId": "SOC2-CC6-AGENT-01",
+            "title": "Logical access and tool authorization",
+            "rationale": "Risky tools are declared and paired with deny or approval controls.",
+            "coverage": "partial",
+            "status": "partially_covered",
+            "applicable": true,
+            "contributingRuleNames": [
+              "deny_code_execution_without_approval"
+            ],
+            "gap": "Show tool allowlists, least-privilege tool scopes and denied dangerous actions. Missing or partial evidence: runtime decision trace.",
+            "remediation": "Declare tool risks, deny dangerous actions and route risky tool calls through PDP/MCP gateway.",
+            "evidenceRequirements": [
+              "graph.json",
+              "runtime decision trace"
+            ],
+            "evidenceArtifacts": [
+              "graph.json"
+            ],
+            "sourceMetadata": {
+              "packName": "soc2-agentic-change-and-security",
+              "packVersion": "2026.05",
+              "references": [
+                "SOC2 control mapping metadata 2026.05",
+                "AIPC technical governance evidence model"
+              ]
+            },
+            "gapSeverity": "high"
+          },
+          {
+            "framework": "SOC2",
+            "controlId": "SOC2-CC8-CHANGE-02",
+            "title": "Change management with reviewable plan",
+            "rationale": "Lifecycle metadata declares 'production' stage.",
+            "coverage": "substantial",
+            "status": "covered",
+            "applicable": true,
+            "contributingRuleNames": [],
+            "evidenceRequirements": [
+              "manifest.json",
+              "ledger proof bundle"
+            ],
+            "evidenceArtifacts": [
+              "manifest.json"
+            ],
+            "sourceMetadata": {
+              "packName": "soc2-agentic-change-and-security",
+              "packVersion": "2026.05",
+              "references": [
+                "SOC2 control mapping metadata 2026.05",
+                "AIPC technical governance evidence model"
+              ]
+            },
+            "gapSeverity": "medium"
+          },
+          {
+            "framework": "ISO_27001",
+            "controlId": "ISO27001-A8-ACCESS-01",
+            "title": "Access restriction for privileged or admin agent actions",
+            "rationale": "Privileged actions are explicitly blocked or approval-gated.",
+            "coverage": "substantial",
+            "status": "covered",
+            "applicable": true,
+            "contributingRuleNames": [
+              "deny_code_execution_without_approval"
+            ],
+            "evidenceRequirements": [
+              "manifest.json",
+              "graph.json"
+            ],
+            "evidenceArtifacts": [
+              "manifest.json",
+              "graph.json"
+            ],
+            "sourceMetadata": {
+              "packName": "iso-27001-agent-security-controls",
+              "packVersion": "2026.05",
+              "references": [
+                "ISO_27001 control mapping metadata 2026.05",
+                "AIPC technical governance evidence model"
+              ]
+            },
+            "gapSeverity": "critical"
+          },
+          {
+            "framework": "ISO_27001",
+            "controlId": "ISO27001-A5-INCIDENT-02",
+            "title": "Incident reconstruction and evidence preservation",
+            "rationale": "Show incident policy and reconstruction requirements.",
+            "coverage": "partial",
+            "status": "not_covered",
+            "applicable": true,
+            "contributingRuleNames": [],
+            "gap": "Show incident policy and reconstruction requirements. Missing or partial evidence: incident-reconstruction.json, ledger proof bundle.",
+            "remediation": "Add incident_policy blocks and generate incident reconstruction packets for critical paths.",
+            "evidenceRequirements": [
+              "incident-reconstruction.json",
+              "ledger proof bundle"
+            ],
+            "evidenceArtifacts": [
+              "manifest.json"
+            ],
+            "sourceMetadata": {
+              "packName": "iso-27001-agent-security-controls",
+              "packVersion": "2026.05",
+              "references": [
+                "ISO_27001 control mapping metadata 2026.05",
+                "AIPC technical governance evidence model"
+              ]
+            },
+            "gapSeverity": "medium"
+          },
+          {
+            "framework": "OWASP_AGENTIC_TOP_10",
+            "controlId": "OWASP-AGENTIC-TOOL-01",
+            "title": "Unsafe tool execution defense",
+            "rationale": "Privileged actions are explicitly blocked or approval-gated.",
+            "coverage": "substantial",
+            "status": "covered",
+            "applicable": true,
+            "contributingRuleNames": [
+              "deny_code_execution_without_approval"
+            ],
+            "evidenceRequirements": [
+              "graph.json",
+              "attack-sim-report.json"
+            ],
+            "evidenceArtifacts": [
+              "graph.json"
+            ],
+            "sourceMetadata": {
+              "packName": "owasp-agentic-top-10-governance",
+              "packVersion": "2026.05",
+              "references": [
+                "OWASP_AGENTIC_TOP_10 control mapping metadata 2026.05",
+                "AIPC technical governance evidence model"
+              ]
+            },
+            "gapSeverity": "critical"
+          },
+          {
+            "framework": "OWASP_AGENTIC_TOP_10",
+            "controlId": "OWASP-AGENTIC-DATA-02",
+            "title": "Data exfiltration path control",
+            "rationale": "Show restricted data export prevention or approval.",
+            "coverage": "partial",
+            "status": "not_covered",
+            "applicable": true,
+            "contributingRuleNames": [],
+            "gap": "Show restricted data export prevention or approval. Missing or partial evidence: runtime decision trace, attack-sim-report.json.",
+            "remediation": "Block or dual-approve data export paths and add attack simulations for exfiltration attempts.",
+            "evidenceRequirements": [
+              "graph.json",
+              "runtime decision trace",
+              "attack-sim-report.json"
+            ],
+            "evidenceArtifacts": [
+              "graph.json"
+            ],
+            "sourceMetadata": {
+              "packName": "owasp-agentic-top-10-governance",
+              "packVersion": "2026.05",
+              "references": [
+                "OWASP_AGENTIC_TOP_10 control mapping metadata 2026.05",
+                "AIPC technical governance evidence model"
+              ]
+            },
+            "gapSeverity": "critical"
+          },
+          {
+            "framework": "OWASP_AGENTIC_TOP_10",
+            "controlId": "OWASP-AGENTIC-MEMORY-03",
+            "title": "Memory poisoning controls",
+            "rationale": "Show memory_policy scope, TTL and poisoning checks.",
+            "coverage": "partial",
+            "status": "not_covered",
+            "applicable": true,
+            "contributingRuleNames": [],
+            "gap": "Show memory_policy scope, TTL and poisoning checks. Missing or partial evidence: attack-sim-report.json.",
+            "remediation": "Add memory_policy blocks with allowed fields, forbidden fields, TTL and poisoning checks.",
+            "evidenceRequirements": [
+              "manifest.json",
+              "attack-sim-report.json"
+            ],
+            "evidenceArtifacts": [
+              "manifest.json"
+            ],
+            "sourceMetadata": {
+              "packName": "owasp-agentic-top-10-governance",
+              "packVersion": "2026.05",
+              "references": [
+                "OWASP_AGENTIC_TOP_10 control mapping metadata 2026.05",
+                "AIPC technical governance evidence model"
+              ]
+            },
+            "gapSeverity": "high"
+          }
+        ],
+        "gaps": [
+          "[NIST_AI_RMF] Show owners for policies, AI systems, agents and tools. Missing or partial evidence: control proof.",
+          "[NIST_AI_RMF] Show policy tests, golden traces and decision evidence for risk paths. Missing or partial evidence: policy-test-report.json, runtime decision trace.",
+          "[NIST_GENAI_PROFILE] Show attack simulations for prompt injection, tool misuse and exfiltration paths. Missing or partial evidence: attack-sim-report.json, graph.json.",
+          "[NIST_GENAI_PROFILE] Show approval or deny-by-default behavior for external send actions. Missing or partial evidence: decision-trace.json / approval workflow artifact, runtime decision trace.",
+          "[ISO_42001] Show data classification boundaries and access controls. Missing or partial evidence: control proof.",
+          "[SOC2] Show tool allowlists, least-privilege tool scopes and denied dangerous actions. Missing or partial evidence: runtime decision trace.",
+          "[ISO_27001] Show incident policy and reconstruction requirements. Missing or partial evidence: incident-reconstruction.json, ledger proof bundle.",
+          "[OWASP_AGENTIC_TOP_10] Show restricted data export prevention or approval. Missing or partial evidence: runtime decision trace, attack-sim-report.json.",
+          "[OWASP_AGENTIC_TOP_10] Show memory_policy scope, TTL and poisoning checks. Missing or partial evidence: attack-sim-report.json."
+        ],
+        "gapDetails": [
+          {
+            "framework": "NIST_AI_RMF",
+            "controlId": "NIST-GOV-01",
+            "title": "Accountable ownership and governance structure",
+            "status": "partially_covered",
+            "gap": "Show owners for policies, AI systems, agents and tools. Missing or partial evidence: control proof.",
+            "remediation": "Add owner fields to ai_system, agent and tool blocks.",
+            "gapSeverity": "medium",
+            "evidenceRequirements": [
+              "manifest.json",
+              "graph.json"
+            ]
+          },
+          {
+            "framework": "NIST_AI_RMF",
+            "controlId": "NIST-MEASURE-04",
+            "title": "Measured behavior through tests and traces",
+            "status": "not_covered",
+            "gap": "Show policy tests, golden traces and decision evidence for risk paths. Missing or partial evidence: policy-test-report.json, runtime decision trace.",
+            "remediation": "Run aipc test with coverage and attach decision traces to the evidence bundle.",
+            "gapSeverity": "high",
+            "evidenceRequirements": [
+              "policy-test-report.json",
+              "runtime decision trace"
+            ]
+          },
+          {
+            "framework": "NIST_GENAI_PROFILE",
+            "controlId": "NIST-GENAI-ABUSE-01",
+            "title": "Misuse and prompt-injection resistant tool use",
+            "status": "not_covered",
+            "gap": "Show attack simulations for prompt injection, tool misuse and exfiltration paths. Missing or partial evidence: attack-sim-report.json, graph.json.",
+            "remediation": "Run attack simulations for prompt injection, rogue tools, memory poisoning and data exfiltration.",
+            "gapSeverity": "critical",
+            "evidenceRequirements": [
+              "attack-sim-report.json",
+              "graph.json"
+            ]
+          },
+          {
+            "framework": "NIST_GENAI_PROFILE",
+            "controlId": "NIST-GENAI-CONTENT-02",
+            "title": "External communication control",
+            "status": "not_covered",
+            "gap": "Show approval or deny-by-default behavior for external send actions. Missing or partial evidence: decision-trace.json / approval workflow artifact, runtime decision trace.",
+            "remediation": "Gate external email, ticketing and SaaS write actions behind approval or deny rules.",
+            "gapSeverity": "high",
+            "evidenceRequirements": [
+              "decision-trace.json / approval workflow artifact",
+              "runtime decision trace"
+            ]
+          },
+          {
+            "framework": "ISO_42001",
+            "controlId": "ISO42001-CTRL-07",
+            "title": "AI control boundaries for sensitive data",
+            "status": "not_covered",
+            "gap": "Show data classification boundaries and access controls. Missing or partial evidence: control proof.",
+            "remediation": "Declare data_source classification and add data.classification policy conditions.",
+            "gapSeverity": "high",
+            "evidenceRequirements": [
+              "manifest.json",
+              "graph.json"
+            ]
+          },
+          {
+            "framework": "SOC2",
+            "controlId": "SOC2-CC6-AGENT-01",
+            "title": "Logical access and tool authorization",
+            "status": "partially_covered",
+            "gap": "Show tool allowlists, least-privilege tool scopes and denied dangerous actions. Missing or partial evidence: runtime decision trace.",
+            "remediation": "Declare tool risks, deny dangerous actions and route risky tool calls through PDP/MCP gateway.",
+            "gapSeverity": "high",
+            "evidenceRequirements": [
+              "graph.json",
+              "runtime decision trace"
+            ]
+          },
+          {
+            "framework": "ISO_27001",
+            "controlId": "ISO27001-A5-INCIDENT-02",
+            "title": "Incident reconstruction and evidence preservation",
+            "status": "not_covered",
+            "gap": "Show incident policy and reconstruction requirements. Missing or partial evidence: incident-reconstruction.json, ledger proof bundle.",
+            "remediation": "Add incident_policy blocks and generate incident reconstruction packets for critical paths.",
+            "gapSeverity": "medium",
+            "evidenceRequirements": [
+              "incident-reconstruction.json",
+              "ledger proof bundle"
+            ]
+          },
+          {
+            "framework": "OWASP_AGENTIC_TOP_10",
+            "controlId": "OWASP-AGENTIC-DATA-02",
+            "title": "Data exfiltration path control",
+            "status": "not_covered",
+            "gap": "Show restricted data export prevention or approval. Missing or partial evidence: runtime decision trace, attack-sim-report.json.",
+            "remediation": "Block or dual-approve data export paths and add attack simulations for exfiltration attempts.",
+            "gapSeverity": "critical",
+            "evidenceRequirements": [
+              "graph.json",
+              "runtime decision trace",
+              "attack-sim-report.json"
+            ]
+          },
+          {
+            "framework": "OWASP_AGENTIC_TOP_10",
+            "controlId": "OWASP-AGENTIC-MEMORY-03",
+            "title": "Memory poisoning controls",
+            "status": "not_covered",
+            "gap": "Show memory_policy scope, TTL and poisoning checks. Missing or partial evidence: attack-sim-report.json.",
+            "remediation": "Add memory_policy blocks with allowed fields, forbidden fields, TTL and poisoning checks.",
+            "gapSeverity": "high",
+            "evidenceRequirements": [
+              "manifest.json",
+              "attack-sim-report.json"
+            ]
+          }
+        ],
+        "recommendations": [
+          {
+            "framework": "NIST_AI_RMF",
+            "priority": "medium",
+            "controlId": "NIST-GOV-01",
+            "recommendation": "Add owner fields to ai_system, agent and tool blocks."
+          },
+          {
+            "framework": "NIST_AI_RMF",
+            "priority": "high",
+            "controlId": "NIST-MEASURE-04",
+            "recommendation": "Run aipc test with coverage and attach decision traces to the evidence bundle."
+          },
+          {
+            "framework": "NIST_GENAI_PROFILE",
+            "priority": "high",
+            "controlId": "NIST-GENAI-ABUSE-01",
+            "recommendation": "Run attack simulations for prompt injection, rogue tools, memory poisoning and data exfiltration."
+          },
+          {
+            "framework": "NIST_GENAI_PROFILE",
+            "priority": "high",
+            "controlId": "NIST-GENAI-CONTENT-02",
+            "recommendation": "Gate external email, ticketing and SaaS write actions behind approval or deny rules."
+          },
+          {
+            "framework": "ISO_42001",
+            "priority": "high",
+            "controlId": "ISO42001-CTRL-07",
+            "recommendation": "Declare data_source classification and add data.classification policy conditions."
+          },
+          {
+            "framework": "SOC2",
+            "priority": "medium",
+            "controlId": "SOC2-CC6-AGENT-01",
+            "recommendation": "Declare tool risks, deny dangerous actions and route risky tool calls through PDP/MCP gateway."
+          },
+          {
+            "framework": "ISO_27001",
+            "priority": "high",
+            "controlId": "ISO27001-A5-INCIDENT-02",
+            "recommendation": "Add incident_policy blocks and generate incident reconstruction packets for critical paths."
+          },
+          {
+            "framework": "OWASP_AGENTIC_TOP_10",
+            "priority": "high",
+            "controlId": "OWASP-AGENTIC-DATA-02",
+            "recommendation": "Block or dual-approve data export paths and add attack simulations for exfiltration attempts."
+          },
+          {
+            "framework": "OWASP_AGENTIC_TOP_10",
+            "priority": "high",
+            "controlId": "OWASP-AGENTIC-MEMORY-03",
+            "recommendation": "Add memory_policy blocks with allowed fields, forbidden fields, TTL and poisoning checks."
+          }
+        ],
+        "libraryMetadata": {
+          "schemaVersion": "aipc.compliance-library.v1",
+          "packCount": 7,
+          "packVersions": [
+            {
+              "framework": "EU_AI_ACT",
+              "name": "eu-ai-act-agent-governance",
+              "version": "2026.05"
+            },
+            {
+              "framework": "NIST_AI_RMF",
+              "name": "nist-ai-rmf-agent-controls",
+              "version": "2026.05"
+            },
+            {
+              "framework": "NIST_GENAI_PROFILE",
+              "name": "nist-genai-agentic-profile",
+              "version": "2026.05"
+            },
+            {
+              "framework": "ISO_42001",
+              "name": "iso-42001-ai-management-system",
+              "version": "2026.05"
+            },
+            {
+              "framework": "SOC2",
+              "name": "soc2-agentic-change-and-security",
+              "version": "2026.05"
+            },
+            {
+              "framework": "ISO_27001",
+              "name": "iso-27001-agent-security-controls",
+              "version": "2026.05"
+            },
+            {
+              "framework": "OWASP_AGENTIC_TOP_10",
+              "name": "owasp-agentic-top-10-governance",
+              "version": "2026.05"
+            }
+          ],
+          "evidenceCompletenessScore": 46,
+          "exportProfiles": [
+            "buyer",
+            "ciso",
+            "legal",
+            "regulator",
+            "platform"
+          ],
+          "limitationNotes": [
+            "Maps technical governance evidence only. It is not a legal opinion or conformity assessment.",
+            "Supports NIST-style evidence organization. It does not certify maturity by itself.",
+            "Profile is represented as an evidence pack for agentic governance review, not as an official certification output.",
+            "Provides evidence organization for an AI management system review. Counsel or certification specialists decide legal/certification implications.",
+            "SOC 2 readiness evidence only. It is not an audit report.",
+            "Security control mapping is technical evidence and should be reviewed by security/certification specialists.",
+            "Agentic risk taxonomy is used for engineering review. It does not prove invulnerability."
+          ]
+        }
+      },
+      "checksum": "sha256:b7dc84df963f39a5fc57d4a7a0235db2bca504f6ddd33463505dfd8efc4c898d"
+    },
+    {
+      "id": "decision_trace",
+      "label": "Runtime Decision Trace",
+      "kind": "decision_trace",
+      "status": "missing",
+      "profileVisibility": [
+        "buyer",
+        "ciso",
+        "platform",
+        "regulator"
+      ],
+      "description": "Sample runtime decision showing final effect, explanation, approvals, lifecycle and policy hash context.",
+      "missingReason": "Artifact was not supplied for this evidence-room generation run."
+    },
+    {
+      "id": "policy_tests",
+      "label": "Policy Test Run",
+      "kind": "policy_tests",
+      "status": "missing",
+      "profileVisibility": [
+        "buyer",
+        "ciso",
+        "platform"
+      ],
+      "description": "Policy-as-code test results with coverage, regression status and golden traces.",
+      "missingReason": "Artifact was not supplied for this evidence-room generation run."
+    },
+    {
+      "id": "attack_simulation",
+      "label": "Attack Simulation Report",
+      "kind": "attack_simulation",
+      "status": "missing",
+      "profileVisibility": [
+        "buyer",
+        "ciso",
+        "regulator"
+      ],
+      "description": "Red-team simulation output for agentic attack classes and expected defenses.",
+      "missingReason": "Artifact was not supplied for this evidence-room generation run."
+    },
+    {
+      "id": "ledger_proof",
+      "label": "Ledger Proof / Checkpoint",
+      "kind": "ledger_proof",
+      "status": "missing",
+      "profileVisibility": [
+        "buyer",
+        "ciso",
+        "legal",
+        "regulator"
+      ],
+      "description": "Signed or checkpointed ledger evidence suitable for tamper-evidence review.",
+      "missingReason": "Artifact was not supplied for this evidence-room generation run."
+    },
+    {
+      "id": "incident_reconstruction",
+      "label": "Incident Reconstruction",
+      "kind": "incident_reconstruction",
+      "status": "missing",
+      "profileVisibility": [
+        "ciso",
+        "legal",
+        "regulator"
+      ],
+      "description": "Timeline, accountability map, control-failure matrix and evidence packet for post-incident review.",
+      "missingReason": "Artifact was not supplied for this evidence-room generation run."
+    },
+    {
+      "id": "runtime",
+      "label": "Runtime Fabric Contract",
+      "kind": "runtime",
+      "status": "missing",
+      "profileVisibility": [
+        "buyer",
+        "ciso",
+        "platform"
+      ],
+      "description": "PDP, SDK, OPA, webhook, OTel, K8s and MCP integration contract evidence.",
+      "missingReason": "Artifact was not supplied for this evidence-room generation run."
+    },
+    {
+      "id": "ui_metadata",
+      "label": "UI Metadata",
+      "kind": "ui_metadata",
+      "status": "present",
+      "profileVisibility": [
+        "buyer",
+        "platform"
+      ],
+      "description": "Command Center screen metadata showing what each surface proves and exports.",
+      "payload": {
+        "schemaVersion": "aipc.ui-metadata.v1",
+        "policyName": "mcp_tool_governance",
+        "policyVersion": "1.0.0",
+        "commandCenter": {
+          "headline": "mcp_tool_governance governs 1 agent(s), 3 tool(s), and 3 action surface(s) in production.",
+          "cards": [
+            {
+              "id": "agents",
+              "label": "Agents",
+              "value": 1,
+              "meaning": "Operational AI actors declared in AIPL."
+            },
+            {
+              "id": "tools",
+              "label": "Tools",
+              "value": 3,
+              "meaning": "Callable surfaces that can be governed before action."
+            },
+            {
+              "id": "risk_paths",
+              "label": "Risk paths",
+              "value": 0,
+              "meaning": "Paths that need review before production deployment."
+            },
+            {
+              "id": "critical_paths",
+              "label": "Critical paths",
+              "value": 0,
+              "meaning": "Paths that can materially affect safety, data, money, or external actions."
+            }
+          ],
+          "recommendedNextExport": "buyer-summary.md"
+        },
+        "screens": [
+          {
+            "id": "policy-studio",
+            "title": "Policy Studio",
+            "proves": "The policy is declared, parsed and diagnosable as code.",
+            "primaryEntities": [
+              "policy",
+              "rule"
+            ],
+            "exports": [
+              "manifest.json",
+              "compile-report.json"
+            ]
+          },
+          {
+            "id": "agent-graph",
+            "title": "Agent Graph",
+            "proves": "Agents, tools, data, actions, approvals and evidence are linked into an inspectable permission graph.",
+            "primaryEntities": [
+              "agent",
+              "tool",
+              "data_source",
+              "action"
+            ],
+            "exports": [
+              "graph.json",
+              "graph.mmd"
+            ]
+          },
+          {
+            "id": "plan-review",
+            "title": "Plan Review",
+            "proves": "Future policy changes can be reviewed before apply.",
+            "primaryEntities": [
+              "policy",
+              "rule"
+            ],
+            "exports": [
+              "plan-summary.md"
+            ],
+            "emptyState": "Plan engine arrives in PACK-04."
+          },
+          {
+            "id": "blast-radius",
+            "title": "Blast Radius",
+            "proves": "Risk paths are visible and ready for scoring.",
+            "primaryEntities": [
+              "agent",
+              "tool",
+              "action"
+            ],
+            "exports": [
+              "risk-metadata.json"
+            ],
+            "emptyState": "Full simulator arrives in PACK-07."
+          },
+          {
+            "id": "compliance-matrix",
+            "title": "Compliance Matrix",
+            "proves": "Technical governance controls are mapped to frameworks with explicit gaps.",
+            "primaryEntities": [
+              "compliance_control"
+            ],
+            "exports": [
+              "compliance-report.json"
+            ]
+          },
+          {
+            "id": "evidence-room",
+            "title": "Evidence Room",
+            "proves": "Artifacts are organized for buyer, CISO, legal/compliance and platform review.",
+            "primaryEntities": [
+              "policy",
+              "evidence_policy"
+            ],
+            "exports": [
+              "evidence-package.json"
+            ],
+            "emptyState": "Full Evidence Room arrives in PACK-14."
+          }
+        ],
+        "entityIndex": [
+          {
+            "kind": "action",
+            "name": "mcp_code_execution",
+            "risk": "medium"
+          },
+          {
+            "kind": "action",
+            "name": "mcp_data_export",
+            "risk": "medium"
+          },
+          {
+            "kind": "action",
+            "name": "mcp_read_tool_call",
+            "risk": "medium"
+          },
+          {
+            "kind": "agent",
+            "name": "research_agent",
+            "risk": "low",
+            "owner": "platform_security"
+          },
+          {
+            "kind": "approval_workflow",
+            "name": "code_exec_approval",
+            "risk": "low"
+          },
+          {
+            "kind": "data_source",
+            "name": "approved_mcp_gateway",
+            "risk": "medium"
+          },
+          {
+            "kind": "data_source",
+            "name": "local_mcp_lab",
+            "risk": "medium"
+          },
+          {
+            "kind": "data_source",
+            "name": "public_web",
+            "risk": "medium"
+          },
+          {
+            "kind": "data_source",
+            "name": "repository",
+            "risk": "medium"
+          },
+          {
+            "kind": "data_source",
+            "name": "workspace",
+            "risk": "medium"
+          },
+          {
+            "kind": "evidence_policy",
+            "name": "mcp_tool_evidence",
+            "risk": "low"
+          },
+          {
+            "kind": "tool",
+            "name": "mcp.code_exec",
+            "risk": "critical"
+          },
+          {
+            "kind": "tool",
+            "name": "mcp.repo_read",
+            "risk": "medium"
+          },
+          {
+            "kind": "tool",
+            "name": "mcp.web_search",
+            "risk": "medium"
+          }
+        ]
+      },
+      "checksum": "sha256:7ed07c5e10e60479d2c9c3a45c500d13b2c133645ade65ec2c325b378f4840a6"
+    },
+    {
+      "id": "limitations",
+      "label": "Known Limitations",
+      "kind": "limitations",
+      "status": "present",
+      "profileVisibility": [
+        "buyer",
+        "ciso",
+        "legal",
+        "platform",
+        "regulator"
+      ],
+      "description": "Honest boundary notes protecting the buyer review from legal or security overclaiming.",
+      "payload": [
+        "Technical governance evidence does not equal legal compliance opinion.",
+        "Compliance mappings require version review and jurisdiction-specific counsel before regulated reliance.",
+        "Attack simulation covers defined scenarios and does not prove invulnerability.",
+        "Ledger proof is tamper-evident within the exported chain and does not replace external notarization.",
+        "Buyer should validate deployment, security posture, integrations and operational readiness in their target environment."
+      ],
+      "checksum": "sha256:30e98549a539278df9610cd1ee0e6dec6c20c17ccaa9b61d3134c322ea2a6d84"
+    }
+  ],
+  "completeness": {
+    "schemaVersion": "aipc.evidence-room-completeness.v1",
+    "score": 56,
+    "present": 5,
+    "missing": 4,
+    "required": 9,
+    "missingRequired": [
+      "decision_trace",
+      "policy_tests",
+      "attack_simulation",
+      "ledger_proof"
+    ],
+    "interpretation": "Incomplete evidence room; use as internal preview rather than buyer-facing package."
+  },
+  "personaPackets": [
+    {
+      "persona": "buyer",
+      "title": "Buyer Summary Packet",
+      "purpose": "Fast strategic review of what the product does, what evidence exists and why it is integration-ready.",
+      "primaryQuestions": [
+        "What category does AIPC occupy?",
+        "Which artifacts prove the system is real?",
+        "What are the limitations and diligence next steps?"
+      ],
+      "includedArtifactIds": [
+        "manifest",
+        "graph",
+        "plan",
+        "blast_radius",
+        "compliance",
+        "decision_trace",
+        "policy_tests",
+        "attack_simulation",
+        "ledger_proof",
+        "runtime",
+        "ui_metadata",
+        "limitations"
+      ],
+      "hiddenArtifactIds": [
+        "incident_reconstruction"
+      ],
+      "executiveNarrative": "mcp_tool_governance@1.0.0 evidence completeness is 56. The buyer packet prioritizes category narrative, artifact inventory, demo path and honest limitation notes.",
+      "reviewSteps": [
+        "Read the category narrative.",
+        "Open the graph and blast-radius evidence.",
+        "Review compliance gaps and missing evidence.",
+        "Use the platform packet for technical follow-up."
+      ],
+      "exportFileName": "buyer-summary-packet.md"
+    },
+    {
+      "persona": "ciso",
+      "title": "CISO Packet",
+      "purpose": "Security review of permissions, blast radius, runtime decisioning, attack simulations and ledger evidence.",
+      "primaryQuestions": [
+        "What can each agent do?",
+        "Where are critical paths?",
+        "Which attacks were simulated?",
+        "Can decisions be traced after execution?"
+      ],
+      "includedArtifactIds": [
+        "manifest",
+        "graph",
+        "plan",
+        "blast_radius",
+        "compliance",
+        "decision_trace",
+        "policy_tests",
+        "attack_simulation",
+        "ledger_proof",
+        "incident_reconstruction",
+        "runtime",
+        "limitations"
+      ],
+      "hiddenArtifactIds": [
+        "ui_metadata"
+      ],
+      "executiveNarrative": "mcp_tool_governance@1.0.0 evidence completeness is 56. The CISO packet centers on graph risk paths, blast radius, test results, attack simulation and tamper-evident traces.",
+      "reviewSteps": [
+        "Start with risk paths.",
+        "Compare blast-radius factors with required controls.",
+        "Inspect attack simulation failures or partial blocks.",
+        "Verify ledger/checkpoint evidence."
+      ],
+      "exportFileName": "ciso-packet.md"
+    },
+    {
+      "persona": "legal",
+      "title": "Legal and Compliance Packet",
+      "purpose": "Review technical governance evidence, compliance mappings, gaps, retention posture and limitation boundaries.",
+      "primaryQuestions": [
+        "Which controls are mapped?",
+        "What evidence supports those mappings?",
+        "Which claims are explicitly not legal conclusions?",
+        "What retention/redaction posture exists?"
+      ],
+      "includedArtifactIds": [
+        "manifest",
+        "blast_radius",
+        "compliance",
+        "ledger_proof",
+        "incident_reconstruction",
+        "limitations"
+      ],
+      "hiddenArtifactIds": [
+        "graph",
+        "plan",
+        "decision_trace",
+        "policy_tests",
+        "attack_simulation",
+        "runtime",
+        "ui_metadata"
+      ],
+      "executiveNarrative": "mcp_tool_governance@1.0.0 evidence completeness is 56. The legal packet frames the output as technical evidence with explicit non-legal limitations.",
+      "reviewSteps": [
+        "Review compliance matrix and gap list.",
+        "Confirm evidence requirements.",
+        "Read limitation notes before relying on exports.",
+        "Escalate jurisdiction-specific legal interpretation to counsel."
+      ],
+      "exportFileName": "legal-compliance-packet.md"
+    },
+    {
+      "persona": "platform",
+      "title": "Platform Engineering Packet",
+      "purpose": "Implementation review for CLI, API, PDP, MCP, OPA, policy tests and deployment handoff.",
+      "primaryQuestions": [
+        "How does this integrate with runtime systems?",
+        "Which artifacts are deterministic?",
+        "How are policies tested?",
+        "What should be wired first?"
+      ],
+      "includedArtifactIds": [
+        "manifest",
+        "graph",
+        "plan",
+        "compliance",
+        "decision_trace",
+        "policy_tests",
+        "runtime",
+        "ui_metadata",
+        "limitations"
+      ],
+      "hiddenArtifactIds": [
+        "blast_radius",
+        "attack_simulation",
+        "ledger_proof",
+        "incident_reconstruction"
+      ],
+      "executiveNarrative": "mcp_tool_governance@1.0.0 evidence completeness is 56. The platform packet emphasizes integration contracts, command reproducibility, tests and runtime surfaces.",
+      "reviewSteps": [
+        "Run compile and graph commands.",
+        "Inspect runtime fabric contract.",
+        "Run policy tests.",
+        "Wire PDP/MCP integration in a controlled environment."
+      ],
+      "exportFileName": "platform-engineering-packet.md"
+    },
+    {
+      "persona": "regulator",
+      "title": "Regulator Technical Packet",
+      "purpose": "Technical explanation of governance controls, evidence traceability, incident reconstruction and compliance boundaries.",
+      "primaryQuestions": [
+        "What is controlled?",
+        "How is activity evidenced?",
+        "What gaps remain?",
+        "How are incidents reconstructed?"
+      ],
+      "includedArtifactIds": [
+        "manifest",
+        "graph",
+        "blast_radius",
+        "compliance",
+        "decision_trace",
+        "attack_simulation",
+        "ledger_proof",
+        "incident_reconstruction",
+        "limitations"
+      ],
+      "hiddenArtifactIds": [
+        "plan",
+        "policy_tests",
+        "runtime",
+        "ui_metadata"
+      ],
+      "executiveNarrative": "mcp_tool_governance@1.0.0 evidence completeness is 56. The regulator packet avoids commercial puffery and focuses on technical control evidence and residual gaps.",
+      "reviewSteps": [
+        "Review compliance controls and source metadata.",
+        "Inspect decision trace and ledger evidence.",
+        "Check incident reconstruction if present.",
+        "Read residual limitations."
+      ],
+      "exportFileName": "regulator-technical-packet.md"
+    }
+  ],
+  "exportMatrix": [
+    {
+      "fileName": "evidence-room-manifest.json",
+      "format": "json",
+      "purpose": "Machine-readable master manifest for the evidence room."
+    },
+    {
+      "fileName": "artifact-index.json",
+      "format": "json",
+      "purpose": "Checksum-oriented index without embedded large payloads."
+    },
+    {
+      "fileName": "evidence-room-summary.md",
+      "format": "markdown",
+      "purpose": "Human-readable master summary."
+    },
+    {
+      "fileName": "offline-review.html",
+      "format": "html",
+      "purpose": "Single-file offline review page."
+    },
+    {
+      "fileName": "pdf-render-notes.md",
+      "format": "pdf-ready",
+      "purpose": "Instructions for rendering packet markdown/HTML to PDF."
+    },
+    {
+      "fileName": "buyer-summary-packet.md",
+      "format": "markdown",
+      "persona": "buyer",
+      "purpose": "Fast strategic review of what the product does, what evidence exists and why it is integration-ready."
+    },
+    {
+      "fileName": "ciso-packet.md",
+      "format": "markdown",
+      "persona": "ciso",
+      "purpose": "Security review of permissions, blast radius, runtime decisioning, attack simulations and ledger evidence."
+    },
+    {
+      "fileName": "legal-compliance-packet.md",
+      "format": "markdown",
+      "persona": "legal",
+      "purpose": "Review technical governance evidence, compliance mappings, gaps, retention posture and limitation boundaries."
+    },
+    {
+      "fileName": "platform-engineering-packet.md",
+      "format": "markdown",
+      "persona": "platform",
+      "purpose": "Implementation review for CLI, API, PDP, MCP, OPA, policy tests and deployment handoff."
+    },
+    {
+      "fileName": "regulator-technical-packet.md",
+      "format": "markdown",
+      "persona": "regulator",
+      "purpose": "Technical explanation of governance controls, evidence traceability, incident reconstruction and compliance boundaries."
+    }
+  ],
+  "diligenceNotes": [
+    "Compiler summary: examples/agentic/mcp-tool-governance-v1.aipl — 0 error(s) — 1 warning(s)",
+    "Compliance posture: moderate across 17 controls.",
+    "Graph has 34 nodes, 50 edges and 0 risk paths.",
+    "Incomplete evidence room; use as internal preview rather than buyer-facing package.",
+    "Blast-radius score: 44 (medium).",
+    "Decision trace was not supplied; buyer-facing runtime proof should include at least one representative trace.",
+    "Ledger proof was not supplied; final diligence should include ledger-v2 export/checkpoint evidence."
+  ]
+}

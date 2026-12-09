@@ -1,0 +1,55 @@
+{
+    "schemaVersion":  "aipc.conformance.registry.v2",
+    "generatedAtEpoch":  1786224491,
+    "entries":  [
+                    {
+                        "implementationId":  "dummy-external",
+                        "implementationVersion":  "1.0.0",
+                        "implementationSha256":  "bd9878e76caff1a3c8ba7962eacf19cdd90d74399b79646125fa831d2e2e1de2",
+                        "profileId":  "runner-portability-self-test",
+                        "corpusVersion":  "2.0.0-e13",
+                        "resultId":  "result:runner-portability-self-test:dummy-external:1786223660",
+                        "status":  "passed",
+                        "resultDateEpoch":  1786223660,
+                        "expiryEpoch":  1786310060,
+                        "limitations":  [
+                                            "Purpose-built external dummy; no AIPC private code or product conformance claim.",
+                                            "This is not an AIPC product conformance certification."
+                                        ],
+                        "signedResultPath":  "release/evidence/e13/dummy-external-signed-result.json"
+                    },
+                    {
+                        "implementationId":  "aipc-reference-node-public-cli",
+                        "implementationVersion":  "0.2.0",
+                        "implementationSha256":  "8169ac8d7fdfc04022aad22a057434a046ae5e2578a69797ad440ae0d2c4475b",
+                        "profileId":  "reference-runtime-linked-e13",
+                        "corpusVersion":  "2.0.0-e13",
+                        "resultId":  "result:reference-runtime-linked-e13:aipc-reference-node-public-cli:1786223336",
+                        "status":  "passed",
+                        "resultDateEpoch":  1786223336,
+                        "expiryEpoch":  1786309736,
+                        "limitations":  [
+                                            "Adapter invokes only documented public AIPC Node CLI operations; linked cases only.",
+                                            "Linked-case validation only; not the full AIPL Compiler Conformant profile."
+                                        ],
+                        "signedResultPath":  "release/evidence/e13/reference-runtime-signed-result.json"
+                    },
+                    {
+                        "implementationId":  "aipc-high-assurance-local-reference",
+                        "implementationVersion":  "0.2.0",
+                        "implementationSha256":  "90495c0168392a510f46988a83b1cf5543ea4dd64cd6fe7172b1d69c9677fdbf",
+                        "profileId":  "aipc-high-assurance-profile",
+                        "corpusVersion":  "2.0.0-e14",
+                        "resultId":  "result:aipc-high-assurance-profile:aipc-high-assurance-local-reference:1786224491",
+                        "status":  "passed",
+                        "resultDateEpoch":  1786224491,
+                        "expiryEpoch":  1786310891,
+                        "limitations":  [
+                                            "Local reference implementation over synthetic E14 datasets; no external deployment claim.",
+                                            "Local E14 reference result uses synthetic adversarial and scale datasets on its declared environment.",
+                                            "Production identity, asymmetric plugin signing, distributed partitions and external target engines require deployment-specific validation."
+                                        ],
+                        "signedResultPath":  "release/evidence/e14/high-assurance-signed-result.json"
+                    }
+                ]
+}

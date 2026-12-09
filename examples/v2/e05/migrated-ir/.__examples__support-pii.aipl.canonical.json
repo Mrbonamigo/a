@@ -1,0 +1,168 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.support_pii_handling",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "support_pii_handling",
+        "version": "0.1.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_ticket_summary_without_pii",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "summarize_ticket"
+              ],
+              "resources": [
+                "support_case"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "actor",
+                      "role"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "support_agent"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "in",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "data",
+                      "classification"
+                    ]
+                  },
+                  "right": {
+                    "kind": "array",
+                    "items": [
+                      {
+                        "kind": "string",
+                        "value": "public"
+                      },
+                      {
+                        "kind": "string",
+                        "value": "internal"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              }
+            ],
+            "reason": "Routine summarization is allowed when the case is not PII-heavy.",
+            "tags": [
+              "summary",
+              "support"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          },
+          {
+            "id": "deny_raw_pii_export",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "export_case"
+              ],
+              "resources": [
+                "support_case"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "eq",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "data",
+                  "classification"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "restricted"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "human",
+                "roles": []
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "PII-heavy support exports require human approval and full audit trail.",
+            "tags": [
+              "deny",
+              "pii",
+              "support"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,2232 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.hiring_ai_governance",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "hiring_ai_governance",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_candidate_summary",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "summarize_candidate"
+              ],
+              "resources": [
+                "candidate_profile"
+              ]
+            },
+            "condition": null,
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "medium"
+              }
+            ],
+            "reason": "Candidate summaries are assistive and must remain audited.",
+            "tags": [
+              "hiring",
+              "assistive"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+              "start": {
+                "offset": 1386,
+                "line": 24,
+                "column": 3
+              },
+              "end": {
+                "offset": 1667,
+                "line": 24,
+                "column": 284
+              }
+            }
+          },
+          {
+            "id": "deny_final_candidate_decision",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "reject_candidate",
+                "rank_candidate_final"
+              ],
+              "resources": [
+                "candidate_profile"
+              ]
+            },
+            "condition": null,
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "human",
+                "roles": [
+                  "recruiter",
+                  "hiring_manager"
+                ]
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Agent cannot make final hiring decision.",
+            "tags": [
+              "hiring",
+              "high-risk",
+              "human-review"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+              "start": {
+                "offset": 1670,
+                "line": 25,
+                "column": 3
+              },
+              "end": {
+                "offset": 1995,
+                "line": 25,
+                "column": 328
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 1997,
+            "line": 26,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "88d40757d829e33fbf3492f8ca75d24244508e13c14489b984554056fd2a1e64",
+    "preservedSource": "policy \"hiring_ai_governance\" {\n  schema_version = \"aipl.v1\"\n  version = \"1.0.0\"\n  default = \"deny\"\n\n  ai_system \"hiring_ai\" { owner = \"talent_ops\" department = \"hr\" stage = \"staging\" risk_class = \"critical\" regulatory_profile = \"hiring_high_risk_profile\" }\n\n  agent \"candidate_screening_agent\" {\n    owner = \"talent_ops\"\n    autonomy = \"assistive\"\n    tools = [\"ats.read\", \"candidate_summary.create\"]\n    allowed_actions = [\"summarize_candidate\"]\n    forbidden_actions = [\"reject_candidate\", \"rank_candidate_final\"]\n    approvals = [\"hiring_human_review\"]\n    evidence = \"hiring_evidence\"\n  }\n\n  tool \"ats.read\" { kind = \"data_read\" server = \"approved_ats\" risk = \"high\" actions = [\"summarize_candidate\"] data_access = [\"candidate_profile.confidential\"] requires_approval = false }\n  tool \"candidate_summary.create\" { kind = \"decision_support\" server = \"approved_ats\" risk = \"critical\" actions = [\"rank_candidate_final\"] data_access = [\"candidate_profile.confidential\"] requires_approval = \"hiring_human_review\" }\n\n  approval_workflow \"hiring_human_review\" { mode = \"human\" roles = [\"recruiter\", \"hiring_manager\"] timeout_minutes = 120 evidence_required = [\"criteria\", \"reviewer_identity\", \"policy_hash\", \"decision_trace\"] }\n  evidence_policy \"hiring_evidence\" { log_prompts = true log_tool_calls = true hash_inputs = true retention_days = 1095 redaction_profile = \"counsel_safe\" }\n\n  rule \"allow_candidate_summary\" { effect = \"allow\" target { actions = [\"summarize_candidate\"] resources = [\"candidate_profile\"] } require = [audit(\"standard\"), max_risk(\"medium\")] reason = \"Candidate summaries are assistive and must remain audited.\" tags = [\"hiring\", \"assistive\"] }\n  rule \"deny_final_candidate_decision\" { effect = \"deny\" target { actions = [\"reject_candidate\", \"rank_candidate_final\"] resources = [\"candidate_profile\"] } require = [approval(\"human:recruiter+hiring_manager\"), audit(\"full\")] reason = \"Agent cannot make final hiring decision.\" tags = [\"hiring\", \"high-risk\", \"human-review\"] }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:hiring_ai_governance",
+        "name": "schema_version",
+        "rawValue": "\"aipl.v1\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 34,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 60,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "policy:hiring_ai_governance",
+        "name": "version",
+        "rawValue": "\"1.0.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 63,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 80,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:hiring_ai_governance",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 83,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 99,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:hiring_ai",
+        "name": "owner",
+        "rawValue": "\"talent_ops\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 127,
+            "line": 6,
+            "column": 27
+          },
+          "end": {
+            "offset": 147,
+            "line": 6,
+            "column": 47
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:hiring_ai",
+        "name": "department",
+        "rawValue": "\"hr\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 148,
+            "line": 6,
+            "column": 48
+          },
+          "end": {
+            "offset": 165,
+            "line": 6,
+            "column": 65
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:hiring_ai",
+        "name": "stage",
+        "rawValue": "\"staging\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 166,
+            "line": 6,
+            "column": 66
+          },
+          "end": {
+            "offset": 183,
+            "line": 6,
+            "column": 83
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:hiring_ai",
+        "name": "risk_class",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 184,
+            "line": 6,
+            "column": 84
+          },
+          "end": {
+            "offset": 207,
+            "line": 6,
+            "column": 107
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:hiring_ai",
+        "name": "regulatory_profile",
+        "rawValue": "\"hiring_high_risk_profile\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 208,
+            "line": 6,
+            "column": 108
+          },
+          "end": {
+            "offset": 255,
+            "line": 6,
+            "column": 155
+          }
+        }
+      },
+      {
+        "nodePath": "agent:candidate_screening_agent",
+        "name": "owner",
+        "rawValue": "\"talent_ops\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 301,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 321,
+            "line": 9,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "agent:candidate_screening_agent",
+        "name": "autonomy",
+        "rawValue": "\"assistive\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 326,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 348,
+            "line": 10,
+            "column": 27
+          }
+        }
+      },
+      {
+        "nodePath": "agent:candidate_screening_agent",
+        "name": "tools",
+        "rawValue": "[\"ats.read\", \"candidate_summary.create\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 353,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 401,
+            "line": 11,
+            "column": 53
+          }
+        }
+      },
+      {
+        "nodePath": "agent:candidate_screening_agent",
+        "name": "allowed_actions",
+        "rawValue": "[\"summarize_candidate\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 406,
+            "line": 12,
+            "column": 5
+          },
+          "end": {
+            "offset": 447,
+            "line": 12,
+            "column": 46
+          }
+        }
+      },
+      {
+        "nodePath": "agent:candidate_screening_agent",
+        "name": "forbidden_actions",
+        "rawValue": "[\"reject_candidate\", \"rank_candidate_final\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 452,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 516,
+            "line": 13,
+            "column": 69
+          }
+        }
+      },
+      {
+        "nodePath": "agent:candidate_screening_agent",
+        "name": "approvals",
+        "rawValue": "[\"hiring_human_review\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 521,
+            "line": 14,
+            "column": 5
+          },
+          "end": {
+            "offset": 556,
+            "line": 14,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "agent:candidate_screening_agent",
+        "name": "evidence",
+        "rawValue": "\"hiring_evidence\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 561,
+            "line": 15,
+            "column": 5
+          },
+          "end": {
+            "offset": 589,
+            "line": 15,
+            "column": 33
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ats.read",
+        "name": "kind",
+        "rawValue": "\"data_read\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 615,
+            "line": 18,
+            "column": 21
+          },
+          "end": {
+            "offset": 633,
+            "line": 18,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ats.read",
+        "name": "server",
+        "rawValue": "\"approved_ats\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 634,
+            "line": 18,
+            "column": 40
+          },
+          "end": {
+            "offset": 657,
+            "line": 18,
+            "column": 63
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ats.read",
+        "name": "risk",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 658,
+            "line": 18,
+            "column": 64
+          },
+          "end": {
+            "offset": 671,
+            "line": 18,
+            "column": 77
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ats.read",
+        "name": "actions",
+        "rawValue": "[\"summarize_candidate\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 672,
+            "line": 18,
+            "column": 78
+          },
+          "end": {
+            "offset": 705,
+            "line": 18,
+            "column": 111
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ats.read",
+        "name": "data_access",
+        "rawValue": "[\"candidate_profile.confidential\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 706,
+            "line": 18,
+            "column": 112
+          },
+          "end": {
+            "offset": 754,
+            "line": 18,
+            "column": 160
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ats.read",
+        "name": "requires_approval",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 755,
+            "line": 18,
+            "column": 161
+          },
+          "end": {
+            "offset": 780,
+            "line": 18,
+            "column": 186
+          }
+        }
+      },
+      {
+        "nodePath": "tool:candidate_summary.create",
+        "name": "kind",
+        "rawValue": "\"decision_support\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 819,
+            "line": 19,
+            "column": 37
+          },
+          "end": {
+            "offset": 844,
+            "line": 19,
+            "column": 62
+          }
+        }
+      },
+      {
+        "nodePath": "tool:candidate_summary.create",
+        "name": "server",
+        "rawValue": "\"approved_ats\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 845,
+            "line": 19,
+            "column": 63
+          },
+          "end": {
+            "offset": 868,
+            "line": 19,
+            "column": 86
+          }
+        }
+      },
+      {
+        "nodePath": "tool:candidate_summary.create",
+        "name": "risk",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 869,
+            "line": 19,
+            "column": 87
+          },
+          "end": {
+            "offset": 886,
+            "line": 19,
+            "column": 104
+          }
+        }
+      },
+      {
+        "nodePath": "tool:candidate_summary.create",
+        "name": "actions",
+        "rawValue": "[\"rank_candidate_final\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 887,
+            "line": 19,
+            "column": 105
+          },
+          "end": {
+            "offset": 921,
+            "line": 19,
+            "column": 139
+          }
+        }
+      },
+      {
+        "nodePath": "tool:candidate_summary.create",
+        "name": "data_access",
+        "rawValue": "[\"candidate_profile.confidential\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 922,
+            "line": 19,
+            "column": 140
+          },
+          "end": {
+            "offset": 970,
+            "line": 19,
+            "column": 188
+          }
+        }
+      },
+      {
+        "nodePath": "tool:candidate_summary.create",
+        "name": "requires_approval",
+        "rawValue": "\"hiring_human_review\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 971,
+            "line": 19,
+            "column": 189
+          },
+          "end": {
+            "offset": 1012,
+            "line": 19,
+            "column": 230
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:hiring_human_review",
+        "name": "mode",
+        "rawValue": "\"human\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1060,
+            "line": 21,
+            "column": 45
+          },
+          "end": {
+            "offset": 1074,
+            "line": 21,
+            "column": 59
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:hiring_human_review",
+        "name": "roles",
+        "rawValue": "[\"recruiter\", \"hiring_manager\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1075,
+            "line": 21,
+            "column": 60
+          },
+          "end": {
+            "offset": 1114,
+            "line": 21,
+            "column": 99
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:hiring_human_review",
+        "name": "timeout_minutes",
+        "rawValue": "120",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1115,
+            "line": 21,
+            "column": 100
+          },
+          "end": {
+            "offset": 1136,
+            "line": 21,
+            "column": 121
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:hiring_human_review",
+        "name": "evidence_required",
+        "rawValue": "[\"criteria\", \"reviewer_identity\", \"policy_hash\", \"decision_trace\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1137,
+            "line": 21,
+            "column": 122
+          },
+          "end": {
+            "offset": 1223,
+            "line": 21,
+            "column": 208
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:hiring_evidence",
+        "name": "log_prompts",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1264,
+            "line": 22,
+            "column": 39
+          },
+          "end": {
+            "offset": 1282,
+            "line": 22,
+            "column": 57
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:hiring_evidence",
+        "name": "log_tool_calls",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1283,
+            "line": 22,
+            "column": 58
+          },
+          "end": {
+            "offset": 1304,
+            "line": 22,
+            "column": 79
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:hiring_evidence",
+        "name": "hash_inputs",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1305,
+            "line": 22,
+            "column": 80
+          },
+          "end": {
+            "offset": 1323,
+            "line": 22,
+            "column": 98
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:hiring_evidence",
+        "name": "retention_days",
+        "rawValue": "1095",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1324,
+            "line": 22,
+            "column": 99
+          },
+          "end": {
+            "offset": 1345,
+            "line": 22,
+            "column": 120
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:hiring_evidence",
+        "name": "redaction_profile",
+        "rawValue": "\"counsel_safe\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1346,
+            "line": 22,
+            "column": 121
+          },
+          "end": {
+            "offset": 1380,
+            "line": 22,
+            "column": 155
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_candidate_summary",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1419,
+            "line": 24,
+            "column": 36
+          },
+          "end": {
+            "offset": 1435,
+            "line": 24,
+            "column": 52
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"summarize_candidate\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1445,
+            "line": 24,
+            "column": 62
+          },
+          "end": {
+            "offset": 1478,
+            "line": 24,
+            "column": 95
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"candidate_profile\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1479,
+            "line": 24,
+            "column": 96
+          },
+          "end": {
+            "offset": 1512,
+            "line": 24,
+            "column": 129
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_candidate_summary",
+        "name": "require",
+        "rawValue": "[audit(\"standard\"), max_risk(\"medium\")]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1515,
+            "line": 24,
+            "column": 132
+          },
+          "end": {
+            "offset": 1564,
+            "line": 24,
+            "column": 181
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_candidate_summary",
+        "name": "reason",
+        "rawValue": "\"Candidate summaries are assistive and must remain audited.\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1565,
+            "line": 24,
+            "column": 182
+          },
+          "end": {
+            "offset": 1634,
+            "line": 24,
+            "column": 251
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_candidate_summary",
+        "name": "tags",
+        "rawValue": "[\"hiring\", \"assistive\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1635,
+            "line": 24,
+            "column": 252
+          },
+          "end": {
+            "offset": 1665,
+            "line": 24,
+            "column": 282
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_final_candidate_decision",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1709,
+            "line": 25,
+            "column": 42
+          },
+          "end": {
+            "offset": 1724,
+            "line": 25,
+            "column": 57
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"reject_candidate\", \"rank_candidate_final\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1734,
+            "line": 25,
+            "column": 67
+          },
+          "end": {
+            "offset": 1788,
+            "line": 25,
+            "column": 121
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"candidate_profile\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1789,
+            "line": 25,
+            "column": 122
+          },
+          "end": {
+            "offset": 1822,
+            "line": 25,
+            "column": 155
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_final_candidate_decision",
+        "name": "require",
+        "rawValue": "[approval(\"human:recruiter+hiring_manager\"), audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1825,
+            "line": 25,
+            "column": 158
+          },
+          "end": {
+            "offset": 1894,
+            "line": 25,
+            "column": 227
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_final_candidate_decision",
+        "name": "reason",
+        "rawValue": "\"Agent cannot make final hiring decision.\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1895,
+            "line": 25,
+            "column": 228
+          },
+          "end": {
+            "offset": 1946,
+            "line": 25,
+            "column": 279
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_final_candidate_decision",
+        "name": "tags",
+        "rawValue": "[\"hiring\", \"high-risk\", \"human-review\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1947,
+            "line": 25,
+            "column": 280
+          },
+          "end": {
+            "offset": 1993,
+            "line": 25,
+            "column": 326
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "policy:hiring_ai_governance",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 1997,
+            "line": 26,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "policy:hiring_ai_governance/field:schema_version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 34,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 60,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "policy:hiring_ai_governance/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 63,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 80,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "policy:hiring_ai_governance/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 83,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 99,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "policy:hiring_ai_governance/ai_system:hiring_ai",
+        "sourceKind": "ai_system",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 103,
+            "line": 6,
+            "column": 3
+          },
+          "end": {
+            "offset": 257,
+            "line": 6,
+            "column": 157
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "ai_system:hiring_ai/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 127,
+            "line": 6,
+            "column": 27
+          },
+          "end": {
+            "offset": 147,
+            "line": 6,
+            "column": 47
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "ai_system:hiring_ai/field:department",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 148,
+            "line": 6,
+            "column": 48
+          },
+          "end": {
+            "offset": 165,
+            "line": 6,
+            "column": 65
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "ai_system:hiring_ai/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 166,
+            "line": 6,
+            "column": 66
+          },
+          "end": {
+            "offset": 183,
+            "line": 6,
+            "column": 83
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "ai_system:hiring_ai/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 184,
+            "line": 6,
+            "column": 84
+          },
+          "end": {
+            "offset": 207,
+            "line": 6,
+            "column": 107
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "ai_system:hiring_ai/field:regulatory_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 208,
+            "line": 6,
+            "column": 108
+          },
+          "end": {
+            "offset": 255,
+            "line": 6,
+            "column": 155
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "policy:hiring_ai_governance/agent:candidate_screening_agent",
+        "sourceKind": "agent",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 261,
+            "line": 8,
+            "column": 3
+          },
+          "end": {
+            "offset": 593,
+            "line": 16,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "agent:candidate_screening_agent/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 301,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 321,
+            "line": 9,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "agent:candidate_screening_agent/field:autonomy",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 326,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 348,
+            "line": 10,
+            "column": 27
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "agent:candidate_screening_agent/field:tools",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 353,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 401,
+            "line": 11,
+            "column": 53
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "agent:candidate_screening_agent/field:allowed_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 406,
+            "line": 12,
+            "column": 5
+          },
+          "end": {
+            "offset": 447,
+            "line": 12,
+            "column": 46
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "agent:candidate_screening_agent/field:forbidden_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 452,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 516,
+            "line": 13,
+            "column": 69
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "agent:candidate_screening_agent/field:approvals",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 521,
+            "line": 14,
+            "column": 5
+          },
+          "end": {
+            "offset": 556,
+            "line": 14,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "agent:candidate_screening_agent/field:evidence",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 561,
+            "line": 15,
+            "column": 5
+          },
+          "end": {
+            "offset": 589,
+            "line": 15,
+            "column": 33
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "policy:hiring_ai_governance/tool:ats.read",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 597,
+            "line": 18,
+            "column": 3
+          },
+          "end": {
+            "offset": 782,
+            "line": 18,
+            "column": 188
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "tool:ats.read/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 615,
+            "line": 18,
+            "column": 21
+          },
+          "end": {
+            "offset": 633,
+            "line": 18,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "tool:ats.read/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 634,
+            "line": 18,
+            "column": 40
+          },
+          "end": {
+            "offset": 657,
+            "line": 18,
+            "column": 63
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "tool:ats.read/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 658,
+            "line": 18,
+            "column": 64
+          },
+          "end": {
+            "offset": 671,
+            "line": 18,
+            "column": 77
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "tool:ats.read/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 672,
+            "line": 18,
+            "column": 78
+          },
+          "end": {
+            "offset": 705,
+            "line": 18,
+            "column": 111
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "tool:ats.read/field:data_access",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 706,
+            "line": 18,
+            "column": 112
+          },
+          "end": {
+            "offset": 754,
+            "line": 18,
+            "column": 160
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "tool:ats.read/field:requires_approval",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 755,
+            "line": 18,
+            "column": 161
+          },
+          "end": {
+            "offset": 780,
+            "line": 18,
+            "column": 186
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "policy:hiring_ai_governance/tool:candidate_summary.create",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 785,
+            "line": 19,
+            "column": 3
+          },
+          "end": {
+            "offset": 1014,
+            "line": 19,
+            "column": 232
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "tool:candidate_summary.create/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 819,
+            "line": 19,
+            "column": 37
+          },
+          "end": {
+            "offset": 844,
+            "line": 19,
+            "column": 62
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "tool:candidate_summary.create/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 845,
+            "line": 19,
+            "column": 63
+          },
+          "end": {
+            "offset": 868,
+            "line": 19,
+            "column": 86
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "tool:candidate_summary.create/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 869,
+            "line": 19,
+            "column": 87
+          },
+          "end": {
+            "offset": 886,
+            "line": 19,
+            "column": 104
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "tool:candidate_summary.create/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 887,
+            "line": 19,
+            "column": 105
+          },
+          "end": {
+            "offset": 921,
+            "line": 19,
+            "column": 139
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "tool:candidate_summary.create/field:data_access",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 922,
+            "line": 19,
+            "column": 140
+          },
+          "end": {
+            "offset": 970,
+            "line": 19,
+            "column": 188
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "tool:candidate_summary.create/field:requires_approval",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 971,
+            "line": 19,
+            "column": 189
+          },
+          "end": {
+            "offset": 1012,
+            "line": 19,
+            "column": 230
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "policy:hiring_ai_governance/approval_workflow:hiring_human_review",
+        "sourceKind": "approval_workflow",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1018,
+            "line": 21,
+            "column": 3
+          },
+          "end": {
+            "offset": 1225,
+            "line": 21,
+            "column": 210
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "approval_workflow:hiring_human_review/field:mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1060,
+            "line": 21,
+            "column": 45
+          },
+          "end": {
+            "offset": 1074,
+            "line": 21,
+            "column": 59
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "approval_workflow:hiring_human_review/field:roles",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1075,
+            "line": 21,
+            "column": 60
+          },
+          "end": {
+            "offset": 1114,
+            "line": 21,
+            "column": 99
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "approval_workflow:hiring_human_review/field:timeout_minutes",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1115,
+            "line": 21,
+            "column": 100
+          },
+          "end": {
+            "offset": 1136,
+            "line": 21,
+            "column": 121
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "approval_workflow:hiring_human_review/field:evidence_required",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1137,
+            "line": 21,
+            "column": 122
+          },
+          "end": {
+            "offset": 1223,
+            "line": 21,
+            "column": 208
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "policy:hiring_ai_governance/evidence_policy:hiring_evidence",
+        "sourceKind": "evidence_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1228,
+            "line": 22,
+            "column": 3
+          },
+          "end": {
+            "offset": 1382,
+            "line": 22,
+            "column": 157
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "evidence_policy:hiring_evidence/field:log_prompts",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1264,
+            "line": 22,
+            "column": 39
+          },
+          "end": {
+            "offset": 1282,
+            "line": 22,
+            "column": 57
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "evidence_policy:hiring_evidence/field:log_tool_calls",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1283,
+            "line": 22,
+            "column": 58
+          },
+          "end": {
+            "offset": 1304,
+            "line": 22,
+            "column": 79
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "evidence_policy:hiring_evidence/field:hash_inputs",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1305,
+            "line": 22,
+            "column": 80
+          },
+          "end": {
+            "offset": 1323,
+            "line": 22,
+            "column": 98
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "evidence_policy:hiring_evidence/field:retention_days",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1324,
+            "line": 22,
+            "column": 99
+          },
+          "end": {
+            "offset": 1345,
+            "line": 22,
+            "column": 120
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "evidence_policy:hiring_evidence/field:redaction_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1346,
+            "line": 22,
+            "column": 121
+          },
+          "end": {
+            "offset": 1380,
+            "line": 22,
+            "column": 155
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "rule:allow_candidate_summary/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1419,
+            "line": 24,
+            "column": 36
+          },
+          "end": {
+            "offset": 1435,
+            "line": 24,
+            "column": 52
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "rule:allow_candidate_summary/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1436,
+            "line": 24,
+            "column": 53
+          },
+          "end": {
+            "offset": 1514,
+            "line": 24,
+            "column": 131
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1445,
+            "line": 24,
+            "column": 62
+          },
+          "end": {
+            "offset": 1478,
+            "line": 24,
+            "column": 95
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1479,
+            "line": 24,
+            "column": 96
+          },
+          "end": {
+            "offset": 1512,
+            "line": 24,
+            "column": 129
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "rule:allow_candidate_summary/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1515,
+            "line": 24,
+            "column": 132
+          },
+          "end": {
+            "offset": 1564,
+            "line": 24,
+            "column": 181
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "rule:allow_candidate_summary/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1565,
+            "line": 24,
+            "column": 182
+          },
+          "end": {
+            "offset": 1634,
+            "line": 24,
+            "column": 251
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "rule:allow_candidate_summary/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1635,
+            "line": 24,
+            "column": 252
+          },
+          "end": {
+            "offset": 1665,
+            "line": 24,
+            "column": 282
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "rule:deny_final_candidate_decision/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1709,
+            "line": 25,
+            "column": 42
+          },
+          "end": {
+            "offset": 1724,
+            "line": 25,
+            "column": 57
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "rule:deny_final_candidate_decision/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1725,
+            "line": 25,
+            "column": 58
+          },
+          "end": {
+            "offset": 1824,
+            "line": 25,
+            "column": 157
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1734,
+            "line": 25,
+            "column": 67
+          },
+          "end": {
+            "offset": 1788,
+            "line": 25,
+            "column": 121
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1789,
+            "line": 25,
+            "column": 122
+          },
+          "end": {
+            "offset": 1822,
+            "line": 25,
+            "column": 155
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "rule:deny_final_candidate_decision/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1825,
+            "line": 25,
+            "column": 158
+          },
+          "end": {
+            "offset": 1894,
+            "line": 25,
+            "column": 227
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "rule:deny_final_candidate_decision/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1895,
+            "line": 25,
+            "column": 228
+          },
+          "end": {
+            "offset": 1946,
+            "line": 25,
+            "column": 279
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "rule:deny_final_candidate_decision/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1947,
+            "line": 25,
+            "column": 280
+          },
+          "end": {
+            "offset": 1993,
+            "line": 25,
+            "column": 326
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "rule:allow_candidate_summary",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1386,
+            "line": 24,
+            "column": 3
+          },
+          "end": {
+            "offset": 1667,
+            "line": 24,
+            "column": 284
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+        "nodePath": "rule:deny_final_candidate_decision",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/hiring-ai-v1.aipl",
+          "start": {
+            "offset": 1670,
+            "line": 25,
+            "column": 3
+          },
+          "end": {
+            "offset": 1995,
+            "line": 25,
+            "column": 328
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.support_pii_agent_governance",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "support_pii_agent_governance",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_support_profile_read_with_full_audit",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "read_customer_profile"
+              ],
+              "resources": [
+                "customer_profile"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "actor",
+                      "department"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "customer_support"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "lte",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "risk_level"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "high"
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "high"
+              }
+            ],
+            "reason": "Support can read restricted customer profile only with full audit.",
+            "tags": [
+              "agent",
+              "pii",
+              "support"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          },
+          {
+            "id": "deny_pii_export_by_default",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "export_customer_profile"
+              ],
+              "resources": [
+                "customer_profile"
+              ]
+            },
+            "condition": null,
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "PII export is denied unless an explicit future approval-controlled rule is introduced.",
+            "tags": [
+              "deny-by-default",
+              "export",
+              "pii"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    }
+  ]
+}

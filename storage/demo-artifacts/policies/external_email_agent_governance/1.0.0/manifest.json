@@ -1,0 +1,282 @@
+{
+  "schemaVersion": "aipc.manifest.v0.5",
+  "sourceSchemaVersion": "aipl.v1",
+  "policyName": "external_email_agent_governance",
+  "version": "1.0.0",
+  "defaultEffect": "deny",
+  "semantics": {
+    "orderedEnums": [
+      {
+        "path": "context.risk_level",
+        "name": "risk_level",
+        "values": [
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ]
+      },
+      {
+        "path": "data.classification",
+        "name": "data_classification",
+        "values": [
+          "public",
+          "internal",
+          "confidential",
+          "restricted"
+        ]
+      },
+      {
+        "path": "audit.level",
+        "name": "audit_level",
+        "values": [
+          "none",
+          "standard",
+          "full"
+        ]
+      }
+    ]
+  },
+  "approvalModel": {
+    "modes": [
+      "dual"
+    ],
+    "rulesRequiringApproval": [
+      {
+        "ruleId": "external_email_agent_governance.deny_send_without_approval.2",
+        "ruleName": "deny_send_without_approval",
+        "modes": [
+          "dual"
+        ],
+        "minimumAuditLevel": "full",
+        "workflows": [
+          {
+            "raw": "dual:support_manager+compliance_officer",
+            "kind": "dual",
+            "canonicalMode": "dual",
+            "roles": [
+              "support_manager",
+              "compliance_officer"
+            ],
+            "label": "dual-control(support_manager, compliance_officer)"
+          }
+        ]
+      }
+    ]
+  },
+  "lifecycle": {
+    "currentStage": "production",
+    "allowedDecisionStages": [
+      "production"
+    ],
+    "promotionRequiredForProduction": true
+  },
+  "precedenceModel": {
+    "strategy": "most_specific_wins_deny_tiebreak",
+    "description": "The most specific matched rule wins. Specificity increases with tighter conditions and stronger requirements. Deny wins ties."
+  },
+  "agentic": {
+    "schemaVersion": "aipc.agentic-model.v0.1",
+    "declaredBlockCount": 6,
+    "systems": [
+      {
+        "kind": "ai_system",
+        "name": "customer_comms_ai",
+        "fields": {
+          "owner": "customer_success",
+          "department": "support",
+          "stage": "staging",
+          "risk_class": "high",
+          "regulatory_profile": "external_comms_profile"
+        },
+        "sourceLocation": {
+          "line": 6,
+          "column": 3,
+          "offset": 114
+        }
+      }
+    ],
+    "agents": [
+      {
+        "kind": "agent",
+        "name": "external_email_agent",
+        "fields": {
+          "owner": "customer_success",
+          "autonomy": "draft_only",
+          "tools": [
+            "email.draft",
+            "email.send"
+          ],
+          "allowed_actions": [
+            "draft_external_email"
+          ],
+          "forbidden_actions": [
+            "send_external_email"
+          ],
+          "approvals": [
+            "external_comms_dual"
+          ],
+          "evidence": "external_comms_evidence"
+        },
+        "sourceLocation": {
+          "line": 14,
+          "column": 3,
+          "offset": 307
+        }
+      }
+    ],
+    "tools": [
+      {
+        "kind": "tool",
+        "name": "email.draft",
+        "fields": {
+          "kind": "saas_action",
+          "server": "approved_email_gateway",
+          "risk": "medium",
+          "actions": [
+            "draft_external_email"
+          ],
+          "data_access": [
+            "customer_contact.internal"
+          ],
+          "requires_approval": false
+        },
+        "sourceLocation": {
+          "line": 24,
+          "column": 3,
+          "offset": 622
+        }
+      },
+      {
+        "kind": "tool",
+        "name": "email.send",
+        "fields": {
+          "kind": "external_action",
+          "server": "approved_email_gateway",
+          "risk": "critical",
+          "actions": [
+            "send_external_email"
+          ],
+          "data_access": [
+            "customer_contact.internal"
+          ],
+          "requires_approval": "external_comms_dual"
+        },
+        "sourceLocation": {
+          "line": 33,
+          "column": 3,
+          "offset": 850
+        }
+      }
+    ],
+    "dataSources": [],
+    "actions": [],
+    "approvalWorkflows": [
+      {
+        "kind": "approval_workflow",
+        "name": "external_comms_dual",
+        "fields": {
+          "mode": "dual",
+          "roles": [
+            "support_manager",
+            "compliance_officer"
+          ],
+          "timeout_minutes": 60,
+          "evidence_required": [
+            "reason",
+            "recipient_domain",
+            "policy_hash",
+            "decision_trace"
+          ]
+        },
+        "sourceLocation": {
+          "line": 42,
+          "column": 3,
+          "offset": 1098
+        }
+      }
+    ],
+    "evidencePolicies": [
+      {
+        "kind": "evidence_policy",
+        "name": "external_comms_evidence",
+        "fields": {
+          "log_prompts": true,
+          "log_tool_calls": true,
+          "hash_inputs": true,
+          "retention_days": 365,
+          "redaction_profile": "buyer_safe"
+        },
+        "sourceLocation": {
+          "line": 49,
+          "column": 3,
+          "offset": 1332
+        }
+      }
+    ],
+    "memoryPolicies": [],
+    "incidentPolicies": [],
+    "deployments": [],
+    "regulatoryProfiles": []
+  },
+  "rules": [
+    {
+      "id": "external_email_agent_governance.allow_email_draft.1",
+      "name": "allow_email_draft",
+      "effect": "allow",
+      "target": {
+        "actions": [
+          "draft_external_email"
+        ],
+        "resources": [
+          "customer_contact"
+        ]
+      },
+      "require": [
+        {
+          "kind": "audit",
+          "level": "standard"
+        },
+        {
+          "kind": "max_risk",
+          "level": "medium"
+        }
+      ],
+      "reason": "Drafting external communication is allowed with audit evidence.",
+      "tags": [
+        "agent",
+        "draft",
+        "email"
+      ]
+    },
+    {
+      "id": "external_email_agent_governance.deny_send_without_approval.2",
+      "name": "deny_send_without_approval",
+      "effect": "deny",
+      "target": {
+        "actions": [
+          "send_external_email"
+        ],
+        "resources": [
+          "customer_contact"
+        ]
+      },
+      "require": [
+        {
+          "kind": "approval",
+          "mode": "dual:support_manager+compliance_officer"
+        },
+        {
+          "kind": "audit",
+          "level": "full"
+        }
+      ],
+      "reason": "Sending external email requires dual approval.",
+      "tags": [
+        "approval",
+        "email",
+        "external-send"
+      ]
+    }
+  ]
+}

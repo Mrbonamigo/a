@@ -1,0 +1,10 @@
+/// Núcleo institucional de referência.
+module aipc.governance.core;
+import aipc.evidence.claims;
+
+constitution reference_constitution {
+  policy invoice_review {
+    purpose = "Review an invoice before an external action."
+    effect = permit
+  }
+}

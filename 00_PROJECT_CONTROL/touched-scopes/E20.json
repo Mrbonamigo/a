@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1", "stage": "E20", "createdAt": "2026-08-08T23:15:00Z",
+  "files": ["observatory/dotnet/Aipc.Observatory.Shared/**", "observatory/dotnet/Aipc.Observatory.Browser/**", "release/evidence/e20/**", "release/observatory/**", "00_PROJECT_CONTROL/**", "Directory.Packages.props"],
+  "validation": ["Avalonia Browser bundle", "read-only route matrix", "claim, measure, decision, incident, approval, partner, and snapshot surfaces", "PT-BR/EN-US parity", "redaction", "signed offline snapshot", "security headers and session policy", "responsive browser automation"],
+  "baselineScopesInvalidated": [], "greenV2ScopesInvalidated": [],
+  "expectedDependencyEvolution": ["E02-E03 design and localization contracts and E18-E19 read models are projected into a browser-safe read-only surface"]
+}

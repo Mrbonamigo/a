@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "aipc.design-tokens.v1",
+  "identity": {
+    "name": "Covenant Lattice",
+    "tagline": "Compile authority. Preserve proof.",
+    "version": "1.0.0"
+  },
+  "color": {
+    "obsidian": "#070B10",
+    "carbon": "#0D141B",
+    "graphite": "#151F29",
+    "frost": "#EDF3F6",
+    "mist": "#D5DEE4",
+    "muted": "#91A2AE",
+    "rule": "#263644",
+    "covenantTeal": "#35D0C5",
+    "traceBlue": "#4B9FFF",
+    "jurisdictionViolet": "#8D7CFF",
+    "verified": "#55D6A1",
+    "exception": "#F0B95A",
+    "violation": "#FF6F7A",
+    "unknown": "#91A2AE"
+  },
+  "typography": {
+    "display": "Inter Display, Inter",
+    "interface": "Inter",
+    "editorial": "Noto Serif",
+    "code": "JetBrains Mono, Cascadia Mono, Consolas",
+    "displaySize": 28,
+    "titleSize": 20,
+    "bodySize": 14,
+    "captionSize": 12
+  },
+  "space": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 18,
+    "xl": 28,
+    "xxl": 40
+  },
+  "radius": {
+    "control": 4,
+    "panel": 8,
+    "plate": 12
+  },
+  "density": {
+    "focused": 48,
+    "operational": 40,
+    "forensic": 32
+  },
+  "motion": {
+    "fastMs": 90,
+    "standardMs": 180,
+    "deliberateMs": 320,
+    "reducedMotionMs": 0
+  }
+}
+

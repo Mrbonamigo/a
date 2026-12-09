@@ -1,0 +1,2513 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.support_pii_agent_governance",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "support_pii_agent_governance",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_support_profile_read_with_full_audit",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "read_customer_profile"
+              ],
+              "resources": [
+                "customer_profile"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "actor",
+                      "department"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "customer_support"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "lte",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "risk_level"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "high"
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "high"
+              }
+            ],
+            "reason": "Support can read restricted customer profile only with full audit.",
+            "tags": [
+              "pii",
+              "support",
+              "agent"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+              "start": {
+                "offset": 1677,
+                "line": 66,
+                "column": 3
+              },
+              "end": {
+                "offset": 2112,
+                "line": 76,
+                "column": 4
+              }
+            }
+          },
+          {
+            "id": "deny_pii_export_by_default",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "export_customer_profile"
+              ],
+              "resources": [
+                "customer_profile"
+              ]
+            },
+            "condition": null,
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "PII export is denied unless an explicit future approval-controlled rule is introduced.",
+            "tags": [
+              "pii",
+              "export",
+              "deny-by-default"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+              "start": {
+                "offset": 2116,
+                "line": 78,
+                "column": 3
+              },
+              "end": {
+                "offset": 2457,
+                "line": 87,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 2459,
+            "line": 88,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "1ce6f8249427fa7117504e7738df566e93e47100ca3f0cce64d54119ca56ae86",
+    "preservedSource": "policy \"support_pii_agent_governance\" {\n  schema_version = \"aipl.v1\"\n  version = \"1.0.0\"\n  default = \"deny\"\n\n  ai_system \"support_ai\" {\n    owner = \"support_security\"\n    department = \"customer_support\"\n    stage = \"staging\"\n    risk_class = \"high\"\n    regulatory_profile = \"support_pii_profile\"\n  }\n\n  data_source \"customer_profile\" {\n    classification = \"restricted\"\n    fields = [\"email\", \"name\", \"account_id\", \"case_history\"]\n    pii = true\n    retention = \"365d\"\n    allowed_agents = [\"support_triage_agent\"]\n  }\n\n  agent \"support_triage_agent\" {\n    owner = \"support_security\"\n    autonomy = \"draft_only\"\n    tools = [\"crm.read\", \"ticket.update\"]\n    allowed_actions = [\"read_customer_profile\", \"update_ticket\"]\n    forbidden_actions = [\"export_customer_profile\", \"send_external_email\"]\n    approvals = [\"pii_export_review\"]\n    evidence = \"support_pii_evidence\"\n  }\n\n  tool \"crm.read\" {\n    kind = \"data_read\"\n    server = \"crm\"\n    risk = \"high\"\n    actions = [\"read_customer_profile\"]\n    data_access = [\"customer_profile\"]\n    requires_approval = false\n  }\n\n\n  tool \"ticket.update\" {\n    kind = \"saas_action\"\n    server = \"support_ticketing\"\n    risk = \"medium\"\n    actions = [\"update_ticket\"]\n    data_access = [\"customer_profile\"]\n    requires_approval = false\n  }\n\n  approval_workflow \"pii_export_review\" {\n    mode = \"dual\"\n    roles = [\"support_manager\", \"privacy_officer\"]\n    timeout_minutes = 45\n    evidence_required = [\"case_id\", \"business_reason\", \"policy_hash\"]\n  }\n\n  evidence_policy \"support_pii_evidence\" {\n    log_prompts = false\n    log_tool_calls = true\n    hash_inputs = true\n    retention_days = 730\n    redaction_profile = \"privacy_safe\"\n  }\n\n  rule \"allow_support_profile_read_with_full_audit\" {\n    effect = \"allow\"\n    target {\n      actions = [\"read_customer_profile\"]\n      resources = [\"customer_profile\"]\n    }\n    when = all(eq(actor.department, \"customer_support\"), lte(context.risk_level, \"high\"))\n    require = [audit(\"full\"), max_risk(\"high\")]\n    reason = \"Support can read restricted customer profile only with full audit.\"\n    tags = [\"pii\", \"support\", \"agent\"]\n  }\n\n  rule \"deny_pii_export_by_default\" {\n    effect = \"deny\"\n    target {\n      actions = [\"export_customer_profile\"]\n      resources = [\"customer_profile\"]\n    }\n    require = [audit(\"full\")]\n    reason = \"PII export is denied unless an explicit future approval-controlled rule is introduced.\"\n    tags = [\"pii\", \"export\", \"deny-by-default\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:support_pii_agent_governance",
+        "name": "schema_version",
+        "rawValue": "\"aipl.v1\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 42,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 68,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "policy:support_pii_agent_governance",
+        "name": "version",
+        "rawValue": "\"1.0.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 71,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 88,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:support_pii_agent_governance",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 91,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 107,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:support_ai",
+        "name": "owner",
+        "rawValue": "\"support_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 140,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 166,
+            "line": 7,
+            "column": 31
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:support_ai",
+        "name": "department",
+        "rawValue": "\"customer_support\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 171,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 202,
+            "line": 8,
+            "column": 36
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:support_ai",
+        "name": "stage",
+        "rawValue": "\"staging\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 207,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 224,
+            "line": 9,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:support_ai",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 229,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 248,
+            "line": 10,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:support_ai",
+        "name": "regulatory_profile",
+        "rawValue": "\"support_pii_profile\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 253,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 295,
+            "line": 11,
+            "column": 47
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:customer_profile",
+        "name": "classification",
+        "rawValue": "\"restricted\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 340,
+            "line": 15,
+            "column": 5
+          },
+          "end": {
+            "offset": 369,
+            "line": 15,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:customer_profile",
+        "name": "fields",
+        "rawValue": "[\"email\", \"name\", \"account_id\", \"case_history\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 374,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 430,
+            "line": 16,
+            "column": 61
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:customer_profile",
+        "name": "pii",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 435,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 445,
+            "line": 17,
+            "column": 15
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:customer_profile",
+        "name": "retention",
+        "rawValue": "\"365d\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 450,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 468,
+            "line": 18,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:customer_profile",
+        "name": "allowed_agents",
+        "rawValue": "[\"support_triage_agent\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 473,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 514,
+            "line": 19,
+            "column": 46
+          }
+        }
+      },
+      {
+        "nodePath": "agent:support_triage_agent",
+        "name": "owner",
+        "rawValue": "\"support_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 557,
+            "line": 23,
+            "column": 5
+          },
+          "end": {
+            "offset": 583,
+            "line": 23,
+            "column": 31
+          }
+        }
+      },
+      {
+        "nodePath": "agent:support_triage_agent",
+        "name": "autonomy",
+        "rawValue": "\"draft_only\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 588,
+            "line": 24,
+            "column": 5
+          },
+          "end": {
+            "offset": 611,
+            "line": 24,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "agent:support_triage_agent",
+        "name": "tools",
+        "rawValue": "[\"crm.read\", \"ticket.update\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 616,
+            "line": 25,
+            "column": 5
+          },
+          "end": {
+            "offset": 653,
+            "line": 25,
+            "column": 42
+          }
+        }
+      },
+      {
+        "nodePath": "agent:support_triage_agent",
+        "name": "allowed_actions",
+        "rawValue": "[\"read_customer_profile\", \"update_ticket\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 658,
+            "line": 26,
+            "column": 5
+          },
+          "end": {
+            "offset": 718,
+            "line": 26,
+            "column": 65
+          }
+        }
+      },
+      {
+        "nodePath": "agent:support_triage_agent",
+        "name": "forbidden_actions",
+        "rawValue": "[\"export_customer_profile\", \"send_external_email\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 723,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 793,
+            "line": 27,
+            "column": 75
+          }
+        }
+      },
+      {
+        "nodePath": "agent:support_triage_agent",
+        "name": "approvals",
+        "rawValue": "[\"pii_export_review\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 798,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 831,
+            "line": 28,
+            "column": 38
+          }
+        }
+      },
+      {
+        "nodePath": "agent:support_triage_agent",
+        "name": "evidence",
+        "rawValue": "\"support_pii_evidence\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 836,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 869,
+            "line": 29,
+            "column": 38
+          }
+        }
+      },
+      {
+        "nodePath": "tool:crm.read",
+        "name": "kind",
+        "rawValue": "\"data_read\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 899,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 917,
+            "line": 33,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "tool:crm.read",
+        "name": "server",
+        "rawValue": "\"crm\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 922,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 936,
+            "line": 34,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "tool:crm.read",
+        "name": "risk",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 941,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 954,
+            "line": 35,
+            "column": 18
+          }
+        }
+      },
+      {
+        "nodePath": "tool:crm.read",
+        "name": "actions",
+        "rawValue": "[\"read_customer_profile\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 959,
+            "line": 36,
+            "column": 5
+          },
+          "end": {
+            "offset": 994,
+            "line": 36,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "tool:crm.read",
+        "name": "data_access",
+        "rawValue": "[\"customer_profile\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 999,
+            "line": 37,
+            "column": 5
+          },
+          "end": {
+            "offset": 1033,
+            "line": 37,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "tool:crm.read",
+        "name": "requires_approval",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1038,
+            "line": 38,
+            "column": 5
+          },
+          "end": {
+            "offset": 1063,
+            "line": 38,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ticket.update",
+        "name": "kind",
+        "rawValue": "\"saas_action\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1099,
+            "line": 43,
+            "column": 5
+          },
+          "end": {
+            "offset": 1119,
+            "line": 43,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ticket.update",
+        "name": "server",
+        "rawValue": "\"support_ticketing\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1124,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1152,
+            "line": 44,
+            "column": 33
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ticket.update",
+        "name": "risk",
+        "rawValue": "\"medium\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1157,
+            "line": 45,
+            "column": 5
+          },
+          "end": {
+            "offset": 1172,
+            "line": 45,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ticket.update",
+        "name": "actions",
+        "rawValue": "[\"update_ticket\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1177,
+            "line": 46,
+            "column": 5
+          },
+          "end": {
+            "offset": 1204,
+            "line": 46,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ticket.update",
+        "name": "data_access",
+        "rawValue": "[\"customer_profile\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1209,
+            "line": 47,
+            "column": 5
+          },
+          "end": {
+            "offset": 1243,
+            "line": 47,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ticket.update",
+        "name": "requires_approval",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1248,
+            "line": 48,
+            "column": 5
+          },
+          "end": {
+            "offset": 1273,
+            "line": 48,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:pii_export_review",
+        "name": "mode",
+        "rawValue": "\"dual\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1325,
+            "line": 52,
+            "column": 5
+          },
+          "end": {
+            "offset": 1338,
+            "line": 52,
+            "column": 18
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:pii_export_review",
+        "name": "roles",
+        "rawValue": "[\"support_manager\", \"privacy_officer\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1343,
+            "line": 53,
+            "column": 5
+          },
+          "end": {
+            "offset": 1389,
+            "line": 53,
+            "column": 51
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:pii_export_review",
+        "name": "timeout_minutes",
+        "rawValue": "45",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1394,
+            "line": 54,
+            "column": 5
+          },
+          "end": {
+            "offset": 1414,
+            "line": 54,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:pii_export_review",
+        "name": "evidence_required",
+        "rawValue": "[\"case_id\", \"business_reason\", \"policy_hash\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1419,
+            "line": 55,
+            "column": 5
+          },
+          "end": {
+            "offset": 1484,
+            "line": 55,
+            "column": 70
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:support_pii_evidence",
+        "name": "log_prompts",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1537,
+            "line": 59,
+            "column": 5
+          },
+          "end": {
+            "offset": 1556,
+            "line": 59,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:support_pii_evidence",
+        "name": "log_tool_calls",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1561,
+            "line": 60,
+            "column": 5
+          },
+          "end": {
+            "offset": 1582,
+            "line": 60,
+            "column": 26
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:support_pii_evidence",
+        "name": "hash_inputs",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1587,
+            "line": 61,
+            "column": 5
+          },
+          "end": {
+            "offset": 1605,
+            "line": 61,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:support_pii_evidence",
+        "name": "retention_days",
+        "rawValue": "730",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1610,
+            "line": 62,
+            "column": 5
+          },
+          "end": {
+            "offset": 1630,
+            "line": 62,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:support_pii_evidence",
+        "name": "redaction_profile",
+        "rawValue": "\"privacy_safe\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1635,
+            "line": 63,
+            "column": 5
+          },
+          "end": {
+            "offset": 1669,
+            "line": 63,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_support_profile_read_with_full_audit",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1733,
+            "line": 67,
+            "column": 5
+          },
+          "end": {
+            "offset": 1749,
+            "line": 67,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"read_customer_profile\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1769,
+            "line": 69,
+            "column": 7
+          },
+          "end": {
+            "offset": 1804,
+            "line": 69,
+            "column": 42
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"customer_profile\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1811,
+            "line": 70,
+            "column": 7
+          },
+          "end": {
+            "offset": 1843,
+            "line": 70,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_support_profile_read_with_full_audit",
+        "name": "when",
+        "rawValue": "all(eq(actor.department, \"customer_support\"), lte(context.risk_level, \"high\"))",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1854,
+            "line": 72,
+            "column": 5
+          },
+          "end": {
+            "offset": 1939,
+            "line": 72,
+            "column": 90
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_support_profile_read_with_full_audit",
+        "name": "require",
+        "rawValue": "[audit(\"full\"), max_risk(\"high\")]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1944,
+            "line": 73,
+            "column": 5
+          },
+          "end": {
+            "offset": 1987,
+            "line": 73,
+            "column": 48
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_support_profile_read_with_full_audit",
+        "name": "reason",
+        "rawValue": "\"Support can read restricted customer profile only with full audit.\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1992,
+            "line": 74,
+            "column": 5
+          },
+          "end": {
+            "offset": 2069,
+            "line": 74,
+            "column": 82
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_support_profile_read_with_full_audit",
+        "name": "tags",
+        "rawValue": "[\"pii\", \"support\", \"agent\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 2074,
+            "line": 75,
+            "column": 5
+          },
+          "end": {
+            "offset": 2108,
+            "line": 75,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_pii_export_by_default",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 2156,
+            "line": 79,
+            "column": 5
+          },
+          "end": {
+            "offset": 2171,
+            "line": 79,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"export_customer_profile\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 2191,
+            "line": 81,
+            "column": 7
+          },
+          "end": {
+            "offset": 2228,
+            "line": 81,
+            "column": 44
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"customer_profile\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 2235,
+            "line": 82,
+            "column": 7
+          },
+          "end": {
+            "offset": 2267,
+            "line": 82,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_pii_export_by_default",
+        "name": "require",
+        "rawValue": "[audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 2278,
+            "line": 84,
+            "column": 5
+          },
+          "end": {
+            "offset": 2303,
+            "line": 84,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_pii_export_by_default",
+        "name": "reason",
+        "rawValue": "\"PII export is denied unless an explicit future approval-controlled rule is introduced.\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 2308,
+            "line": 85,
+            "column": 5
+          },
+          "end": {
+            "offset": 2405,
+            "line": 85,
+            "column": 102
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_pii_export_by_default",
+        "name": "tags",
+        "rawValue": "[\"pii\", \"export\", \"deny-by-default\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 2410,
+            "line": 86,
+            "column": 5
+          },
+          "end": {
+            "offset": 2453,
+            "line": 86,
+            "column": 48
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "policy:support_pii_agent_governance",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 2459,
+            "line": 88,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "policy:support_pii_agent_governance/field:schema_version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 42,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 68,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "policy:support_pii_agent_governance/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 71,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 88,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "policy:support_pii_agent_governance/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 91,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 107,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "policy:support_pii_agent_governance/ai_system:support_ai",
+        "sourceKind": "ai_system",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 111,
+            "line": 6,
+            "column": 3
+          },
+          "end": {
+            "offset": 299,
+            "line": 12,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "ai_system:support_ai/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 140,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 166,
+            "line": 7,
+            "column": 31
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "ai_system:support_ai/field:department",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 171,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 202,
+            "line": 8,
+            "column": 36
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "ai_system:support_ai/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 207,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 224,
+            "line": 9,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "ai_system:support_ai/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 229,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 248,
+            "line": 10,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "ai_system:support_ai/field:regulatory_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 253,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 295,
+            "line": 11,
+            "column": 47
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "policy:support_pii_agent_governance/data_source:customer_profile",
+        "sourceKind": "data_source",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 303,
+            "line": 14,
+            "column": 3
+          },
+          "end": {
+            "offset": 518,
+            "line": 20,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "data_source:customer_profile/field:classification",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 340,
+            "line": 15,
+            "column": 5
+          },
+          "end": {
+            "offset": 369,
+            "line": 15,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "data_source:customer_profile/field:fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 374,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 430,
+            "line": 16,
+            "column": 61
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "data_source:customer_profile/field:pii",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 435,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 445,
+            "line": 17,
+            "column": 15
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "data_source:customer_profile/field:retention",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 450,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 468,
+            "line": 18,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "data_source:customer_profile/field:allowed_agents",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 473,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 514,
+            "line": 19,
+            "column": 46
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "policy:support_pii_agent_governance/agent:support_triage_agent",
+        "sourceKind": "agent",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 522,
+            "line": 22,
+            "column": 3
+          },
+          "end": {
+            "offset": 873,
+            "line": 30,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "agent:support_triage_agent/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 557,
+            "line": 23,
+            "column": 5
+          },
+          "end": {
+            "offset": 583,
+            "line": 23,
+            "column": 31
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "agent:support_triage_agent/field:autonomy",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 588,
+            "line": 24,
+            "column": 5
+          },
+          "end": {
+            "offset": 611,
+            "line": 24,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "agent:support_triage_agent/field:tools",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 616,
+            "line": 25,
+            "column": 5
+          },
+          "end": {
+            "offset": 653,
+            "line": 25,
+            "column": 42
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "agent:support_triage_agent/field:allowed_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 658,
+            "line": 26,
+            "column": 5
+          },
+          "end": {
+            "offset": 718,
+            "line": 26,
+            "column": 65
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "agent:support_triage_agent/field:forbidden_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 723,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 793,
+            "line": 27,
+            "column": 75
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "agent:support_triage_agent/field:approvals",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 798,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 831,
+            "line": 28,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "agent:support_triage_agent/field:evidence",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 836,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 869,
+            "line": 29,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "policy:support_pii_agent_governance/tool:crm.read",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 877,
+            "line": 32,
+            "column": 3
+          },
+          "end": {
+            "offset": 1067,
+            "line": 39,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "tool:crm.read/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 899,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 917,
+            "line": 33,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "tool:crm.read/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 922,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 936,
+            "line": 34,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "tool:crm.read/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 941,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 954,
+            "line": 35,
+            "column": 18
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "tool:crm.read/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 959,
+            "line": 36,
+            "column": 5
+          },
+          "end": {
+            "offset": 994,
+            "line": 36,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "tool:crm.read/field:data_access",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 999,
+            "line": 37,
+            "column": 5
+          },
+          "end": {
+            "offset": 1033,
+            "line": 37,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "tool:crm.read/field:requires_approval",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1038,
+            "line": 38,
+            "column": 5
+          },
+          "end": {
+            "offset": 1063,
+            "line": 38,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "policy:support_pii_agent_governance/tool:ticket.update",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1072,
+            "line": 42,
+            "column": 3
+          },
+          "end": {
+            "offset": 1277,
+            "line": 49,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "tool:ticket.update/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1099,
+            "line": 43,
+            "column": 5
+          },
+          "end": {
+            "offset": 1119,
+            "line": 43,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "tool:ticket.update/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1124,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1152,
+            "line": 44,
+            "column": 33
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "tool:ticket.update/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1157,
+            "line": 45,
+            "column": 5
+          },
+          "end": {
+            "offset": 1172,
+            "line": 45,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "tool:ticket.update/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1177,
+            "line": 46,
+            "column": 5
+          },
+          "end": {
+            "offset": 1204,
+            "line": 46,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "tool:ticket.update/field:data_access",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1209,
+            "line": 47,
+            "column": 5
+          },
+          "end": {
+            "offset": 1243,
+            "line": 47,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "tool:ticket.update/field:requires_approval",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1248,
+            "line": 48,
+            "column": 5
+          },
+          "end": {
+            "offset": 1273,
+            "line": 48,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "policy:support_pii_agent_governance/approval_workflow:pii_export_review",
+        "sourceKind": "approval_workflow",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1281,
+            "line": 51,
+            "column": 3
+          },
+          "end": {
+            "offset": 1488,
+            "line": 56,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "approval_workflow:pii_export_review/field:mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1325,
+            "line": 52,
+            "column": 5
+          },
+          "end": {
+            "offset": 1338,
+            "line": 52,
+            "column": 18
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "approval_workflow:pii_export_review/field:roles",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1343,
+            "line": 53,
+            "column": 5
+          },
+          "end": {
+            "offset": 1389,
+            "line": 53,
+            "column": 51
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "approval_workflow:pii_export_review/field:timeout_minutes",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1394,
+            "line": 54,
+            "column": 5
+          },
+          "end": {
+            "offset": 1414,
+            "line": 54,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "approval_workflow:pii_export_review/field:evidence_required",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1419,
+            "line": 55,
+            "column": 5
+          },
+          "end": {
+            "offset": 1484,
+            "line": 55,
+            "column": 70
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "policy:support_pii_agent_governance/evidence_policy:support_pii_evidence",
+        "sourceKind": "evidence_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1492,
+            "line": 58,
+            "column": 3
+          },
+          "end": {
+            "offset": 1673,
+            "line": 64,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "evidence_policy:support_pii_evidence/field:log_prompts",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1537,
+            "line": 59,
+            "column": 5
+          },
+          "end": {
+            "offset": 1556,
+            "line": 59,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "evidence_policy:support_pii_evidence/field:log_tool_calls",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1561,
+            "line": 60,
+            "column": 5
+          },
+          "end": {
+            "offset": 1582,
+            "line": 60,
+            "column": 26
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "evidence_policy:support_pii_evidence/field:hash_inputs",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1587,
+            "line": 61,
+            "column": 5
+          },
+          "end": {
+            "offset": 1605,
+            "line": 61,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "evidence_policy:support_pii_evidence/field:retention_days",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1610,
+            "line": 62,
+            "column": 5
+          },
+          "end": {
+            "offset": 1630,
+            "line": 62,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "evidence_policy:support_pii_evidence/field:redaction_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1635,
+            "line": 63,
+            "column": 5
+          },
+          "end": {
+            "offset": 1669,
+            "line": 63,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "rule:allow_support_profile_read_with_full_audit/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1733,
+            "line": 67,
+            "column": 5
+          },
+          "end": {
+            "offset": 1749,
+            "line": 67,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "rule:allow_support_profile_read_with_full_audit/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1754,
+            "line": 68,
+            "column": 5
+          },
+          "end": {
+            "offset": 1849,
+            "line": 71,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1769,
+            "line": 69,
+            "column": 7
+          },
+          "end": {
+            "offset": 1804,
+            "line": 69,
+            "column": 42
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1811,
+            "line": 70,
+            "column": 7
+          },
+          "end": {
+            "offset": 1843,
+            "line": 70,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "rule:allow_support_profile_read_with_full_audit/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1854,
+            "line": 72,
+            "column": 5
+          },
+          "end": {
+            "offset": 1939,
+            "line": 72,
+            "column": 90
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "rule:allow_support_profile_read_with_full_audit/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1944,
+            "line": 73,
+            "column": 5
+          },
+          "end": {
+            "offset": 1987,
+            "line": 73,
+            "column": 48
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "rule:allow_support_profile_read_with_full_audit/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1992,
+            "line": 74,
+            "column": 5
+          },
+          "end": {
+            "offset": 2069,
+            "line": 74,
+            "column": 82
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "rule:allow_support_profile_read_with_full_audit/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 2074,
+            "line": 75,
+            "column": 5
+          },
+          "end": {
+            "offset": 2108,
+            "line": 75,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "rule:deny_pii_export_by_default/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 2156,
+            "line": 79,
+            "column": 5
+          },
+          "end": {
+            "offset": 2171,
+            "line": 79,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "rule:deny_pii_export_by_default/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 2176,
+            "line": 80,
+            "column": 5
+          },
+          "end": {
+            "offset": 2273,
+            "line": 83,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 2191,
+            "line": 81,
+            "column": 7
+          },
+          "end": {
+            "offset": 2228,
+            "line": 81,
+            "column": 44
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 2235,
+            "line": 82,
+            "column": 7
+          },
+          "end": {
+            "offset": 2267,
+            "line": 82,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "rule:deny_pii_export_by_default/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 2278,
+            "line": 84,
+            "column": 5
+          },
+          "end": {
+            "offset": 2303,
+            "line": 84,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "rule:deny_pii_export_by_default/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 2308,
+            "line": 85,
+            "column": 5
+          },
+          "end": {
+            "offset": 2405,
+            "line": 85,
+            "column": 102
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "rule:deny_pii_export_by_default/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 2410,
+            "line": 86,
+            "column": 5
+          },
+          "end": {
+            "offset": 2453,
+            "line": 86,
+            "column": 48
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "rule:allow_support_profile_read_with_full_audit",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 1677,
+            "line": 66,
+            "column": 3
+          },
+          "end": {
+            "offset": 2112,
+            "line": 76,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+        "nodePath": "rule:deny_pii_export_by_default",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/support-pii-agent-v1.aipl",
+          "start": {
+            "offset": 2116,
+            "line": 78,
+            "column": 3
+          },
+          "end": {
+            "offset": 2457,
+            "line": 87,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

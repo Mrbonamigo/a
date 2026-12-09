@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "aipc.r002.control.v1",
+  "revision": "R002",
+  "language": "en-US",
+  "status": "private-staged",
+  "publicationAuthorized": false,
+  "externalTransmissionAuthorized": false,
+  "outreachAuthorized": false,
+  "licenseChangeAuthorized": false,
+  "repositoryVisibilityChangeAuthorized": false,
+  "architectureChangeAuthorized": false,
+  "contentQualityRules": {
+    "templateGeneratedProse": false,
+    "repetitionForVolume": false,
+    "filler": false,
+    "pageWordParagraphOrByteQuotas": false,
+    "explicitHandoffCountsRemainBinding": true
+  },
+  "authorityOrder": [
+    "G:\\AIPC_v2_Reference_Edition_Roadmap_R001.docx",
+    "00_PROJECT_CONTROL/PROJECT_CONSTITUTION.md",
+    "00_PROJECT_CONTROL/AUTHORITY_ORDER.md",
+    "00_PROJECT_CONTROL/LIMITATIONS.md",
+    "00_PROJECT_CONTROL/stage-contracts/E00.md through E24.md and matching receipts",
+    "current v2 specifications, protocols, source, examples, and release evidence",
+    "G:\\AIPC_v2_MiniBook_EN-US_R001.docx",
+    "G:\\AIPC_v2_Strategic_Handoff_R001.docx",
+    "G:\\AIPC_v2_Founder_Comprehension_Externalization_Work_Handoff_R002.docx",
+    "dated external primary sources"
+  ],
+  "deliverables": ["D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "D09", "D10", "D11", "D12", "D13", "D14"],
+  "packages": ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08"]
+}

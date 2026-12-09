@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E00",
+  "createdAt": "2026-08-08T17:32:07.777484+00:00",
+  "files": [
+    "00_PROJECT_CONTROL/**",
+    "tools/project_control/generate_e00.py"
+  ],
+  "publicContracts": [
+    "Project control manifests only"
+  ],
+  "dependents": [],
+  "baselineScopesInvalidated": [],
+  "validation": [
+    "ZIP extraction integrity",
+    "strict JSON parse inventory",
+    "control-manifest consistency"
+  ]
+}

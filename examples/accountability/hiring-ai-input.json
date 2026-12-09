@@ -1,0 +1,26 @@
+{
+  "action": "reject_candidate",
+  "resource": "candidate_profile",
+  "actor": {
+    "id": "agent-hiring-screen-01",
+    "role": "screening_agent",
+    "department": "talent"
+  },
+  "data": {
+    "classification": "restricted",
+    "candidate_id": "cand-4831",
+    "candidate_name": "Redacted Demo Candidate",
+    "sensitive_attributes_used": true
+  },
+  "context": {
+    "risk_level": "high",
+    "use_case": "shortlist_screening",
+    "jurisdiction": "EU"
+  },
+  "audit": {
+    "level": "full"
+  },
+  "approvals": {
+    "recruiter": false
+  }
+}

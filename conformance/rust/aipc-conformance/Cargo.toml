@@ -1,0 +1,23 @@
+[package]
+name = "aipc-conformance"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aipc-crypto = { path = "../../../core/rust/aipc-crypto" }
+serde.workspace = true
+serde_json.workspace = true
+
+[[bin]]
+name = "aipc-conformance"
+path = "src/main.rs"
+
+[[bin]]
+name = "aipc-conformance-dummy"
+path = "src/bin/dummy.rs"
+
+[[bin]]
+name = "aipc-conformance-reference-adapter"
+path = "src/bin/reference_adapter.rs"

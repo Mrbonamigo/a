@@ -1,0 +1,2232 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.external_email_agent_governance",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "external_email_agent_governance",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_email_draft",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "draft_external_email"
+              ],
+              "resources": [
+                "customer_contact"
+              ]
+            },
+            "condition": null,
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "medium"
+              }
+            ],
+            "reason": "Drafting external communication is allowed with audit evidence.",
+            "tags": [
+              "email",
+              "draft",
+              "agent"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+              "start": {
+                "offset": 1517,
+                "line": 57,
+                "column": 3
+              },
+              "end": {
+                "offset": 1823,
+                "line": 63,
+                "column": 4
+              }
+            }
+          },
+          {
+            "id": "deny_send_without_approval",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "send_external_email"
+              ],
+              "resources": [
+                "customer_contact"
+              ]
+            },
+            "condition": null,
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "dual",
+                "roles": [
+                  "support_manager",
+                  "compliance_officer"
+                ]
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Sending external email requires dual approval.",
+            "tags": [
+              "email",
+              "external-send",
+              "approval"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+              "start": {
+                "offset": 1827,
+                "line": 65,
+                "column": 3
+              },
+              "end": {
+                "offset": 2163,
+                "line": 71,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 2165,
+            "line": 72,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "fe18a83081cf4f42183a3ae5604fbfa2f3a58c7ba56a7c38c963a238a7207add",
+    "preservedSource": "policy \"external_email_agent_governance\" {\n  schema_version = \"aipl.v1\"\n  version = \"1.0.0\"\n  default = \"deny\"\n\n  ai_system \"customer_comms_ai\" {\n    owner = \"customer_success\"\n    department = \"support\"\n    stage = \"staging\"\n    risk_class = \"high\"\n    regulatory_profile = \"external_comms_profile\"\n  }\n\n  agent \"external_email_agent\" {\n    owner = \"customer_success\"\n    autonomy = \"draft_only\"\n    tools = [\"email.draft\", \"email.send\"]\n    allowed_actions = [\"draft_external_email\"]\n    forbidden_actions = [\"send_external_email\"]\n    approvals = [\"external_comms_dual\"]\n    evidence = \"external_comms_evidence\"\n  }\n\n  tool \"email.draft\" {\n    kind = \"saas_action\"\n    server = \"approved_email_gateway\"\n    risk = \"medium\"\n    actions = [\"draft_external_email\"]\n    data_access = [\"customer_contact.internal\"]\n    requires_approval = false\n  }\n\n  tool \"email.send\" {\n    kind = \"external_action\"\n    server = \"approved_email_gateway\"\n    risk = \"critical\"\n    actions = [\"send_external_email\"]\n    data_access = [\"customer_contact.internal\"]\n    requires_approval = \"external_comms_dual\"\n  }\n\n  approval_workflow \"external_comms_dual\" {\n    mode = \"dual\"\n    roles = [\"support_manager\", \"compliance_officer\"]\n    timeout_minutes = 60\n    evidence_required = [\"reason\", \"recipient_domain\", \"policy_hash\", \"decision_trace\"]\n  }\n\n  evidence_policy \"external_comms_evidence\" {\n    log_prompts = true\n    log_tool_calls = true\n    hash_inputs = true\n    retention_days = 365\n    redaction_profile = \"buyer_safe\"\n  }\n\n  rule \"allow_email_draft\" {\n    effect = \"allow\"\n    target { actions = [\"draft_external_email\"] resources = [\"customer_contact\"] }\n    require = [audit(\"standard\"), max_risk(\"medium\")]\n    reason = \"Drafting external communication is allowed with audit evidence.\"\n    tags = [\"email\", \"draft\", \"agent\"]\n  }\n\n  rule \"deny_send_without_approval\" {\n    effect = \"deny\"\n    target { actions = [\"send_external_email\"] resources = [\"customer_contact\"] }\n    require = [approval(\"dual:support_manager+compliance_officer\"), audit(\"full\")]\n    reason = \"Sending external email requires dual approval.\"\n    tags = [\"email\", \"external-send\", \"approval\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:external_email_agent_governance",
+        "name": "schema_version",
+        "rawValue": "\"aipl.v1\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 45,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 71,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "policy:external_email_agent_governance",
+        "name": "version",
+        "rawValue": "\"1.0.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 74,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 91,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:external_email_agent_governance",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 94,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 110,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:customer_comms_ai",
+        "name": "owner",
+        "rawValue": "\"customer_success\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 150,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 176,
+            "line": 7,
+            "column": 31
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:customer_comms_ai",
+        "name": "department",
+        "rawValue": "\"support\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 181,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 203,
+            "line": 8,
+            "column": 27
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:customer_comms_ai",
+        "name": "stage",
+        "rawValue": "\"staging\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 208,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 225,
+            "line": 9,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:customer_comms_ai",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 230,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 249,
+            "line": 10,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:customer_comms_ai",
+        "name": "regulatory_profile",
+        "rawValue": "\"external_comms_profile\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 254,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 299,
+            "line": 11,
+            "column": 50
+          }
+        }
+      },
+      {
+        "nodePath": "agent:external_email_agent",
+        "name": "owner",
+        "rawValue": "\"customer_success\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 342,
+            "line": 15,
+            "column": 5
+          },
+          "end": {
+            "offset": 368,
+            "line": 15,
+            "column": 31
+          }
+        }
+      },
+      {
+        "nodePath": "agent:external_email_agent",
+        "name": "autonomy",
+        "rawValue": "\"draft_only\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 373,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 396,
+            "line": 16,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "agent:external_email_agent",
+        "name": "tools",
+        "rawValue": "[\"email.draft\", \"email.send\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 401,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 438,
+            "line": 17,
+            "column": 42
+          }
+        }
+      },
+      {
+        "nodePath": "agent:external_email_agent",
+        "name": "allowed_actions",
+        "rawValue": "[\"draft_external_email\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 443,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 485,
+            "line": 18,
+            "column": 47
+          }
+        }
+      },
+      {
+        "nodePath": "agent:external_email_agent",
+        "name": "forbidden_actions",
+        "rawValue": "[\"send_external_email\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 490,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 533,
+            "line": 19,
+            "column": 48
+          }
+        }
+      },
+      {
+        "nodePath": "agent:external_email_agent",
+        "name": "approvals",
+        "rawValue": "[\"external_comms_dual\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 538,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 573,
+            "line": 20,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "agent:external_email_agent",
+        "name": "evidence",
+        "rawValue": "\"external_comms_evidence\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 578,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 614,
+            "line": 21,
+            "column": 41
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.draft",
+        "name": "kind",
+        "rawValue": "\"saas_action\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 647,
+            "line": 25,
+            "column": 5
+          },
+          "end": {
+            "offset": 667,
+            "line": 25,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.draft",
+        "name": "server",
+        "rawValue": "\"approved_email_gateway\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 672,
+            "line": 26,
+            "column": 5
+          },
+          "end": {
+            "offset": 705,
+            "line": 26,
+            "column": 38
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.draft",
+        "name": "risk",
+        "rawValue": "\"medium\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 710,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 725,
+            "line": 27,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.draft",
+        "name": "actions",
+        "rawValue": "[\"draft_external_email\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 730,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 764,
+            "line": 28,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.draft",
+        "name": "data_access",
+        "rawValue": "[\"customer_contact.internal\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 769,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 812,
+            "line": 29,
+            "column": 48
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.draft",
+        "name": "requires_approval",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 817,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 842,
+            "line": 30,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.send",
+        "name": "kind",
+        "rawValue": "\"external_action\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 874,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 898,
+            "line": 34,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.send",
+        "name": "server",
+        "rawValue": "\"approved_email_gateway\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 903,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 936,
+            "line": 35,
+            "column": 38
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.send",
+        "name": "risk",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 941,
+            "line": 36,
+            "column": 5
+          },
+          "end": {
+            "offset": 958,
+            "line": 36,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.send",
+        "name": "actions",
+        "rawValue": "[\"send_external_email\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 963,
+            "line": 37,
+            "column": 5
+          },
+          "end": {
+            "offset": 996,
+            "line": 37,
+            "column": 38
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.send",
+        "name": "data_access",
+        "rawValue": "[\"customer_contact.internal\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1001,
+            "line": 38,
+            "column": 5
+          },
+          "end": {
+            "offset": 1044,
+            "line": 38,
+            "column": 48
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.send",
+        "name": "requires_approval",
+        "rawValue": "\"external_comms_dual\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1049,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 1090,
+            "line": 39,
+            "column": 46
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:external_comms_dual",
+        "name": "mode",
+        "rawValue": "\"dual\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1144,
+            "line": 43,
+            "column": 5
+          },
+          "end": {
+            "offset": 1157,
+            "line": 43,
+            "column": 18
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:external_comms_dual",
+        "name": "roles",
+        "rawValue": "[\"support_manager\", \"compliance_officer\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1162,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1211,
+            "line": 44,
+            "column": 54
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:external_comms_dual",
+        "name": "timeout_minutes",
+        "rawValue": "60",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1216,
+            "line": 45,
+            "column": 5
+          },
+          "end": {
+            "offset": 1236,
+            "line": 45,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:external_comms_dual",
+        "name": "evidence_required",
+        "rawValue": "[\"reason\", \"recipient_domain\", \"policy_hash\", \"decision_trace\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1241,
+            "line": 46,
+            "column": 5
+          },
+          "end": {
+            "offset": 1324,
+            "line": 46,
+            "column": 88
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:external_comms_evidence",
+        "name": "log_prompts",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1380,
+            "line": 50,
+            "column": 5
+          },
+          "end": {
+            "offset": 1398,
+            "line": 50,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:external_comms_evidence",
+        "name": "log_tool_calls",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1403,
+            "line": 51,
+            "column": 5
+          },
+          "end": {
+            "offset": 1424,
+            "line": 51,
+            "column": 26
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:external_comms_evidence",
+        "name": "hash_inputs",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1429,
+            "line": 52,
+            "column": 5
+          },
+          "end": {
+            "offset": 1447,
+            "line": 52,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:external_comms_evidence",
+        "name": "retention_days",
+        "rawValue": "365",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1452,
+            "line": 53,
+            "column": 5
+          },
+          "end": {
+            "offset": 1472,
+            "line": 53,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:external_comms_evidence",
+        "name": "redaction_profile",
+        "rawValue": "\"buyer_safe\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1477,
+            "line": 54,
+            "column": 5
+          },
+          "end": {
+            "offset": 1509,
+            "line": 54,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_email_draft",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1548,
+            "line": 58,
+            "column": 5
+          },
+          "end": {
+            "offset": 1564,
+            "line": 58,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"draft_external_email\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1578,
+            "line": 59,
+            "column": 14
+          },
+          "end": {
+            "offset": 1612,
+            "line": 59,
+            "column": 48
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"customer_contact\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1613,
+            "line": 59,
+            "column": 49
+          },
+          "end": {
+            "offset": 1645,
+            "line": 59,
+            "column": 81
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_email_draft",
+        "name": "require",
+        "rawValue": "[audit(\"standard\"), max_risk(\"medium\")]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1652,
+            "line": 60,
+            "column": 5
+          },
+          "end": {
+            "offset": 1701,
+            "line": 60,
+            "column": 54
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_email_draft",
+        "name": "reason",
+        "rawValue": "\"Drafting external communication is allowed with audit evidence.\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1706,
+            "line": 61,
+            "column": 5
+          },
+          "end": {
+            "offset": 1780,
+            "line": 61,
+            "column": 79
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_email_draft",
+        "name": "tags",
+        "rawValue": "[\"email\", \"draft\", \"agent\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1785,
+            "line": 62,
+            "column": 5
+          },
+          "end": {
+            "offset": 1819,
+            "line": 62,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_send_without_approval",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1867,
+            "line": 66,
+            "column": 5
+          },
+          "end": {
+            "offset": 1882,
+            "line": 66,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"send_external_email\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1896,
+            "line": 67,
+            "column": 14
+          },
+          "end": {
+            "offset": 1929,
+            "line": 67,
+            "column": 47
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"customer_contact\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1930,
+            "line": 67,
+            "column": 48
+          },
+          "end": {
+            "offset": 1962,
+            "line": 67,
+            "column": 80
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_send_without_approval",
+        "name": "require",
+        "rawValue": "[approval(\"dual:support_manager+compliance_officer\"), audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1969,
+            "line": 68,
+            "column": 5
+          },
+          "end": {
+            "offset": 2047,
+            "line": 68,
+            "column": 83
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_send_without_approval",
+        "name": "reason",
+        "rawValue": "\"Sending external email requires dual approval.\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 2052,
+            "line": 69,
+            "column": 5
+          },
+          "end": {
+            "offset": 2109,
+            "line": 69,
+            "column": 62
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_send_without_approval",
+        "name": "tags",
+        "rawValue": "[\"email\", \"external-send\", \"approval\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 2114,
+            "line": 70,
+            "column": 5
+          },
+          "end": {
+            "offset": 2159,
+            "line": 70,
+            "column": 50
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "policy:external_email_agent_governance",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 2165,
+            "line": 72,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "policy:external_email_agent_governance/field:schema_version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 45,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 71,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "policy:external_email_agent_governance/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 74,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 91,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "policy:external_email_agent_governance/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 94,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 110,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "policy:external_email_agent_governance/ai_system:customer_comms_ai",
+        "sourceKind": "ai_system",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 114,
+            "line": 6,
+            "column": 3
+          },
+          "end": {
+            "offset": 303,
+            "line": 12,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "ai_system:customer_comms_ai/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 150,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 176,
+            "line": 7,
+            "column": 31
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "ai_system:customer_comms_ai/field:department",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 181,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 203,
+            "line": 8,
+            "column": 27
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "ai_system:customer_comms_ai/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 208,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 225,
+            "line": 9,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "ai_system:customer_comms_ai/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 230,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 249,
+            "line": 10,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "ai_system:customer_comms_ai/field:regulatory_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 254,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 299,
+            "line": 11,
+            "column": 50
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "policy:external_email_agent_governance/agent:external_email_agent",
+        "sourceKind": "agent",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 307,
+            "line": 14,
+            "column": 3
+          },
+          "end": {
+            "offset": 618,
+            "line": 22,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "agent:external_email_agent/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 342,
+            "line": 15,
+            "column": 5
+          },
+          "end": {
+            "offset": 368,
+            "line": 15,
+            "column": 31
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "agent:external_email_agent/field:autonomy",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 373,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 396,
+            "line": 16,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "agent:external_email_agent/field:tools",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 401,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 438,
+            "line": 17,
+            "column": 42
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "agent:external_email_agent/field:allowed_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 443,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 485,
+            "line": 18,
+            "column": 47
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "agent:external_email_agent/field:forbidden_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 490,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 533,
+            "line": 19,
+            "column": 48
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "agent:external_email_agent/field:approvals",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 538,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 573,
+            "line": 20,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "agent:external_email_agent/field:evidence",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 578,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 614,
+            "line": 21,
+            "column": 41
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "policy:external_email_agent_governance/tool:email.draft",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 622,
+            "line": 24,
+            "column": 3
+          },
+          "end": {
+            "offset": 846,
+            "line": 31,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "tool:email.draft/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 647,
+            "line": 25,
+            "column": 5
+          },
+          "end": {
+            "offset": 667,
+            "line": 25,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "tool:email.draft/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 672,
+            "line": 26,
+            "column": 5
+          },
+          "end": {
+            "offset": 705,
+            "line": 26,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "tool:email.draft/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 710,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 725,
+            "line": 27,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "tool:email.draft/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 730,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 764,
+            "line": 28,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "tool:email.draft/field:data_access",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 769,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 812,
+            "line": 29,
+            "column": 48
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "tool:email.draft/field:requires_approval",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 817,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 842,
+            "line": 30,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "policy:external_email_agent_governance/tool:email.send",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 850,
+            "line": 33,
+            "column": 3
+          },
+          "end": {
+            "offset": 1094,
+            "line": 40,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "tool:email.send/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 874,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 898,
+            "line": 34,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "tool:email.send/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 903,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 936,
+            "line": 35,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "tool:email.send/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 941,
+            "line": 36,
+            "column": 5
+          },
+          "end": {
+            "offset": 958,
+            "line": 36,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "tool:email.send/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 963,
+            "line": 37,
+            "column": 5
+          },
+          "end": {
+            "offset": 996,
+            "line": 37,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "tool:email.send/field:data_access",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1001,
+            "line": 38,
+            "column": 5
+          },
+          "end": {
+            "offset": 1044,
+            "line": 38,
+            "column": 48
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "tool:email.send/field:requires_approval",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1049,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 1090,
+            "line": 39,
+            "column": 46
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "policy:external_email_agent_governance/approval_workflow:external_comms_dual",
+        "sourceKind": "approval_workflow",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1098,
+            "line": 42,
+            "column": 3
+          },
+          "end": {
+            "offset": 1328,
+            "line": 47,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "approval_workflow:external_comms_dual/field:mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1144,
+            "line": 43,
+            "column": 5
+          },
+          "end": {
+            "offset": 1157,
+            "line": 43,
+            "column": 18
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "approval_workflow:external_comms_dual/field:roles",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1162,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1211,
+            "line": 44,
+            "column": 54
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "approval_workflow:external_comms_dual/field:timeout_minutes",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1216,
+            "line": 45,
+            "column": 5
+          },
+          "end": {
+            "offset": 1236,
+            "line": 45,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "approval_workflow:external_comms_dual/field:evidence_required",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1241,
+            "line": 46,
+            "column": 5
+          },
+          "end": {
+            "offset": 1324,
+            "line": 46,
+            "column": 88
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "policy:external_email_agent_governance/evidence_policy:external_comms_evidence",
+        "sourceKind": "evidence_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1332,
+            "line": 49,
+            "column": 3
+          },
+          "end": {
+            "offset": 1513,
+            "line": 55,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "evidence_policy:external_comms_evidence/field:log_prompts",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1380,
+            "line": 50,
+            "column": 5
+          },
+          "end": {
+            "offset": 1398,
+            "line": 50,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "evidence_policy:external_comms_evidence/field:log_tool_calls",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1403,
+            "line": 51,
+            "column": 5
+          },
+          "end": {
+            "offset": 1424,
+            "line": 51,
+            "column": 26
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "evidence_policy:external_comms_evidence/field:hash_inputs",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1429,
+            "line": 52,
+            "column": 5
+          },
+          "end": {
+            "offset": 1447,
+            "line": 52,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "evidence_policy:external_comms_evidence/field:retention_days",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1452,
+            "line": 53,
+            "column": 5
+          },
+          "end": {
+            "offset": 1472,
+            "line": 53,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "evidence_policy:external_comms_evidence/field:redaction_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1477,
+            "line": 54,
+            "column": 5
+          },
+          "end": {
+            "offset": 1509,
+            "line": 54,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "rule:allow_email_draft/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1548,
+            "line": 58,
+            "column": 5
+          },
+          "end": {
+            "offset": 1564,
+            "line": 58,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "rule:allow_email_draft/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1569,
+            "line": 59,
+            "column": 5
+          },
+          "end": {
+            "offset": 1647,
+            "line": 59,
+            "column": 83
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1578,
+            "line": 59,
+            "column": 14
+          },
+          "end": {
+            "offset": 1612,
+            "line": 59,
+            "column": 48
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1613,
+            "line": 59,
+            "column": 49
+          },
+          "end": {
+            "offset": 1645,
+            "line": 59,
+            "column": 81
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "rule:allow_email_draft/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1652,
+            "line": 60,
+            "column": 5
+          },
+          "end": {
+            "offset": 1701,
+            "line": 60,
+            "column": 54
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "rule:allow_email_draft/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1706,
+            "line": 61,
+            "column": 5
+          },
+          "end": {
+            "offset": 1780,
+            "line": 61,
+            "column": 79
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "rule:allow_email_draft/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1785,
+            "line": 62,
+            "column": 5
+          },
+          "end": {
+            "offset": 1819,
+            "line": 62,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "rule:deny_send_without_approval/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1867,
+            "line": 66,
+            "column": 5
+          },
+          "end": {
+            "offset": 1882,
+            "line": 66,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "rule:deny_send_without_approval/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1887,
+            "line": 67,
+            "column": 5
+          },
+          "end": {
+            "offset": 1964,
+            "line": 67,
+            "column": 82
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1896,
+            "line": 67,
+            "column": 14
+          },
+          "end": {
+            "offset": 1929,
+            "line": 67,
+            "column": 47
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1930,
+            "line": 67,
+            "column": 48
+          },
+          "end": {
+            "offset": 1962,
+            "line": 67,
+            "column": 80
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "rule:deny_send_without_approval/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1969,
+            "line": 68,
+            "column": 5
+          },
+          "end": {
+            "offset": 2047,
+            "line": 68,
+            "column": 83
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "rule:deny_send_without_approval/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 2052,
+            "line": 69,
+            "column": 5
+          },
+          "end": {
+            "offset": 2109,
+            "line": 69,
+            "column": 62
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "rule:deny_send_without_approval/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 2114,
+            "line": 70,
+            "column": 5
+          },
+          "end": {
+            "offset": 2159,
+            "line": 70,
+            "column": 50
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "rule:allow_email_draft",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1517,
+            "line": 57,
+            "column": 3
+          },
+          "end": {
+            "offset": 1823,
+            "line": 63,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+        "nodePath": "rule:deny_send_without_approval",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/external-email-agent-v1.aipl",
+          "start": {
+            "offset": 1827,
+            "line": 65,
+            "column": 3
+          },
+          "end": {
+            "offset": 2163,
+            "line": 71,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

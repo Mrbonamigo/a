@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/protocols/measurement/v2/measure-contract.schema.json",
+  "title": "AIPC Measure Contract v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "measureId", "version", "displayName", "normativeDefinition", "unit", "formula", "sourceSignals", "requiredEvidence", "verifierClass", "defaultWindowSeconds", "maximumFreshnessSeconds", "minimumObservations", "minimumCoverage", "knownLimitations", "unknownConditions", "antiGamingRules", "owner", "escalation", "expirySeconds", "thresholdActions"],
+  "properties": {
+    "schemaVersion": { "const": "aipc.measure-contract.v2" },
+    "measureId": { "type": "string" },
+    "version": { "type": "string" },
+    "displayName": { "$ref": "#/$defs/localized" },
+    "normativeDefinition": { "$ref": "#/$defs/localized" },
+    "unit": { "type": "string" },
+    "formula": { "type": "string" },
+    "sourceSignals": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "requiredEvidence": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "verifierClass": { "type": "string" },
+    "defaultWindowSeconds": { "type": "integer", "minimum": 1 },
+    "maximumFreshnessSeconds": { "type": "integer", "minimum": 1 },
+    "minimumObservations": { "type": "integer", "minimum": 1 },
+    "minimumCoverage": { "type": "number", "minimum": 0, "maximum": 1 },
+    "knownLimitations": { "type": "array", "items": { "type": "string" } },
+    "unknownConditions": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "antiGamingRules": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "owner": { "type": "string" },
+    "escalation": { "type": "string" },
+    "expirySeconds": { "type": "integer", "minimum": 1 },
+    "thresholdActions": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["id", "condition", "action"] } }
+  },
+  "$defs": { "localized": { "type": "object", "additionalProperties": false, "required": ["pt-BR", "en-US"], "properties": { "pt-BR": { "type": "string" }, "en-US": { "type": "string" } } } }
+}

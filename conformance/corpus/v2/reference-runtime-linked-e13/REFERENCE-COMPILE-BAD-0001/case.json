@@ -1,0 +1,50 @@
+{
+    "schemaVersion":  "aipc.conformance.case-manifest.v2",
+    "caseId":  "REFERENCE-COMPILE-BAD-0001",
+    "title":  "Reference compiler returns stable missing-effect failure",
+    "plane":  "syntax",
+    "purpose":  "failure_mode",
+    "proves":  "public Node compile-json rejects missing effect",
+    "normativeRequirementIds":  [
+                                    "AIPC-COMPILE-V1-MISSING-EFFECT"
+                                ],
+    "specificationLinks":  [
+                               "protocols/conformance/v2/case-manifest.schema.json#AIPC-COMPILE-V1-MISSING-EFFECT"
+                           ],
+    "profileIds":  [
+                       "reference-runtime-linked-e13"
+                   ],
+    "invocation":  {
+                       "schemaVersion":  "aipc.conformance.invocation.v2",
+                       "caseId":  "REFERENCE-COMPILE-BAD-0001",
+                       "operation":  "compile_json",
+                       "input":  {
+                                     "schemaVersion": "aipc.compile.v1",
+                                     "requestId": "e13-reference-bad",
+                                     "locale": "en-US",
+                                     "sourceName": "missing-effect.aipl",
+                                     "source": "# E01 real bad case: the compiler must return AIPL-E1004.\npolicy invoice_review {\n  purpose \"Review an invoice before an external action.\"\n}\n"
+                                 }
+                   },
+    "assertions":  [
+                       {
+                           "path":  "output.ok",
+                           "operator":  "equals",
+                           "expected":  false,
+                           "normativeReason":  "invalid linked source is rejected"
+                       },
+                       {
+                           "path":  "output.diagnostics.0.code",
+                           "operator":  "equals",
+                           "expected":  "AIPL-E1004",
+                           "normativeReason":  "stable missing-effect diagnostic is returned"
+                       }
+                   ],
+    "acceptedExitCodes":  [
+                              0
+                          ],
+    "timeoutMs":  5000,
+    "maximumDurationMs":  null,
+    "rationalePtBr":  "O caso REFERENCE-COMPILE-BAD-0001 prova public Node compile-json rejects missing effect.",
+    "rationaleEnUs":  "Case REFERENCE-COMPILE-BAD-0001 proves public Node compile-json rejects missing effect."
+}

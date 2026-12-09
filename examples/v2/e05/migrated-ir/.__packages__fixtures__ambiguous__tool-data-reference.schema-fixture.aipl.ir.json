@@ -1,0 +1,1029 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.ambiguous_data_reference",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "ambiguous_data_reference",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_read",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "read_customer"
+              ],
+              "resources": [
+                "customer_profile"
+              ]
+            },
+            "condition": null,
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Ambiguous fixture that should surface a warning, not a crash.",
+            "tags": [
+              "fixture"
+            ],
+            "sourceMap": {
+              "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+              "start": {
+                "offset": 551,
+                "line": 27,
+                "column": 3
+              },
+              "end": {
+                "offset": 817,
+                "line": 36,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 819,
+            "line": 37,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "e2ef5ffcfcfcc25a7c26640dec331a4068357fa1c1289fbc1d8bf54ffdcc6c72",
+    "preservedSource": "policy \"ambiguous_data_reference\" {\n  schema_version = \"aipl.v1\"\n  version = \"1.0.0\"\n  default = \"deny\"\n\n  agent \"ambiguous_agent\" {\n    owner = \"security\"\n    autonomy = \"draft_only\"\n    tools = [\"crm.read\"]\n  }\n\n  tool \"crm.read\" {\n    kind = \"data_read\"\n    risk = \"high\"\n    actions = [\"read_customer\"]\n    data_access = [\"customer_profile.email\"]\n    requires_approval = false\n  }\n\n  data_source \"customer_profile_redacted\" {\n    classification = \"restricted\"\n    fields = [\"email\"]\n    pii = true\n    allowed_agents = [\"ambiguous_agent\"]\n  }\n\n  rule \"allow_read\" {\n    effect = \"allow\"\n    target {\n      actions = [\"read_customer\"]\n      resources = [\"customer_profile\"]\n    }\n    require = [audit(\"full\")]\n    reason = \"Ambiguous fixture that should surface a warning, not a crash.\"\n    tags = [\"fixture\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:ambiguous_data_reference",
+        "name": "schema_version",
+        "rawValue": "\"aipl.v1\"",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 38,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 64,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "policy:ambiguous_data_reference",
+        "name": "version",
+        "rawValue": "\"1.0.0\"",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 67,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 84,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:ambiguous_data_reference",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 87,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 103,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "agent:ambiguous_agent",
+        "name": "owner",
+        "rawValue": "\"security\"",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 137,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 155,
+            "line": 7,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "agent:ambiguous_agent",
+        "name": "autonomy",
+        "rawValue": "\"draft_only\"",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 160,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 183,
+            "line": 8,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "agent:ambiguous_agent",
+        "name": "tools",
+        "rawValue": "[\"crm.read\"]",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 188,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 208,
+            "line": 9,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "tool:crm.read",
+        "name": "kind",
+        "rawValue": "\"data_read\"",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 238,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 256,
+            "line": 13,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "tool:crm.read",
+        "name": "risk",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 261,
+            "line": 14,
+            "column": 5
+          },
+          "end": {
+            "offset": 274,
+            "line": 14,
+            "column": 18
+          }
+        }
+      },
+      {
+        "nodePath": "tool:crm.read",
+        "name": "actions",
+        "rawValue": "[\"read_customer\"]",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 279,
+            "line": 15,
+            "column": 5
+          },
+          "end": {
+            "offset": 306,
+            "line": 15,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "tool:crm.read",
+        "name": "data_access",
+        "rawValue": "[\"customer_profile.email\"]",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 311,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 351,
+            "line": 16,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "tool:crm.read",
+        "name": "requires_approval",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 356,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 381,
+            "line": 17,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:customer_profile_redacted",
+        "name": "classification",
+        "rawValue": "\"restricted\"",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 435,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 464,
+            "line": 21,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:customer_profile_redacted",
+        "name": "fields",
+        "rawValue": "[\"email\"]",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 469,
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "offset": 487,
+            "line": 22,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:customer_profile_redacted",
+        "name": "pii",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 492,
+            "line": 23,
+            "column": 5
+          },
+          "end": {
+            "offset": 502,
+            "line": 23,
+            "column": 15
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:customer_profile_redacted",
+        "name": "allowed_agents",
+        "rawValue": "[\"ambiguous_agent\"]",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 507,
+            "line": 24,
+            "column": 5
+          },
+          "end": {
+            "offset": 543,
+            "line": 24,
+            "column": 41
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_read",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 575,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 591,
+            "line": 28,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"read_customer\"]",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 611,
+            "line": 30,
+            "column": 7
+          },
+          "end": {
+            "offset": 638,
+            "line": 30,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"customer_profile\"]",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 645,
+            "line": 31,
+            "column": 7
+          },
+          "end": {
+            "offset": 677,
+            "line": 31,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_read",
+        "name": "require",
+        "rawValue": "[audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 688,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 713,
+            "line": 33,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_read",
+        "name": "reason",
+        "rawValue": "\"Ambiguous fixture that should surface a warning, not a crash.\"",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 718,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 790,
+            "line": 34,
+            "column": 77
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_read",
+        "name": "tags",
+        "rawValue": "[\"fixture\"]",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 795,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 813,
+            "line": 35,
+            "column": 23
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "policy:ambiguous_data_reference",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 819,
+            "line": 37,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "policy:ambiguous_data_reference/field:schema_version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 38,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 64,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "policy:ambiguous_data_reference/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 67,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 84,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "policy:ambiguous_data_reference/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 87,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 103,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "policy:ambiguous_data_reference/agent:ambiguous_agent",
+        "sourceKind": "agent",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 107,
+            "line": 6,
+            "column": 3
+          },
+          "end": {
+            "offset": 212,
+            "line": 10,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "agent:ambiguous_agent/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 137,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 155,
+            "line": 7,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "agent:ambiguous_agent/field:autonomy",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 160,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 183,
+            "line": 8,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "agent:ambiguous_agent/field:tools",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 188,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 208,
+            "line": 9,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "policy:ambiguous_data_reference/tool:crm.read",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 216,
+            "line": 12,
+            "column": 3
+          },
+          "end": {
+            "offset": 385,
+            "line": 18,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "tool:crm.read/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 238,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 256,
+            "line": 13,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "tool:crm.read/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 261,
+            "line": 14,
+            "column": 5
+          },
+          "end": {
+            "offset": 274,
+            "line": 14,
+            "column": 18
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "tool:crm.read/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 279,
+            "line": 15,
+            "column": 5
+          },
+          "end": {
+            "offset": 306,
+            "line": 15,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "tool:crm.read/field:data_access",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 311,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 351,
+            "line": 16,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "tool:crm.read/field:requires_approval",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 356,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 381,
+            "line": 17,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "policy:ambiguous_data_reference/data_source:customer_profile_redacted",
+        "sourceKind": "data_source",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 389,
+            "line": 20,
+            "column": 3
+          },
+          "end": {
+            "offset": 547,
+            "line": 25,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "data_source:customer_profile_redacted/field:classification",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 435,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 464,
+            "line": 21,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "data_source:customer_profile_redacted/field:fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 469,
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "offset": 487,
+            "line": 22,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "data_source:customer_profile_redacted/field:pii",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 492,
+            "line": 23,
+            "column": 5
+          },
+          "end": {
+            "offset": 502,
+            "line": 23,
+            "column": 15
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "data_source:customer_profile_redacted/field:allowed_agents",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 507,
+            "line": 24,
+            "column": 5
+          },
+          "end": {
+            "offset": 543,
+            "line": 24,
+            "column": 41
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "rule:allow_read/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 575,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 591,
+            "line": 28,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "rule:allow_read/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 596,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 683,
+            "line": 32,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 611,
+            "line": 30,
+            "column": 7
+          },
+          "end": {
+            "offset": 638,
+            "line": 30,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 645,
+            "line": 31,
+            "column": 7
+          },
+          "end": {
+            "offset": 677,
+            "line": 31,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "rule:allow_read/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 688,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 713,
+            "line": 33,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "rule:allow_read/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 718,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 790,
+            "line": 34,
+            "column": 77
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "rule:allow_read/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 795,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 813,
+            "line": 35,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+        "nodePath": "rule:allow_read",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./packages/fixtures/ambiguous/tool-data-reference.schema-fixture.aipl",
+          "start": {
+            "offset": 551,
+            "line": 27,
+            "column": 3
+          },
+          "end": {
+            "offset": 817,
+            "line": 36,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": [
+      {
+        "nodePath": "policy:ambiguous_data_reference",
+        "code": "AIPL-MIGRATE-A201",
+        "detail": "The v1 fixture intentionally contains an ambiguous tool/data reference.",
+        "preservedSource": "policy \"ambiguous_data_reference\" {\n  schema_version = \"aipl.v1\"\n  version = \"1.0.0\"\n  default = \"deny\"\n\n  agent \"ambiguous_agent\" {\n    owner = \"security\"\n    autonomy = \"draft_only\"\n    tools = [\"crm.read\"]\n  }\n\n  tool \"crm.read\" {\n    kind = \"data_read\"\n    risk = \"high\"\n    actions = [\"read_customer\"]\n    data_access = [\"customer_profile.email\"]\n    requires_approval = false\n  }\n\n  data_source \"customer_profile_redacted\" {\n    classification = \"restricted\"\n    fields = [\"email\"]\n    pii = true\n    allowed_agents = [\"ambiguous_agent\"]\n  }\n\n  rule \"allow_read\" {\n    effect = \"allow\"\n    target {\n      actions = [\"read_customer\"]\n      resources = [\"customer_profile\"]\n    }\n    require = [audit(\"full\")]\n    reason = \"Ambiguous fixture that should surface a warning, not a crash.\"\n    tags = [\"fixture\"]\n  }\n}\n"
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E07",
+  "status": "green",
+  "closedAt": "2026-08-08T21:45:00Z",
+  "gate": "A player can author, validate, expand, inspect witnesses, and migrate without Workbench.",
+  "result": {
+    "commandsPassed": 12,
+    "commandsFailed": 0,
+    "lspCapabilities": 5,
+    "completionItems": 19,
+    "standaloneSession": "passed",
+    "workbenchUsed": false,
+    "testsPassed": 9,
+    "buildWarnings": 0,
+    "buildErrors": 0
+  },
+  "evidence": [
+    "release/evidence/e07/e07-toolchain-report.json",
+    "release/evidence/e07/command-matrix.json",
+    "release/evidence/e07/lsp-transcript.json",
+    "release/evidence/e07/standalone-editor-session.json",
+    "release/evidence/e07/bilingual-help.json",
+    "release/evidence/e07/public-boundary-report.json",
+    "release/evidence/e07/parity-report.json",
+    "protocols/editor/v2/editor-protocol.json",
+    "protocols/editor/v2/editor-protocol.schema.json",
+    "editor/aipl/syntaxes/aipl.tmLanguage.json",
+    "editor/aipl/semantic-token-legend.json",
+    "docs/language/v2/toolchain/STANDALONE_GUIDE.md",
+    "docs/language/v2/toolchain/DIAGNOSTICS_CATALOG.json"
+  ],
+  "limitations": []
+}

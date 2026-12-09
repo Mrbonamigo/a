@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/protocols/evidence/v2/evidence-envelope.schema.json",
+  "title": "AIPC Evidence Envelope v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "evidenceId", "evidenceType", "subjectId", "claimIds", "producerId", "producerRole", "observedAtEpoch", "collectedAtEpoch", "expiresAtEpoch", "incidentIds", "payload", "payloadSha256", "artifact", "sequence", "previousEntrySha256"],
+  "properties": {
+    "schemaVersion": { "const": "aipc.evidence.v2" },
+    "evidenceId": { "type": "string", "minLength": 1 },
+    "evidenceType": { "enum": ["decision_proof", "enforcement_receipt", "independent_observation", "approval_record", "compensation_record", "incident_record", "artifact_integrity"] },
+    "subjectId": { "type": "string", "minLength": 1 },
+    "claimIds": { "type": "array", "items": { "type": "string" } },
+    "producerId": { "type": "string", "minLength": 1 },
+    "producerRole": { "enum": ["decision_engine", "enforcement_component", "independent_collector", "human_approver", "incident_responder"] },
+    "observedAtEpoch": { "type": "integer" }, "collectedAtEpoch": { "type": "integer" },
+    "expiresAtEpoch": { "type": ["integer", "null"] }, "incidentIds": { "type": "array", "items": { "type": "string" } },
+    "payload": {}, "payloadSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "artifact": { "type": ["object", "null"] }, "sequence": { "type": "integer", "minimum": 1 },
+    "previousEntrySha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" }
+  }
+}

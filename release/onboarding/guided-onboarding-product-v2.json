@@ -1,0 +1,1409 @@
+{
+  "schemaVersion": "aipc.guided-onboarding-product.v2",
+  "generatedAt": "2026-05-31T00:00:00.000Z",
+  "product": "AIPC",
+  "policyName": "mcp_tool_governance",
+  "mode": "buyer-safe",
+  "personaFlows": [
+    {
+      "id": "ciso",
+      "label": "CISO / Security reviewer",
+      "mission": "Understand agent permissions, risky tool calls, fail-closed behavior, attack simulations and buyer-safe evidence without opening raw payloads.",
+      "reviewerQuestions": [
+        "Which agents can reach high-risk tools?",
+        "What fails closed when policy or PDP state is unavailable?",
+        "Can the product prove redacted evidence without leaking secrets?"
+      ],
+      "route": [
+        "command-center",
+        "agent-graph",
+        "mcp-tools",
+        "blast-radius",
+        "test-lab",
+        "evidence-room"
+      ],
+      "steps": [
+        {
+          "id": "ciso_1_command-center",
+          "screen": "command-center",
+          "title": "1. Command Center",
+          "proves": "AIPC has one navigable cockpit for posture, routes, demos and evidence state.",
+          "inspect": [
+            "posture summary",
+            "next best review path",
+            "persona selector"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "The buyer sees a real operational surface instead of disconnected artifacts.",
+          "actions": [
+            {
+              "id": "ciso_command-center_open",
+              "kind": "open_screen",
+              "label": "Open Command Center",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/command-center?persona=ciso",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "ciso_command-center_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/command-center?persona=ciso&ack=limitations",
+              "safeInBuyerMode": true
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:ciso:command-center:completed"
+        },
+        {
+          "id": "ciso_2_agent-graph",
+          "screen": "agent-graph",
+          "title": "2. Agent Graph",
+          "proves": "Agent permissions and tool/data/action paths are explainable as graph evidence.",
+          "inspect": [
+            "agents",
+            "tools",
+            "data sources",
+            "approval edges",
+            "evidence edges"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "Security buyers think in attack paths, not only policy files.",
+          "actions": [
+            {
+              "id": "ciso_agent-graph_open",
+              "kind": "open_screen",
+              "label": "Open Agent Graph",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/agent-graph?persona=ciso",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "ciso_agent-graph_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/agent-graph?persona=ciso&ack=limitations",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "ciso_agent-graph_inspect_graph",
+              "kind": "inspect_graph",
+              "label": "Inspect graph path",
+              "description": "Follows agent to tool/data/action/evidence path with risk chips visible.",
+              "commandOrRoute": "GET /v1/command-center/graph",
+              "safeInBuyerMode": true,
+              "producesArtifact": "graph-risk-review.md"
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:ciso:agent-graph:completed"
+        },
+        {
+          "id": "ciso_3_mcp-tools",
+          "screen": "mcp-tools",
+          "title": "3. Mcp Tools",
+          "proves": "Tool-call mediation can be simulated and recorded through executable MCP governance.",
+          "inspect": [
+            "tool registry",
+            "risk classes",
+            "trust status",
+            "schema drift"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Simulate call",
+              "meaning": "Runs governed tool-call demo and returns allow, deny, approval_required or fail_closed.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "MCP tool-call governance is a hot buyer surface and must feel executable.",
+          "actions": [
+            {
+              "id": "ciso_mcp-tools_open",
+              "kind": "open_screen",
+              "label": "Open Mcp Tools",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/mcp-tools?persona=ciso",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "ciso_mcp-tools_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/mcp-tools?persona=ciso&ack=limitations",
+              "safeInBuyerMode": true
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:ciso:mcp-tools:completed"
+        },
+        {
+          "id": "ciso_4_blast-radius",
+          "screen": "blast-radius",
+          "title": "4. Blast Radius",
+          "proves": "Agent change risk can be simulated and explained before runtime exposure.",
+          "inspect": [
+            "affected tools",
+            "data exposure",
+            "approval friction",
+            "residual risk"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "Risk simulation makes policy changes reviewable before damage happens.",
+          "actions": [
+            {
+              "id": "ciso_blast-radius_open",
+              "kind": "open_screen",
+              "label": "Open Blast Radius",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/blast-radius?persona=ciso",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "ciso_blast-radius_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/blast-radius?persona=ciso&ack=limitations",
+              "safeInBuyerMode": true
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:ciso:blast-radius:completed"
+        },
+        {
+          "id": "ciso_5_test-lab",
+          "screen": "test-lab",
+          "title": "5. Test Lab",
+          "proves": "Tests and adversarial scenarios back buyer-facing claims.",
+          "inspect": [
+            "policy tests",
+            "attack scenarios",
+            "golden outputs",
+            "test summary"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "Claims become stronger when tests and adversarial fixtures sit behind them.",
+          "actions": [
+            {
+              "id": "ciso_test-lab_open",
+              "kind": "open_screen",
+              "label": "Open Test Lab",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/test-lab?persona=ciso",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "ciso_test-lab_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/test-lab?persona=ciso&ack=limitations",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "ciso_test-lab_export",
+              "kind": "export_packet",
+              "label": "Export buyer-safe packet",
+              "description": "Creates redacted packet with checksum, persona and missing-evidence count.",
+              "commandOrRoute": "POST /v1/evidence/export",
+              "safeInBuyerMode": true,
+              "producesArtifact": "ciso-packet.md"
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:ciso:test-lab:completed"
+        },
+        {
+          "id": "ciso_6_evidence-room",
+          "screen": "evidence-room",
+          "title": "6. Evidence Room",
+          "proves": "Reviewer-facing exports can be produced with redaction and checksums.",
+          "inspect": [
+            "persona packets",
+            "redaction profile",
+            "checksums",
+            "missing evidence count"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "M&A review needs packets that travel without founder narration.",
+          "actions": [
+            {
+              "id": "ciso_evidence-room_open",
+              "kind": "open_screen",
+              "label": "Open Evidence Room",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/evidence-room?persona=ciso",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "ciso_evidence-room_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/evidence-room?persona=ciso&ack=limitations",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "ciso_evidence-room_export",
+              "kind": "export_packet",
+              "label": "Export buyer-safe packet",
+              "description": "Creates redacted packet with checksum, persona and missing-evidence count.",
+              "commandOrRoute": "POST /v1/evidence/export",
+              "safeInBuyerMode": true,
+              "producesArtifact": "ciso-packet.md"
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:ciso:evidence-room:completed"
+        }
+      ],
+      "completionChecklist": [
+        "Reviewer opened each screen in the route.",
+        "Reviewer ran at least one safe demo action.",
+        "Reviewer exported one persona packet or evidence bundle.",
+        "Reviewer acknowledged limitations and buyer-specific integration boundaries."
+      ],
+      "resetAction": {
+        "id": "ciso_reset",
+        "kind": "reset_demo",
+        "label": "Reset this onboarding flow",
+        "description": "Clears local completion state and returns the reviewer to the first route screen.",
+        "commandOrRoute": "/command-center?persona=ciso&onboarding=restart",
+        "safeInBuyerMode": true
+      }
+    },
+    {
+      "id": "platform",
+      "label": "Platform Engineering reviewer",
+      "mission": "Understand how AIPL changes move through validation, plan, apply, runtime decisions, drift detection, registry state and integration contracts.",
+      "reviewerQuestions": [
+        "What changes before a policy is applied?",
+        "Which endpoint or adapter decides runtime action?",
+        "How do rollback, drift and registry state stay inspectable?"
+      ],
+      "route": [
+        "command-center",
+        "policy-studio",
+        "plan-review",
+        "decision-explorer",
+        "registry",
+        "mcp-tools"
+      ],
+      "steps": [
+        {
+          "id": "platform_1_command-center",
+          "screen": "command-center",
+          "title": "1. Command Center",
+          "proves": "AIPC has one navigable cockpit for posture, routes, demos and evidence state.",
+          "inspect": [
+            "posture summary",
+            "next best review path",
+            "persona selector"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "The buyer sees a real operational surface instead of disconnected artifacts.",
+          "actions": [
+            {
+              "id": "platform_command-center_open",
+              "kind": "open_screen",
+              "label": "Open Command Center",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/command-center?persona=platform",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "platform_command-center_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/command-center?persona=platform&ack=limitations",
+              "safeInBuyerMode": true
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:platform:command-center:completed"
+        },
+        {
+          "id": "platform_2_policy-studio",
+          "screen": "policy-studio",
+          "title": "2. Policy Studio",
+          "proves": "AIPL policy source can be opened, validated and compiled with diagnostics.",
+          "inspect": [
+            "AIPL source",
+            "diagnostics",
+            "compile targets",
+            "known limitations"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Validate",
+              "meaning": "Runs parser/linter diagnostics without mutating policy state.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Compile",
+              "meaning": "Builds target artifacts in demo mode; apply remains hidden for Buyer Viewer.",
+              "buyerSafe": false
+            },
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "Language and diagnostics are the moat, but only if reviewers can inspect them quickly.",
+          "actions": [
+            {
+              "id": "platform_policy-studio_open",
+              "kind": "open_screen",
+              "label": "Open Policy Studio",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/policy-studio?persona=platform",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "platform_policy-studio_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/policy-studio?persona=platform&ack=limitations",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "platform_policy-studio_validate",
+              "kind": "run_validation",
+              "label": "Run validation",
+              "description": "Runs AIPL validation and shows diagnostics without applying a policy.",
+              "commandOrRoute": "POST /v1/policies/:name/validate",
+              "safeInBuyerMode": true,
+              "producesArtifact": "policy-diagnostics.json"
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:platform:policy-studio:completed"
+        },
+        {
+          "id": "platform_3_plan-review",
+          "screen": "plan-review",
+          "title": "3. Plan Review",
+          "proves": "Policy changes can be reviewed before apply with risk/compliance deltas.",
+          "inspect": [
+            "before state",
+            "after state",
+            "risk delta",
+            "rollback target"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Compare",
+              "meaning": "Shows before/after risk and compliance deltas.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Apply",
+              "meaning": "Mutation action reserved for authorized technical roles.",
+              "buyerSafe": false
+            },
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "Governed AI needs change management, not just runtime blocking.",
+          "actions": [
+            {
+              "id": "platform_plan-review_open",
+              "kind": "open_screen",
+              "label": "Open Plan Review",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/plan-review?persona=platform",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "platform_plan-review_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/plan-review?persona=platform&ack=limitations",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "platform_plan-review_open_plan",
+              "kind": "open_plan",
+              "label": "Open latest plan",
+              "description": "Shows semantic delta, risk delta, approval gates and rollback target.",
+              "commandOrRoute": "GET /v1/plans/:id",
+              "safeInBuyerMode": true,
+              "producesArtifact": "plan-summary.md"
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:platform:plan-review:completed"
+        },
+        {
+          "id": "platform_4_decision-explorer",
+          "screen": "decision-explorer",
+          "title": "4. Decision Explorer",
+          "proves": "Runtime decisions carry trace, policy hash, effect and approval state.",
+          "inspect": [
+            "request ID",
+            "trace ID",
+            "policy version",
+            "final effect",
+            "approval status"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Trace decision",
+              "meaning": "Shows request ID, policy hash, final effect and approval status.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "Runtime trust depends on explainable decisions with durable identifiers.",
+          "actions": [
+            {
+              "id": "platform_decision-explorer_open",
+              "kind": "open_screen",
+              "label": "Open Decision Explorer",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/decision-explorer?persona=platform",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "platform_decision-explorer_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/decision-explorer?persona=platform&ack=limitations",
+              "safeInBuyerMode": true
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:platform:decision-explorer:completed"
+        },
+        {
+          "id": "platform_5_registry",
+          "screen": "registry",
+          "title": "5. Registry",
+          "proves": "Policy versions, promotion state, drift and rollback targets are visible.",
+          "inspect": [
+            "policy versions",
+            "promotion metadata",
+            "drift flags",
+            "rollback target"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "Transferability improves when policy lifecycle state is explicit.",
+          "actions": [
+            {
+              "id": "platform_registry_open",
+              "kind": "open_screen",
+              "label": "Open Registry",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/registry?persona=platform",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "platform_registry_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/registry?persona=platform&ack=limitations",
+              "safeInBuyerMode": true
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:platform:registry:completed"
+        },
+        {
+          "id": "platform_6_mcp-tools",
+          "screen": "mcp-tools",
+          "title": "6. Mcp Tools",
+          "proves": "Tool-call mediation can be simulated and recorded through executable MCP governance.",
+          "inspect": [
+            "tool registry",
+            "risk classes",
+            "trust status",
+            "schema drift"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Simulate call",
+              "meaning": "Runs governed tool-call demo and returns allow, deny, approval_required or fail_closed.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "MCP tool-call governance is a hot buyer surface and must feel executable.",
+          "actions": [
+            {
+              "id": "platform_mcp-tools_open",
+              "kind": "open_screen",
+              "label": "Open Mcp Tools",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/mcp-tools?persona=platform",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "platform_mcp-tools_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/mcp-tools?persona=platform&ack=limitations",
+              "safeInBuyerMode": true
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:platform:mcp-tools:completed"
+        }
+      ],
+      "completionChecklist": [
+        "Reviewer opened each screen in the route.",
+        "Reviewer ran at least one safe demo action.",
+        "Reviewer exported one persona packet or evidence bundle.",
+        "Reviewer acknowledged limitations and buyer-specific integration boundaries."
+      ],
+      "resetAction": {
+        "id": "platform_reset",
+        "kind": "reset_demo",
+        "label": "Reset this onboarding flow",
+        "description": "Clears local completion state and returns the reviewer to the first route screen.",
+        "commandOrRoute": "/command-center?persona=platform&onboarding=restart",
+        "safeInBuyerMode": true
+      }
+    },
+    {
+      "id": "legal",
+      "label": "Legal / Compliance reviewer",
+      "mission": "Understand how AIPC separates technical evidence, compliance mappings, limitation notes and redacted buyer exports.",
+      "reviewerQuestions": [
+        "Which controls are supported by evidence?",
+        "Which claims remain limitations rather than legal conclusions?",
+        "Which exports are safe for non-technical review?"
+      ],
+      "route": [
+        "command-center",
+        "compliance-matrix",
+        "decision-explorer",
+        "evidence-room",
+        "registry"
+      ],
+      "steps": [
+        {
+          "id": "legal_1_command-center",
+          "screen": "command-center",
+          "title": "1. Command Center",
+          "proves": "AIPC has one navigable cockpit for posture, routes, demos and evidence state.",
+          "inspect": [
+            "posture summary",
+            "next best review path",
+            "persona selector"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "The buyer sees a real operational surface instead of disconnected artifacts.",
+          "actions": [
+            {
+              "id": "legal_command-center_open",
+              "kind": "open_screen",
+              "label": "Open Command Center",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/command-center?persona=legal",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "legal_command-center_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/command-center?persona=legal&ack=limitations",
+              "safeInBuyerMode": true
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:legal:command-center:completed"
+        },
+        {
+          "id": "legal_2_compliance-matrix",
+          "screen": "compliance-matrix",
+          "title": "2. Compliance Matrix",
+          "proves": "Controls and evidence are mapped without pretending to be certification.",
+          "inspect": [
+            "framework mapping",
+            "covered controls",
+            "gaps",
+            "evidence references"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "Compliance confidence improves when evidence and gaps are both visible.",
+          "actions": [
+            {
+              "id": "legal_compliance-matrix_open",
+              "kind": "open_screen",
+              "label": "Open Compliance Matrix",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/compliance-matrix?persona=legal",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "legal_compliance-matrix_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/compliance-matrix?persona=legal&ack=limitations",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "legal_compliance-matrix_export",
+              "kind": "export_packet",
+              "label": "Export buyer-safe packet",
+              "description": "Creates redacted packet with checksum, persona and missing-evidence count.",
+              "commandOrRoute": "POST /v1/evidence/export",
+              "safeInBuyerMode": true,
+              "producesArtifact": "legal-packet.md"
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:legal:compliance-matrix:completed"
+        },
+        {
+          "id": "legal_3_decision-explorer",
+          "screen": "decision-explorer",
+          "title": "3. Decision Explorer",
+          "proves": "Runtime decisions carry trace, policy hash, effect and approval state.",
+          "inspect": [
+            "request ID",
+            "trace ID",
+            "policy version",
+            "final effect",
+            "approval status"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Trace decision",
+              "meaning": "Shows request ID, policy hash, final effect and approval status.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "Runtime trust depends on explainable decisions with durable identifiers.",
+          "actions": [
+            {
+              "id": "legal_decision-explorer_open",
+              "kind": "open_screen",
+              "label": "Open Decision Explorer",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/decision-explorer?persona=legal",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "legal_decision-explorer_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/decision-explorer?persona=legal&ack=limitations",
+              "safeInBuyerMode": true
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:legal:decision-explorer:completed"
+        },
+        {
+          "id": "legal_4_evidence-room",
+          "screen": "evidence-room",
+          "title": "4. Evidence Room",
+          "proves": "Reviewer-facing exports can be produced with redaction and checksums.",
+          "inspect": [
+            "persona packets",
+            "redaction profile",
+            "checksums",
+            "missing evidence count"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "M&A review needs packets that travel without founder narration.",
+          "actions": [
+            {
+              "id": "legal_evidence-room_open",
+              "kind": "open_screen",
+              "label": "Open Evidence Room",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/evidence-room?persona=legal",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "legal_evidence-room_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/evidence-room?persona=legal&ack=limitations",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "legal_evidence-room_export",
+              "kind": "export_packet",
+              "label": "Export buyer-safe packet",
+              "description": "Creates redacted packet with checksum, persona and missing-evidence count.",
+              "commandOrRoute": "POST /v1/evidence/export",
+              "safeInBuyerMode": true,
+              "producesArtifact": "legal-packet.md"
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:legal:evidence-room:completed"
+        },
+        {
+          "id": "legal_5_registry",
+          "screen": "registry",
+          "title": "5. Registry",
+          "proves": "Policy versions, promotion state, drift and rollback targets are visible.",
+          "inspect": [
+            "policy versions",
+            "promotion metadata",
+            "drift flags",
+            "rollback target"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "Transferability improves when policy lifecycle state is explicit.",
+          "actions": [
+            {
+              "id": "legal_registry_open",
+              "kind": "open_screen",
+              "label": "Open Registry",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/registry?persona=legal",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "legal_registry_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/registry?persona=legal&ack=limitations",
+              "safeInBuyerMode": true
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:legal:registry:completed"
+        }
+      ],
+      "completionChecklist": [
+        "Reviewer opened each screen in the route.",
+        "Reviewer ran at least one safe demo action.",
+        "Reviewer exported one persona packet or evidence bundle.",
+        "Reviewer acknowledged limitations and buyer-specific integration boundaries."
+      ],
+      "resetAction": {
+        "id": "legal_reset",
+        "kind": "reset_demo",
+        "label": "Reset this onboarding flow",
+        "description": "Clears local completion state and returns the reviewer to the first route screen.",
+        "commandOrRoute": "/command-center?persona=legal&onboarding=restart",
+        "safeInBuyerMode": true
+      }
+    },
+    {
+      "id": "buyer",
+      "label": "Buyer diligence viewer",
+      "mission": "Review the asset independently through guided screens, proof artifacts, demos and known limitations without relying on founder narration.",
+      "reviewerQuestions": [
+        "Is this a runnable product surface or only documentation?",
+        "Can the buyer review it without founder explanation?",
+        "What is demo-ready, integration-ready and buyer-specific?"
+      ],
+      "route": [
+        "command-center",
+        "evidence-room",
+        "agent-graph",
+        "blast-radius",
+        "compliance-matrix",
+        "test-lab"
+      ],
+      "steps": [
+        {
+          "id": "buyer_1_command-center",
+          "screen": "command-center",
+          "title": "1. Command Center",
+          "proves": "AIPC has one navigable cockpit for posture, routes, demos and evidence state.",
+          "inspect": [
+            "posture summary",
+            "next best review path",
+            "persona selector"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "The buyer sees a real operational surface instead of disconnected artifacts.",
+          "actions": [
+            {
+              "id": "buyer_command-center_open",
+              "kind": "open_screen",
+              "label": "Open Command Center",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/command-center?persona=buyer",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "buyer_command-center_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/command-center?persona=buyer&ack=limitations",
+              "safeInBuyerMode": true
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:buyer:command-center:completed"
+        },
+        {
+          "id": "buyer_2_evidence-room",
+          "screen": "evidence-room",
+          "title": "2. Evidence Room",
+          "proves": "Reviewer-facing exports can be produced with redaction and checksums.",
+          "inspect": [
+            "persona packets",
+            "redaction profile",
+            "checksums",
+            "missing evidence count"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "M&A review needs packets that travel without founder narration.",
+          "actions": [
+            {
+              "id": "buyer_evidence-room_open",
+              "kind": "open_screen",
+              "label": "Open Evidence Room",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/evidence-room?persona=buyer",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "buyer_evidence-room_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/evidence-room?persona=buyer&ack=limitations",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "buyer_evidence-room_export",
+              "kind": "export_packet",
+              "label": "Export buyer-safe packet",
+              "description": "Creates redacted packet with checksum, persona and missing-evidence count.",
+              "commandOrRoute": "POST /v1/evidence/export",
+              "safeInBuyerMode": true,
+              "producesArtifact": "buyer-packet.md"
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:buyer:evidence-room:completed"
+        },
+        {
+          "id": "buyer_3_agent-graph",
+          "screen": "agent-graph",
+          "title": "3. Agent Graph",
+          "proves": "Agent permissions and tool/data/action paths are explainable as graph evidence.",
+          "inspect": [
+            "agents",
+            "tools",
+            "data sources",
+            "approval edges",
+            "evidence edges"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "Security buyers think in attack paths, not only policy files.",
+          "actions": [
+            {
+              "id": "buyer_agent-graph_open",
+              "kind": "open_screen",
+              "label": "Open Agent Graph",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/agent-graph?persona=buyer",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "buyer_agent-graph_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/agent-graph?persona=buyer&ack=limitations",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "buyer_agent-graph_inspect_graph",
+              "kind": "inspect_graph",
+              "label": "Inspect graph path",
+              "description": "Follows agent to tool/data/action/evidence path with risk chips visible.",
+              "commandOrRoute": "GET /v1/command-center/graph",
+              "safeInBuyerMode": true,
+              "producesArtifact": "graph-risk-review.md"
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:buyer:agent-graph:completed"
+        },
+        {
+          "id": "buyer_4_blast-radius",
+          "screen": "blast-radius",
+          "title": "4. Blast Radius",
+          "proves": "Agent change risk can be simulated and explained before runtime exposure.",
+          "inspect": [
+            "affected tools",
+            "data exposure",
+            "approval friction",
+            "residual risk"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "Risk simulation makes policy changes reviewable before damage happens.",
+          "actions": [
+            {
+              "id": "buyer_blast-radius_open",
+              "kind": "open_screen",
+              "label": "Open Blast Radius",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/blast-radius?persona=buyer",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "buyer_blast-radius_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/blast-radius?persona=buyer&ack=limitations",
+              "safeInBuyerMode": true
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:buyer:blast-radius:completed"
+        },
+        {
+          "id": "buyer_5_compliance-matrix",
+          "screen": "compliance-matrix",
+          "title": "5. Compliance Matrix",
+          "proves": "Controls and evidence are mapped without pretending to be certification.",
+          "inspect": [
+            "framework mapping",
+            "covered controls",
+            "gaps",
+            "evidence references"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "Compliance confidence improves when evidence and gaps are both visible.",
+          "actions": [
+            {
+              "id": "buyer_compliance-matrix_open",
+              "kind": "open_screen",
+              "label": "Open Compliance Matrix",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/compliance-matrix?persona=buyer",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "buyer_compliance-matrix_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/compliance-matrix?persona=buyer&ack=limitations",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "buyer_compliance-matrix_export",
+              "kind": "export_packet",
+              "label": "Export buyer-safe packet",
+              "description": "Creates redacted packet with checksum, persona and missing-evidence count.",
+              "commandOrRoute": "POST /v1/evidence/export",
+              "safeInBuyerMode": true,
+              "producesArtifact": "buyer-packet.md"
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:buyer:compliance-matrix:completed"
+        },
+        {
+          "id": "buyer_6_test-lab",
+          "screen": "test-lab",
+          "title": "6. Test Lab",
+          "proves": "Tests and adversarial scenarios back buyer-facing claims.",
+          "inspect": [
+            "policy tests",
+            "attack scenarios",
+            "golden outputs",
+            "test summary"
+          ],
+          "buttonExplanations": [
+            {
+              "label": "Open evidence",
+              "meaning": "Shows generated proof artifacts and checksums for this screen.",
+              "buyerSafe": true
+            },
+            {
+              "label": "Show limitation",
+              "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+              "buyerSafe": true
+            }
+          ],
+          "whyThisMatters": "Claims become stronger when tests and adversarial fixtures sit behind them.",
+          "actions": [
+            {
+              "id": "buyer_test-lab_open",
+              "kind": "open_screen",
+              "label": "Open Test Lab",
+              "description": "Navigates to the screen with persona-specific callouts enabled.",
+              "commandOrRoute": "/test-lab?persona=buyer",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "buyer_test-lab_ack_limit",
+              "kind": "acknowledge_limit",
+              "label": "Acknowledge boundary note",
+              "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+              "commandOrRoute": "/test-lab?persona=buyer&ack=limitations",
+              "safeInBuyerMode": true
+            },
+            {
+              "id": "buyer_test-lab_export",
+              "kind": "export_packet",
+              "label": "Export buyer-safe packet",
+              "description": "Creates redacted packet with checksum, persona and missing-evidence count.",
+              "commandOrRoute": "POST /v1/evidence/export",
+              "safeInBuyerMode": true,
+              "producesArtifact": "buyer-packet.md"
+            }
+          ],
+          "completionSignal": "aipc:onboarding:v2:buyer:test-lab:completed"
+        }
+      ],
+      "completionChecklist": [
+        "Reviewer opened each screen in the route.",
+        "Reviewer ran at least one safe demo action.",
+        "Reviewer exported one persona packet or evidence bundle.",
+        "Reviewer acknowledged limitations and buyer-specific integration boundaries."
+      ],
+      "resetAction": {
+        "id": "buyer_reset",
+        "kind": "reset_demo",
+        "label": "Reset this onboarding flow",
+        "description": "Clears local completion state and returns the reviewer to the first route screen.",
+        "commandOrRoute": "/command-center?persona=buyer&onboarding=restart",
+        "safeInBuyerMode": true
+      }
+    }
+  ],
+  "screenCoverage": [
+    {
+      "screen": "command-center",
+      "coveredByPersonas": [
+        "ciso",
+        "platform",
+        "legal",
+        "buyer"
+      ],
+      "status": "covered"
+    },
+    {
+      "screen": "policy-studio",
+      "coveredByPersonas": [
+        "platform"
+      ],
+      "status": "covered"
+    },
+    {
+      "screen": "agent-graph",
+      "coveredByPersonas": [
+        "ciso",
+        "buyer"
+      ],
+      "status": "covered"
+    },
+    {
+      "screen": "plan-review",
+      "coveredByPersonas": [
+        "platform"
+      ],
+      "status": "covered"
+    },
+    {
+      "screen": "blast-radius",
+      "coveredByPersonas": [
+        "ciso",
+        "buyer"
+      ],
+      "status": "covered"
+    },
+    {
+      "screen": "compliance-matrix",
+      "coveredByPersonas": [
+        "legal",
+        "buyer"
+      ],
+      "status": "covered"
+    },
+    {
+      "screen": "decision-explorer",
+      "coveredByPersonas": [
+        "platform",
+        "legal"
+      ],
+      "status": "covered"
+    },
+    {
+      "screen": "evidence-room",
+      "coveredByPersonas": [
+        "ciso",
+        "legal",
+        "buyer"
+      ],
+      "status": "covered"
+    },
+    {
+      "screen": "registry",
+      "coveredByPersonas": [
+        "platform",
+        "legal"
+      ],
+      "status": "covered"
+    },
+    {
+      "screen": "test-lab",
+      "coveredByPersonas": [
+        "ciso",
+        "buyer"
+      ],
+      "status": "covered"
+    },
+    {
+      "screen": "mcp-tools",
+      "coveredByPersonas": [
+        "ciso",
+        "platform"
+      ],
+      "status": "covered"
+    }
+  ],
+  "buyerSafety": {
+    "mutationActionsHidden": true,
+    "rawPromptsHidden": true,
+    "secretsHidden": true,
+    "rawPayloadsHidden": true,
+    "defaultExportRedactionProfile": "buyer_safe"
+  },
+  "replay": {
+    "resetKey": "aipc:onboarding:v2:reset",
+    "localStateKeys": [
+      "aipc:onboarding:v2:completedSteps",
+      "aipc:onboarding:v2:persona",
+      "aipc:onboarding:v2:lastExport"
+    ],
+    "restartRoute": "/command-center?onboarding=restart"
+  },
+  "readiness": {
+    "status": "ready",
+    "flowCount": 4,
+    "coveredScreens": 11,
+    "safeActionCount": 57,
+    "limitationAcknowledgementRequired": true
+  }
+}

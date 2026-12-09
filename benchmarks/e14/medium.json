@@ -1,0 +1,16 @@
+{
+    "schemaVersion":  "aipc.scale-dataset.v2",
+    "datasetId":  "e14-medium-decision-evaluation",
+    "operation":  "decision-evaluation",
+    "records":  10000,
+    "seed":  1401,
+    "configuration":  {
+                          "threads":  1,
+                          "deterministic":  true,
+                          "iterations":  2
+                      },
+    "limitations":  [
+                        "Synthetic CPU-local workload; not a production throughput claim.",
+                        "No network, PostgreSQL, or external plugin latency is included."
+                    ]
+}

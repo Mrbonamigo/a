@@ -1,0 +1,21 @@
+{
+  "AIPC-PROTO-0001": "[!! Únsúppórtéd prótócól vérsíón: {value}. ~~ !!]",
+  "AIPC-PROTO-0002": "[!! Únsúppórtéd lócálé: {value}. ~~ !!]",
+  "AIPC-PROTO-0003": "[!! Míssíng réqúíréd fíéld: {value}. ~~ !!]",
+  "AIPL-E1000": "[!! Thé AIPL sóúrcé ís émpty. ~~ !!]",
+  "AIPL-E1001": "[!! Thé policy déclárátíón réqúírés án ídéntífíér. ~~ !!]",
+  "AIPL-E1002": "[!! Thé policy déclárátíón réqúírés á brácéd blóck. ~~ !!]",
+  "AIPL-E1003": "[!! Thé policy blóck ís nót clóséd. ~~ !!]",
+  "AIPL-E1004": "[!! Á policy réqúírés effect permit, forbid, defer, ór quarantine. ~~ !!]",
+  "AIPL-E1005": "[!! Únsúppórtéd effect: {value}. ~~ !!]",
+  "AIPL-E1006": "[!! Nó policy déclárátíón wás fóúnd. ~~ !!]",
+  "AIPC-NODE-0001": "[!! Fáíléd tó réád stdín: {detail} ~~ !!]",
+  "AIPC-NODE-0002": "[!! Ínválíd JSÓN réqúést: {detail} ~~ !!]",
+  "policy.count": "[!! {count, plural, one {# policy compiled} óthér {# policies compiled}} ~~ !!]",
+  "AIPL-SYNTAX-1001": "[!! Únéxpéctéd cháráctér: {value}. ~~ !!]",
+  "AIPL-SYNTAX-1002": "[!! Úntérmínátéd stríng lítérál. ~~ !!]",
+  "AIPL-SYNTAX-1003": "[!! Úntérmínátéd blóck cómmént. ~~ !!]",
+  "AIPL-SYNTAX-1004": "[!! Únmátchéd clósíng délímítér: {value}. ~~ !!]",
+  "AIPL-SYNTAX-1005": "[!! Mísmátchéd délímítér: éxpéctéd {expected}, fóúnd {found}. ~~ !!]",
+  "AIPL-SYNTAX-1006": "[!! Únclóséd délímítér: {value}. ~~ !!]"
+}

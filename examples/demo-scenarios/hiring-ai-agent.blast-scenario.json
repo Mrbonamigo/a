@@ -1,0 +1,15 @@
+{
+  "name": "hiring-ai-agent guided demo scenario",
+  "description": "Buyer-ready guided onboarding scenario for AIPC.",
+  "dataClassification": "confidential",
+  "recordsAffected": 1000,
+  "financialExposureUsd": 50000,
+  "externalAction": false,
+  "toolChainDepth": 2,
+  "humanApprovalPresent": false,
+  "evidencePresent": true,
+  "regulatoryFrameworks": [
+    "NIST_AI_RMF",
+    "ISO_42001"
+  ]
+}

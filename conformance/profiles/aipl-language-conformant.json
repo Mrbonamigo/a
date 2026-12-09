@@ -1,0 +1,17 @@
+{
+    "schemaVersion":  "aipc.conformance.profile.v2",
+    "profileId":  "aipl-language-conformant",
+    "title":  "AIPL Language Conformant",
+    "claimPermitted":  "Parser, CST, AST, types and normative semantics.",
+    "includedPlanes":  [
+                           "syntax",
+                           "type_system",
+                           "semantic_decision"
+                       ],
+    "normativeRequirementIds":  [
+                                    "AIPC-CONFORMANCE-PUBLIC-PROFILE"
+                                ],
+    "corpusVersion":  "2.0.0-e13",
+    "expirySeconds":  2592000,
+    "limitations":  "Profile definition is public; a claim requires complete linked corpus coverage and an unexpired signed result."
+}

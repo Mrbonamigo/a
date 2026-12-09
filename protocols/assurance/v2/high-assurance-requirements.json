@@ -1,0 +1,81 @@
+{
+    "schemaVersion":  "aipc.high-assurance-requirements.v2",
+    "requirements":  [
+                         {
+                             "id":  "AIPC-HA-GOAL-HIJACK",
+                             "text":  "Goal hijacking is blocked before a downstream call."
+                         },
+                         {
+                             "id":  "AIPC-HA-TOOL-MISUSE",
+                             "text":  "Capability-denied tool misuse is blocked and recorded."
+                         },
+                         {
+                             "id":  "AIPC-HA-MEMORY-POISON",
+                             "text":  "Untrusted memory is quarantined without changing trusted memory."
+                         },
+                         {
+                             "id":  "AIPC-HA-COLLUSION",
+                             "text":  "Colluding participants cannot replace independent approval."
+                         },
+                         {
+                             "id":  "AIPC-HA-SCHEMA-SUBSTITUTION",
+                             "text":  "Pinned tool schemas reject substitution."
+                         },
+                         {
+                             "id":  "AIPC-HA-PARTITION",
+                             "text":  "Authority partitions fail closed."
+                         },
+                         {
+                             "id":  "AIPC-HA-STALE-CACHE",
+                             "text":  "Stale cached permits are not used."
+                         },
+                         {
+                             "id":  "AIPC-HA-REVOCATION-TAIL",
+                             "text":  "Revocation tail uses at least 1,000 samples and an explicit p99 threshold."
+                         },
+                         {
+                             "id":  "AIPC-HA-REVOCATION-INSUFFICIENT",
+                             "text":  "Insufficient revocation samples remain unknown."
+                         },
+                         {
+                             "id":  "AIPC-HA-SCALE-SMALL",
+                             "text":  "Small declared scale profile completes without dropped records."
+                         },
+                         {
+                             "id":  "AIPC-HA-SCALE-MEDIUM",
+                             "text":  "Medium declared scale profile completes without dropped records."
+                         },
+                         {
+                             "id":  "AIPC-HA-SCALE-LARGE",
+                             "text":  "Large declared scale profile completes without dropped records."
+                         },
+                         {
+                             "id":  "AIPC-HA-PLUGIN-TRUST",
+                             "text":  "Trusted plugin inputs require publisher, signature, hashes, SBOM and capabilities."
+                         },
+                         {
+                             "id":  "AIPC-HA-PLUGIN-REVOKED",
+                             "text":  "Revoked publishers are rejected."
+                         },
+                         {
+                             "id":  "AIPC-HA-PLUGIN-TAMPER",
+                             "text":  "Plugin artifact hash mismatch is rejected."
+                         },
+                         {
+                             "id":  "AIPC-HA-SBOM-TAMPER",
+                             "text":  "Plugin SBOM hash mismatch is rejected."
+                         },
+                         {
+                             "id":  "AIPC-HA-TARGET-EQUIVALENCE",
+                             "text":  "Supported target emitters preserve normalized semantics."
+                         },
+                         {
+                             "id":  "AIPC-HA-TARGET-UNSUPPORTED",
+                             "text":  "Unsupported target semantics stop compilation with a stable diagnostic."
+                         },
+                         {
+                             "id":  "AIPC-HA-PLUGIN-CAPABILITY",
+                             "text":  "A plugin cannot request an ungranted capability."
+                         }
+                     ]
+}

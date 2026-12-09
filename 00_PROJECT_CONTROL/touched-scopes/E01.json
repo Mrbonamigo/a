@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E01",
+  "createdAt": "2026-08-08T17:36:00Z",
+  "files": [
+    "Cargo.toml",
+    "core/rust/aipc-protocol/**",
+    "core/rust/aipl-compiler/**",
+    "core/rust/aipc-ffi/**",
+    "node/rust/aipc-node/**",
+    "workbench/dotnet/Aipc.Workbench.App/**",
+    "workbench/dotnet/Aipc.Workbench.Tests/**",
+    "protocols/compile/v1/**",
+    "examples/v2/e01/**",
+    "docs/architecture/v2/**",
+    "AIPC.slnx",
+    "Directory.Build.props",
+    "Directory.Packages.props",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "publicContracts": [
+    "aipc.compile.v1 JSON request/result",
+    "aipc_compile_json C ABI v1",
+    "aipc-node compile-json IPC"
+  ],
+  "dependents": [
+    "new Rust workspace crates",
+    "new Avalonia Workbench host",
+    "new E01 integration tests"
+  ],
+  "baselineScopesInvalidated": [],
+  "reason": "E01 adds new v2 boundaries beside the immutable v1 baseline; it does not modify or rebuild baseline scopes.",
+  "validation": [
+    "cargo test -p aipc-protocol -p aipl-compiler -p aipc-ffi -p aipc-node",
+    "dotnet test workbench/dotnet/Aipc.Workbench.Tests/Aipc.Workbench.Tests.csproj",
+    "real Node IPC good and bad cases in PT-BR and EN-US",
+    "Avalonia host launch and compile-result display proof"
+  ]
+}

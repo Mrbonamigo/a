@@ -1,0 +1,15 @@
+{
+  "action": "recommend_payment_hold",
+  "resource": "payment_request",
+  "context": {
+    "approval_status": "missing",
+    "risk_level": "high"
+  },
+  "audit": {
+    "level": "full"
+  },
+  "actor": {
+    "id": "demo_agent",
+    "role": "agent"
+  }
+}

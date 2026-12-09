@@ -1,0 +1,61 @@
+{
+    "schemaVersion":  "aipc.legacy-ledger-migration-map.v2",
+    "generatedAt":  "2026-08-08T20:24:13.2349458+00:00",
+    "sourceCount":  4,
+    "lossPolicy":  "byte-for-byte-preservation",
+    "criticalClaimPolicy":  "legacy evidence is never sufficient by itself for verified state",
+    "entries":  [
+                    {
+                        "sourcePath":  "storage/demo-artifacts/evidence/mcp_tool_governance/1.0.0/buyer-bundle.json",
+                        "sourceSha256":  "0bb732e4693e9eec97aa29293d544d75d5d79735c0112882404285233b8e1045",
+                        "sourceBytes":  116388,
+                        "sourceSchemaVersion":  "aipc.evidence-room.v1",
+                        "destinationPath":  "migrations/v1-to-v2/evidence-ledger/preserved/mcp_tool_governance/1.0.0/buyer-bundle.json",
+                        "destinationSha256":  "0bb732e4693e9eec97aa29293d544d75d5d79735c0112882404285233b8e1045",
+                        "destinationType":  "aipc.legacy-buyer-bundle.v1",
+                        "destinationId":  "legacy-bundle:.0.0",
+                        "disposition":  "compatibility",
+                        "byteForBytePreserved":  true,
+                        "limitation":  "Preserved legacy evidence is compatibility input only; it cannot verify a critical v2 claim without typed fresh evidence and a compatible independent attestation."
+                    },
+                    {
+                        "sourcePath":  "storage/demo-artifacts/evidence/enterprise_agent_governance/1.0.0/buyer-bundle.json",
+                        "sourceSha256":  "62b67fce54c38f9969563a63108f3150aed4de313761c6a6432372e8912a1422",
+                        "sourceBytes":  125419,
+                        "sourceSchemaVersion":  "aipc.evidence-room.v1",
+                        "destinationPath":  "migrations/v1-to-v2/evidence-ledger/preserved/enterprise_agent_governance/1.0.0/buyer-bundle.json",
+                        "destinationSha256":  "62b67fce54c38f9969563a63108f3150aed4de313761c6a6432372e8912a1422",
+                        "destinationType":  "aipc.legacy-buyer-bundle.v1",
+                        "destinationId":  "legacy-bundle:.0.0",
+                        "disposition":  "compatibility",
+                        "byteForBytePreserved":  true,
+                        "limitation":  "Preserved legacy evidence is compatibility input only; it cannot verify a critical v2 claim without typed fresh evidence and a compatible independent attestation."
+                    },
+                    {
+                        "sourcePath":  "storage/demo-artifacts/evidence/external_email_agent_governance/1.0.0/buyer-bundle.json",
+                        "sourceSha256":  "df06b02cc7074a6203ec2b9f5586eb8788aa4809d51fef31d3f57983c675806d",
+                        "sourceBytes":  112876,
+                        "sourceSchemaVersion":  "aipc.evidence-room.v1",
+                        "destinationPath":  "migrations/v1-to-v2/evidence-ledger/preserved/external_email_agent_governance/1.0.0/buyer-bundle.json",
+                        "destinationSha256":  "df06b02cc7074a6203ec2b9f5586eb8788aa4809d51fef31d3f57983c675806d",
+                        "destinationType":  "aipc.legacy-buyer-bundle.v1",
+                        "destinationId":  "legacy-bundle:.0.0",
+                        "disposition":  "compatibility",
+                        "byteForBytePreserved":  true,
+                        "limitation":  "Preserved legacy evidence is compatibility input only; it cannot verify a critical v2 claim without typed fresh evidence and a compatible independent attestation."
+                    },
+                    {
+                        "sourcePath":  "storage/demo-artifacts/evidence/browser_saas_agent_governance/1.0.0/buyer-bundle.json",
+                        "sourceSha256":  "aa3fcf74b2133e909bfa9e90f1b34bc01db8f542dd34e5d7be4a51cd86949d93",
+                        "sourceBytes":  115745,
+                        "sourceSchemaVersion":  "aipc.evidence-room.v1",
+                        "destinationPath":  "migrations/v1-to-v2/evidence-ledger/preserved/browser_saas_agent_governance/1.0.0/buyer-bundle.json",
+                        "destinationSha256":  "aa3fcf74b2133e909bfa9e90f1b34bc01db8f542dd34e5d7be4a51cd86949d93",
+                        "destinationType":  "aipc.legacy-buyer-bundle.v1",
+                        "destinationId":  "legacy-bundle:.0.0",
+                        "disposition":  "compatibility",
+                        "byteForBytePreserved":  true,
+                        "limitation":  "Preserved legacy evidence is compatibility input only; it cannot verify a critical v2 claim without typed fresh evidence and a compatible independent attestation."
+                    }
+                ]
+}

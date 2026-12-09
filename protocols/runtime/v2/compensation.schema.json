@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/protocols/runtime/v2/compensation.schema.json",
+  "title": "AIPC Compensation Record v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["decisionId", "originalExternalActionId", "compensationAction", "completed", "detail"],
+  "properties": {
+    "decisionId": { "type": "string" }, "originalExternalActionId": { "type": "string" },
+    "compensationAction": { "type": "string" }, "completed": { "type": "boolean" },
+    "detail": { "type": "string" }
+  }
+}

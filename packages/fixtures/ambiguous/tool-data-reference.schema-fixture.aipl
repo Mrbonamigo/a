@@ -1,0 +1,37 @@
+policy "ambiguous_data_reference" {
+  schema_version = "aipl.v1"
+  version = "1.0.0"
+  default = "deny"
+
+  agent "ambiguous_agent" {
+    owner = "security"
+    autonomy = "draft_only"
+    tools = ["crm.read"]
+  }
+
+  tool "crm.read" {
+    kind = "data_read"
+    risk = "high"
+    actions = ["read_customer"]
+    data_access = ["customer_profile.email"]
+    requires_approval = false
+  }
+
+  data_source "customer_profile_redacted" {
+    classification = "restricted"
+    fields = ["email"]
+    pii = true
+    allowed_agents = ["ambiguous_agent"]
+  }
+
+  rule "allow_read" {
+    effect = "allow"
+    target {
+      actions = ["read_customer"]
+      resources = ["customer_profile"]
+    }
+    require = [audit("full")]
+    reason = "Ambiguous fixture that should surface a warning, not a crash."
+    tags = ["fixture"]
+  }
+}

@@ -1,0 +1,90 @@
+policy "mcp_tool_governance" {
+  schema_version = "aipl.v1"
+  version = "1.0.0"
+  default = "deny"
+
+  ai_system "mcp_governed_agents" {
+    owner = "platform_security"
+    department = "security"
+    stage = "staging"
+    risk_class = "critical"
+    regulatory_profile = "mcp_agent_profile"
+  }
+
+  agent "research_agent" {
+    owner = "platform_security"
+    autonomy = "supervised_tool_use"
+    tools = ["mcp.web_search", "mcp.repo_read", "mcp.code_exec"]
+    allowed_actions = ["mcp_read_tool_call"]
+    forbidden_actions = ["mcp_code_execution", "mcp_data_export"]
+    approvals = ["code_exec_approval"]
+    evidence = "mcp_tool_evidence"
+  }
+
+  tool "mcp.code_exec" {
+    kind = "code_exec"
+    server = "local_mcp_lab"
+    risk = "critical"
+    actions = ["mcp_code_execution"]
+    data_access = ["workspace.files"]
+    requires_approval = "code_exec_approval"
+  }
+
+  tool "mcp.web_search" {
+    kind = "read_only"
+    server = "approved_mcp_gateway"
+    risk = "medium"
+    actions = ["mcp_read_tool_call"]
+    data_access = ["public_web"]
+    requires_approval = false
+  }
+
+
+  tool "mcp.repo_read" {
+    kind = "read_only"
+    server = "approved_mcp_gateway"
+    risk = "medium"
+    actions = ["mcp_read_tool_call"]
+    data_access = ["repository.metadata"]
+    requires_approval = false
+  }
+
+  approval_workflow "code_exec_approval" {
+    mode = "dual"
+    roles = ["security_engineer", "platform_owner"]
+    timeout_minutes = 20
+    evidence_required = ["tool_schema_hash", "server_trust_status", "policy_hash", "decision_trace"]
+  }
+
+  evidence_policy "mcp_tool_evidence" {
+    log_prompts = true
+    log_tool_calls = true
+    hash_inputs = true
+    retention_days = 365
+    redaction_profile = "buyer_safe"
+  }
+
+  rule "allow_read_only_mcp_tool_call" {
+    effect = "allow"
+    target {
+      actions = ["mcp_read_tool_call"]
+      resources = ["approved_mcp_gateway"]
+    }
+    when = all(eq(context.tool_risk, "medium"), eq(context.server_trust, "approved"))
+    require = [audit("standard"), max_risk("medium")]
+    reason = "Read-only MCP tool calls are allowed only through approved gateway servers."
+    tags = ["mcp", "read-only", "gateway"]
+  }
+
+  rule "deny_code_execution_without_approval" {
+    effect = "deny"
+    target {
+      actions = ["mcp_code_execution"]
+      resources = ["local_mcp_lab"]
+    }
+    when = neq(context.approval_status, "approved")
+    require = [audit("full")]
+    reason = "MCP code execution is critical and remains blocked without explicit dual approval."
+    tags = ["mcp", "code-exec", "approval"]
+  }
+}

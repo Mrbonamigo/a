@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "aipc.r002.owner-release-status.v1",
+  "packageId": "P01",
+  "status": "STAGED",
+  "ownerGate": "OD-16",
+  "allowedDeliveryMode": "NONE until owner and IP/legal gates approve public release",
+  "expiryRule": "Rebuild or supersede on any canonical claim, limitation, version, or rights change.",
+  "publicationAuthorized": false,
+  "externalTransmissionAuthorized": false
+}

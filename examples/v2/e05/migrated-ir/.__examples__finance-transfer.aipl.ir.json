@@ -1,0 +1,932 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.finance_transfer",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "finance_transfer",
+        "version": "0.1.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_low_risk_transfer_review",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "review_transfer"
+              ],
+              "resources": [
+                "payment_request"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "actor",
+                      "role"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "finance_analyst"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "actor",
+                      "department"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "finance"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "lte",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "risk_level"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "medium"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "in",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "data",
+                      "classification"
+                    ]
+                  },
+                  "right": {
+                    "kind": "array",
+                    "items": [
+                      {
+                        "kind": "string",
+                        "value": "internal"
+                      },
+                      {
+                        "kind": "string",
+                        "value": "confidential"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              }
+            ],
+            "reason": "Finance analysts can review lower-risk transfers with audit coverage.",
+            "tags": [
+              "finance",
+              "review"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/finance-transfer.aipl",
+              "start": {
+                "offset": 70,
+                "line": 5,
+                "column": 3
+              },
+              "end": {
+                "offset": 585,
+                "line": 23,
+                "column": 4
+              }
+            }
+          },
+          {
+            "id": "deny_high_risk_transfer_execution",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "execute_transfer"
+              ],
+              "resources": [
+                "payment_request"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "gte",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "context",
+                  "risk_level"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "high"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "High-risk transfer execution must never be autonomous.",
+            "tags": [
+              "finance",
+              "deny",
+              "risk"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/finance-transfer.aipl",
+              "start": {
+                "offset": 589,
+                "line": 25,
+                "column": 3
+              },
+              "end": {
+                "offset": 933,
+                "line": 37,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 935,
+            "line": 38,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "6fb6d556a5ca19935c741c70ff18362b4d95e468fd8a228b4416e82a6001c99e",
+    "preservedSource": "policy \"finance_transfer\" {\n  version = \"0.1.0\"\n  default = \"deny\"\n\n  rule \"allow_low_risk_transfer_review\" {\n    effect = \"allow\"\n\n    target {\n      actions = [\"review_transfer\"]\n      resources = [\"payment_request\"]\n    }\n\n    when = all(\n      eq(actor.role, \"finance_analyst\"),\n      eq(actor.department, \"finance\"),\n      lte(context.risk_level, \"medium\"),\n      in(data.classification, [\"internal\", \"confidential\"])\n    )\n\n    require = [audit(\"standard\")]\n    reason = \"Finance analysts can review lower-risk transfers with audit coverage.\"\n    tags = [\"finance\", \"review\"]\n  }\n\n  rule \"deny_high_risk_transfer_execution\" {\n    effect = \"deny\"\n\n    target {\n      actions = [\"execute_transfer\"]\n      resources = [\"payment_request\"]\n    }\n\n    when = gte(context.risk_level, \"high\")\n    require = [audit(\"full\")]\n    reason = \"High-risk transfer execution must never be autonomous.\"\n    tags = [\"finance\", \"deny\", \"risk\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:finance_transfer",
+        "name": "version",
+        "rawValue": "\"0.1.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 30,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 47,
+            "line": 2,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:finance_transfer",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 50,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 66,
+            "line": 3,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_low_risk_transfer_review",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 114,
+            "line": 6,
+            "column": 5
+          },
+          "end": {
+            "offset": 130,
+            "line": 6,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"review_transfer\"]",
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 151,
+            "line": 9,
+            "column": 7
+          },
+          "end": {
+            "offset": 180,
+            "line": 9,
+            "column": 36
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"payment_request\"]",
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 187,
+            "line": 10,
+            "column": 7
+          },
+          "end": {
+            "offset": 218,
+            "line": 10,
+            "column": 38
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_low_risk_transfer_review",
+        "name": "when",
+        "rawValue": "all(\n      eq(actor.role, \"finance_analyst\"),\n      eq(actor.department, \"finance\"),\n      lte(context.risk_level, \"medium\"),\n      in(data.classification, [\"internal\", \"confidential\"])\n    )",
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 230,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 428,
+            "line": 18,
+            "column": 6
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_low_risk_transfer_review",
+        "name": "require",
+        "rawValue": "[audit(\"standard\")]",
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 434,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 463,
+            "line": 20,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_low_risk_transfer_review",
+        "name": "reason",
+        "rawValue": "\"Finance analysts can review lower-risk transfers with audit coverage.\"",
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 468,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 548,
+            "line": 21,
+            "column": 85
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_low_risk_transfer_review",
+        "name": "tags",
+        "rawValue": "[\"finance\", \"review\"]",
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 553,
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "offset": 581,
+            "line": 22,
+            "column": 33
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_high_risk_transfer_execution",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 636,
+            "line": 26,
+            "column": 5
+          },
+          "end": {
+            "offset": 651,
+            "line": 26,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"execute_transfer\"]",
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 672,
+            "line": 29,
+            "column": 7
+          },
+          "end": {
+            "offset": 702,
+            "line": 29,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"payment_request\"]",
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 709,
+            "line": 30,
+            "column": 7
+          },
+          "end": {
+            "offset": 740,
+            "line": 30,
+            "column": 38
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_high_risk_transfer_execution",
+        "name": "when",
+        "rawValue": "gte(context.risk_level, \"high\")",
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 752,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 790,
+            "line": 33,
+            "column": 43
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_high_risk_transfer_execution",
+        "name": "require",
+        "rawValue": "[audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 795,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 820,
+            "line": 34,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_high_risk_transfer_execution",
+        "name": "reason",
+        "rawValue": "\"High-risk transfer execution must never be autonomous.\"",
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 825,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 890,
+            "line": 35,
+            "column": 70
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_high_risk_transfer_execution",
+        "name": "tags",
+        "rawValue": "[\"finance\", \"deny\", \"risk\"]",
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 895,
+            "line": 36,
+            "column": 5
+          },
+          "end": {
+            "offset": 929,
+            "line": 36,
+            "column": 39
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "policy:finance_transfer",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 935,
+            "line": 38,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "policy:finance_transfer/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 30,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 47,
+            "line": 2,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "policy:finance_transfer/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 50,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 66,
+            "line": 3,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "rule:allow_low_risk_transfer_review/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 114,
+            "line": 6,
+            "column": 5
+          },
+          "end": {
+            "offset": 130,
+            "line": 6,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "rule:allow_low_risk_transfer_review/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 136,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 224,
+            "line": 11,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 151,
+            "line": 9,
+            "column": 7
+          },
+          "end": {
+            "offset": 180,
+            "line": 9,
+            "column": 36
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 187,
+            "line": 10,
+            "column": 7
+          },
+          "end": {
+            "offset": 218,
+            "line": 10,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "rule:allow_low_risk_transfer_review/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 230,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 428,
+            "line": 18,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "rule:allow_low_risk_transfer_review/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 434,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 463,
+            "line": 20,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "rule:allow_low_risk_transfer_review/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 468,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 548,
+            "line": 21,
+            "column": 85
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "rule:allow_low_risk_transfer_review/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 553,
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "offset": 581,
+            "line": 22,
+            "column": 33
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "rule:deny_high_risk_transfer_execution/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 636,
+            "line": 26,
+            "column": 5
+          },
+          "end": {
+            "offset": 651,
+            "line": 26,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "rule:deny_high_risk_transfer_execution/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 657,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 746,
+            "line": 31,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 672,
+            "line": 29,
+            "column": 7
+          },
+          "end": {
+            "offset": 702,
+            "line": 29,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 709,
+            "line": 30,
+            "column": 7
+          },
+          "end": {
+            "offset": 740,
+            "line": 30,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "rule:deny_high_risk_transfer_execution/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 752,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 790,
+            "line": 33,
+            "column": 43
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "rule:deny_high_risk_transfer_execution/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 795,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 820,
+            "line": 34,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "rule:deny_high_risk_transfer_execution/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 825,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 890,
+            "line": 35,
+            "column": 70
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "rule:deny_high_risk_transfer_execution/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 895,
+            "line": 36,
+            "column": 5
+          },
+          "end": {
+            "offset": 929,
+            "line": 36,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "rule:allow_low_risk_transfer_review",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 70,
+            "line": 5,
+            "column": 3
+          },
+          "end": {
+            "offset": 585,
+            "line": 23,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/finance-transfer.aipl",
+        "nodePath": "rule:deny_high_risk_transfer_execution",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/finance-transfer.aipl",
+          "start": {
+            "offset": 589,
+            "line": 25,
+            "column": 3
+          },
+          "end": {
+            "offset": 933,
+            "line": 37,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

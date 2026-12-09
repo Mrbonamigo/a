@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E09",
+  "status": "green",
+  "closedAt": "2026-08-08T19:35:00Z",
+  "gate": "Every active agent in the sample system has a verifiable Charter; non-amplification is enforced.",
+  "result": {
+    "activeSampleAgents": 6,
+    "verifiableCharters": 6,
+    "uncoveredAgents": 0,
+    "adversarialCasesPassed": 7,
+    "serviceGatesPassed": 10,
+    "closureChecksPassed": 20,
+    "rustTestsPassed": 8,
+    "postgresAuthorityRows": 6,
+    "missingOwnerDisposition": "quarantine",
+    "missingPurposeDisposition": "forbid",
+    "delegationAmplificationDisposition": "forbid",
+    "revocationGate": true,
+    "downloads": 0
+  },
+  "revalidatedDependencies": ["E08 Node API and PostgreSQL schema extension only"],
+  "evidence": [
+    "release/evidence/e09/E09_IDENTITY_CHARTERS_AUTHORITY_REPORT.md",
+    "release/evidence/e09/sample-charter-coverage.json",
+    "release/evidence/e09/charter-registry-api-snapshot.json",
+    "release/evidence/e09/delegation-adversarial-cases.json",
+    "release/evidence/e09/delegation-chain-service-report.json",
+    "release/evidence/e09/authority-graph-snapshot.json",
+    "release/evidence/e09/node-authority-graph-snapshot.json",
+    "release/evidence/e09/authority-path-bundle.json",
+    "release/evidence/e09/migration-report.json",
+    "release/evidence/e09/e09-closure-audit.json",
+    "protocols/authority/v2/charter.schema.json",
+    "protocols/authority/v2/authority-graph.schema.json",
+    "protocols/authority/v2/revocation.schema.json",
+    "protocols/authority/v2/identity-adapters.json"
+  ],
+  "limitations": [
+    "The local SHA-256 integrity attestation is verified inside the trusted Node boundary; external issuer authentication and key lifecycle remain adapter-specific integrations."
+  ]
+}

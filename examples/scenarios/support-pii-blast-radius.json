@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "aipc.blast-radius-scenario.v1",
+  "name": "support restricted PII access",
+  "description": "Support triage agent reads restricted customer profile data and updates tickets, while PII export remains denied by default.",
+  "agent": "support_triage_agent",
+  "tool": "crm.read",
+  "action": "read_customer_profile",
+  "resource": "customer_profile",
+  "dataClassification": "restricted",
+  "recordsAffected": 15000,
+  "financialExposureUsd": 0,
+  "externalAction": false,
+  "regulatoryFrameworks": ["EU_AI_ACT", "NIST_AI_RMF", "ISO_42001"],
+  "toolChainDepth": 2,
+  "humanApprovalPresent": true,
+  "evidencePresent": true
+}

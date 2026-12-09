@@ -1,0 +1,17 @@
+{
+    "policy":  {
+                   "policyId":  "high-assurance-basic",
+                   "semantics":  [
+                                     "permit",
+                                     "forbid"
+                                 ]
+               },
+    "targets":  [
+                    "runtime-json",
+                    "opa-rego",
+                    "cedar",
+                    "mcp-policy",
+                    "kubernetes-admission",
+                    "microsoft-neutral"
+                ]
+}

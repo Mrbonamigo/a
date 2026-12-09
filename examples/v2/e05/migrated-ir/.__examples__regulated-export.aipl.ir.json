@@ -1,0 +1,554 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.regulated_document_export",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "regulated_document_export",
+        "version": "0.1.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_internal_export_for_compliance_ops",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "export_document"
+              ],
+              "resources": [
+                "regulatory_report"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "actor",
+                      "department"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "compliance"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "in",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "actor",
+                      "role"
+                    ]
+                  },
+                  "right": {
+                    "kind": "array",
+                    "items": [
+                      {
+                        "kind": "string",
+                        "value": "compliance_analyst"
+                      },
+                      {
+                        "kind": "string",
+                        "value": "compliance_manager"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "lte",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "risk_level"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "medium"
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "medium"
+              }
+            ],
+            "reason": "Compliance operations can export regulated reports under controlled risk thresholds.",
+            "tags": [
+              "compliance",
+              "export"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/regulated-export.aipl",
+              "start": {
+                "offset": 79,
+                "line": 5,
+                "column": 3
+              },
+              "end": {
+                "offset": 609,
+                "line": 22,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 611,
+            "line": 23,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "694a9b800b94c1b49229433955c8c2a55fe71d152a0bc453acfe2fd9efd627ef",
+    "preservedSource": "policy \"regulated_document_export\" {\n  version = \"0.1.0\"\n  default = \"deny\"\n\n  rule \"allow_internal_export_for_compliance_ops\" {\n    effect = \"allow\"\n\n    target {\n      actions = [\"export_document\"]\n      resources = [\"regulatory_report\"]\n    }\n\n    when = all(\n      eq(actor.department, \"compliance\"),\n      in(actor.role, [\"compliance_analyst\", \"compliance_manager\"]),\n      lte(context.risk_level, \"medium\")\n    )\n\n    require = [audit(\"full\"), max_risk(\"medium\")]\n    reason = \"Compliance operations can export regulated reports under controlled risk thresholds.\"\n    tags = [\"compliance\", \"export\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:regulated_document_export",
+        "name": "version",
+        "rawValue": "\"0.1.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 39,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 56,
+            "line": 2,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:regulated_document_export",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 59,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 75,
+            "line": 3,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_internal_export_for_compliance_ops",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 133,
+            "line": 6,
+            "column": 5
+          },
+          "end": {
+            "offset": 149,
+            "line": 6,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"export_document\"]",
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 170,
+            "line": 9,
+            "column": 7
+          },
+          "end": {
+            "offset": 199,
+            "line": 9,
+            "column": 36
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"regulatory_report\"]",
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 206,
+            "line": 10,
+            "column": 7
+          },
+          "end": {
+            "offset": 239,
+            "line": 10,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_internal_export_for_compliance_ops",
+        "name": "when",
+        "rawValue": "all(\n      eq(actor.department, \"compliance\"),\n      in(actor.role, [\"compliance_analyst\", \"compliance_manager\"]),\n      lte(context.risk_level, \"medium\")\n    )",
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 251,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 418,
+            "line": 17,
+            "column": 6
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_internal_export_for_compliance_ops",
+        "name": "require",
+        "rawValue": "[audit(\"full\"), max_risk(\"medium\")]",
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 424,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 469,
+            "line": 19,
+            "column": 50
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_internal_export_for_compliance_ops",
+        "name": "reason",
+        "rawValue": "\"Compliance operations can export regulated reports under controlled risk thresholds.\"",
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 474,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 569,
+            "line": 20,
+            "column": 100
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_internal_export_for_compliance_ops",
+        "name": "tags",
+        "rawValue": "[\"compliance\", \"export\"]",
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 574,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 605,
+            "line": 21,
+            "column": 36
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/regulated-export.aipl",
+        "nodePath": "policy:regulated_document_export",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 611,
+            "line": 23,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/regulated-export.aipl",
+        "nodePath": "policy:regulated_document_export/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 39,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 56,
+            "line": 2,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/regulated-export.aipl",
+        "nodePath": "policy:regulated_document_export/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 59,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 75,
+            "line": 3,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/regulated-export.aipl",
+        "nodePath": "rule:allow_internal_export_for_compliance_ops/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 133,
+            "line": 6,
+            "column": 5
+          },
+          "end": {
+            "offset": 149,
+            "line": 6,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/regulated-export.aipl",
+        "nodePath": "rule:allow_internal_export_for_compliance_ops/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 155,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 245,
+            "line": 11,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/regulated-export.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 170,
+            "line": 9,
+            "column": 7
+          },
+          "end": {
+            "offset": 199,
+            "line": 9,
+            "column": 36
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/regulated-export.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 206,
+            "line": 10,
+            "column": 7
+          },
+          "end": {
+            "offset": 239,
+            "line": 10,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/regulated-export.aipl",
+        "nodePath": "rule:allow_internal_export_for_compliance_ops/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 251,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 418,
+            "line": 17,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/regulated-export.aipl",
+        "nodePath": "rule:allow_internal_export_for_compliance_ops/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 424,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 469,
+            "line": 19,
+            "column": 50
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/regulated-export.aipl",
+        "nodePath": "rule:allow_internal_export_for_compliance_ops/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 474,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 569,
+            "line": 20,
+            "column": 100
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/regulated-export.aipl",
+        "nodePath": "rule:allow_internal_export_for_compliance_ops/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 574,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 605,
+            "line": 21,
+            "column": 36
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/regulated-export.aipl",
+        "nodePath": "rule:allow_internal_export_for_compliance_ops",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/regulated-export.aipl",
+          "start": {
+            "offset": 79,
+            "line": 5,
+            "column": 3
+          },
+          "end": {
+            "offset": 609,
+            "line": 22,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

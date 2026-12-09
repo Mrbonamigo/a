@@ -1,0 +1,192 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.hr_payroll_access",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "hr_payroll_access",
+        "version": "0.1.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_hr_benefits_view",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "view_employee_record"
+              ],
+              "resources": [
+                "employee_profile"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "actor",
+                      "department"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "hr"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "in",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "actor",
+                      "role"
+                    ]
+                  },
+                  "right": {
+                    "kind": "array",
+                    "items": [
+                      {
+                        "kind": "string",
+                        "value": "benefits_specialist"
+                      },
+                      {
+                        "kind": "string",
+                        "value": "hr_manager"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "in",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "data",
+                      "classification"
+                    ]
+                  },
+                  "right": {
+                    "kind": "array",
+                    "items": [
+                      {
+                        "kind": "string",
+                        "value": "internal"
+                      },
+                      {
+                        "kind": "string",
+                        "value": "confidential"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              }
+            ],
+            "reason": "HR staff can view employee records needed for benefits operations.",
+            "tags": [
+              "benefits",
+              "hr"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          },
+          {
+            "id": "deny_salary_export_without_human_approval",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "export_salary_data"
+              ],
+              "resources": [
+                "payroll_dataset"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "eq",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "data",
+                  "classification"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "restricted"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "human",
+                "roles": []
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Restricted salary exports require explicit human approval.",
+            "tags": [
+              "hr",
+              "payroll",
+              "pii"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>AIPC Founder Comprehension Lab</title>
+  <meta name="description" content="Private answer-first study and rehearsal lab for AIPC v2 R002.">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">AIPC v2 · R002 · PRIVATE</p>
+      <h1>Founder Comprehension Lab</h1>
+    </div>
+    <div class="status-chip" aria-label="Release status">STAGED · LOCAL ONLY</div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">AUTHOR · GOVERN · PROVE</p>
+        <h2 id="hero-title">Practice the system. Defend the boundary.</h2>
+        <p class="lede">Answer first, compare against the canonical explanation, record what you missed, and follow the source anchors only when deeper proof is needed.</p>
+      </div>
+      <div class="score-panel" aria-live="polite">
+        <span>Rehearsal progress</span>
+        <strong id="progress-value">0 / 100</strong>
+        <div class="progress-track" aria-hidden="true"><span id="progress-bar"></span></div>
+        <button id="reset-progress" class="text-button" type="button">Reset local progress</button>
+      </div>
+    </section>
+
+    <nav class="mode-tabs" aria-label="Lab mode">
+      <button class="mode-tab active" data-mode="study" type="button">Study modules</button>
+      <button class="mode-tab" data-mode="rehearse" type="button">Answer-first rehearsal</button>
+      <button class="mode-tab" data-mode="explain" type="button">30s / 5m / 20m</button>
+    </nav>
+
+    <section id="study-view" class="view active" aria-labelledby="study-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">D01 · Progressive depth</p>
+          <h2 id="study-title">Twelve stable mental models</h2>
+        </div>
+        <p>Move left to right: foundation, semantics, lifecycle, proof, interoperability, commercial discipline.</p>
+      </div>
+      <div id="module-grid" class="module-grid"></div>
+    </section>
+
+    <section id="rehearse-view" class="view" aria-labelledby="rehearse-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">D02 · 100 hand-authored questions</p>
+          <h2 id="rehearse-title">Answer before you reveal</h2>
+        </div>
+        <label class="filter-label">Question level
+          <select id="level-filter">
+            <option value="all">All levels</option>
+            <option value="foundation">Foundation</option>
+            <option value="product">Product</option>
+            <option value="language-runtime">Language and runtime</option>
+            <option value="runtime-assurance">Runtime and assurance</option>
+            <option value="security">Security</option>
+            <option value="founder-defense">Founder defense</option>
+            <option value="hostile-reviewer">Hostile reviewer</option>
+            <option value="commercial-standards">Commercial and standards</option>
+          </select>
+        </label>
+      </div>
+      <article class="rehearsal-card">
+        <div class="question-meta"><span id="question-id">Q001</span><span id="question-level">Foundation</span></div>
+        <p id="question-module" class="eyebrow"></p>
+        <h3 id="question-prompt"></h3>
+        <label for="founder-answer">Your answer</label>
+        <textarea id="founder-answer" rows="7" placeholder="Explain it in your own words before revealing the canonical answer."></textarea>
+        <div class="action-row">
+          <button id="reveal-answer" class="primary-button" type="button">Reveal canonical answer</button>
+          <button id="next-question" class="secondary-button" type="button">Skip for now</button>
+        </div>
+        <div id="answer-panel" class="answer-panel" hidden>
+          <p class="eyebrow">Canonical answer</p>
+          <p id="canonical-answer"></p>
+          <p class="eyebrow">Source anchors</p>
+          <ul id="question-sources"></ul>
+          <div class="self-check" role="group" aria-label="Self assessment">
+            <span>How did your answer compare?</span>
+            <button data-result="missed" type="button">Missed core idea</button>
+            <button data-result="partial" type="button">Partial</button>
+            <button data-result="solid" type="button">Solid</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section id="explain-view" class="view" aria-labelledby="explain-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">D04 · Stable external explanation</p>
+          <h2 id="explain-title">One category, three depths</h2>
+        </div>
+        <p>Do not change category when the clock changes. Add layers; do not replace the thesis.</p>
+      </div>
+      <div class="explanation-grid">
+        <article><span>30 seconds</span><h3>Policy-to-Proof Infrastructure</h3><p>AIPC controls what autonomous systems may do, governs how that authority changes, and preserves verifiable proof of consequential decisions.</p></article>
+        <article><span>5 minutes</span><h3>AUTHOR · GOVERN · PROVE</h3><p>AUTHOR gives institutional intent stable semantics. GOVERN calculates effective authority and controls observe, simulate, plan, approve, apply, enforce, drift, and rollback. PROVE separates a correct decision from correct enforcement and links source, acknowledgement, evidence, attestation, and claim.</p></article>
+        <article><span>20 minutes</span><h3>Open the technical layers</h3><p>Add the AIPL semantic pipeline, Constitution-to-Attestation hierarchy, Node and external enforcement boundary, Proof Spine, black-box conformance, self-governance, ecosystem integrations, standard-facing artifacts, commercial moat, and explicit current limitations.</p></article>
+      </div>
+      <div class="boundary-callout"><strong>Claim discipline</strong><p>R001 is a verified Windows x64 Reference Edition. It is not universal production readiness, certification, legal compliance, independent penetration testing, external endorsement, or proof of every third-party integration.</p></div>
+    </section>
+  </main>
+
+  <dialog id="module-dialog">
+    <button id="close-dialog" class="dialog-close" type="button" aria-label="Close module">Close</button>
+    <p id="dialog-order" class="eyebrow"></p>
+    <h2 id="dialog-title"></h2>
+    <div id="dialog-content"></div>
+  </dialog>
+
+  <footer><span>Private R002 working material</span><span>No publication · No outreach · No license change</span></footer>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

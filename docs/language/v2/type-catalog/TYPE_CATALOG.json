@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "aipc.e05.type-catalog.v1",
+  "source": "core/rust/aipl-types/src/lib.rs",
+  "declarations": [
+    { "kind": "Constitution", "authority": "AuthorityRef", "evidence": "EvidenceRequirement[]", "effect": null },
+    { "kind": "Charter", "authority": "AuthorityRef", "evidence": "EvidenceRequirement[]", "effect": null },
+    { "kind": "Policy", "authority": "AuthorityRef?", "evidence": "EvidenceRequirement[]", "effect": "Effect on default and rules" },
+    { "kind": "Exception", "authority": "AuthorityRef", "evidence": "EvidenceRequirement[]", "effect": "Effect" },
+    { "kind": "Claim", "authority": null, "evidence": "EvidenceRequirement[]", "effect": null },
+    { "kind": "Assurance", "authority": "AuthorityRef verifier", "evidence": "EvidenceRequirement[]", "effect": null },
+    { "kind": "Scenario", "authority": "AuthorityRef actor", "evidence": null, "effect": "Effect expectedEffect" },
+    { "kind": "Decision", "authority": "AuthorityRef", "evidence": "EvidenceRequirement[]", "effect": "Effect" },
+    { "kind": "Attestation", "authority": "AuthorityRef issuer", "evidence": "EvidenceRequirement[]", "effect": null }
+  ],
+  "closedTypes": {
+    "effect": ["permit", "forbid", "defer", "quarantine"],
+    "evidenceKind": ["policy_hash", "decision_trace", "approval_record", "attestation", "observation", "artifact"],
+    "units": ["duration_seconds", "ratio_basis_points", "count", "bytes", "currency_minor_units"]
+  },
+  "genericAuthorityEvidenceEffectMaps": 0
+}

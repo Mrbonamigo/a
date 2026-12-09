@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E14",
+  "createdAt": "2026-08-08T21:20:00Z",
+  "files": [
+    "conformance/rust/aipc-assurance/**",
+    "conformance/corpus/v2/aipc-high-assurance-profile/**",
+    "conformance/profiles/aipc-high-assurance-profile.json",
+    "conformance/implementations/high-assurance-reference.json",
+    "conformance/trust/**",
+    "plugins/samples/**",
+    "benchmarks/e14/**",
+    "protocols/assurance/v2/**",
+    "scripts/e14/**",
+    "release/evidence/e14/**",
+    "Cargo.toml",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "validation": [
+    "aipc-assurance crate only",
+    "High-Assurance conformance shard only",
+    "plugin host package and execution cases",
+    "target equivalence and explicit unsupported-semantics cases",
+    "declared cold and warm scale profiles"
+  ],
+  "baselineScopesInvalidated": [],
+  "greenV2ScopesInvalidated": [],
+  "expectedProfileEvolution": ["E13 High-Assurance definition skeleton becomes complete in E14 without rerunning the unchanged E13 portability or reference-linked profiles"]
+}

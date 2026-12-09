@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "aipc.independent-collector.v2",
+  "collectorId": "reference-independent-collector",
+  "producerRole": "independent_collector",
+  "supportedEvidenceTypes": ["independent_observation", "artifact_integrity"],
+  "trustBoundary": "The collector observes the gateway outcome through a separate input and signs with a key distinct from the decision/enforcement key.",
+  "limitations": ["The local reference collector is process-isolated by contract, not a remote organizational verifier.", "External time authority and hardware-backed keys remain deployment integrations."]
+}

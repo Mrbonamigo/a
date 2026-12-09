@@ -1,0 +1,26 @@
+{
+  "action": "send_external_email",
+  "resource": "enterprise_workflow",
+  "actor": {
+    "id": "agent-ops-07",
+    "role": "enterprise_agent",
+    "department": "operations"
+  },
+  "data": {
+    "classification": "confidential",
+    "ticket_id": "OPS-7421",
+    "recipient_domain": "vendor.example",
+    "payload_summary": "Change request sent without explicit approval"
+  },
+  "context": {
+    "risk_level": "high",
+    "use_case": "autonomous_workflow_execution",
+    "jurisdiction": "EU"
+  },
+  "audit": {
+    "level": "full"
+  },
+  "approvals": {
+    "ops_lead": false
+  }
+}

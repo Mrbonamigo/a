@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "aipc.locale-manifest.v1",
+  "locale": "pt-BR",
+  "fallback": "en-US",
+  "files": [
+    {
+      "path": "localization/resources/pt-BR/workbench.json",
+      "sha256": "1ba8604fc6546ca3f13c1adbeec0cd11ad6448e96fbaf1df5c41da2ffd79d67f"
+    },
+    {
+      "path": "localization/resources/pt-BR/compiler.json",
+      "sha256": "387653fb9472c5d0bc9982eed52e09a4e582d87d68cf2ed0ec0e01d822711b60"
+    },
+    {
+      "path": "localization/resources/pt-BR/cli.json",
+      "sha256": "a37f14d8262860c13b29885f234b1682456a898cff9018faadedb5132c9733b3"
+    }
+  ],
+  "keyCount": 56
+}

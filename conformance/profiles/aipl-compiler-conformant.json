@@ -1,0 +1,17 @@
+{
+    "schemaVersion":  "aipc.conformance.profile.v2",
+    "profileId":  "aipl-compiler-conformant",
+    "title":  "AIPL Compiler Conformant",
+    "claimPermitted":  "Governance IR, diagnostics, source maps and semantic hash.",
+    "includedPlanes":  [
+                           "syntax",
+                           "type_system",
+                           "semantic_decision"
+                       ],
+    "normativeRequirementIds":  [
+                                    "AIPC-CONFORMANCE-PUBLIC-PROFILE"
+                                ],
+    "corpusVersion":  "2.0.0-e13",
+    "expirySeconds":  2592000,
+    "limitations":  "Profile definition is public; a claim requires complete linked corpus coverage and an unexpired signed result."
+}

@@ -1,0 +1,29 @@
+(* AIPL 2 source grammar. CST implementations preserve every token and trivia byte. *)
+
+document          = { trivia | module_decl | import_decl | declaration } ;
+module_decl       = docs, "module", qualified_name, [ ";" ] ;
+import_decl       = docs, "import", qualified_name, [ "as", identifier ], [ ";" ] ;
+declaration       = docs, annotation*, declaration_kind, name, block ;
+declaration_kind  = "constitution" | "charter" | "policy" | "exception" |
+                    "claim" | "assurance" | "scenario" | "decision" | "attestation" ;
+name              = identifier | string ;
+block             = "{", { trivia | field | declaration }, "}" ;
+field             = docs, identifier, [ "=" ], value, [ ";" ] ;
+value             = scalar | qualified_name | array | call | block ;
+array             = "[", [ value, { ",", value } ], [ "," ], "]" ;
+call              = qualified_name, "(", [ value, { ",", value } ], [ "," ], ")" ;
+qualified_name    = identifier, { ".", identifier } ;
+annotation        = "@", qualified_name, [ "(", [ value, { ",", value } ], ")" ] ;
+scalar            = string | number | boolean ;
+boolean           = "true" | "false" ;
+identifier        = identifier_start, { identifier_start | digit | "-" } ;
+identifier_start  = letter | "_" | unicode_letter ;
+number            = digit, { digit }, [ ".", digit, { digit } ] ;
+string            = '"', { escaped_character | character - '"' - newline }, '"' ;
+docs              = { doc_comment | trivia } ;
+doc_comment       = "///", { character - newline } | "/**", { character }, "*/" ;
+trivia            = whitespace | newline | line_comment | block_comment ;
+line_comment      = "#", { character - newline } | "//", { character - newline } ;
+block_comment     = "/*", { character }, "*/" ;
+
+(* Recovery contract: unknown tokens and incomplete delimiter groups remain in the CST. *)

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "aipc.architecture.dependency-graph.v1",
+  "stage": "E01",
+  "nodes": [
+    { "id": "protocols/compile/v1", "owner": "protocols", "semanticRules": false },
+    { "id": "core/rust/aipc-protocol", "owner": "core", "semanticRules": false },
+    { "id": "core/rust/aipl-compiler", "owner": "core", "semanticRules": true },
+    { "id": "core/rust/aipc-ffi", "owner": "core", "semanticRules": false },
+    { "id": "node/rust/aipc-node", "owner": "node", "semanticRules": false },
+    { "id": "workbench/dotnet/Aipc.Workbench.App", "owner": "workbench", "semanticRules": false },
+    { "id": "workbench/dotnet/Aipc.Workbench.Tests", "owner": "workbench-test", "semanticRules": false }
+  ],
+  "edges": [
+    { "from": "core/rust/aipc-protocol", "to": "protocols/compile/v1", "kind": "implements" },
+    { "from": "core/rust/aipl-compiler", "to": "core/rust/aipc-protocol", "kind": "uses" },
+    { "from": "core/rust/aipc-ffi", "to": "core/rust/aipl-compiler", "kind": "calls" },
+    { "from": "node/rust/aipc-node", "to": "core/rust/aipl-compiler", "kind": "calls" },
+    { "from": "workbench/dotnet/Aipc.Workbench.App", "to": "protocols/compile/v1", "kind": "consumes" },
+    { "from": "workbench/dotnet/Aipc.Workbench.App", "to": "node/rust/aipc-node", "kind": "json-ipc" },
+    { "from": "workbench/dotnet/Aipc.Workbench.Tests", "to": "workbench/dotnet/Aipc.Workbench.App", "kind": "tests" }
+  ]
+}
+

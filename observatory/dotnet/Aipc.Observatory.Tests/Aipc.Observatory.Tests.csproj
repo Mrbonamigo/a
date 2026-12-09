@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Aipc.Observatory.Shared\Aipc.Observatory.Shared.csproj" />
+    <ProjectReference Include="..\..\..\core\dotnet\Aipc.Crypto.Pqc\Aipc.Crypto.Pqc.csproj" />
+  </ItemGroup>
+</Project>

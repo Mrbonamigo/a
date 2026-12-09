@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E03",
+  "createdAt": "2026-08-08T18:05:00Z",
+  "files": [
+    "localization/**",
+    "tools/localization/**",
+    "core/rust/aipc-localization/**",
+    "core/rust/aipc-protocol/src/lib.rs",
+    "core/rust/aipl-compiler/**",
+    "node/rust/aipc-node/**",
+    "workbench/dotnet/Aipc.Localization/**",
+    "workbench/dotnet/Aipc.Workbench.App/**",
+    "workbench/dotnet/Aipc.Workbench.Tests/**",
+    "release/evidence/e03/**",
+    "Cargo.toml",
+    "AIPC.slnx",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "publicContracts": [
+    "aipc.locale-manifest.v1",
+    "stable machine codes plus localized human messages",
+    "PT-BR technical-English glossary policy",
+    "ICU-style message resource contract"
+  ],
+  "dependents": [
+    "aipl-compiler diagnostics",
+    "aipc-node human errors",
+    "Aipc.Workbench.App resources",
+    "representative CLI localization tests"
+  ],
+  "baselineScopesInvalidated": [],
+  "greenV2ScopesInvalidated": [
+    "e01-rust-compile-boundary diagnostics only",
+    "e01-workbench-node-vertical-slice localization only"
+  ],
+  "validation": [
+    "localization package unit tests",
+    "compiler diagnostic and Node IPC PT-BR/EN-US cases",
+    "Workbench localization contract tests",
+    "parity checker and no-hardcoded-string analyzer",
+    "pseudo-localization screenshot and overflow inspection"
+  ]
+}

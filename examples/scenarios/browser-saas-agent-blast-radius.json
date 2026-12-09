@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "aipc.blast-radius-scenario.v1",
+  "name": "browser SaaS agent operational action",
+  "description": "Generic enterprise browser/SaaS agent may touch internal systems and external SaaS surfaces, useful as a seed for buyer customization.",
+  "agent": "enterprise_ops_agent",
+  "tool": "ticket.create",
+  "action": "create_ticket",
+  "resource": "service_desk_ticket",
+  "dataClassification": "internal",
+  "recordsAffected": 25,
+  "financialExposureUsd": 10000,
+  "externalAction": true,
+  "regulatoryFrameworks": ["NIST_AI_RMF", "ISO_42001"],
+  "toolChainDepth": 2,
+  "humanApprovalPresent": true,
+  "evidencePresent": true
+}

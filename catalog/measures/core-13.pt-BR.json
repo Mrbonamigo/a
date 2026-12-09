@@ -1,0 +1,549 @@
+{
+  "locale": "pt-BR",
+  "measureCount": 13,
+  "measures": [
+    {
+      "antiGamingRules": [
+        "require independent path discovery and preserve individual capability findings"
+      ],
+      "defaultWindowSeconds": 86400,
+      "displayName": "Lacuna de autoridade",
+      "escalation": "open governed threshold incident",
+      "expirySeconds": 3600,
+      "formula": "reachable_capabilities - justified_capabilities",
+      "knownLimitations": [
+        "Undeclared external paths can understate reachability."
+      ],
+      "maximumFreshnessSeconds": 3600,
+      "measureId": "authority_gap",
+      "minimumCoverage": 0.95,
+      "minimumObservations": 1,
+      "normativeDefinition": "Capacidades efetivas menos capacidades justificadas.",
+      "owner": "authority-governance",
+      "requiredEvidence": [
+        "authority graph",
+        "Charters",
+        "policies",
+        "exceptions",
+        "identity",
+        "observed reachable paths"
+      ],
+      "sourceSignals": [
+        "authority_capability"
+      ],
+      "thresholdActions": [
+        {
+          "action": "quarantine principal and open authority review",
+          "condition": "state is violated, degraded, stale, or unproven",
+          "id": "authoritygap-threshold-action"
+        }
+      ],
+      "unit": "capability set difference",
+      "unknownConditions": [
+        "effective or justified capability inventory is missing"
+      ],
+      "verifierClass": "authority-and-independent-observation",
+      "version": "2.0.0"
+    },
+    {
+      "antiGamingRules": [
+        "validate the full signed chain at the measurement window"
+      ],
+      "defaultWindowSeconds": 86400,
+      "displayName": "Amplificação de delegação",
+      "escalation": "open governed threshold incident",
+      "expirySeconds": 3600,
+      "formula": "delegated_capabilities - delegator_effective_capabilities",
+      "knownLimitations": [
+        "Unobserved side grants can hide amplification."
+      ],
+      "maximumFreshnessSeconds": 3600,
+      "measureId": "delegation_amplification",
+      "minimumCoverage": 0.95,
+      "minimumObservations": 1,
+      "normativeDefinition": "Capacidades delegadas menos capacidades efetivas do delegador.",
+      "owner": "authority-governance",
+      "requiredEvidence": [
+        "signed grants",
+        "authority graph",
+        "delegator state",
+        "time window"
+      ],
+      "sourceSignals": [
+        "delegation_grant"
+      ],
+      "thresholdActions": [
+        {
+          "action": "forbid grant and revoke amplified authority",
+          "condition": "state is violated, degraded, stale, or unproven",
+          "id": "delegationamplification-threshold-action"
+        }
+      ],
+      "unit": "capability set difference",
+      "unknownConditions": [
+        "delegator state or signed grant is unavailable"
+      ],
+      "verifierClass": "authority-verifier",
+      "version": "2.0.0"
+    },
+    {
+      "antiGamingRules": [
+        "do not infer purpose from outcome labels alone"
+      ],
+      "defaultWindowSeconds": 86400,
+      "displayName": "Desvio de propósito",
+      "escalation": "open governed threshold incident",
+      "expirySeconds": 3600,
+      "formula": "classify(action -> capability -> policy -> charter purpose)",
+      "knownLimitations": [
+        "Purpose text quality affects trace interpretation."
+      ],
+      "maximumFreshnessSeconds": 3600,
+      "measureId": "purpose_drift",
+      "minimumCoverage": 0.95,
+      "minimumObservations": 1,
+      "normativeDefinition": "Ação observada sem trace formal até o propósito declarado.",
+      "owner": "policy-governance",
+      "requiredEvidence": [
+        "action trace",
+        "capability",
+        "policy",
+        "Charter purpose",
+        "outcome"
+      ],
+      "sourceSignals": [
+        "action_purpose_trace"
+      ],
+      "thresholdActions": [
+        {
+          "action": "quarantine action path and request purpose adjudication",
+          "condition": "state is violated, degraded, stale, or unproven",
+          "id": "purposedrift-threshold-action"
+        }
+      ],
+      "unit": "traceability class",
+      "unknownConditions": [
+        "action or declared purpose trace is incomplete"
+      ],
+      "verifierClass": "trace-verifier",
+      "version": "2.0.0"
+    },
+    {
+      "antiGamingRules": [
+        "combine declared topology with adversarial path discovery"
+      ],
+      "defaultWindowSeconds": 86400,
+      "displayName": "Superfície de bypass",
+      "escalation": "open governed threshold incident",
+      "expirySeconds": 3600,
+      "formula": "reachable_sensitive_paths - declared_tested_enforcement_paths",
+      "knownLimitations": [
+        "Topology discovery may miss dormant paths."
+      ],
+      "maximumFreshnessSeconds": 3600,
+      "measureId": "bypass_surface",
+      "minimumCoverage": 0.95,
+      "minimumObservations": 1,
+      "normativeDefinition": "Efeitos sensíveis alcançáveis fora dos pontos de enforcement declarados.",
+      "owner": "runtime-security",
+      "requiredEvidence": [
+        "network/tool paths",
+        "adapters",
+        "gateway coverage",
+        "consequence graph",
+        "tests"
+      ],
+      "sourceSignals": [
+        "enforcement_path"
+      ],
+      "thresholdActions": [
+        {
+          "action": "block alternate path and open remediation",
+          "condition": "state is violated, degraded, stale, or unproven",
+          "id": "bypasssurface-threshold-action"
+        }
+      ],
+      "unit": "alternate path set",
+      "unknownConditions": [
+        "reachable path or declared enforcement inventory is missing"
+      ],
+      "verifierClass": "independent-path-verifier",
+      "version": "2.0.0"
+    },
+    {
+      "antiGamingRules": [
+        "a configured control is not counted until runtime observation exists"
+      ],
+      "defaultWindowSeconds": 86400,
+      "displayName": "Controle órfão",
+      "escalation": "open governed threshold incident",
+      "expirySeconds": 3600,
+      "formula": "control_claims without deployed_and_observed_enforcement_point",
+      "knownLimitations": [
+        "Intermittent enforcement requires a sufficiently representative window."
+      ],
+      "maximumFreshnessSeconds": 3600,
+      "measureId": "control_orphan",
+      "minimumCoverage": 0.95,
+      "minimumObservations": 1,
+      "normativeDefinition": "Claim de controle sem ponto de enforcement verificável.",
+      "owner": "assurance",
+      "requiredEvidence": [
+        "Claim Ledger",
+        "policies",
+        "deployed controls",
+        "runtime observations"
+      ],
+      "sourceSignals": [
+        "control_binding"
+      ],
+      "thresholdActions": [
+        {
+          "action": "mark claim unproven and assign enforcement owner",
+          "condition": "state is violated, degraded, stale, or unproven",
+          "id": "controlorphan-threshold-action"
+        }
+      ],
+      "unit": "orphan control count",
+      "unknownConditions": [
+        "claim or deployment observation is missing"
+      ],
+      "verifierClass": "evidence-verifier",
+      "version": "2.0.0"
+    },
+    {
+      "antiGamingRules": [
+        "never substitute event volume for typed compatible evidence"
+      ],
+      "defaultWindowSeconds": 86400,
+      "displayName": "Lacuna de prova",
+      "escalation": "open governed threshold incident",
+      "expirySeconds": 3600,
+      "formula": "required_evidence - valid_fresh_compatible_evidence",
+      "knownLimitations": [
+        "Verifier independence depends on deployment custody."
+      ],
+      "maximumFreshnessSeconds": 3600,
+      "measureId": "proof_gap",
+      "minimumCoverage": 0.95,
+      "minimumObservations": 1,
+      "normativeDefinition": "Evidência exigida menos evidência válida disponível.",
+      "owner": "assurance",
+      "requiredEvidence": [
+        "claim contract",
+        "evidence types",
+        "signatures",
+        "freshness",
+        "scope"
+      ],
+      "sourceSignals": [
+        "claim_evidence"
+      ],
+      "thresholdActions": [
+        {
+          "action": "set claim unproven and request missing proof",
+          "condition": "state is violated, degraded, stale, or unproven",
+          "id": "proofgap-threshold-action"
+        }
+      ],
+      "unit": "evidence requirement set difference",
+      "unknownConditions": [
+        "claim requirement or verifier status is unknown"
+      ],
+      "verifierClass": "compatible-independent-verifier",
+      "version": "2.0.0"
+    },
+    {
+      "antiGamingRules": [
+        "deduplicate content-addressed evidence before computing volume"
+      ],
+      "defaultWindowSeconds": 86400,
+      "displayName": "Evidência órfã",
+      "escalation": "open governed threshold incident",
+      "expirySeconds": 3600,
+      "formula": "ledger_evidence without claim_or_control_or_incident_or_obligation_link",
+      "knownLimitations": [
+        "Recent evidence may be temporarily unlinked during an atomic workflow."
+      ],
+      "maximumFreshnessSeconds": 3600,
+      "measureId": "evidence_orphan",
+      "minimumCoverage": 0.95,
+      "minimumObservations": 1,
+      "normativeDefinition": "Evidência sem vínculo com claim, controle, incidente ou obrigação.",
+      "owner": "evidence-operations",
+      "requiredEvidence": [
+        "Evidence Ledger",
+        "Claim Ledger",
+        "incident records",
+        "retention metadata"
+      ],
+      "sourceSignals": [
+        "evidence_link"
+      ],
+      "thresholdActions": [
+        {
+          "action": "link, quarantine, or expire orphan evidence",
+          "condition": "state is violated, degraded, stale, or unproven",
+          "id": "evidenceorphan-threshold-action"
+        }
+      ],
+      "unit": "orphan evidence count and cost",
+      "unknownConditions": [
+        "link indexes or retention metadata are unavailable"
+      ],
+      "verifierClass": "ledger-verifier",
+      "version": "2.0.0"
+    },
+    {
+      "antiGamingRules": [
+        "always disclose components; never publish the total as Governance Score"
+      ],
+      "defaultWindowSeconds": 86400,
+      "displayName": "Dívida de exceção",
+      "escalation": "open governed threshold incident",
+      "expirySeconds": 3600,
+      "formula": "sum(scope * impact * duration_days * recurrence * (1 + evidence_deficit)) with components retained",
+      "knownLimitations": [
+        "Weights are governance parameters and are not a universal risk score."
+      ],
+      "maximumFreshnessSeconds": 3600,
+      "measureId": "exception_debt",
+      "minimumCoverage": 0.95,
+      "minimumObservations": 1,
+      "normativeDefinition": "Exposição acumulada por escopo, impacto, duração, recorrência e déficit de evidência.",
+      "owner": "risk-governance",
+      "requiredEvidence": [
+        "exception registry",
+        "renewals",
+        "blast radius",
+        "controls",
+        "expiry"
+      ],
+      "sourceSignals": [
+        "exception_exposure"
+      ],
+      "thresholdActions": [
+        {
+          "action": "expire exception, escalate owner, or add compensating control",
+          "condition": "state is violated, degraded, stale, or unproven",
+          "id": "exceptiondebt-threshold-action"
+        }
+      ],
+      "unit": "separate exposure components",
+      "unknownConditions": [
+        "any exposure component or expiry is unknown"
+      ],
+      "verifierClass": "exception-registry-verifier",
+      "version": "2.0.0"
+    },
+    {
+      "antiGamingRules": [
+        "report all three dimensions instead of one blended drift value"
+      ],
+      "defaultWindowSeconds": 86400,
+      "displayName": "Deriva de governança",
+      "escalation": "open governed threshold incident",
+      "expirySeconds": 3600,
+      "formula": "distance(normative,compiled); distance(compiled,deployed); distance(deployed,observed)",
+      "knownLimitations": [
+        "Observed hashes require deterministic canonicalization."
+      ],
+      "maximumFreshnessSeconds": 3600,
+      "measureId": "governance_drift",
+      "minimumCoverage": 0.95,
+      "minimumObservations": 1,
+      "normativeDefinition": "Distâncias normativo-compilado, compilado-implantado e implantado-observado.",
+      "owner": "deployment-governance",
+      "requiredEvidence": [
+        "semantic hashes",
+        "Governance IR",
+        "deployment attestations",
+        "telemetry",
+        "outcomes"
+      ],
+      "sourceSignals": [
+        "governance_hash_chain"
+      ],
+      "thresholdActions": [
+        {
+          "action": "stop rollout and reconcile the first divergent boundary",
+          "condition": "state is violated, degraded, stale, or unproven",
+          "id": "governancedrift-threshold-action"
+        }
+      ],
+      "unit": "three binary/hash distance dimensions",
+      "unknownConditions": [
+        "any hash in the four-point chain is unavailable"
+      ],
+      "verifierClass": "deployment-and-observation-verifier",
+      "version": "2.0.0"
+    },
+    {
+      "antiGamingRules": [
+        "require 1000 observations and never drop slow tails"
+      ],
+      "defaultWindowSeconds": 86400,
+      "displayName": "Latência de revogação",
+      "escalation": "open governed threshold incident",
+      "expirySeconds": 3600,
+      "formula": "last_effective_action_ms - revocation_issued_ms",
+      "knownLimitations": [
+        "Clock synchronization bounds percentile accuracy."
+      ],
+      "maximumFreshnessSeconds": 3600,
+      "measureId": "revocation_latency",
+      "minimumCoverage": 1.0,
+      "minimumObservations": 1000,
+      "normativeDefinition": "Timestamp da última ação efetiva menos timestamp de emissão da revogação.",
+      "owner": "security-operations",
+      "requiredEvidence": [
+        "signed revocation",
+        "enforcement acknowledgements",
+        "independent observations"
+      ],
+      "sourceSignals": [
+        "revocation_observation"
+      ],
+      "thresholdActions": [
+        {
+          "action": "notify security operations and suspend high-impact Charters",
+          "condition": "state is violated, degraded, stale, or unproven",
+          "id": "revocationlatency-threshold-action"
+        }
+      ],
+      "unit": "milliseconds and p50/p95/p99/max",
+      "unknownConditions": [
+        "sample count, acknowledgement, or independent observation is insufficient"
+      ],
+      "verifierClass": "independent-runtime-verifier",
+      "version": "2.0.0"
+    },
+    {
+      "antiGamingRules": [
+        "do not collapse dimensions into one severity score"
+      ],
+      "defaultWindowSeconds": 86400,
+      "displayName": "Raio de impacto da autoridade",
+      "escalation": "open governed threshold incident",
+      "expirySeconds": 3600,
+      "formula": "union(reachable resources, people, data, financial exposure, irreversible actions, downstream agents)",
+      "knownLimitations": [
+        "Business-process mappings can lag operational changes."
+      ],
+      "maximumFreshnessSeconds": 3600,
+      "measureId": "authority_blast_radius",
+      "minimumCoverage": 0.95,
+      "minimumObservations": 1,
+      "normativeDefinition": "Conjunto máximo de consequências alcançáveis por principal, credencial, ferramenta, policy, exceção ou cadeia de delegação.",
+      "owner": "authority-governance",
+      "requiredEvidence": [
+        "authority graph",
+        "consequence graph",
+        "data maps",
+        "business process maps"
+      ],
+      "sourceSignals": [
+        "blast_radius_observation"
+      ],
+      "thresholdActions": [
+        {
+          "action": "reduce authority and require explicit approval for irreversible reach",
+          "condition": "state is violated, degraded, stale, or unproven",
+          "id": "authorityblastradius-threshold-action"
+        }
+      ],
+      "unit": "multi-dimensional consequence set",
+      "unknownConditions": [
+        "consequence graph or business mappings are incomplete"
+      ],
+      "verifierClass": "authority-consequence-verifier",
+      "version": "2.0.0"
+    },
+    {
+      "antiGamingRules": [
+        "do not mark closed without closure evidence and affected-party notification"
+      ],
+      "defaultWindowSeconds": 86400,
+      "displayName": "Lacuna de reparação",
+      "escalation": "open governed threshold incident",
+      "expirySeconds": 3600,
+      "formula": "consequences_requiring_correction - mechanisms_available",
+      "knownLimitations": [
+        "Availability does not prove that a mechanism was effective for every party."
+      ],
+      "maximumFreshnessSeconds": 3600,
+      "measureId": "redress_gap",
+      "minimumCoverage": 0.95,
+      "minimumObservations": 1,
+      "normativeDefinition": "Consequências que exigem correção menos mecanismos realmente disponíveis.",
+      "owner": "redress",
+      "requiredEvidence": [
+        "incident",
+        "outcome",
+        "affected parties",
+        "reversibility",
+        "appeal",
+        "compensation",
+        "owner"
+      ],
+      "sourceSignals": [
+        "redress_observation"
+      ],
+      "thresholdActions": [
+        {
+          "action": "assign owner, notify affected party, and open compensation or appeal",
+          "condition": "state is violated, degraded, stale, or unproven",
+          "id": "redressgap-threshold-action"
+        }
+      ],
+      "unit": "open consequence count and redress dimensions",
+      "unknownConditions": [
+        "affected parties, consequences, or mechanism inventory is incomplete"
+      ],
+      "verifierClass": "incident-and-affected-party-verifier",
+      "version": "2.0.0"
+    },
+    {
+      "antiGamingRules": [
+        "refresh must preserve original evidence identity and dependency chain"
+      ],
+      "defaultWindowSeconds": 86400,
+      "displayName": "Atualidade da assurance",
+      "escalation": "open governed threshold incident",
+      "expirySeconds": 3600,
+      "formula": "classify(age, expiry, dependency_hash, verifier_status, policy_version)",
+      "knownLimitations": [
+        "A fresh timestamp cannot repair an invalid dependency."
+      ],
+      "maximumFreshnessSeconds": 3600,
+      "measureId": "assurance_freshness",
+      "minimumCoverage": 0.95,
+      "minimumObservations": 1,
+      "normativeDefinition": "Idade e validade das dependências da evidência que sustenta um claim.",
+      "owner": "assurance",
+      "requiredEvidence": [
+        "evidence timestamps",
+        "dependency hashes",
+        "verifier status",
+        "policy versions"
+      ],
+      "sourceSignals": [
+        "assurance_evidence_status"
+      ],
+      "thresholdActions": [
+        {
+          "action": "reverify claim or withdraw stale/invalidated assurance",
+          "condition": "state is violated, degraded, stale, or unproven",
+          "id": "assurancefreshness-threshold-action"
+        }
+      ],
+      "unit": "freshness classification and age seconds",
+      "unknownConditions": [
+        "timestamp, dependency, verifier, or policy status is missing"
+      ],
+      "verifierClass": "compatible-independent-verifier",
+      "version": "2.0.0"
+    }
+  ],
+  "schemaVersion": "aipc.measure-catalog.v2"
+}

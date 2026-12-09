@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E06",
+  "status": "green",
+  "closedAt": "2026-08-08T21:00:00Z",
+  "gate": "Critical example policies have witnesses and counterexamples; a constitutional forbid cannot be neutralized.",
+  "result": {
+    "criticalCases": 3,
+    "witnesses": 18,
+    "counterexamples": 9,
+    "mutationAttempts": 9,
+    "mutationFailures": 0,
+    "formalIssueClasses": 10,
+    "changedCrateTestsPassed": 11,
+    "constitutionalNeutralizationFailures": 0
+  },
+  "evidence": [
+    "release/evidence/e06/e06-semantics-report.json",
+    "release/evidence/e06/capability-matrix.json",
+    "release/evidence/e06/normative-analysis-report.json",
+    "release/evidence/e06/formal-analysis-report.json",
+    "release/evidence/e06/formal-analysis-gate.json",
+    "release/evidence/e06/witness-bundle.json",
+    "release/evidence/e06/counterexample-bundle.json",
+    "release/evidence/e06/mutation-report.json",
+    "release/evidence/e06/semantic-diff-v2.json",
+    "release/evidence/e06/limitations.json",
+    "protocols/analysis/v2/analysis.schema.json",
+    "protocols/analysis/v2/witness.schema.json",
+    "protocols/analysis/v2/counterexample.schema.json"
+  ],
+  "limitations": [
+    "Deterministic finite predicates are implemented; SMT-backed arithmetic and quantified reasoning remain outside E06.",
+    "Temporal values are integer instants; calendar interpretation belongs at protocol boundaries."
+  ]
+}

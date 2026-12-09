@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E11",
+  "createdAt": "2026-08-08T19:58:00Z",
+  "files": [
+    "evidence/rust/aipc-evidence/**",
+    "node/rust/aipc-node/**",
+    "node/rust/aipc-node-core/**",
+    "database/postgresql/migrations/005_evidence_claim_ledger.sql",
+    "protocols/evidence/v2/**",
+    "examples/v2/e11/**",
+    "migrations/v1-to-v2/evidence-ledger/**",
+    "tools/evidence/**",
+    "release/evidence/e11/**",
+    "Cargo.toml",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "publicContracts": ["aipc.evidence.v2", "append-only ledger v2", "attestation v2", "Claim Ledger v2", "proof bundle v2", "independent collector interface v2"],
+  "dependents": ["E12 measures", "E13 conformance", "E18 Proof Spine", "E19 incidents", "E20 Observatory"],
+  "baselineScopesInvalidated": [],
+  "greenV2ScopesInvalidated": ["E08 Node API and PostgreSQL schema extension only", "E10 decision/enforcement evidence linkage only"],
+  "validation": ["evidence crate tests", "append-only database tests", "tamper/missing/reorder/stale cases", "independent verifier cases", "critical claim state examples", "legacy migration map"]
+}

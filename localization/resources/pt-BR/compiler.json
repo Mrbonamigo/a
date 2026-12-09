@@ -1,0 +1,21 @@
+{
+  "AIPC-PROTO-0001": "Versão de protocol não suportada: {value}.",
+  "AIPC-PROTO-0002": "Locale não suportado: {value}.",
+  "AIPC-PROTO-0003": "Campo obrigatório ausente: {value}.",
+  "AIPL-E1000": "O source AIPL está vazio.",
+  "AIPL-E1001": "A declaração policy exige um identifier.",
+  "AIPL-E1002": "A declaração policy exige um bloco entre chaves.",
+  "AIPL-E1003": "O bloco policy não foi fechado.",
+  "AIPL-E1004": "A policy exige effect permit, forbid, defer ou quarantine.",
+  "AIPL-E1005": "Effect não suportado: {value}.",
+  "AIPL-E1006": "Nenhuma declaração policy foi encontrada.",
+  "AIPC-NODE-0001": "Falha ao ler stdin: {detail}",
+  "AIPC-NODE-0002": "Request JSON inválido: {detail}",
+  "policy.count": "{count, plural, one {# policy compilada} other {# policies compiladas}}",
+  "AIPL-SYNTAX-1001": "Caractere inesperado: {value}.",
+  "AIPL-SYNTAX-1002": "Literal string não finalizado.",
+  "AIPL-SYNTAX-1003": "Comentário de bloco não finalizado.",
+  "AIPL-SYNTAX-1004": "Delimitador de fechamento sem abertura: {value}.",
+  "AIPL-SYNTAX-1005": "Delimitador incompatível: esperado {expected}, encontrado {found}.",
+  "AIPL-SYNTAX-1006": "Delimitador não fechado: {value}."
+}

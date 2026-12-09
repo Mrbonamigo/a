@@ -1,0 +1,59 @@
+{
+    "schemaVersion":  "aipc.conformance.case-manifest.v2",
+    "caseId":  "HA-TARGET-UNSUPPORTED-0001",
+    "title":  "Unsupported target semantics fail compilation",
+    "plane":  "syntax",
+    "purpose":  "failure_mode",
+    "proves":  "unsupported target semantics fail compilation explicitly",
+    "normativeRequirementIds":  [
+                                    "AIPC-HA-TARGET-UNSUPPORTED"
+                                ],
+    "specificationLinks":  [
+                               "protocols/assurance/v2/high-assurance-requirements.json#AIPC-HA-TARGET-UNSUPPORTED"
+                           ],
+    "profileIds":  [
+                       "aipc-high-assurance-profile"
+                   ],
+    "invocation":  {
+                       "schemaVersion":  "aipc.conformance.invocation.v2",
+                       "caseId":  "HA-TARGET-UNSUPPORTED-0001",
+                       "operation":  "target_compile",
+                       "input":  {
+                                     "policy":  {
+                                                    "policyId":  "high-assurance-transform",
+                                                    "semantics":  [
+                                                                      "permit",
+                                                                      "transform"
+                                                                  ]
+                                                },
+                                     "target":  "cedar"
+                                 }
+                   },
+    "assertions":  [
+                       {
+                           "path":  "output.status",
+                           "operator":  "equals",
+                           "expected":  "failed",
+                           "normativeReason":  "compilation stops"
+                       },
+                       {
+                           "path":  "output.diagnostic.code",
+                           "operator":  "equals",
+                           "expected":  "AIPC-TARGET-E1401",
+                           "normativeReason":  "stable unsupported-semantics diagnostic is returned"
+                       },
+                       {
+                           "path":  "output.artifactEmitted",
+                           "operator":  "equals",
+                           "expected":  false,
+                           "normativeReason":  "no partial artifact is emitted"
+                       }
+                   ],
+    "acceptedExitCodes":  [
+                              0
+                          ],
+    "timeoutMs":  15000,
+    "maximumDurationMs":  null,
+    "rationalePtBr":  "O caso HA-TARGET-UNSUPPORTED-0001 prova unsupported target semantics fail compilation explicitly.",
+    "rationaleEnUs":  "Case HA-TARGET-UNSUPPORTED-0001 proves unsupported target semantics fail compilation explicitly."
+}

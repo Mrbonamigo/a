@@ -1,0 +1,116 @@
+policy "enterprise_agent_governance" {
+  schema_version = "aipl.v1"
+  version = "1.0.0"
+  default = "deny"
+
+  ai_system "enterprise_ai_ops" {
+    owner = "platform_ai"
+    department = "security"
+    stage = "production"
+    risk_class = "high"
+    regulatory_profile = "enterprise_ai_governance"
+  }
+
+  regulatory_profile "enterprise_ai_governance" {
+    jurisdictions = ["EU", "US"]
+    frameworks = ["EU_AI_ACT", "NIST_AI_RMF", "ISO_42001"]
+    risk_type = "enterprise_agent"
+    evidence_level = "full"
+  }
+
+  agent "enterprise_ops_agent" {
+    owner = "platform_ai"
+    autonomy = "supervised_action"
+    tools = ["ticket.create", "email.draft", "knowledge.search"]
+    allowed_actions = ["create_ticket", "draft_external_email", "search_internal_knowledge"]
+    forbidden_actions = ["send_external_email", "modify_identity", "execute_code"]
+    approvals = ["external_comms_dual"]
+    evidence = "agent_decision_evidence"
+    memory = "limited_session_memory"
+    blast_radius = "enterprise_ops_radius"
+  }
+
+  tool "ticket.create" {
+    kind = "saas_action"
+    server = "internal_service_desk"
+    risk = "medium"
+    actions = ["create_ticket"]
+    data_access = ["ticket_context.internal"]
+    requires_approval = false
+  }
+
+  tool "email.draft" {
+    kind = "saas_action"
+    server = "enterprise_mail"
+    risk = "medium"
+    actions = ["draft_external_email"]
+    data_access = ["customer_contact.internal"]
+    requires_approval = false
+  }
+
+
+  tool "knowledge.search" {
+    kind = "retrieval"
+    server = "enterprise_knowledge_base"
+    risk = "low"
+    actions = ["search_internal_knowledge"]
+    data_access = ["knowledge_base.internal"]
+    requires_approval = false
+  }
+
+  approval_workflow "external_comms_dual" {
+    mode = "dual"
+    roles = ["manager", "compliance_officer"]
+    timeout_minutes = 60
+    expiry_minutes = 120
+    evidence_required = ["reason", "approver_identity", "policy_hash", "decision_trace"]
+  }
+
+  evidence_policy "agent_decision_evidence" {
+    log_prompts = true
+    log_tool_calls = true
+    hash_inputs = true
+    retention_days = 365
+    redaction_profile = "buyer_safe"
+  }
+
+  memory_policy "limited_session_memory" {
+    scope = "session"
+    allowed_fields = ["case_id", "ticket_id"]
+    forbidden_fields = ["payment_card", "government_id"]
+    ttl_minutes = 120
+    poisoning_checks = true
+  }
+
+  deployment "enterprise_agent_prod" {
+    stage = "production"
+    allowed_decision_stages = ["production"]
+    fail_mode = "fail_closed_for_critical"
+    rollout = "manual_approval"
+    rollback = "previous_version"
+  }
+
+  rule "allow_internal_ticket_creation_with_audit" {
+    effect = "allow"
+    target {
+      actions = ["create_ticket"]
+      resources = ["service_desk_ticket"]
+    }
+    when = eq(actor.department, "support")
+    require = [audit("standard"), max_risk("medium")]
+    reason = "Internal ticket creation is allowed for support actors with standard audit."
+    tags = ["agent", "ticketing", "runtime"]
+  }
+
+  rule "deny_external_send_without_approval" {
+    effect = "deny"
+    target {
+      actions = ["send_external_email"]
+      resources = ["external_email"]
+    }
+    when = eq(context.approval_status, "missing")
+    require = [audit("full")]
+    reason = "External agent communication requires dual human approval before send."
+    tags = ["agent", "external-action", "approval"]
+  }
+}

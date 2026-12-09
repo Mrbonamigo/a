@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/protocols/runtime/v2/decision-issue-request.schema.json",
+  "title": "AIPC Decision Issue Request v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request", "policyId"],
+  "properties": {
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requestId",
+        "principalId",
+        "charterId",
+        "action",
+        "resource",
+        "payload",
+        "toolSchemaHash",
+        "nonce",
+        "idempotencyKey",
+        "requestedAtEpoch"
+      ],
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1 },
+        "principalId": { "type": "string", "minLength": 1 },
+        "charterId": { "type": "string", "minLength": 1 },
+        "action": { "type": "string", "minLength": 1 },
+        "resource": { "type": "string", "minLength": 1 },
+        "payload": {},
+        "toolSchemaHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "nonce": { "type": "string", "minLength": 1 },
+        "idempotencyKey": { "type": "string", "minLength": 1 },
+        "requestedAtEpoch": { "type": "integer" }
+      }
+    },
+    "policyId": { "type": "string", "minLength": 1 },
+    "expectedPolicyHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  }
+}

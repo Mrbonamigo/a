@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "targetCount": 6,
+  "targets": [
+    "aipc-runtime-json",
+    "opa-rego",
+    "cedar",
+    "mcp-policy",
+    "k8s-admission",
+    "microsoft-agt-style"
+  ],
+  "written": [
+    "release/exports/sample-targets/aipc-runtime-json/agent-runtime-json/runtime-policy.json",
+    "release/exports/sample-targets/aipc-runtime-json/agent-runtime-json/source-map.json",
+    "release/exports/sample-targets/aipc-runtime-json/agent-runtime-json/README.md",
+    "release/exports/sample-targets/aipc-runtime-json/aipc-target-manifest.json",
+    "release/exports/sample-targets/opa-rego/policy.rego",
+    "release/exports/sample-targets/opa-rego/aipc_wrapper.rego",
+    "release/exports/sample-targets/opa-rego/aipc_bundle.json",
+    "release/exports/sample-targets/opa-rego/source-map.json",
+    "release/exports/sample-targets/opa-rego/aipc_bundle_test.rego",
+    "release/exports/sample-targets/opa-rego/aipc-target-manifest.json",
+    "release/exports/sample-targets/cedar/cedar/policies.cedar",
+    "release/exports/sample-targets/cedar/cedar/schema.json",
+    "release/exports/sample-targets/cedar/cedar/source-map.json",
+    "release/exports/sample-targets/cedar/cedar/README.md",
+    "release/exports/sample-targets/cedar/aipc-target-manifest.json",
+    "release/exports/sample-targets/mcp-policy/mcp-policy/mcp-policy.json",
+    "release/exports/sample-targets/mcp-policy/mcp-policy/source-map.json",
+    "release/exports/sample-targets/mcp-policy/mcp-policy/README.md",
+    "release/exports/sample-targets/mcp-policy/aipc-target-manifest.json",
+    "release/exports/sample-targets/k8s-admission/k8s/validating-webhook-configuration.yaml",
+    "release/exports/sample-targets/k8s-admission/k8s/README.md",
+    "release/exports/sample-targets/k8s-admission/k8s/source-map.json",
+    "release/exports/sample-targets/k8s-admission/aipc-target-manifest.json",
+    "release/exports/sample-targets/microsoft-agt-style/microsoft-agt-style/agent-governance-controls.json",
+    "release/exports/sample-targets/microsoft-agt-style/microsoft-agt-style/source-map.json",
+    "release/exports/sample-targets/microsoft-agt-style/microsoft-agt-style/README.md",
+    "release/exports/sample-targets/microsoft-agt-style/aipc-target-manifest.json",
+    "release/exports/sample-targets/target-registry.json"
+  ]
+}

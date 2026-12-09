@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "aipc.identity-adapter-catalog.v2",
+  "adapters": [
+    {
+      "schemaVersion": "aipc.identity-adapter.v2",
+      "id": "local-workload-v1",
+      "protocol": "local-process-attestation",
+      "requiredClaims": ["subject", "executableSha256", "principalId"],
+      "trustBoundary": "The Rust Node verifies the executable digest and maps it to a registered workload principal.",
+      "limitations": ["Local verification does not prove a remote workload identity.", "OS code-signing verification is deferred to the supply-chain stage."]
+    },
+    {
+      "schemaVersion": "aipc.identity-adapter.v2",
+      "id": "oidc-workload-contract-v1",
+      "protocol": "OIDC",
+      "requiredClaims": ["iss", "sub", "aud", "iat", "exp", "jti"],
+      "trustBoundary": "An environment adapter must verify issuer keys, audience, time window, and replay before mapping the subject.",
+      "limitations": ["No external issuer is configured in the local reference environment.", "Key rotation and federation policy remain deployment-specific."]
+    }
+  ]
+}

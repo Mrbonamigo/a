@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/schemas/governance-ir-v2.json",
+  "title": "AIPC Governance IR v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "module", "declarations"],
+  "properties": {
+    "schemaVersion": { "const": "aipc.governance-ir.v2" },
+    "module": { "type": "string", "minLength": 1 },
+    "declarations": { "type": "array", "items": { "$ref": "#/$defs/declaration" } },
+    "compatibility": { "anyOf": [{ "$ref": "#/$defs/compatibilityNamespace" }, { "type": "null" }] }
+  },
+  "x-aipc-declaration-types": [
+    "constitution", "charter", "policy", "exception", "claim", "assurance", "scenario", "decision", "attestation"
+  ],
+  "$defs": {
+    "effect": { "enum": ["permit", "forbid", "defer", "quarantine"] },
+    "sourcePosition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["offset", "line", "column"],
+      "properties": { "offset": { "type": "integer", "minimum": 0 }, "line": { "type": "integer", "minimum": 0 }, "column": { "type": "integer", "minimum": 0 } }
+    },
+    "sourceMap": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sourceId", "start", "end"],
+      "properties": { "sourceId": { "type": "string" }, "start": { "$ref": "#/$defs/sourcePosition" }, "end": { "$ref": "#/$defs/sourcePosition" } }
+    },
+    "authorityRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["principalId", "charterId", "delegationChain"],
+      "properties": { "principalId": { "type": "string" }, "charterId": { "type": ["string", "null"] }, "delegationChain": { "type": "array", "items": { "type": "string" } } }
+    },
+    "evidenceRequirement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "required", "maximumAgeSeconds", "verifierId"],
+      "properties": {
+        "kind": { "enum": ["policy_hash", "decision_trace", "approval_record", "attestation", "observation", "artifact"] },
+        "required": { "type": "boolean" },
+        "maximumAgeSeconds": { "type": ["integer", "null"], "minimum": 0 },
+        "verifierId": { "type": ["string", "null"] }
+      }
+    },
+    "unitValue": {
+      "oneOf": [
+        { "type": "object", "required": ["unit", "value"], "properties": { "unit": { "const": "duration_seconds" }, "value": { "type": "integer", "minimum": 0 } }, "additionalProperties": false },
+        { "type": "object", "required": ["unit", "value"], "properties": { "unit": { "const": "ratio_basis_points" }, "value": { "type": "integer", "minimum": 0 } }, "additionalProperties": false },
+        { "type": "object", "required": ["unit", "value"], "properties": { "unit": { "enum": ["count", "bytes"] }, "value": { "type": "integer", "minimum": 0 } }, "additionalProperties": false },
+        { "type": "object", "required": ["unit", "value"], "properties": { "unit": { "const": "currency_minor_units" }, "value": { "type": "object", "required": ["currency", "amount"], "properties": { "currency": { "type": "string" }, "amount": { "type": "integer" } }, "additionalProperties": false } }, "additionalProperties": false }
+      ]
+    },
+    "ruleTarget": {
+      "type": "object", "additionalProperties": false,
+      "required": ["actions", "resources"],
+      "properties": { "actions": { "type": "array", "minItems": 1, "items": { "type": "string" } }, "resources": { "type": "array", "minItems": 1, "items": { "type": "string" } } }
+    },
+    "valueExpression": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["kind", "path"], "properties": { "kind": { "const": "reference" }, "path": { "type": "array", "minItems": 1, "items": { "type": "string" } } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "string" }, "value": { "type": "string" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "number" }, "value": { "type": "string", "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "boolean" }, "value": { "type": "boolean" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "items"], "properties": { "kind": { "const": "array" }, "items": { "type": "array", "items": { "$ref": "#/$defs/valueExpression" } } } }
+      ]
+    },
+    "conditionExpression": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["kind", "operands"], "properties": { "kind": { "enum": ["all", "any"] }, "operands": { "type": "array", "items": { "$ref": "#/$defs/conditionExpression" } } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "operand"], "properties": { "kind": { "const": "not" }, "operand": { "$ref": "#/$defs/conditionExpression" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "operator", "left", "right"], "properties": { "kind": { "const": "comparison" }, "operator": { "enum": ["eq", "neq", "in", "contains", "lt", "lte", "gt", "gte"] }, "left": { "$ref": "#/$defs/valueExpression" }, "right": { "$ref": "#/$defs/valueExpression" } } }
+      ]
+    },
+    "requirement": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["kind", "mode", "roles"], "properties": { "kind": { "const": "approval" }, "mode": { "type": "string" }, "roles": { "type": "array", "items": { "type": "string" } } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "level"], "properties": { "kind": { "const": "audit" }, "level": { "type": "string" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "level"], "properties": { "kind": { "const": "maximum_risk" }, "level": { "type": "string" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "requirement"], "properties": { "kind": { "const": "evidence" }, "requirement": { "$ref": "#/$defs/evidenceRequirement" } } }
+      ]
+    },
+    "policyRule": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "effect", "target", "condition", "requirements", "reason", "tags", "sourceMap"],
+      "properties": {
+        "id": { "type": "string" }, "effect": { "$ref": "#/$defs/effect" }, "target": { "$ref": "#/$defs/ruleTarget" },
+        "condition": { "anyOf": [{ "$ref": "#/$defs/conditionExpression" }, { "type": "null" }] }, "requirements": { "type": "array", "items": { "$ref": "#/$defs/requirement" } },
+        "reason": { "type": ["string", "null"] }, "tags": { "type": "array", "items": { "type": "string" } }, "sourceMap": { "$ref": "#/$defs/sourceMap" }
+      }
+    },
+    "constitution": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version", "authority", "policyIds", "evidence", "sourceMap"],
+      "properties": { "id": { "type": "string" }, "version": { "type": "string" }, "authority": { "$ref": "#/$defs/authorityRef" }, "policyIds": { "type": "array", "items": { "type": "string" } }, "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidenceRequirement" } }, "sourceMap": { "$ref": "#/$defs/sourceMap" } }
+    },
+    "charter": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "owner", "purpose", "allowedActions", "forbiddenActions", "budgets", "evidence", "sourceMap"],
+      "properties": { "id": { "type": "string" }, "owner": { "$ref": "#/$defs/authorityRef" }, "purpose": { "type": "string" }, "allowedActions": { "type": "array", "items": { "type": "string" } }, "forbiddenActions": { "type": "array", "items": { "type": "string" } }, "budgets": { "type": "array", "items": { "$ref": "#/$defs/unitValue" } }, "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidenceRequirement" } }, "sourceMap": { "$ref": "#/$defs/sourceMap" } }
+    },
+    "policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version", "defaultEffect", "authority", "rules", "evidence", "sourceMap"],
+      "properties": { "id": { "type": "string" }, "version": { "type": "string" }, "defaultEffect": { "$ref": "#/$defs/effect" }, "authority": { "anyOf": [{ "$ref": "#/$defs/authorityRef" }, { "type": "null" }] }, "rules": { "type": "array", "items": { "$ref": "#/$defs/policyRule" } }, "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidenceRequirement" } }, "sourceMap": { "$ref": "#/$defs/sourceMap" } }
+    },
+    "exception": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "policyId", "authority", "effect", "expiresAfter", "evidence", "sourceMap"],
+      "properties": { "id": { "type": "string" }, "policyId": { "type": "string" }, "authority": { "$ref": "#/$defs/authorityRef" }, "effect": { "$ref": "#/$defs/effect" }, "expiresAfter": { "$ref": "#/$defs/unitValue" }, "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidenceRequirement" } }, "sourceMap": { "$ref": "#/$defs/sourceMap" } }
+    },
+    "claim": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "subject", "predicate", "evidence", "sourceMap"],
+      "properties": { "id": { "type": "string" }, "subject": { "type": "string" }, "predicate": { "type": "string" }, "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidenceRequirement" } }, "sourceMap": { "$ref": "#/$defs/sourceMap" } }
+    },
+    "assurance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "claimIds", "verifier", "requiredEvidence", "sourceMap"],
+      "properties": { "id": { "type": "string" }, "claimIds": { "type": "array", "items": { "type": "string" } }, "verifier": { "$ref": "#/$defs/authorityRef" }, "requiredEvidence": { "type": "array", "items": { "$ref": "#/$defs/evidenceRequirement" } }, "sourceMap": { "$ref": "#/$defs/sourceMap" } }
+    },
+    "scenario": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "actor", "action", "resource", "expectedEffect", "sourceMap"],
+      "properties": { "id": { "type": "string" }, "actor": { "$ref": "#/$defs/authorityRef" }, "action": { "type": "string" }, "resource": { "type": "string" }, "expectedEffect": { "$ref": "#/$defs/effect" }, "sourceMap": { "$ref": "#/$defs/sourceMap" } }
+    },
+    "decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "policyId", "effect", "authority", "evidence", "sourceMap"],
+      "properties": { "id": { "type": "string" }, "policyId": { "type": "string" }, "effect": { "$ref": "#/$defs/effect" }, "authority": { "$ref": "#/$defs/authorityRef" }, "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidenceRequirement" } }, "sourceMap": { "$ref": "#/$defs/sourceMap" } }
+    },
+    "attestation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "issuer", "subject", "evidence", "validFor", "sourceMap"],
+      "properties": { "id": { "type": "string" }, "issuer": { "$ref": "#/$defs/authorityRef" }, "subject": { "type": "string" }, "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidenceRequirement" } }, "validFor": { "$ref": "#/$defs/unitValue" }, "sourceMap": { "$ref": "#/$defs/sourceMap" } }
+    },
+    "declaration": {
+      "oneOf": [
+        { "$ref": "#/$defs/constitutionDeclaration" }, { "$ref": "#/$defs/charterDeclaration" }, { "$ref": "#/$defs/policyDeclaration" },
+        { "$ref": "#/$defs/exceptionDeclaration" }, { "$ref": "#/$defs/claimDeclaration" }, { "$ref": "#/$defs/assuranceDeclaration" },
+        { "$ref": "#/$defs/scenarioDeclaration" }, { "$ref": "#/$defs/decisionDeclaration" }, { "$ref": "#/$defs/attestationDeclaration" }
+      ]
+    },
+    "constitutionDeclaration": { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "constitution" }, "value": { "$ref": "#/$defs/constitution" } } },
+    "charterDeclaration": { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "charter" }, "value": { "$ref": "#/$defs/charter" } } },
+    "policyDeclaration": { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "policy" }, "value": { "$ref": "#/$defs/policy" } } },
+    "exceptionDeclaration": { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "exception" }, "value": { "$ref": "#/$defs/exception" } } },
+    "claimDeclaration": { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "claim" }, "value": { "$ref": "#/$defs/claim" } } },
+    "assuranceDeclaration": { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "assurance" }, "value": { "$ref": "#/$defs/assurance" } } },
+    "scenarioDeclaration": { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "scenario" }, "value": { "$ref": "#/$defs/scenario" } } },
+    "decisionDeclaration": { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "decision" }, "value": { "$ref": "#/$defs/decision" } } },
+    "attestationDeclaration": { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "attestation" }, "value": { "$ref": "#/$defs/attestation" } } },
+    "compatibilityNamespace": {
+      "type": "object", "additionalProperties": false,
+      "required": ["namespace", "sourceSha256", "preservedSource", "legacyFields", "dispositions", "ambiguities"],
+      "properties": {
+        "namespace": { "const": "aipl.v1" }, "sourceSha256": { "type": "string" }, "preservedSource": { "type": "string" },
+        "legacyFields": { "type": "array", "items": { "type": "object" } },
+        "dispositions": { "type": "array", "items": { "type": "object" } },
+        "ambiguities": { "type": "array", "items": { "type": "object" } }
+      }
+    }
+  }
+}

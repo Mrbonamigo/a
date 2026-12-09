@@ -1,0 +1,378 @@
+openapi: 3.1.0
+info:
+  title: AIPC Node API
+  version: 2.0.0
+servers:
+  - url: http://127.0.0.1:48721
+paths:
+  /health:
+    get:
+      security: []
+      responses:
+        '200':
+          description: PostgreSQL-backed Node health
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /v2/compile/persist:
+    post:
+      security:
+        - bearerSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+                $ref: ../../compile/v1/compile-request.schema.json
+      responses:
+        '200':
+          description: Compile result persisted when successful
+          content:
+            application/json:
+              schema:
+                $ref: ../../compile/v1/compile-result.schema.json
+        '401':
+          description: Missing, expired, or revoked session
+  /v2/policies/{fingerprint}:
+    get:
+      security:
+        - bearerSession: []
+      parameters:
+        - in: path
+          name: fingerprint
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Authoritative stored compile result }
+        '404': { description: Unknown fingerprint }
+  /v2/jobs:
+    post:
+      security:
+        - bearerSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id, kind, payload]
+              properties:
+                id: { type: string }
+                kind: { type: string }
+                payload: { type: object }
+      responses:
+        '202': { description: Job queued }
+  /v2/jobs/run:
+    post:
+      security:
+        - bearerSession: []
+      responses:
+        '200': { description: Next queued job completed }
+  /v2/charters:
+    post:
+      security:
+        - bearerSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../../authority/v2/charter.schema.json
+      responses:
+        '201': { description: Verifiable Charter registered }
+        '422': { description: Charter quarantined or forbidden by the Constitution authority policy }
+  /v2/charters/{id}:
+    get:
+      security:
+        - bearerSession: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Registered Charter }
+        '404': { description: Unknown Charter }
+  /v2/charters/{id}/revoke:
+    post:
+      security:
+        - bearerSession: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../../authority/v2/revocation.schema.json
+      responses:
+        '200': { description: Charter revocation applied }
+        '422': { description: Revocation subject mismatch }
+  /v2/authority/graph:
+    get:
+      security:
+        - bearerSession: []
+      responses:
+        '200':
+          description: Effective authority and consequence graph
+          content:
+            application/json:
+              schema:
+                $ref: ../../authority/v2/authority-graph.schema.json
+  /v2/decisions:
+    post:
+      security:
+        - bearerSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../../runtime/v2/decision-issue-request.schema.json
+      responses:
+        '201': { description: Signed decision and separate decision-correctness proof persisted }
+        '422': { description: Invalid, replayed, or unbound decision request }
+  /v2/enforcement/reference:
+    post:
+      security:
+        - bearerSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../../runtime/v2/enforcement-request.schema.json
+      responses:
+        '200':
+          description: Enforcement result and separate enforcement-correctness proof
+          content:
+            application/json:
+              schema:
+                $ref: ../../runtime/v2/enforcement-result.schema.json
+        '422': { description: Invalid signature, expiry, payload, tool schema, or adapter behavior }
+  /v2/evidence/collect:
+    post:
+      security:
+        - bearerSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvidenceCollectRequest'
+      responses:
+        '201': { description: Evidence collected by the independent reference collector and appended to the ledger }
+        '422': { description: Invalid evidence collection request }
+  /v2/evidence:
+    post:
+      security:
+        - bearerSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvidenceAppendRequest'
+      responses:
+        '201': { description: Typed evidence appended to the immutable ledger }
+        '422': { description: Invalid evidence envelope or ledger append }
+  /v2/evidence/{id}/attest:
+    post:
+      security:
+        - bearerSession: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttestationRequest'
+      responses:
+        '201': { description: Independent attestation persisted for the evidence }
+        '404': { description: Unknown evidence identifier }
+        '422': { description: Incompatible or invalid attestation request }
+  /v2/claims:
+    post:
+      security:
+        - bearerSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../../evidence/v2/claim.schema.json
+      responses:
+        '201': { description: Claim registered with typed evidence requirements }
+        '422': { description: Invalid claim }
+  /v2/claims/{id}/evaluate:
+    post:
+      security:
+        - bearerSession: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Claim state and proof gaps after current-evidence evaluation }
+        '404': { description: Unknown claim identifier }
+  /v2/proof-bundles/{claimId}:
+    get:
+      security:
+        - bearerSession: []
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Proof bundle plus independent verification result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [bundle, verification]
+                properties:
+                  bundle:
+                    $ref: ../../evidence/v2/proof-bundle.schema.json
+                  verification: { type: object }
+        '404': { description: Unknown claim identifier }
+  /v2/measures/catalog:
+    get:
+      security:
+        - bearerSession: []
+      responses:
+        '200':
+          description: Bilingual Core 13 measure contracts
+          content:
+            application/json:
+              schema:
+                type: array
+                minItems: 13
+                maxItems: 13
+                items:
+                  $ref: ../../measurement/v2/measure-contract.schema.json
+  /v2/telemetry:
+    post:
+      security:
+        - bearerSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../../measurement/v2/governance-telemetry.schema.json
+      responses:
+        '201': { description: Typed governance telemetry appended to PostgreSQL }
+        '422': { description: Invalid or conflicting telemetry event }
+  /v2/measures/evaluate:
+    post:
+      security:
+        - bearerSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../../measurement/v2/measurement-request.schema.json
+      responses:
+        '201':
+          description: Persisted measure report with explicit inputs, window, coverage, evidence, limitations, and state
+          content:
+            application/json:
+              schema:
+                $ref: ../../measurement/v2/measure-report.schema.json
+        '422': { description: Invalid measurement request }
+  /v2/measure-reports/{id}:
+    get:
+      security:
+        - bearerSession: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Authoritative persisted measure report
+          content:
+            application/json:
+              schema:
+                $ref: ../../measurement/v2/measure-report.schema.json
+        '404': { description: Unknown measure report }
+  /v2/assurance-measure-bindings:
+    post:
+      security:
+        - bearerSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../../measurement/v2/aipl-assurance-measure-binding.schema.json
+      responses:
+        '201': { description: AIPL assurance source identity bound to executable measures and threshold actions }
+        '422': { description: Invalid assurance measurement binding }
+components:
+  securitySchemes:
+    bearerSession:
+      type: http
+      scheme: bearer
+  schemas:
+    EvidenceAppendRequest:
+      type: object
+      additionalProperties: false
+      required: [evidenceId, evidenceType, subjectId, claimIds, producerId, producerRole, observedAtEpoch, incidentIds, payload]
+      properties:
+        evidenceId: { type: string, minLength: 1 }
+        evidenceType: { type: string }
+        subjectId: { type: string, minLength: 1 }
+        claimIds: { type: array, items: { type: string } }
+        producerId: { type: string, minLength: 1 }
+        producerRole: { type: string }
+        observedAtEpoch: { type: integer }
+        expiresAtEpoch: { type: [integer, 'null'] }
+        incidentIds: { type: array, items: { type: string } }
+        payload: {}
+    EvidenceCollectRequest:
+      type: object
+      additionalProperties: false
+      required: [evidenceId, subjectId, claimIds, observedAtEpoch, incidentIds, payload]
+      properties:
+        evidenceId: { type: string, minLength: 1 }
+        subjectId: { type: string, minLength: 1 }
+        claimIds: { type: array, items: { type: string } }
+        observedAtEpoch: { type: integer }
+        expiresAtEpoch: { type: [integer, 'null'] }
+        incidentIds: { type: array, items: { type: string } }
+        payload: {}
+    AttestationRequest:
+      type: object
+      additionalProperties: false
+      required: [attestationId, issuedAtEpoch, expiresAtEpoch]
+      properties:
+        attestationId: { type: string, minLength: 1 }
+        issuedAtEpoch: { type: integer }
+        expiresAtEpoch: { type: integer }
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status, database, databaseAuthoritative, policyCount, artifactCount, queuedJobs, brokenArtifactLinks]
+      properties:
+        status: { const: ready }
+        database: { type: string }
+        databaseAuthoritative: { const: true }
+        policyCount: { type: integer, minimum: 0 }
+        artifactCount: { type: integer, minimum: 0 }
+        queuedJobs: { type: integer, minimum: 0 }
+        brokenArtifactLinks: { type: integer, minimum: 0 }

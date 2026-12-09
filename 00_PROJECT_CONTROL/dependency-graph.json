@@ -1,0 +1,1607 @@
+{
+  "schemaVersion": "aipc.project-control.dependency-graph.v1",
+  "derivation": "Static relative-import scan plus repository ownership boundaries; no build executed.",
+  "nodes": [
+    {
+      "id": ".aipc-demo-state",
+      "fileCount": 48,
+      "families": {
+        "runtime-state": 48
+      }
+    },
+    {
+      "id": ".artifacts",
+      "fileCount": 25,
+      "families": {
+        "generated-artifact": 25
+      }
+    },
+    {
+      "id": ".env.docker.example",
+      "fileCount": 1,
+      "families": {
+        "repository-control": 1
+      }
+    },
+    {
+      "id": ".env.example",
+      "fileCount": 1,
+      "families": {
+        "repository-control": 1
+      }
+    },
+    {
+      "id": ".gitignore",
+      "fileCount": 1,
+      "families": {
+        "repository-control": 1
+      }
+    },
+    {
+      "id": ".registry",
+      "fileCount": 13,
+      "families": {
+        "registry-state": 13
+      }
+    },
+    {
+      "id": ".registry_governance_demo",
+      "fileCount": 8,
+      "families": {
+        "registry-state": 8
+      }
+    },
+    {
+      "id": "README.md",
+      "fileCount": 1,
+      "families": {
+        "repository-control": 1
+      }
+    },
+    {
+      "id": "UPGRADE_A1_ACCOUNTABILITY_LEDGER.md",
+      "fileCount": 1,
+      "families": {
+        "repository-control": 1
+      }
+    },
+    {
+      "id": "apps/api",
+      "fileCount": 31,
+      "families": {
+        "application-source": 31
+      }
+    },
+    {
+      "id": "apps/cli",
+      "fileCount": 1,
+      "families": {
+        "application-source": 1
+      }
+    },
+    {
+      "id": "apps/mcp-gateway",
+      "fileCount": 6,
+      "families": {
+        "application-source": 6
+      }
+    },
+    {
+      "id": "apps/runtime-demo",
+      "fileCount": 1,
+      "families": {
+        "application-source": 1
+      }
+    },
+    {
+      "id": "apps/web",
+      "fileCount": 59,
+      "families": {
+        "application-source": 59
+      }
+    },
+    {
+      "id": "demos",
+      "fileCount": 3,
+      "families": {
+        "demonstration": 3
+      }
+    },
+    {
+      "id": "docker",
+      "fileCount": 9,
+      "families": {
+        "deployment": 9
+      }
+    },
+    {
+      "id": "docker-compose.yml",
+      "fileCount": 1,
+      "families": {
+        "repository-control": 1
+      }
+    },
+    {
+      "id": "docs",
+      "fileCount": 104,
+      "families": {
+        "documentation": 104
+      }
+    },
+    {
+      "id": "examples",
+      "fileCount": 56,
+      "families": {
+        "reference-corpus": 56
+      }
+    },
+    {
+      "id": "global.d.ts",
+      "fileCount": 1,
+      "families": {
+        "repository-control": 1
+      }
+    },
+    {
+      "id": "openapi",
+      "fileCount": 1,
+      "families": {
+        "protocol": 1
+      }
+    },
+    {
+      "id": "package-lock.json",
+      "fileCount": 1,
+      "families": {
+        "repository-control": 1
+      }
+    },
+    {
+      "id": "package.json",
+      "fileCount": 1,
+      "families": {
+        "repository-control": 1
+      }
+    },
+    {
+      "id": "packages/accountability-ledger",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/agent-runtime-json-export",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/aipl-ast",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/aipl-language-service",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/aipl-migrator",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/aipl-parser",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/attack-sim",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/blast-radius",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/cedar-emitter",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/compiler",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/compiler-diagnostics",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/compiler-targets",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/compliance-library",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/compliance-mapper",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/config",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/demo-trilogy",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/diligence-reporter",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/enterprise-deployment",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/evidence-room",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/final-gate",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/final-gate-v2",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/fixtures",
+      "fileCount": 3,
+      "families": {
+        "library-source": 3
+      }
+    },
+    {
+      "id": "packages/governance-core",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/graph-engine",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/guided-onboarding",
+      "fileCount": 2,
+      "families": {
+        "library-source": 2
+      }
+    },
+    {
+      "id": "packages/incident-reconstruction",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/integration-sdk",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/k8s-admission",
+      "fileCount": 2,
+      "families": {
+        "library-source": 2
+      }
+    },
+    {
+      "id": "packages/ledger-v2",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/manuals",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/mcp-gateway",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/mcp-policy-export",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/microsoft-agt-export",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/opa-bundle",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/otel-adapter",
+      "fileCount": 2,
+      "families": {
+        "library-source": 2
+      }
+    },
+    {
+      "id": "packages/pdp",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/plan-engine",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/policy-packs",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/policy-semantics",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/private-competitive",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/registry",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/rego-emitter",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/release-packager",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/runtime-js",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/runtime-python",
+      "fileCount": 2,
+      "families": {
+        "library-source": 2
+      }
+    },
+    {
+      "id": "packages/schema",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/security",
+      "fileCount": 8,
+      "families": {
+        "library-source": 8
+      }
+    },
+    {
+      "id": "packages/semantic-diff",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/shared",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/siem-export",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/state-backend",
+      "fileCount": 5,
+      "families": {
+        "library-source": 5
+      }
+    },
+    {
+      "id": "packages/test-harness",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/ui-command-center",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/valuation-dossier",
+      "fileCount": 1,
+      "families": {
+        "library-source": 1
+      }
+    },
+    {
+      "id": "packages/webhook-adapter",
+      "fileCount": 2,
+      "families": {
+        "library-source": 2
+      }
+    },
+    {
+      "id": "packs",
+      "fileCount": 1,
+      "families": {
+        "policy-packs": 1
+      }
+    },
+    {
+      "id": "release",
+      "fileCount": 440,
+      "families": {
+        "release-evidence": 440
+      }
+    },
+    {
+      "id": "scripts",
+      "fileCount": 22,
+      "families": {
+        "automation": 22
+      }
+    },
+    {
+      "id": "storage",
+      "fileCount": 18,
+      "families": {
+        "storage": 18
+      }
+    },
+    {
+      "id": "tests",
+      "fileCount": 4,
+      "families": {
+        "test-source": 4
+      }
+    },
+    {
+      "id": "tools",
+      "fileCount": 6,
+      "families": {
+        "tooling": 6
+      }
+    },
+    {
+      "id": "tsconfig.json",
+      "fileCount": 1,
+      "families": {
+        "repository-control": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "apps/api",
+      "to": "packages/attack-sim",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/api",
+      "to": "packages/blast-radius",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/api",
+      "to": "packages/compiler",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/api",
+      "to": "packages/compliance-library",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/api",
+      "to": "packages/config",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/api",
+      "to": "packages/evidence-room",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/api",
+      "to": "packages/graph-engine",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/api",
+      "to": "packages/mcp-gateway",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/api",
+      "to": "packages/pdp",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/api",
+      "to": "packages/plan-engine",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/api",
+      "to": "packages/security",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/api",
+      "to": "packages/state-backend",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/api",
+      "to": "packages/ui-command-center",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "apps/web",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/accountability-ledger",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/aipl-language-service",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/aipl-migrator",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/attack-sim",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/blast-radius",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/compiler",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/compiler-targets",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/compliance-library",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/compliance-mapper",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/config",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/diligence-reporter",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/enterprise-deployment",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/evidence-room",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/final-gate",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/governance-core",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/graph-engine",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/guided-onboarding",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/integration-sdk",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/k8s-admission",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/ledger-v2",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/mcp-gateway",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/opa-bundle",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/otel-adapter",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/pdp",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/plan-engine",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/policy-packs",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/registry",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/runtime-js",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/security",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/semantic-diff",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/state-backend",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/test-harness",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/ui-command-center",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/cli",
+      "to": "packages/webhook-adapter",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/mcp-gateway",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/mcp-gateway",
+      "to": "packages/compiler",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/mcp-gateway",
+      "to": "packages/mcp-gateway",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/runtime-demo",
+      "to": "apps/mcp-gateway",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/runtime-demo",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/runtime-demo",
+      "to": "packages/compiler",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/runtime-demo",
+      "to": "packages/compiler-targets",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/runtime-demo",
+      "to": "packages/k8s-admission",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/runtime-demo",
+      "to": "packages/opa-bundle",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/runtime-demo",
+      "to": "packages/pdp",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/runtime-demo",
+      "to": "packages/runtime-js",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/runtime-demo",
+      "to": "packages/webhook-adapter",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "apps/web",
+      "to": "packages/ui-command-center",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/accountability-ledger",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/accountability-ledger",
+      "to": "packages/runtime-js",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/agent-runtime-json-export",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/aipl-ast",
+      "to": "packages/shared",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/aipl-language-service",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/aipl-language-service",
+      "to": "packages/aipl-parser",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/aipl-language-service",
+      "to": "packages/compiler",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/aipl-language-service",
+      "to": "packages/shared",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/aipl-migrator",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/aipl-migrator",
+      "to": "packages/aipl-parser",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/aipl-parser",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/aipl-parser",
+      "to": "packages/shared",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/attack-sim",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/attack-sim",
+      "to": "packages/blast-radius",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/attack-sim",
+      "to": "packages/graph-engine",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/attack-sim",
+      "to": "packages/runtime-js",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/blast-radius",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/blast-radius",
+      "to": "packages/graph-engine",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/cedar-emitter",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler",
+      "to": "packages/aipl-parser",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler",
+      "to": "packages/blast-radius",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler",
+      "to": "packages/compiler-diagnostics",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler",
+      "to": "packages/compliance-mapper",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler",
+      "to": "packages/graph-engine",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler",
+      "to": "packages/policy-semantics",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler",
+      "to": "packages/rego-emitter",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler",
+      "to": "packages/schema",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler",
+      "to": "packages/shared",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler-diagnostics",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler-diagnostics",
+      "to": "packages/graph-engine",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler-diagnostics",
+      "to": "packages/schema",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler-diagnostics",
+      "to": "packages/shared",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler-targets",
+      "to": "packages/agent-runtime-json-export",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler-targets",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler-targets",
+      "to": "packages/cedar-emitter",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler-targets",
+      "to": "packages/k8s-admission",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler-targets",
+      "to": "packages/mcp-policy-export",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler-targets",
+      "to": "packages/microsoft-agt-export",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compiler-targets",
+      "to": "packages/opa-bundle",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compliance-library",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compliance-mapper",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/compliance-mapper",
+      "to": "packages/compliance-library",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/demo-trilogy",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/diligence-reporter",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/diligence-reporter",
+      "to": "packages/compliance-mapper",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/diligence-reporter",
+      "to": "packages/registry",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/diligence-reporter",
+      "to": "packages/runtime-js",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/diligence-reporter",
+      "to": "packages/semantic-diff",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/diligence-reporter",
+      "to": "packages/shared",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/enterprise-deployment",
+      "to": "packages/compiler",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/enterprise-deployment",
+      "to": "packages/config",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/enterprise-deployment",
+      "to": "packages/security",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/enterprise-deployment",
+      "to": "packages/ui-command-center",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/evidence-room",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/evidence-room",
+      "to": "packages/blast-radius",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/evidence-room",
+      "to": "packages/graph-engine",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/evidence-room",
+      "to": "packages/runtime-js",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/evidence-room",
+      "to": "packages/shared",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/final-gate",
+      "to": "packages/compiler",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/final-gate",
+      "to": "packages/enterprise-deployment",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/final-gate",
+      "to": "packages/evidence-room",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/final-gate",
+      "to": "packages/ui-command-center",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/final-gate-v2",
+      "to": "packages/release-packager",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/final-gate-v2",
+      "to": "packages/valuation-dossier",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/governance-core",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/governance-core",
+      "to": "packages/registry",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/graph-engine",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/guided-onboarding",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/guided-onboarding",
+      "to": "packages/blast-radius",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/guided-onboarding",
+      "to": "packages/compliance-library",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/guided-onboarding",
+      "to": "packages/evidence-room",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/guided-onboarding",
+      "to": "packages/graph-engine",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/guided-onboarding",
+      "to": "packages/pdp",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/guided-onboarding",
+      "to": "packages/shared",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/incident-reconstruction",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/incident-reconstruction",
+      "to": "packages/otel-adapter",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/incident-reconstruction",
+      "to": "packages/pdp",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/integration-sdk",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/integration-sdk",
+      "to": "packages/compliance-mapper",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/integration-sdk",
+      "to": "packages/diligence-reporter",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/integration-sdk",
+      "to": "packages/pdp",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/integration-sdk",
+      "to": "packages/registry",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/integration-sdk",
+      "to": "packages/runtime-js",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/k8s-admission",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/k8s-admission",
+      "to": "packages/pdp",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/k8s-admission",
+      "to": "packages/runtime-js",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/ledger-v2",
+      "to": "packages/accountability-ledger",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/mcp-gateway",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/mcp-gateway",
+      "to": "packages/runtime-js",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/mcp-policy-export",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/microsoft-agt-export",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/opa-bundle",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/otel-adapter",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/otel-adapter",
+      "to": "packages/pdp",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/otel-adapter",
+      "to": "packages/runtime-js",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/pdp",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/pdp",
+      "to": "packages/runtime-js",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/plan-engine",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/plan-engine",
+      "to": "packages/blast-radius",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/plan-engine",
+      "to": "packages/compiler",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/plan-engine",
+      "to": "packages/compliance-mapper",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/plan-engine",
+      "to": "packages/graph-engine",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/plan-engine",
+      "to": "packages/semantic-diff",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/policy-packs",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/policy-semantics",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/policy-semantics",
+      "to": "packages/shared",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/registry",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/registry",
+      "to": "packages/compiler",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/rego-emitter",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/runtime-js",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/runtime-js",
+      "to": "packages/policy-semantics",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/schema",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/schema",
+      "to": "packages/shared",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/security",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/security",
+      "to": "packages/config",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/security",
+      "to": "packages/graph-engine",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/semantic-diff",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/semantic-diff",
+      "to": "packages/compliance-mapper",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/semantic-diff",
+      "to": "packages/policy-semantics",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/siem-export",
+      "to": "packages/otel-adapter",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/state-backend",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/state-backend",
+      "to": "packages/graph-engine",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/state-backend",
+      "to": "packages/plan-engine",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/test-harness",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/test-harness",
+      "to": "packages/runtime-js",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/ui-command-center",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/ui-command-center",
+      "to": "packages/blast-radius",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/ui-command-center",
+      "to": "packages/graph-engine",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/ui-command-center",
+      "to": "packages/shared",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/webhook-adapter",
+      "to": "packages/aipl-ast",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/webhook-adapter",
+      "to": "packages/pdp",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "packages/webhook-adapter",
+      "to": "packages/runtime-js",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "scripts",
+      "to": "dist",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "tests",
+      "to": "dist",
+      "kind": "relative-source-import"
+    },
+    {
+      "from": "tools",
+      "to": "packages/aipl-language-service",
+      "kind": "relative-source-import"
+    }
+  ],
+  "declaredV2Boundaries": [
+    "core/rust",
+    "node/rust",
+    "adapters",
+    "workbench/dotnet",
+    "observatory/dotnet",
+    "canon",
+    "protocols",
+    "conformance",
+    "reference",
+    "migrations",
+    "private",
+    "release"
+  ]
+}

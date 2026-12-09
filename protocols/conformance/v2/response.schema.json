@@ -1,0 +1,8 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://aipc.local/protocols/conformance/v2/response.schema.json",
+  "title":"AIPC Black-box Conformance Response v2",
+  "type":"object","additionalProperties":false,
+  "required":["schemaVersion","caseId","status","output","limitations"],
+  "properties":{"schemaVersion":{"const":"aipc.conformance.response.v2"},"caseId":{"type":"string"},"status":{"type":"string"},"output":{},"limitations":{"type":"array","items":{"type":"string"}}}
+}

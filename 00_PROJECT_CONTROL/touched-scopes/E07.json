@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E07",
+  "createdAt": "2026-08-08T21:00:00Z",
+  "files": [
+    "cli/rust/aipc-cli/**",
+    "localization/resources/pt-BR/cli.json",
+    "localization/resources/en-US/cli.json",
+    "localization/resources/qps-ploc/cli.json",
+    "localization/manifests/**",
+    "workbench/dotnet/Aipc.Localization/GeneratedResources.g.cs",
+    "lsp/rust/aipl-lsp/**",
+    "editor/aipl/**",
+    "protocols/editor/v2/**",
+    "docs/language/v2/toolchain/**",
+    "examples/v2/e07/**",
+    "release/evidence/e07/**",
+    "Cargo.toml",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "publicContracts": ["AIPC CLI language command surface", "AIPL LSP protocol", "semantic token legend", "bilingual help"],
+  "dependents": ["E15 Workbench editor", "third-party editors", "E23 partner kit"],
+  "baselineScopesInvalidated": [],
+  "greenV2ScopesInvalidated": ["e03-bilingual-foundation CLI catalog parity only"],
+  "validation": ["CLI and LSP tests", "command matrix", "protocol snapshots", "sample editor session"]
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E03",
+  "status": "green",
+  "closedAt": "2026-08-08T18:45:00Z",
+  "gate": "No human-facing string in the E01 slice is hardcoded; PT-BR preserves technical English according to policy.",
+  "result": {
+    "locales": 3,
+    "products": 3,
+    "keysPerLocale": 33,
+    "parityFailures": 0,
+    "hardcodedHumanStringFindings": 0,
+    "rustTestsPassed": 7,
+    "buildWarnings": 0,
+    "buildErrors": 0,
+    "pseudoLocaleOverflowFindings": 0
+  },
+  "evidence": [
+    "release/evidence/e03/e03-localization-report.json",
+    "release/evidence/e03/parity-report.json",
+    "release/evidence/e03/no-hardcoded-strings-report.json",
+    "release/evidence/e03/glossary-manifest.json",
+    "release/evidence/e03/bilingual-sample-export.json",
+    "release/evidence/e03/overflow-report.json",
+    "release/evidence/e03/workbench-qps-ploc.png"
+  ],
+  "limitations": []
+}

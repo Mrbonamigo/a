@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.hiring_ai_governance",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "hiring_ai_governance",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_candidate_summary",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "summarize_candidate"
+              ],
+              "resources": [
+                "candidate_profile"
+              ]
+            },
+            "condition": null,
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "medium"
+              }
+            ],
+            "reason": "Candidate summaries are assistive and must remain audited.",
+            "tags": [
+              "assistive",
+              "hiring"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          },
+          {
+            "id": "deny_final_candidate_decision",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "rank_candidate_final",
+                "reject_candidate"
+              ],
+              "resources": [
+                "candidate_profile"
+              ]
+            },
+            "condition": null,
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "human",
+                "roles": [
+                  "recruiter",
+                  "hiring_manager"
+                ]
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Agent cannot make final hiring decision.",
+            "tags": [
+              "high-risk",
+              "hiring",
+              "human-review"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    }
+  ]
+}

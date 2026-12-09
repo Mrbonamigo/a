@@ -1,0 +1,41 @@
+/* Generated from covenant-lattice.tokens.json for Canon. Do not edit. */
+:root {
+  --aipc-color-obsidian: #070B10;
+  --aipc-color-carbon: #0D141B;
+  --aipc-color-graphite: #151F29;
+  --aipc-color-frost: #EDF3F6;
+  --aipc-color-mist: #D5DEE4;
+  --aipc-color-muted: #91A2AE;
+  --aipc-color-rule: #263644;
+  --aipc-color-covenant-teal: #35D0C5;
+  --aipc-color-trace-blue: #4B9FFF;
+  --aipc-color-jurisdiction-violet: #8D7CFF;
+  --aipc-color-verified: #55D6A1;
+  --aipc-color-exception: #F0B95A;
+  --aipc-color-violation: #FF6F7A;
+  --aipc-color-unknown: #91A2AE;
+  --aipc-space-xs: 4px;
+  --aipc-space-sm: 8px;
+  --aipc-space-md: 12px;
+  --aipc-space-lg: 18px;
+  --aipc-space-xl: 28px;
+  --aipc-space-xxl: 40px;
+  --aipc-radius-control: 4px;
+  --aipc-radius-panel: 8px;
+  --aipc-radius-plate: 12px;
+  --aipc-density-focused: 48px;
+  --aipc-density-operational: 40px;
+  --aipc-density-forensic: 32px;
+  --aipc-motion-fast-ms: 90ms;
+  --aipc-motion-standard-ms: 180ms;
+  --aipc-motion-deliberate-ms: 320ms;
+  --aipc-motion-reduced-motion-ms: 0ms;
+  --aipc-type-display: Inter Display, Inter;
+  --aipc-type-interface: Inter;
+  --aipc-type-editorial: Noto Serif;
+  --aipc-type-code: JetBrains Mono, Cascadia Mono, Consolas;
+  --aipc-type-display-size: 28px;
+  --aipc-type-title-size: 20px;
+  --aipc-type-body-size: 14px;
+  --aipc-type-caption-size: 12px;
+}

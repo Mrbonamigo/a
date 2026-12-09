@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "aipc.brand-assets.v1",
+  "sourceGeometry": "design/brand/covenant-lattice-mark.svg",
+  "assets": [
+    {
+      "path": "design/brand/generated/aipc-app-icon-1024.png",
+      "sha256": "fc3b912450eb8a495b7ea5472e1a11485e1f61a5f598673b1cb905d729278f85",
+      "purpose": "high-resolution app icon"
+    },
+    {
+      "path": "design/brand/generated/aipc-app-icon.ico",
+      "sha256": "124366db7753fc26294c0c2df5324ab23b0c03131ff24b9e3934fb71d567ced4",
+      "purpose": "Windows multi-size app icon"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+module aipc.release.self_governance version "2.0.0"
+
+constitution AipcReleaseConstitution {
+  authority release_governance_board
+  require semantic_diff for compiler_amendment
+  require independent_review for compiler_amendment
+  require signed_provenance for release_promotion
+  forbid skipped_update_ring
+  forbid privileged_plugin_without_trust_profile
+  forbid unredacted_evidence_export
+  forbid self_attested_high_assurance
+}
+
+charter ReferenceReleaseNode {
+  principal release_node
+  permit evaluate_release_change
+  permit sign_governed_build
+  permit promote_dev_to_canary
+  permit promote_canary_to_stable
+  forbid rewrite_evidence
+  forbid grant_high_assurance
+}
+
+policy BreakGlass {
+  require incident_id
+  require time_bound_authority
+  require post_event_independent_review
+  require redress_and_closure_evidence
+}

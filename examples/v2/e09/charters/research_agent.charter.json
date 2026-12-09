@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "aipc.authority.v2",
+  "id": "research-agent-charter",
+  "version": "2.0.0",
+  "principal": {
+    "id": "research_agent",
+    "kind": "workload",
+    "provider": "local-reference",
+    "subject": "research_agent",
+    "active": true
+  },
+  "ownerId": "platform_security",
+  "sponsorId": "security_engineer",
+  "purpose": "Use approved read-only MCP tools for governed research.",
+  "capabilities": [
+    "mcp_read_tool_call"
+  ],
+  "prohibitions": [
+    "mcp_code_execution",
+    "mcp_data_export"
+  ],
+  "budgets": [
+    {
+      "id": "mcp_read_calls",
+      "limit": {
+        "unit": "count",
+        "value": 500
+      },
+      "windowSeconds": 3600
+    }
+  ],
+  "parentCharterId": null,
+  "delegatedBy": null,
+  "issuedAtEpoch": 1767225600,
+  "expiresAtEpoch": 1893456000,
+  "status": "active",
+  "contentSha256": "9b35d683edca7d42f86fe3870bb68b93cea6b8dccf1eaee03becc32cc8702403",
+  "attestation": {
+    "scheme": "sha256-attestation-v1",
+    "issuerId": "aipc-reference-constitution",
+    "payloadSha256": "9b35d683edca7d42f86fe3870bb68b93cea6b8dccf1eaee03becc32cc8702403",
+    "issuedAtEpoch": 1767225600
+  }
+}

@@ -1,0 +1,18 @@
+[package]
+name = "aipc-node-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aipc-authority = { path = "../../../authority/rust/aipc-authority" }
+aipc-decision = { path = "../../../runtime/rust/aipc-decision" }
+aipc-enforcement = { path = "../../../runtime/rust/aipc-enforcement" }
+aipc-evidence = { path = "../../../evidence/rust/aipc-evidence" }
+aipc-measurement = { path = "../../../measurement/rust/aipc-measurement" }
+aipc-protocol = { path = "../../../core/rust/aipc-protocol" }
+aipl-compiler = { path = "../../../core/rust/aipl-compiler" }
+aipl-ir = { path = "../../../core/rust/aipl-ir" }
+serde.workspace = true
+serde_json.workspace = true

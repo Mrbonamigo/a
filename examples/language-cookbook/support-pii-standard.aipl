@@ -1,0 +1,121 @@
+policy "support_pii_standard" {
+  schema_version = "aipl.v1"
+  version = "1.0.0"
+  default = "deny"
+
+  ai_system "support_ai_system" {
+    owner = "platform_security"
+    accountable_team = "ai_governance"
+    department = "security"
+    stage = "production"
+    risk_class = "high"
+    regulatory_profile = "support_privacy_profile"
+  }
+
+  agent "support_resolution_agent" {
+    owner = "platform_security"
+    runtime = "agent_runtime"
+    autonomy = "supervised_tool_use"
+    risk_class = "high"
+    tools = ["support.ticket_reply"]
+    allowed_actions = ["send_customer_reply"]
+    approvals = ["pii_reply_approval"]
+    evidence = "support_evidence"
+  }
+
+  tool "support.ticket_reply" {
+    owner = "platform_security"
+    kind = "runtime_tool"
+    trust_tier = "approved"
+    trust_status = "approved"
+    risk = "high"
+    risk_class = "high"
+    actions = ["send_customer_reply"]
+    allowed_operations = ["send_customer_reply"]
+    server = "approved_gateway"
+  }
+
+  data_source "support.customer_pii" {
+    owner = "data_governance"
+    fields = ["id", "status", "risk_signal"]
+    classification = "confidential"
+    retention_days = 365
+    allowed_agents = ["support_resolution_agent"]
+    allowed_uses = ["governed_agent_action"]
+  }
+
+  action "send_customer_reply" {
+    owner = "platform_security"
+    kind = "runtime_action"
+    risk = "high"
+    risk_class = "high"
+    related_tool = "support.ticket_reply"
+  }
+
+  approval_workflow "pii_reply_approval" {
+    owner = "platform_security"
+    mode = "dual"
+    roles = ["security_engineer", "business_owner"]
+    approver_roles = ["security_engineer", "business_owner"]
+    escalation_sla = "PT30M"
+    evidence_required = ["policy_hash", "decision_trace", "approval_record"]
+  }
+
+  evidence_policy "support_evidence" {
+    owner = "compliance"
+    retention_days = 365
+    redaction_profile = "buyer_safe"
+    required_artifacts = ["policy_hash", "decision_trace", "approval_record"]
+  }
+
+  memory_policy "support_memory_policy" {
+    owner = "platform_security"
+    scope = "session"
+    retention = "ephemeral"
+    allowed_fields = ["case_id", "decision_id"]
+    forbidden_fields = ["raw_prompt", "secret", "token"]
+    pii_allowed = false
+    purge_trigger = "session_end"
+  }
+
+  deployment "support_runtime_deployment" {
+    owner = "platform_engineering"
+    stage = "production"
+    environment = "production"
+    fail_mode = "closed"
+    allowed_decision_stages = ["production"]
+    runtime_targets = ["pdp", "mcp_gateway", "k8s_admission"]
+  }
+
+  regulatory_profile "support_privacy_profile" {
+    owner = "compliance"
+    frameworks = ["NIST_AI_RMF", "ISO_42001", "SOC2"]
+    jurisdictions = ["US", "EU"]
+    evidence_level = "proof_grade"
+    evidence_expectations = ["decision_trace", "redaction_profile", "approval_record"]
+  }
+
+  rule "allow_scoped_send_customer_reply" {
+    effect = "allow"
+    target {
+      actions = ["send_customer_reply"]
+      resources = ["support.ticket_reply"]
+    }
+    when = all(eq(context.server_trust, "approved"), lte(context.risk_level, "medium"))
+    require = [approval("dual"), audit("full"), max_risk("medium")]
+    reason = "Allow only scoped support PII actions under approved runtime, approval, audit, and risk limits."
+    tags = ["support", "standard-candidate", "evidence"]
+  }
+
+  rule "deny_untrusted_send_customer_reply" {
+    effect = "deny"
+    target {
+      actions = ["send_customer_reply"]
+      resources = ["untrusted_gateway"]
+    }
+    when = neq(context.server_trust, "approved")
+    require = [audit("full")]
+    reason = "Deny the action when the runtime or tool server trust status is not approved."
+    tags = ["support", "fail-closed"]
+  }
+}

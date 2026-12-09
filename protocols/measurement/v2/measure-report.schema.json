@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/protocols/measurement/v2/measure-report.schema.json",
+  "title": "AIPC Measure Report v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "reportId", "requestId", "measureId", "measureVersion", "state", "inputs", "window", "coverage", "evidence", "limitations", "unknownReasons", "findings", "antiGamingChecks", "formula", "thresholdActions", "evaluatedAtEpoch"],
+  "properties": {
+    "schemaVersion": { "const": "aipc.measure-report.v2" },
+    "reportId": { "type": "string" },
+    "requestId": { "type": "string" },
+    "measureId": { "type": "string" },
+    "measureVersion": { "type": "string" },
+    "state": { "enum": ["verified", "degraded", "violated", "unknown", "stale", "not_applicable", "unproven"] },
+    "inputs": { "type": "array", "items": { "type": "object", "required": ["sourceId", "sourceClass", "signalKind", "count", "firstObservedAtEpoch", "lastObservedAtEpoch"] } },
+    "window": { "type": "object", "required": ["startEpoch", "endEpoch"] },
+    "coverage": { "type": "object", "required": ["observed", "expected", "ratio", "minimumRequired"] },
+    "evidence": { "type": "array", "items": { "type": "string" } },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "unknownReasons": { "type": "array", "items": { "type": "string" } },
+    "findings": { "type": "array" },
+    "antiGamingChecks": { "type": "array", "items": { "type": "object", "required": ["id", "passed", "detail"] } },
+    "formula": { "type": "string" },
+    "thresholdActions": { "type": "array", "items": { "type": "object", "required": ["id", "condition", "action"] } },
+    "evaluatedAtEpoch": { "type": "integer" }
+  }
+}

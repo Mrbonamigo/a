@@ -1,0 +1,8 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://aipc.local/protocols/conformance/v2/invocation.schema.json",
+  "title":"AIPC Black-box Conformance Invocation v2",
+  "type":"object","additionalProperties":false,
+  "required":["schemaVersion","caseId","operation","input"],
+  "properties":{"schemaVersion":{"const":"aipc.conformance.invocation.v2"},"caseId":{"type":"string","minLength":1},"operation":{"type":"string","minLength":1},"input":{}}
+}

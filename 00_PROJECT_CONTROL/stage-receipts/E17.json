@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E17",
+  "status": "green",
+  "closedAt": "2026-08-08T22:48:50Z",
+  "gate": "Thousands of nodes remain navigable; apply follows approved plan; Scenario CLI and UI results match.",
+  "result": {
+    "liveNodeGraphNodes": 32,
+    "liveNodeGraphEdges": 25,
+    "performanceDatasetNodes": 5000,
+    "performanceDatasetEdges": 4993,
+    "everySyntheticNodeDerivedFromNode": true,
+    "lastNodeReachable": true,
+    "semanticZoom": true,
+    "timeTravel": true,
+    "blastConsequences": 2,
+    "bypassFindings": 19,
+    "applyBeforeApprovalRejected": true,
+    "approvedApply": true,
+    "driftRollbackHistoricalReplay": true,
+    "scenarioKinds": 5,
+    "scenarioDeterministic": true,
+    "cliUiCanonicalParity": true,
+    "signedExportsVerified": 2,
+    "performanceFrames": 240,
+    "p95FrameMilliseconds": 9.2712,
+    "nativeUiAutomationRuns": 3,
+    "screenCaptures": 3,
+    "dotnetWarnings": 0,
+    "dotnetErrors": 0,
+    "closureChecksPassed": 42,
+    "unrelatedGreenStagesReaudited": 0,
+    "retainedDependencyDownloads": 0,
+    "newInstallations": 0,
+    "runtimeCachesRemoved": 1
+  },
+  "revalidatedDependencies": [
+    "E09 public AIPC Node authority-graph process output only",
+    "E10 public decision graph fields only",
+    "E15-E16 affected native Workbench host only"
+  ],
+  "evidence": [
+    "release/evidence/e17/E17_AUTHORITY_OPERATIONS_REPORT.md",
+    "release/evidence/e17/e17-closure-audit.json",
+    "release/evidence/e17/targeted-tests.json",
+    "release/evidence/e17/frame-time-report.json",
+    "release/evidence/e17/node-graph-snapshot.json",
+    "release/evidence/e17/plan-evidence.json",
+    "release/evidence/e17/scenario-replay-artifacts.json",
+    "release/evidence/e17/cli-ui-parity.json",
+    "release/evidence/e17/signed-graph-export.json",
+    "release/evidence/e17/signed-scenario-export.json",
+    "release/evidence/e17/render-regression.json",
+    "release/evidence/e17/authority-canvas-pt-BR.png",
+    "release/evidence/e17/change-review-en-US.png",
+    "release/evidence/e17/scenario-lab-pt-BR.png"
+  ],
+  "limitations": [
+    "CPU frame-model timing excludes GPU driver presentation; native Skia captures prove rendering separately.",
+    "Representative native captures cover 1440x900 and do not claim every display scaling configuration."
+  ]
+}

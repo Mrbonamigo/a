@@ -1,0 +1,8 @@
+{
+  "schemaVersion":"aipc.project-control.stage-receipt.v1","stage":"E23","status":"green","closedAt":"2026-08-09T00:36:00Z",
+  "gate":"A third-party adapter/runtime uses public protocols and receives a precise conformance result.",
+  "result":{"partnerKitFiles":36,"publicCases":10,"casesPassed":10,"casesFailed":0,"coveredPlanes":10,"uncoveredPlanes":0,"protocolResponsesValid":10,"resultSignatureVerified":true,"isolatedReplica":true,"privateRuntimeImports":0,"embeddedSecrets":0,"privateInventoryRecords":0,"valuationRecords":0,"endorsementClaims":0,"zipSmokeRequiredFiles":8,"unchangedProductScopesRevalidated":0,"retainedDependencyDownloads":0,"newInstallations":0},
+  "hashes":{"partnerKitZipSha256":"f3050659b6361c512b564f64b9eeb6b70a2994eb6d8edf7397912d05f96614e4","conformanceResultSha256":"9a1ddd6b6439ca1b1cef80962afc072d3802b6dfe9dd40998841b466a26c09b5"},
+  "evidence":["release/evidence/e23/E23_PARTNER_DISTRIBUTION_CLOSURE_REPORT.md","release/evidence/e23/INSTALL_USE_TRANSCRIPT.md","release/evidence/e23/external-implementation-conformance-sample.json","release/evidence/e23/external-implementation-conformance-sample.signed.json","release/evidence/e23/partner-feedback-schema.json","release/evidence/e23/limitations.json","release/evidence/e23/targeted-tests.json","release/AIPC-Partner-Kit-Reference-R001.zip"],
+  "limitations":["Reference portability result is not endorsement, whole-product certification or production High-Assurance."]
+}

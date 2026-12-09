@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "aipc.r002.verification-report.v1",
+  "status": "GREEN",
+  "checksPassed": 16,
+  "checksFailed": 0,
+  "checks": [
+    {
+      "id": "deliverables-d01-d14",
+      "result": "PASS",
+      "details": "All D01-D14 primary artifacts exist."
+    },
+    {
+      "id": "content-quality-policy",
+      "result": "PASS",
+      "details": "No templated prose, repetition for volume, filler, or content-size quotas are authorized."
+    },
+    {
+      "id": "question-bank-count",
+      "result": "PASS",
+      "details": "100 questions; 100 unique IDs."
+    },
+    {
+      "id": "question-bank-originality",
+      "result": "PASS",
+      "details": "100 unique prompts; 100 unique answers; individually authored method declared."
+    },
+    {
+      "id": "question-bank-grounding",
+      "result": "PASS",
+      "details": "Every question has a canonical answer, source anchors, and grounded status."
+    },
+    {
+      "id": "deliverable-repetition-audit",
+      "result": "PASS",
+      "details": "25 deliverable files scanned; no repeated substantive paragraphs."
+    },
+    {
+      "id": "canonical-anchor-existence",
+      "result": "PASS",
+      "details": "All question-bank local source anchors resolve."
+    },
+    {
+      "id": "reviewer-discovery-range",
+      "result": "PASS",
+      "details": "100 research candidates and 18 shortlisted."
+    },
+    {
+      "id": "reviewer-no-outreach",
+      "result": "PASS",
+      "details": "Every candidate is explicitly marked contactAuthorized=false."
+    },
+    {
+      "id": "package-definition-count",
+      "result": "PASS",
+      "details": "8 package definitions; all remain STAGED."
+    },
+    {
+      "id": "staged-package-count",
+      "result": "PASS",
+      "details": "8 staged packages."
+    },
+    {
+      "id": "package-leakage-audit",
+      "result": "PASS",
+      "details": "8 passed; 0 blocked."
+    },
+    {
+      "id": "signature-release-block",
+      "result": "PASS",
+      "details": "All packages explicitly block external release until OD-15."
+    },
+    {
+      "id": "english-only-authored-material",
+      "result": "PASS",
+      "details": "42 authored files scanned; no Portuguese prose markers found."
+    },
+    {
+      "id": "lab-static-contract",
+      "result": "PASS",
+      "details": "Study, rehearsal, explanation, answer-first, local progress, and reveal contracts are present."
+    },
+    {
+      "id": "lab-http-smoke",
+      "result": "PASS",
+      "details": [
+        {
+          "route": "/",
+          "status": 200,
+          "bytes": 6777
+        },
+        {
+          "route": "/app.js",
+          "status": 200,
+          "bytes": 6913
+        },
+        {
+          "route": "/styles.css",
+          "status": 200,
+          "bytes": 8544
+        },
+        {
+          "route": "/concepts.json",
+          "status": 200,
+          "bytes": 23495
+        },
+        {
+          "route": "/questions.json",
+          "status": 200,
+          "bytes": 84223
+        }
+      ]
+    }
+  ]
+}

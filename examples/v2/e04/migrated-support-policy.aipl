@@ -1,0 +1,36 @@
+policy "support_pii_handling" {
+  version = "0.1.0"
+  default = "deny"
+
+  rule "allow_ticket_summary_without_pii" {
+    effect = "allow"
+
+    target {
+      actions = ["summarize_ticket"]
+      resources = ["support_case"]
+    }
+
+    when = all(
+      eq(actor.role, "support_agent"),
+      in(data.classification, ["public", "internal"])
+    )
+
+    require = [audit("standard")]
+    reason = "Routine summarization is allowed when the case is not PII-heavy."
+    tags = ["support", "summary"]
+  }
+
+  rule "deny_raw_pii_export" {
+    effect = "deny"
+
+    target {
+      actions = ["export_case"]
+      resources = ["support_case"]
+    }
+
+    when = eq(data.classification, "restricted")
+    require = [approval("human"), audit("full")]
+    reason = "PII-heavy support exports require human approval and full audit trail."
+    tags = ["support", "pii", "deny"]
+  }
+}

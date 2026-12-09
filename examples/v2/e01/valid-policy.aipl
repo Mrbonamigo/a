@@ -1,0 +1,6 @@
+# E01 real vertical-slice source
+policy invoice_review {
+  purpose "Review an invoice before an external action."
+  effect permit
+}
+
