@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Aipc.Workbench.App"
+             x:Class="Aipc.Workbench.App.GovernanceOperationsPanel">
+  <Grid RowDefinitions="42,*">
+    <Border Background="{DynamicResource Aipc.Brush.Carbon}" BorderBrush="{DynamicResource Aipc.Brush.Rule}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,0">
+        <TextBlock x:Name="OperationsHeading" Text="Authority operations" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <TextBlock x:Name="OperationsStatus" Grid.Column="1" Margin="16,0" Foreground="{DynamicResource Aipc.Brush.Muted}" VerticalAlignment="Center" Text="Loading Node graph..." />
+        <TextBlock x:Name="NodeProvenanceText" Grid.Column="2" Foreground="{DynamicResource Aipc.Brush.CovenantTeal}" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+    <TabControl x:Name="OperationsTabs" Grid.Row="1">
+      <TabItem x:Name="CanvasTab" Header="Authority Canvas">
+        <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,310">
+          <Grid Grid.Row="0" Grid.ColumnSpan="2" ColumnDefinitions="2*,Auto,Auto,Auto,Auto,Auto,Auto,Auto" Margin="12,10" ColumnSpacing="8">
+            <TextBox x:Name="GraphSearchBox" PlaceholderText="Search 5,000 Node-derived nodes" />
+            <Button Grid.Column="1" Content="Find" Click="FindNodeButton_OnClick" />
+            <Button Grid.Column="2" Content="−" Click="ZoomOutButton_OnClick" />
+            <Button Grid.Column="3" Content="+" Click="ZoomInButton_OnClick" />
+            <ComboBox x:Name="PathModeBox" Grid.Column="4" Width="130" SelectionChanged="PathModeBox_OnSelectionChanged">
+              <ComboBoxItem Content="All" IsSelected="True" /><ComboBoxItem Content="Consequence" /><ComboBoxItem Content="Delegation" /><ComboBoxItem Content="Bypass" />
+            </ComboBox>
+            <Button Grid.Column="5" Content="Blast radius" Click="BlastRadiusButton_OnClick" />
+            <Button Grid.Column="6" Content="Bypasses" Click="BypassButton_OnClick" />
+            <Button Grid.Column="7" Content="Signed export" Click="ExportGraphButton_OnClick" />
+          </Grid>
+          <local:AuthorityCanvasControl x:Name="Canvas" Grid.Row="1" MinHeight="480" />
+          <Border Grid.Row="1" Grid.Column="1" BorderBrush="{DynamicResource Aipc.Brush.Rule}" BorderThickness="1,0,0,0">
+            <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="14" RowSpacing="10">
+              <TextBlock x:Name="FrameSummaryText" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <StackPanel Grid.Row="1" Spacing="4">
+                <TextBlock Text="Time travel epoch" Foreground="{DynamicResource Aipc.Brush.Muted}" />
+                <Slider x:Name="EpochSlider" Minimum="1767225600" Maximum="1893456000" Value="1786201000" ValueChanged="EpochSlider_OnValueChanged" />
+                <TextBlock x:Name="EpochText" FontFamily="Consolas" />
+              </StackPanel>
+              <TextBlock Grid.Row="2" Text="Selected analysis" Foreground="{DynamicResource Aipc.Brush.Muted}" />
+              <ListBox x:Name="GraphAnalysisList" Grid.Row="3" Background="Transparent" BorderThickness="0" />
+            </Grid>
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <TabItem x:Name="ChangeTab" Header="Change Review">
+        <Grid ColumnDefinitions="420,4,*" Margin="18">
+          <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnSpacing="10" RowSpacing="10">
+            <TextBlock Text="Plan ID" /><TextBox x:Name="PlanIdBox" Grid.Column="1" Text="e17-ui-plan" />
+            <TextBlock Grid.Row="1" Text="Author" /><TextBox x:Name="PlanAuthorBox" Grid.Row="1" Grid.Column="1" Text="security_engineer" />
+            <TextBlock Grid.Row="2" Text="From" /><TextBox x:Name="PlanFromBox" Grid.Row="2" Grid.Column="1" Text="security_engineer" />
+            <TextBlock Grid.Row="3" Text="To" /><TextBox x:Name="PlanToBox" Grid.Row="3" Grid.Column="1" Text="consequence:draft_form" />
+            <TextBlock Grid.Row="4" Text="Rationale" VerticalAlignment="Top" /><TextBox x:Name="PlanRationaleBox" Grid.Row="4" Grid.Column="1" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" Text="Reviewed visibility extension with exact rollback." />
+            <StackPanel Grid.Row="5" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="7">
+              <Button Content="Plan" Click="CreatePlanButton_OnClick" /><Button x:Name="ReviewPlanButton" Content="Review" Click="ReviewPlanButton_OnClick" IsEnabled="False" /><Button x:Name="ApprovePlanButton" Content="Approve" Click="ApprovePlanButton_OnClick" IsEnabled="False" />
+            </StackPanel>
+            <StackPanel Grid.Row="6" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="7" VerticalAlignment="Top">
+              <Button x:Name="ApplyPlanButton" Content="Apply" Classes="aipc-primary" Click="ApplyPlanButton_OnClick" IsEnabled="False" /><Button x:Name="DriftButton" Content="Detect drift" Click="DriftButton_OnClick" IsEnabled="False" /><Button x:Name="RollbackButton" Content="Rollback" Click="RollbackButton_OnClick" IsEnabled="False" />
+            </StackPanel>
+          </Grid>
+          <Border Grid.Column="1" Background="{DynamicResource Aipc.Brush.Rule}" />
+          <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*" Margin="18,0,0,0" RowSpacing="10">
+            <TextBlock x:Name="PlanStateText" FontSize="24" FontWeight="SemiBold" Text="Draft" />
+            <TextBlock x:Name="PowerDeltaText" Grid.Row="1" Foreground="{DynamicResource Aipc.Brush.CovenantTeal}" TextWrapping="Wrap" />
+            <ListBox x:Name="PlanHistoryList" Grid.Row="2" Background="Transparent" BorderThickness="0" />
+          </Grid>
+        </Grid>
+      </TabItem>
+
+      <TabItem x:Name="ScenarioTab" Header="Scenario Lab">
+        <Grid ColumnDefinitions="360,4,*" Margin="18">
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="10">
+            <TextBlock Text="Deterministic scenario composer" FontSize="20" FontWeight="SemiBold" />
+            <ComboBox x:Name="ScenarioSelector" Grid.Row="1" />
+            <TextBlock x:Name="ScenarioDescriptionText" Grid.Row="2" Foreground="{DynamicResource Aipc.Brush.Muted}" TextWrapping="Wrap" />
+            <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
+              <Button Content="Run UI" Classes="aipc-primary" Click="RunScenarioButton_OnClick" />
+              <Button Content="Verify CLI parity" Click="VerifyParityButton_OnClick" />
+              <Button Content="Signed export" Click="ExportScenarioButton_OnClick" />
+            </StackPanel>
+            <Grid Grid.Row="4" RowDefinitions="Auto,*" Margin="0,12,0,0">
+              <TextBlock x:Name="ScenarioHashText" FontFamily="Consolas" TextWrapping="Wrap" />
+              <ListBox x:Name="ScenarioEventList" Grid.Row="1" Background="Transparent" BorderThickness="0" />
+            </Grid>
+          </Grid>
+          <Border Grid.Column="1" Background="{DynamicResource Aipc.Brush.Rule}" />
+          <TextBox x:Name="ScenarioResultBox" Grid.Column="2" Margin="18,0,0,0" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Cascadia Mono, Consolas" FontSize="12" />
+        </Grid>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

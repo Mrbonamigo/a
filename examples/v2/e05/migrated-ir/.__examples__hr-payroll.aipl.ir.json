@@ -1,0 +1,931 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.hr_payroll_access",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "hr_payroll_access",
+        "version": "0.1.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_hr_benefits_view",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "view_employee_record"
+              ],
+              "resources": [
+                "employee_profile"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "actor",
+                      "department"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "hr"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "in",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "actor",
+                      "role"
+                    ]
+                  },
+                  "right": {
+                    "kind": "array",
+                    "items": [
+                      {
+                        "kind": "string",
+                        "value": "benefits_specialist"
+                      },
+                      {
+                        "kind": "string",
+                        "value": "hr_manager"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "in",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "data",
+                      "classification"
+                    ]
+                  },
+                  "right": {
+                    "kind": "array",
+                    "items": [
+                      {
+                        "kind": "string",
+                        "value": "internal"
+                      },
+                      {
+                        "kind": "string",
+                        "value": "confidential"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              }
+            ],
+            "reason": "HR staff can view employee records needed for benefits operations.",
+            "tags": [
+              "hr",
+              "benefits"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/hr-payroll.aipl",
+              "start": {
+                "offset": 71,
+                "line": 5,
+                "column": 3
+              },
+              "end": {
+                "offset": 552,
+                "line": 22,
+                "column": 4
+              }
+            }
+          },
+          {
+            "id": "deny_salary_export_without_human_approval",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "export_salary_data"
+              ],
+              "resources": [
+                "payroll_dataset"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "eq",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "data",
+                  "classification"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "restricted"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "human",
+                "roles": []
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Restricted salary exports require explicit human approval.",
+            "tags": [
+              "hr",
+              "payroll",
+              "pii"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/hr-payroll.aipl",
+              "start": {
+                "offset": 556,
+                "line": 24,
+                "column": 3
+              },
+              "end": {
+                "offset": 936,
+                "line": 36,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 938,
+            "line": 37,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "5b568a1ecf83024704b42f1ed4df140689547f16d9647cfceb96c6eb9df8a519",
+    "preservedSource": "policy \"hr_payroll_access\" {\n  version = \"0.1.0\"\n  default = \"deny\"\n\n  rule \"allow_hr_benefits_view\" {\n    effect = \"allow\"\n\n    target {\n      actions = [\"view_employee_record\"]\n      resources = [\"employee_profile\"]\n    }\n\n    when = all(\n      eq(actor.department, \"hr\"),\n      in(actor.role, [\"benefits_specialist\", \"hr_manager\"]),\n      in(data.classification, [\"internal\", \"confidential\"])\n    )\n\n    require = [audit(\"standard\")]\n    reason = \"HR staff can view employee records needed for benefits operations.\"\n    tags = [\"hr\", \"benefits\"]\n  }\n\n  rule \"deny_salary_export_without_human_approval\" {\n    effect = \"deny\"\n\n    target {\n      actions = [\"export_salary_data\"]\n      resources = [\"payroll_dataset\"]\n    }\n\n    when = eq(data.classification, \"restricted\")\n    require = [approval(\"human\"), audit(\"full\")]\n    reason = \"Restricted salary exports require explicit human approval.\"\n    tags = [\"hr\", \"payroll\", \"pii\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:hr_payroll_access",
+        "name": "version",
+        "rawValue": "\"0.1.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 31,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 48,
+            "line": 2,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:hr_payroll_access",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 51,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 67,
+            "line": 3,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_hr_benefits_view",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 107,
+            "line": 6,
+            "column": 5
+          },
+          "end": {
+            "offset": 123,
+            "line": 6,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"view_employee_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 144,
+            "line": 9,
+            "column": 7
+          },
+          "end": {
+            "offset": 178,
+            "line": 9,
+            "column": 41
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"employee_profile\"]",
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 185,
+            "line": 10,
+            "column": 7
+          },
+          "end": {
+            "offset": 217,
+            "line": 10,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_hr_benefits_view",
+        "name": "when",
+        "rawValue": "all(\n      eq(actor.department, \"hr\"),\n      in(actor.role, [\"benefits_specialist\", \"hr_manager\"]),\n      in(data.classification, [\"internal\", \"confidential\"])\n    )",
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 229,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 401,
+            "line": 17,
+            "column": 6
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_hr_benefits_view",
+        "name": "require",
+        "rawValue": "[audit(\"standard\")]",
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 407,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 436,
+            "line": 19,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_hr_benefits_view",
+        "name": "reason",
+        "rawValue": "\"HR staff can view employee records needed for benefits operations.\"",
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 441,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 518,
+            "line": 20,
+            "column": 82
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_hr_benefits_view",
+        "name": "tags",
+        "rawValue": "[\"hr\", \"benefits\"]",
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 523,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 548,
+            "line": 21,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_salary_export_without_human_approval",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 611,
+            "line": 25,
+            "column": 5
+          },
+          "end": {
+            "offset": 626,
+            "line": 25,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"export_salary_data\"]",
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 647,
+            "line": 28,
+            "column": 7
+          },
+          "end": {
+            "offset": 679,
+            "line": 28,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"payroll_dataset\"]",
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 686,
+            "line": 29,
+            "column": 7
+          },
+          "end": {
+            "offset": 717,
+            "line": 29,
+            "column": 38
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_salary_export_without_human_approval",
+        "name": "when",
+        "rawValue": "eq(data.classification, \"restricted\")",
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 729,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 773,
+            "line": 32,
+            "column": 49
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_salary_export_without_human_approval",
+        "name": "require",
+        "rawValue": "[approval(\"human\"), audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 778,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 822,
+            "line": 33,
+            "column": 49
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_salary_export_without_human_approval",
+        "name": "reason",
+        "rawValue": "\"Restricted salary exports require explicit human approval.\"",
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 827,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 896,
+            "line": 34,
+            "column": 74
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_salary_export_without_human_approval",
+        "name": "tags",
+        "rawValue": "[\"hr\", \"payroll\", \"pii\"]",
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 901,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 932,
+            "line": 35,
+            "column": 36
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "policy:hr_payroll_access",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 938,
+            "line": 37,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "policy:hr_payroll_access/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 31,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 48,
+            "line": 2,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "policy:hr_payroll_access/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 51,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 67,
+            "line": 3,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "rule:allow_hr_benefits_view/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 107,
+            "line": 6,
+            "column": 5
+          },
+          "end": {
+            "offset": 123,
+            "line": 6,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "rule:allow_hr_benefits_view/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 129,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 223,
+            "line": 11,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 144,
+            "line": 9,
+            "column": 7
+          },
+          "end": {
+            "offset": 178,
+            "line": 9,
+            "column": 41
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 185,
+            "line": 10,
+            "column": 7
+          },
+          "end": {
+            "offset": 217,
+            "line": 10,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "rule:allow_hr_benefits_view/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 229,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 401,
+            "line": 17,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "rule:allow_hr_benefits_view/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 407,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 436,
+            "line": 19,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "rule:allow_hr_benefits_view/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 441,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 518,
+            "line": 20,
+            "column": 82
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "rule:allow_hr_benefits_view/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 523,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 548,
+            "line": 21,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "rule:deny_salary_export_without_human_approval/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 611,
+            "line": 25,
+            "column": 5
+          },
+          "end": {
+            "offset": 626,
+            "line": 25,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "rule:deny_salary_export_without_human_approval/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 632,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 723,
+            "line": 30,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 647,
+            "line": 28,
+            "column": 7
+          },
+          "end": {
+            "offset": 679,
+            "line": 28,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 686,
+            "line": 29,
+            "column": 7
+          },
+          "end": {
+            "offset": 717,
+            "line": 29,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "rule:deny_salary_export_without_human_approval/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 729,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 773,
+            "line": 32,
+            "column": 49
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "rule:deny_salary_export_without_human_approval/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 778,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 822,
+            "line": 33,
+            "column": 49
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "rule:deny_salary_export_without_human_approval/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 827,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 896,
+            "line": 34,
+            "column": 74
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "rule:deny_salary_export_without_human_approval/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 901,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 932,
+            "line": 35,
+            "column": 36
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "rule:allow_hr_benefits_view",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 71,
+            "line": 5,
+            "column": 3
+          },
+          "end": {
+            "offset": 552,
+            "line": 22,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/hr-payroll.aipl",
+        "nodePath": "rule:deny_salary_export_without_human_approval",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/hr-payroll.aipl",
+          "start": {
+            "offset": 556,
+            "line": 24,
+            "column": 3
+          },
+          "end": {
+            "offset": 936,
+            "line": 36,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

@@ -1,0 +1,2605 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.mcp_tool_governance",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "mcp_tool_governance",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_read_only_mcp_tool_call",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "mcp_read_tool_call"
+              ],
+              "resources": [
+                "approved_mcp_gateway"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "tool_risk"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "medium"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "server_trust"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "approved"
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "medium"
+              }
+            ],
+            "reason": "Read-only MCP tool calls are allowed only through approved gateway servers.",
+            "tags": [
+              "mcp",
+              "read-only",
+              "gateway"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+              "start": {
+                "offset": 1725,
+                "line": 67,
+                "column": 3
+              },
+              "end": {
+                "offset": 2163,
+                "line": 77,
+                "column": 4
+              }
+            }
+          },
+          {
+            "id": "deny_code_execution_without_approval",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "mcp_code_execution"
+              ],
+              "resources": [
+                "local_mcp_lab"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "neq",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "context",
+                  "approval_status"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "approved"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "MCP code execution is critical and remains blocked without explicit dual approval.",
+            "tags": [
+              "mcp",
+              "code-exec",
+              "approval"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+              "start": {
+                "offset": 2167,
+                "line": 79,
+                "column": 3
+              },
+              "end": {
+                "offset": 2554,
+                "line": 89,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 2556,
+            "line": 90,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "7ab272bc1e1309d5937f33a88f238db6e30eaf75ac5f2e821f67607413144c28",
+    "preservedSource": "policy \"mcp_tool_governance\" {\n  schema_version = \"aipl.v1\"\n  version = \"1.0.0\"\n  default = \"deny\"\n\n  ai_system \"mcp_governed_agents\" {\n    owner = \"platform_security\"\n    department = \"security\"\n    stage = \"staging\"\n    risk_class = \"critical\"\n    regulatory_profile = \"mcp_agent_profile\"\n  }\n\n  agent \"research_agent\" {\n    owner = \"platform_security\"\n    autonomy = \"supervised_tool_use\"\n    tools = [\"mcp.web_search\", \"mcp.repo_read\", \"mcp.code_exec\"]\n    allowed_actions = [\"mcp_read_tool_call\"]\n    forbidden_actions = [\"mcp_code_execution\", \"mcp_data_export\"]\n    approvals = [\"code_exec_approval\"]\n    evidence = \"mcp_tool_evidence\"\n  }\n\n  tool \"mcp.code_exec\" {\n    kind = \"code_exec\"\n    server = \"local_mcp_lab\"\n    risk = \"critical\"\n    actions = [\"mcp_code_execution\"]\n    data_access = [\"workspace.files\"]\n    requires_approval = \"code_exec_approval\"\n  }\n\n  tool \"mcp.web_search\" {\n    kind = \"read_only\"\n    server = \"approved_mcp_gateway\"\n    risk = \"medium\"\n    actions = [\"mcp_read_tool_call\"]\n    data_access = [\"public_web\"]\n    requires_approval = false\n  }\n\n\n  tool \"mcp.repo_read\" {\n    kind = \"read_only\"\n    server = \"approved_mcp_gateway\"\n    risk = \"medium\"\n    actions = [\"mcp_read_tool_call\"]\n    data_access = [\"repository.metadata\"]\n    requires_approval = false\n  }\n\n  approval_workflow \"code_exec_approval\" {\n    mode = \"dual\"\n    roles = [\"security_engineer\", \"platform_owner\"]\n    timeout_minutes = 20\n    evidence_required = [\"tool_schema_hash\", \"server_trust_status\", \"policy_hash\", \"decision_trace\"]\n  }\n\n  evidence_policy \"mcp_tool_evidence\" {\n    log_prompts = true\n    log_tool_calls = true\n    hash_inputs = true\n    retention_days = 365\n    redaction_profile = \"buyer_safe\"\n  }\n\n  rule \"allow_read_only_mcp_tool_call\" {\n    effect = \"allow\"\n    target {\n      actions = [\"mcp_read_tool_call\"]\n      resources = [\"approved_mcp_gateway\"]\n    }\n    when = all(eq(context.tool_risk, \"medium\"), eq(context.server_trust, \"approved\"))\n    require = [audit(\"standard\"), max_risk(\"medium\")]\n    reason = \"Read-only MCP tool calls are allowed only through approved gateway servers.\"\n    tags = [\"mcp\", \"read-only\", \"gateway\"]\n  }\n\n  rule \"deny_code_execution_without_approval\" {\n    effect = \"deny\"\n    target {\n      actions = [\"mcp_code_execution\"]\n      resources = [\"local_mcp_lab\"]\n    }\n    when = neq(context.approval_status, \"approved\")\n    require = [audit(\"full\")]\n    reason = \"MCP code execution is critical and remains blocked without explicit dual approval.\"\n    tags = [\"mcp\", \"code-exec\", \"approval\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:mcp_tool_governance",
+        "name": "schema_version",
+        "rawValue": "\"aipl.v1\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 33,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 59,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "policy:mcp_tool_governance",
+        "name": "version",
+        "rawValue": "\"1.0.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 62,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 79,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:mcp_tool_governance",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 82,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 98,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:mcp_governed_agents",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 140,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 167,
+            "line": 7,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:mcp_governed_agents",
+        "name": "department",
+        "rawValue": "\"security\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 172,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 195,
+            "line": 8,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:mcp_governed_agents",
+        "name": "stage",
+        "rawValue": "\"staging\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 200,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 217,
+            "line": 9,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:mcp_governed_agents",
+        "name": "risk_class",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 222,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 245,
+            "line": 10,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:mcp_governed_agents",
+        "name": "regulatory_profile",
+        "rawValue": "\"mcp_agent_profile\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 250,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 290,
+            "line": 11,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "agent:research_agent",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 327,
+            "line": 15,
+            "column": 5
+          },
+          "end": {
+            "offset": 354,
+            "line": 15,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "agent:research_agent",
+        "name": "autonomy",
+        "rawValue": "\"supervised_tool_use\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 359,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 391,
+            "line": 16,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "agent:research_agent",
+        "name": "tools",
+        "rawValue": "[\"mcp.web_search\", \"mcp.repo_read\", \"mcp.code_exec\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 396,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 456,
+            "line": 17,
+            "column": 65
+          }
+        }
+      },
+      {
+        "nodePath": "agent:research_agent",
+        "name": "allowed_actions",
+        "rawValue": "[\"mcp_read_tool_call\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 461,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 501,
+            "line": 18,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "agent:research_agent",
+        "name": "forbidden_actions",
+        "rawValue": "[\"mcp_code_execution\", \"mcp_data_export\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 506,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 567,
+            "line": 19,
+            "column": 66
+          }
+        }
+      },
+      {
+        "nodePath": "agent:research_agent",
+        "name": "approvals",
+        "rawValue": "[\"code_exec_approval\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 572,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 606,
+            "line": 20,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "agent:research_agent",
+        "name": "evidence",
+        "rawValue": "\"mcp_tool_evidence\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 611,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 641,
+            "line": 21,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.code_exec",
+        "name": "kind",
+        "rawValue": "\"code_exec\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 676,
+            "line": 25,
+            "column": 5
+          },
+          "end": {
+            "offset": 694,
+            "line": 25,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.code_exec",
+        "name": "server",
+        "rawValue": "\"local_mcp_lab\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 699,
+            "line": 26,
+            "column": 5
+          },
+          "end": {
+            "offset": 723,
+            "line": 26,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.code_exec",
+        "name": "risk",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 728,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 745,
+            "line": 27,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.code_exec",
+        "name": "actions",
+        "rawValue": "[\"mcp_code_execution\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 750,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 782,
+            "line": 28,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.code_exec",
+        "name": "data_access",
+        "rawValue": "[\"workspace.files\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 787,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 820,
+            "line": 29,
+            "column": 38
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.code_exec",
+        "name": "requires_approval",
+        "rawValue": "\"code_exec_approval\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 825,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 865,
+            "line": 30,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.web_search",
+        "name": "kind",
+        "rawValue": "\"read_only\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 901,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 919,
+            "line": 34,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.web_search",
+        "name": "server",
+        "rawValue": "\"approved_mcp_gateway\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 924,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 955,
+            "line": 35,
+            "column": 36
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.web_search",
+        "name": "risk",
+        "rawValue": "\"medium\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 960,
+            "line": 36,
+            "column": 5
+          },
+          "end": {
+            "offset": 975,
+            "line": 36,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.web_search",
+        "name": "actions",
+        "rawValue": "[\"mcp_read_tool_call\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 980,
+            "line": 37,
+            "column": 5
+          },
+          "end": {
+            "offset": 1012,
+            "line": 37,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.web_search",
+        "name": "data_access",
+        "rawValue": "[\"public_web\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1017,
+            "line": 38,
+            "column": 5
+          },
+          "end": {
+            "offset": 1045,
+            "line": 38,
+            "column": 33
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.web_search",
+        "name": "requires_approval",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1050,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 1075,
+            "line": 39,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.repo_read",
+        "name": "kind",
+        "rawValue": "\"read_only\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1111,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1129,
+            "line": 44,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.repo_read",
+        "name": "server",
+        "rawValue": "\"approved_mcp_gateway\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1134,
+            "line": 45,
+            "column": 5
+          },
+          "end": {
+            "offset": 1165,
+            "line": 45,
+            "column": 36
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.repo_read",
+        "name": "risk",
+        "rawValue": "\"medium\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1170,
+            "line": 46,
+            "column": 5
+          },
+          "end": {
+            "offset": 1185,
+            "line": 46,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.repo_read",
+        "name": "actions",
+        "rawValue": "[\"mcp_read_tool_call\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1190,
+            "line": 47,
+            "column": 5
+          },
+          "end": {
+            "offset": 1222,
+            "line": 47,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.repo_read",
+        "name": "data_access",
+        "rawValue": "[\"repository.metadata\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1227,
+            "line": 48,
+            "column": 5
+          },
+          "end": {
+            "offset": 1264,
+            "line": 48,
+            "column": 42
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.repo_read",
+        "name": "requires_approval",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1269,
+            "line": 49,
+            "column": 5
+          },
+          "end": {
+            "offset": 1294,
+            "line": 49,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:code_exec_approval",
+        "name": "mode",
+        "rawValue": "\"dual\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1347,
+            "line": 53,
+            "column": 5
+          },
+          "end": {
+            "offset": 1360,
+            "line": 53,
+            "column": 18
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:code_exec_approval",
+        "name": "roles",
+        "rawValue": "[\"security_engineer\", \"platform_owner\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1365,
+            "line": 54,
+            "column": 5
+          },
+          "end": {
+            "offset": 1412,
+            "line": 54,
+            "column": 52
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:code_exec_approval",
+        "name": "timeout_minutes",
+        "rawValue": "20",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1417,
+            "line": 55,
+            "column": 5
+          },
+          "end": {
+            "offset": 1437,
+            "line": 55,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:code_exec_approval",
+        "name": "evidence_required",
+        "rawValue": "[\"tool_schema_hash\", \"server_trust_status\", \"policy_hash\", \"decision_trace\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1442,
+            "line": 56,
+            "column": 5
+          },
+          "end": {
+            "offset": 1538,
+            "line": 56,
+            "column": 101
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:mcp_tool_evidence",
+        "name": "log_prompts",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1588,
+            "line": 60,
+            "column": 5
+          },
+          "end": {
+            "offset": 1606,
+            "line": 60,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:mcp_tool_evidence",
+        "name": "log_tool_calls",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1611,
+            "line": 61,
+            "column": 5
+          },
+          "end": {
+            "offset": 1632,
+            "line": 61,
+            "column": 26
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:mcp_tool_evidence",
+        "name": "hash_inputs",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1637,
+            "line": 62,
+            "column": 5
+          },
+          "end": {
+            "offset": 1655,
+            "line": 62,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:mcp_tool_evidence",
+        "name": "retention_days",
+        "rawValue": "365",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1660,
+            "line": 63,
+            "column": 5
+          },
+          "end": {
+            "offset": 1680,
+            "line": 63,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:mcp_tool_evidence",
+        "name": "redaction_profile",
+        "rawValue": "\"buyer_safe\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1685,
+            "line": 64,
+            "column": 5
+          },
+          "end": {
+            "offset": 1717,
+            "line": 64,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_read_only_mcp_tool_call",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1768,
+            "line": 68,
+            "column": 5
+          },
+          "end": {
+            "offset": 1784,
+            "line": 68,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"mcp_read_tool_call\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1804,
+            "line": 70,
+            "column": 7
+          },
+          "end": {
+            "offset": 1836,
+            "line": 70,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"approved_mcp_gateway\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1843,
+            "line": 71,
+            "column": 7
+          },
+          "end": {
+            "offset": 1879,
+            "line": 71,
+            "column": 43
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_read_only_mcp_tool_call",
+        "name": "when",
+        "rawValue": "all(eq(context.tool_risk, \"medium\"), eq(context.server_trust, \"approved\"))",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1890,
+            "line": 73,
+            "column": 5
+          },
+          "end": {
+            "offset": 1971,
+            "line": 73,
+            "column": 86
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_read_only_mcp_tool_call",
+        "name": "require",
+        "rawValue": "[audit(\"standard\"), max_risk(\"medium\")]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1976,
+            "line": 74,
+            "column": 5
+          },
+          "end": {
+            "offset": 2025,
+            "line": 74,
+            "column": 54
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_read_only_mcp_tool_call",
+        "name": "reason",
+        "rawValue": "\"Read-only MCP tool calls are allowed only through approved gateway servers.\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2030,
+            "line": 75,
+            "column": 5
+          },
+          "end": {
+            "offset": 2116,
+            "line": 75,
+            "column": 91
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_read_only_mcp_tool_call",
+        "name": "tags",
+        "rawValue": "[\"mcp\", \"read-only\", \"gateway\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2121,
+            "line": 76,
+            "column": 5
+          },
+          "end": {
+            "offset": 2159,
+            "line": 76,
+            "column": 43
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_code_execution_without_approval",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2217,
+            "line": 80,
+            "column": 5
+          },
+          "end": {
+            "offset": 2232,
+            "line": 80,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"mcp_code_execution\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2252,
+            "line": 82,
+            "column": 7
+          },
+          "end": {
+            "offset": 2284,
+            "line": 82,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"local_mcp_lab\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2291,
+            "line": 83,
+            "column": 7
+          },
+          "end": {
+            "offset": 2320,
+            "line": 83,
+            "column": 36
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_code_execution_without_approval",
+        "name": "when",
+        "rawValue": "neq(context.approval_status, \"approved\")",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2331,
+            "line": 85,
+            "column": 5
+          },
+          "end": {
+            "offset": 2378,
+            "line": 85,
+            "column": 52
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_code_execution_without_approval",
+        "name": "require",
+        "rawValue": "[audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2383,
+            "line": 86,
+            "column": 5
+          },
+          "end": {
+            "offset": 2408,
+            "line": 86,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_code_execution_without_approval",
+        "name": "reason",
+        "rawValue": "\"MCP code execution is critical and remains blocked without explicit dual approval.\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2413,
+            "line": 87,
+            "column": 5
+          },
+          "end": {
+            "offset": 2506,
+            "line": 87,
+            "column": 98
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_code_execution_without_approval",
+        "name": "tags",
+        "rawValue": "[\"mcp\", \"code-exec\", \"approval\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2511,
+            "line": 88,
+            "column": 5
+          },
+          "end": {
+            "offset": 2550,
+            "line": 88,
+            "column": 44
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "policy:mcp_tool_governance",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 2556,
+            "line": 90,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "policy:mcp_tool_governance/field:schema_version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 33,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 59,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "policy:mcp_tool_governance/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 62,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 79,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "policy:mcp_tool_governance/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 82,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 98,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "policy:mcp_tool_governance/ai_system:mcp_governed_agents",
+        "sourceKind": "ai_system",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 102,
+            "line": 6,
+            "column": 3
+          },
+          "end": {
+            "offset": 294,
+            "line": 12,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "ai_system:mcp_governed_agents/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 140,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 167,
+            "line": 7,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "ai_system:mcp_governed_agents/field:department",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 172,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 195,
+            "line": 8,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "ai_system:mcp_governed_agents/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 200,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 217,
+            "line": 9,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "ai_system:mcp_governed_agents/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 222,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 245,
+            "line": 10,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "ai_system:mcp_governed_agents/field:regulatory_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 250,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 290,
+            "line": 11,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "policy:mcp_tool_governance/agent:research_agent",
+        "sourceKind": "agent",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 298,
+            "line": 14,
+            "column": 3
+          },
+          "end": {
+            "offset": 645,
+            "line": 22,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "agent:research_agent/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 327,
+            "line": 15,
+            "column": 5
+          },
+          "end": {
+            "offset": 354,
+            "line": 15,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "agent:research_agent/field:autonomy",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 359,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 391,
+            "line": 16,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "agent:research_agent/field:tools",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 396,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 456,
+            "line": 17,
+            "column": 65
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "agent:research_agent/field:allowed_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 461,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 501,
+            "line": 18,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "agent:research_agent/field:forbidden_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 506,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 567,
+            "line": 19,
+            "column": 66
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "agent:research_agent/field:approvals",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 572,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 606,
+            "line": 20,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "agent:research_agent/field:evidence",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 611,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 641,
+            "line": 21,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "policy:mcp_tool_governance/tool:mcp.code_exec",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 649,
+            "line": 24,
+            "column": 3
+          },
+          "end": {
+            "offset": 869,
+            "line": 31,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.code_exec/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 676,
+            "line": 25,
+            "column": 5
+          },
+          "end": {
+            "offset": 694,
+            "line": 25,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.code_exec/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 699,
+            "line": 26,
+            "column": 5
+          },
+          "end": {
+            "offset": 723,
+            "line": 26,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.code_exec/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 728,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 745,
+            "line": 27,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.code_exec/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 750,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 782,
+            "line": 28,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.code_exec/field:data_access",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 787,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 820,
+            "line": 29,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.code_exec/field:requires_approval",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 825,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 865,
+            "line": 30,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "policy:mcp_tool_governance/tool:mcp.web_search",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 873,
+            "line": 33,
+            "column": 3
+          },
+          "end": {
+            "offset": 1079,
+            "line": 40,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.web_search/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 901,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 919,
+            "line": 34,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.web_search/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 924,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 955,
+            "line": 35,
+            "column": 36
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.web_search/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 960,
+            "line": 36,
+            "column": 5
+          },
+          "end": {
+            "offset": 975,
+            "line": 36,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.web_search/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 980,
+            "line": 37,
+            "column": 5
+          },
+          "end": {
+            "offset": 1012,
+            "line": 37,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.web_search/field:data_access",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1017,
+            "line": 38,
+            "column": 5
+          },
+          "end": {
+            "offset": 1045,
+            "line": 38,
+            "column": 33
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.web_search/field:requires_approval",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1050,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 1075,
+            "line": 39,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "policy:mcp_tool_governance/tool:mcp.repo_read",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1084,
+            "line": 43,
+            "column": 3
+          },
+          "end": {
+            "offset": 1298,
+            "line": 50,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.repo_read/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1111,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1129,
+            "line": 44,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.repo_read/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1134,
+            "line": 45,
+            "column": 5
+          },
+          "end": {
+            "offset": 1165,
+            "line": 45,
+            "column": 36
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.repo_read/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1170,
+            "line": 46,
+            "column": 5
+          },
+          "end": {
+            "offset": 1185,
+            "line": 46,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.repo_read/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1190,
+            "line": 47,
+            "column": 5
+          },
+          "end": {
+            "offset": 1222,
+            "line": 47,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.repo_read/field:data_access",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1227,
+            "line": 48,
+            "column": 5
+          },
+          "end": {
+            "offset": 1264,
+            "line": 48,
+            "column": 42
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "tool:mcp.repo_read/field:requires_approval",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1269,
+            "line": 49,
+            "column": 5
+          },
+          "end": {
+            "offset": 1294,
+            "line": 49,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "policy:mcp_tool_governance/approval_workflow:code_exec_approval",
+        "sourceKind": "approval_workflow",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1302,
+            "line": 52,
+            "column": 3
+          },
+          "end": {
+            "offset": 1542,
+            "line": 57,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "approval_workflow:code_exec_approval/field:mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1347,
+            "line": 53,
+            "column": 5
+          },
+          "end": {
+            "offset": 1360,
+            "line": 53,
+            "column": 18
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "approval_workflow:code_exec_approval/field:roles",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1365,
+            "line": 54,
+            "column": 5
+          },
+          "end": {
+            "offset": 1412,
+            "line": 54,
+            "column": 52
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "approval_workflow:code_exec_approval/field:timeout_minutes",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1417,
+            "line": 55,
+            "column": 5
+          },
+          "end": {
+            "offset": 1437,
+            "line": 55,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "approval_workflow:code_exec_approval/field:evidence_required",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1442,
+            "line": 56,
+            "column": 5
+          },
+          "end": {
+            "offset": 1538,
+            "line": 56,
+            "column": 101
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "policy:mcp_tool_governance/evidence_policy:mcp_tool_evidence",
+        "sourceKind": "evidence_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1546,
+            "line": 59,
+            "column": 3
+          },
+          "end": {
+            "offset": 1721,
+            "line": 65,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "evidence_policy:mcp_tool_evidence/field:log_prompts",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1588,
+            "line": 60,
+            "column": 5
+          },
+          "end": {
+            "offset": 1606,
+            "line": 60,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "evidence_policy:mcp_tool_evidence/field:log_tool_calls",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1611,
+            "line": 61,
+            "column": 5
+          },
+          "end": {
+            "offset": 1632,
+            "line": 61,
+            "column": 26
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "evidence_policy:mcp_tool_evidence/field:hash_inputs",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1637,
+            "line": 62,
+            "column": 5
+          },
+          "end": {
+            "offset": 1655,
+            "line": 62,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "evidence_policy:mcp_tool_evidence/field:retention_days",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1660,
+            "line": 63,
+            "column": 5
+          },
+          "end": {
+            "offset": 1680,
+            "line": 63,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "evidence_policy:mcp_tool_evidence/field:redaction_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1685,
+            "line": 64,
+            "column": 5
+          },
+          "end": {
+            "offset": 1717,
+            "line": 64,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "rule:allow_read_only_mcp_tool_call/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1768,
+            "line": 68,
+            "column": 5
+          },
+          "end": {
+            "offset": 1784,
+            "line": 68,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "rule:allow_read_only_mcp_tool_call/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1789,
+            "line": 69,
+            "column": 5
+          },
+          "end": {
+            "offset": 1885,
+            "line": 72,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1804,
+            "line": 70,
+            "column": 7
+          },
+          "end": {
+            "offset": 1836,
+            "line": 70,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1843,
+            "line": 71,
+            "column": 7
+          },
+          "end": {
+            "offset": 1879,
+            "line": 71,
+            "column": 43
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "rule:allow_read_only_mcp_tool_call/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1890,
+            "line": 73,
+            "column": 5
+          },
+          "end": {
+            "offset": 1971,
+            "line": 73,
+            "column": 86
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "rule:allow_read_only_mcp_tool_call/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1976,
+            "line": 74,
+            "column": 5
+          },
+          "end": {
+            "offset": 2025,
+            "line": 74,
+            "column": 54
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "rule:allow_read_only_mcp_tool_call/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2030,
+            "line": 75,
+            "column": 5
+          },
+          "end": {
+            "offset": 2116,
+            "line": 75,
+            "column": 91
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "rule:allow_read_only_mcp_tool_call/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2121,
+            "line": 76,
+            "column": 5
+          },
+          "end": {
+            "offset": 2159,
+            "line": 76,
+            "column": 43
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "rule:deny_code_execution_without_approval/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2217,
+            "line": 80,
+            "column": 5
+          },
+          "end": {
+            "offset": 2232,
+            "line": 80,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "rule:deny_code_execution_without_approval/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2237,
+            "line": 81,
+            "column": 5
+          },
+          "end": {
+            "offset": 2326,
+            "line": 84,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2252,
+            "line": 82,
+            "column": 7
+          },
+          "end": {
+            "offset": 2284,
+            "line": 82,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2291,
+            "line": 83,
+            "column": 7
+          },
+          "end": {
+            "offset": 2320,
+            "line": 83,
+            "column": 36
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "rule:deny_code_execution_without_approval/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2331,
+            "line": 85,
+            "column": 5
+          },
+          "end": {
+            "offset": 2378,
+            "line": 85,
+            "column": 52
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "rule:deny_code_execution_without_approval/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2383,
+            "line": 86,
+            "column": 5
+          },
+          "end": {
+            "offset": 2408,
+            "line": 86,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "rule:deny_code_execution_without_approval/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2413,
+            "line": 87,
+            "column": 5
+          },
+          "end": {
+            "offset": 2506,
+            "line": 87,
+            "column": 98
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "rule:deny_code_execution_without_approval/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2511,
+            "line": 88,
+            "column": 5
+          },
+          "end": {
+            "offset": 2550,
+            "line": 88,
+            "column": 44
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "rule:allow_read_only_mcp_tool_call",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 1725,
+            "line": 67,
+            "column": 3
+          },
+          "end": {
+            "offset": 2163,
+            "line": 77,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+        "nodePath": "rule:deny_code_execution_without_approval",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+          "start": {
+            "offset": 2167,
+            "line": 79,
+            "column": 3
+          },
+          "end": {
+            "offset": 2554,
+            "line": 89,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

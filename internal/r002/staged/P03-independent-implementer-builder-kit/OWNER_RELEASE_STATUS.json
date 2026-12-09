@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "aipc.r002.owner-release-status.v1",
+  "packageId": "P03",
+  "status": "STAGED",
+  "ownerGate": "OD-18",
+  "allowedDeliveryMode": "Named implementer or public only after OD-18 and artifact rights closure",
+  "expiryRule": "Supersede when any included AIPC/AIPL/GIR/protocol/profile version changes.",
+  "publicationAuthorized": false,
+  "externalTransmissionAuthorized": false
+}

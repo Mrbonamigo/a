@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "aipc.governance-telemetry-siem-mapping.v2",
+  "mappings": [
+    {
+      "target": "OpenTelemetry Logs",
+      "version": "1.x semantic-convention-compatible",
+      "fields": {
+        "eventId": "event.id",
+        "sourceId": "service.instance.id",
+        "sourceClass": "aipc.governance.source_class",
+        "observedAtEpoch": "time_unix_nano",
+        "signal.kind": "event.name",
+        "evidenceIds": "aipc.governance.evidence_ids",
+        "integrityVerified": "aipc.governance.integrity_verified"
+      }
+    },
+    {
+      "target": "Elastic Common Schema",
+      "version": "8.x-compatible",
+      "fields": {
+        "eventId": "event.id",
+        "sourceId": "service.node.name",
+        "sourceClass": "labels.aipc_source_class",
+        "observedAtEpoch": "@timestamp",
+        "signal.kind": "event.action",
+        "evidenceIds": "related.hash",
+        "integrityVerified": "labels.aipc_integrity_verified"
+      }
+    },
+    {
+      "target": "OCSF",
+      "version": "1.4-compatible",
+      "fields": {
+        "eventId": "metadata.uid",
+        "sourceId": "device.uid",
+        "sourceClass": "metadata.product.feature.name",
+        "observedAtEpoch": "time",
+        "signal.kind": "activity_name",
+        "evidenceIds": "observables[].value",
+        "integrityVerified": "metadata.processed_time"
+      }
+    }
+  ],
+  "limitations": [
+    "Mappings are transport contracts and do not claim a deployed SIEM integration.",
+    "Target-specific normalization must preserve the original AIPC event and evidence identifiers.",
+    "A mapped event is telemetry, not proof of enforcement or verification by itself."
+  ]
+}

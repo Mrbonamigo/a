@@ -1,0 +1,1 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://aipc.local/protocols/assurance/v2/target-differential.schema.json","title":"AIPC Target Differential v2","type":"object","required":["schemaVersion","policyId","canonicalSemanticHash","compilations","supportedTargetsEquivalent","unsupportedSemanticsExplicit","silentSemanticLoss","limitations"]}

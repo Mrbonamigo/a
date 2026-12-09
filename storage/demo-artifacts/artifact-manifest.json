@@ -1,0 +1,261 @@
+{
+  "schemaVersion": "aipc.artifact-manifest.v1",
+  "generatedAt": "2026-05-31T00:04:53.146Z",
+  "storageMode": "local-filesystem",
+  "root": "/mnt/data/aipc_next/AIPC/storage/demo-artifacts",
+  "artifacts": [
+    {
+      "key": "backups/seed-demo-backup.json",
+      "kind": "backup",
+      "contentType": "application/json",
+      "bytes": 9723,
+      "sha256": "fd44d63afc7d178a303cd1fa5ead818949efda476c6a33cf4b597c5c5b2265a4",
+      "createdAt": "2026-05-31T00:04:53.146Z",
+      "redactionProfile": "none",
+      "encryption": {
+        "mode": "none"
+      }
+    },
+    {
+      "key": "evidence/browser_saas_agent_governance/1.0.0/buyer-bundle.json",
+      "kind": "evidence-bundle",
+      "contentType": "application/json",
+      "bytes": 115745,
+      "sha256": "aa3fcf74b2133e909bfa9e90f1b34bc01db8f542dd34e5d7be4a51cd86949d93",
+      "createdAt": "2026-05-31T00:04:53.145Z",
+      "redactionProfile": "buyer",
+      "encryption": {
+        "mode": "none"
+      },
+      "metadata": {
+        "policyName": "browser_saas_agent_governance"
+      }
+    },
+    {
+      "key": "evidence/enterprise_agent_governance/1.0.0/buyer-bundle.json",
+      "kind": "evidence-bundle",
+      "contentType": "application/json",
+      "bytes": 125419,
+      "sha256": "62b67fce54c38f9969563a63108f3150aed4de313761c6a6432372e8912a1422",
+      "createdAt": "2026-05-31T00:04:53.086Z",
+      "redactionProfile": "buyer",
+      "encryption": {
+        "mode": "none"
+      },
+      "metadata": {
+        "policyName": "enterprise_agent_governance"
+      }
+    },
+    {
+      "key": "evidence/external_email_agent_governance/1.0.0/buyer-bundle.json",
+      "kind": "evidence-bundle",
+      "contentType": "application/json",
+      "bytes": 112876,
+      "sha256": "df06b02cc7074a6203ec2b9f5586eb8788aa4809d51fef31d3f57983c675806d",
+      "createdAt": "2026-05-31T00:04:53.039Z",
+      "redactionProfile": "buyer",
+      "encryption": {
+        "mode": "none"
+      },
+      "metadata": {
+        "policyName": "external_email_agent_governance"
+      }
+    },
+    {
+      "key": "evidence/mcp_tool_governance/1.0.0/buyer-bundle.json",
+      "kind": "evidence-bundle",
+      "contentType": "application/json",
+      "bytes": 116388,
+      "sha256": "0bb732e4693e9eec97aa29293d544d75d5d79735c0112882404285233b8e1045",
+      "createdAt": "2026-05-31T00:04:52.993Z",
+      "redactionProfile": "buyer",
+      "encryption": {
+        "mode": "none"
+      },
+      "metadata": {
+        "policyName": "mcp_tool_governance"
+      }
+    },
+    {
+      "key": "plans/plan_browser_saas_agent_governance_new_to_1_0_0_6509bba382c7.json",
+      "kind": "plan",
+      "contentType": "application/json",
+      "bytes": 114929,
+      "sha256": "2bffedd2343b32b9d4730c29ec0d0ac62824fe3150654237910ebe1089265474",
+      "createdAt": "2026-05-31T00:04:53.138Z",
+      "redactionProfile": "none",
+      "encryption": {
+        "mode": "none"
+      },
+      "metadata": {
+        "policyName": "browser_saas_agent_governance"
+      }
+    },
+    {
+      "key": "plans/plan_enterprise_agent_governance_new_to_1_0_0_2116531882a9.json",
+      "kind": "plan",
+      "contentType": "application/json",
+      "bytes": 126149,
+      "sha256": "0899e546c84e40052b1a3a553e544dae82df4f7d37c65babe28b86bbbdf84fc9",
+      "createdAt": "2026-05-31T00:04:53.083Z",
+      "redactionProfile": "none",
+      "encryption": {
+        "mode": "none"
+      },
+      "metadata": {
+        "policyName": "enterprise_agent_governance"
+      }
+    },
+    {
+      "key": "plans/plan_external_email_agent_governance_new_to_1_0_0_ba305e5c7e6d.json",
+      "kind": "plan",
+      "contentType": "application/json",
+      "bytes": 112251,
+      "sha256": "336224ddf679b89092e0ef3cef9f9a787ab511477dad531fc61e07d4eb17112f",
+      "createdAt": "2026-05-31T00:04:53.036Z",
+      "redactionProfile": "none",
+      "encryption": {
+        "mode": "none"
+      },
+      "metadata": {
+        "policyName": "external_email_agent_governance"
+      }
+    },
+    {
+      "key": "plans/plan_mcp_tool_governance_new_to_1_0_0_78328c5a888c.json",
+      "kind": "plan",
+      "contentType": "application/json",
+      "bytes": 116173,
+      "sha256": "c2a9fa19115e6a2e62820bf82be02d8b6b390965f4f4cef22943a4f409df83b2",
+      "createdAt": "2026-05-31T00:04:52.991Z",
+      "redactionProfile": "none",
+      "encryption": {
+        "mode": "none"
+      },
+      "metadata": {
+        "policyName": "mcp_tool_governance"
+      }
+    },
+    {
+      "key": "policies/browser_saas_agent_governance/1.0.0/manifest.json",
+      "kind": "compiled-manifest",
+      "contentType": "application/json",
+      "bytes": 6539,
+      "sha256": "b5cd8cc550ba5023a6da04dc2a3652232769bfc3fb14d2eb20d3347a7649c478",
+      "createdAt": "2026-05-31T00:04:53.136Z",
+      "redactionProfile": "none",
+      "encryption": {
+        "mode": "none"
+      },
+      "metadata": {
+        "policyName": "browser_saas_agent_governance"
+      }
+    },
+    {
+      "key": "policies/browser_saas_agent_governance/1.0.0/source.aipl.json",
+      "kind": "policy-source",
+      "contentType": "application/json",
+      "bytes": 157,
+      "sha256": "bdaf22bede9daa6dffe189406f30a4c104dcfc99a41f77aef9da2309676d23f1",
+      "createdAt": "2026-05-31T00:04:53.135Z",
+      "redactionProfile": "none",
+      "encryption": {
+        "mode": "none"
+      },
+      "metadata": {
+        "policyName": "browser_saas_agent_governance"
+      }
+    },
+    {
+      "key": "policies/enterprise_agent_governance/1.0.0/manifest.json",
+      "kind": "compiled-manifest",
+      "contentType": "application/json",
+      "bytes": 8889,
+      "sha256": "818e25ba4164409bb1658f83409bac97796edda6c52f253eae375efc70489769",
+      "createdAt": "2026-05-31T00:04:53.080Z",
+      "redactionProfile": "none",
+      "encryption": {
+        "mode": "none"
+      },
+      "metadata": {
+        "policyName": "enterprise_agent_governance"
+      }
+    },
+    {
+      "key": "policies/enterprise_agent_governance/1.0.0/source.aipl.json",
+      "kind": "policy-source",
+      "contentType": "application/json",
+      "bytes": 148,
+      "sha256": "7fc75c0d0ab389a56fc6a705333998b940b347067aff60489212f63235b7504d",
+      "createdAt": "2026-05-31T00:04:53.079Z",
+      "redactionProfile": "none",
+      "encryption": {
+        "mode": "none"
+      },
+      "metadata": {
+        "policyName": "enterprise_agent_governance"
+      }
+    },
+    {
+      "key": "policies/external_email_agent_governance/1.0.0/manifest.json",
+      "kind": "compiled-manifest",
+      "contentType": "application/json",
+      "bytes": 6634,
+      "sha256": "4114d02c701a9c0a433af9f1e6f6a586dea40bf0ae384b7bb0bf5e7126bee09e",
+      "createdAt": "2026-05-31T00:04:53.034Z",
+      "redactionProfile": "none",
+      "encryption": {
+        "mode": "none"
+      },
+      "metadata": {
+        "policyName": "external_email_agent_governance"
+      }
+    },
+    {
+      "key": "policies/external_email_agent_governance/1.0.0/source.aipl.json",
+      "kind": "policy-source",
+      "contentType": "application/json",
+      "bytes": 159,
+      "sha256": "0546c2fa00755c94c6efe6e26a8aeee86632c444eb1805a8293152869bc0106d",
+      "createdAt": "2026-05-31T00:04:53.033Z",
+      "redactionProfile": "none",
+      "encryption": {
+        "mode": "none"
+      },
+      "metadata": {
+        "policyName": "external_email_agent_governance"
+      }
+    },
+    {
+      "key": "policies/mcp_tool_governance/1.0.0/manifest.json",
+      "kind": "compiled-manifest",
+      "contentType": "application/json",
+      "bytes": 7590,
+      "sha256": "25baefa4d127c249b271f221c0d94e6369456507b9bd5eb3f02a1f9d0ace5b42",
+      "createdAt": "2026-05-31T00:04:52.989Z",
+      "redactionProfile": "none",
+      "encryption": {
+        "mode": "none"
+      },
+      "metadata": {
+        "policyName": "mcp_tool_governance"
+      }
+    },
+    {
+      "key": "policies/mcp_tool_governance/1.0.0/source.aipl.json",
+      "kind": "policy-source",
+      "contentType": "application/json",
+      "bytes": 151,
+      "sha256": "340ef910b52e97280781c8cdf2c7fb4dae35a6a58e9b584180dd51701cd6ac75",
+      "createdAt": "2026-05-31T00:04:52.988Z",
+      "redactionProfile": "none",
+      "encryption": {
+        "mode": "none"
+      },
+      "metadata": {
+        "policyName": "mcp_tool_governance"
+      }
+    }
+  ],
+  "checksum": "852aaa0f1de639c6c88a511de413ce683272098f13ef5f6cd590ce19ac4ac07a"
+}

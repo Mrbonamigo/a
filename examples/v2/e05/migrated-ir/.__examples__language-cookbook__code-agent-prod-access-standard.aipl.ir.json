@@ -1,0 +1,3569 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.code_agent_prod_access_standard",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "code_agent_prod_access_standard",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_scoped_deploy_to_production",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "deploy_to_production"
+              ],
+              "resources": [
+                "gitops.production_deploy"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "server_trust"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "approved"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "lte",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "risk_level"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "medium"
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "dual",
+                "roles": []
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "medium"
+              }
+            ],
+            "reason": "Allow only scoped production code access actions under approved runtime, approval, audit, and risk limits.",
+            "tags": [
+              "code-agent",
+              "standard-candidate",
+              "evidence"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+              "start": {
+                "offset": 2837,
+                "line": 98,
+                "column": 3
+              },
+              "end": {
+                "offset": 3349,
+                "line": 108,
+                "column": 4
+              }
+            }
+          },
+          {
+            "id": "deny_untrusted_deploy_to_production",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "deploy_to_production"
+              ],
+              "resources": [
+                "untrusted_gateway"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "neq",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "context",
+                  "server_trust"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "approved"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Deny the action when the runtime or tool server trust status is not approved.",
+            "tags": [
+              "code-agent",
+              "fail-closed"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+              "start": {
+                "offset": 3353,
+                "line": 110,
+                "column": 3
+              },
+              "end": {
+                "offset": 3734,
+                "line": 120,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 3736,
+            "line": 121,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "c2f49a7f5fd4e0208fc71c797b6fcb5730e06791d59df6b5e88ab3385b589243",
+    "preservedSource": "policy \"code_agent_prod_access_standard\" {\n  schema_version = \"aipl.v1\"\n  version = \"1.0.0\"\n  default = \"deny\"\n\n  ai_system \"prod_code_system\" {\n    owner = \"platform_security\"\n    accountable_team = \"ai_governance\"\n    department = \"security\"\n    stage = \"production\"\n    risk_class = \"high\"\n    regulatory_profile = \"prod_change_profile\"\n  }\n\n  agent \"code_change_agent\" {\n    owner = \"platform_security\"\n    runtime = \"agent_runtime\"\n    autonomy = \"supervised_tool_use\"\n    risk_class = \"high\"\n    tools = [\"gitops.production_deploy\"]\n    allowed_actions = [\"deploy_to_production\"]\n    approvals = [\"prod_change_approval\"]\n    evidence = \"prod_change_evidence\"\n  }\n\n  tool \"gitops.production_deploy\" {\n    owner = \"platform_security\"\n    kind = \"runtime_tool\"\n    trust_tier = \"approved\"\n    trust_status = \"approved\"\n    risk = \"critical\"\n    risk_class = \"critical\"\n    actions = [\"deploy_to_production\"]\n    allowed_operations = [\"deploy_to_production\"]\n    server = \"approved_gateway\"\n  }\n\n  data_source \"repo.production_config\" {\n    owner = \"data_governance\"\n    fields = [\"id\", \"status\", \"risk_signal\"]\n    classification = \"restricted\"\n    retention_days = 365\n    allowed_agents = [\"code_change_agent\"]\n    allowed_uses = [\"governed_agent_action\"]\n  }\n\n  action \"deploy_to_production\" {\n    owner = \"platform_security\"\n    kind = \"runtime_action\"\n    risk = \"critical\"\n    risk_class = \"critical\"\n    related_tool = \"gitops.production_deploy\"\n  }\n\n  approval_workflow \"prod_change_approval\" {\n    owner = \"platform_security\"\n    mode = \"dual\"\n    roles = [\"security_engineer\", \"business_owner\"]\n    approver_roles = [\"security_engineer\", \"business_owner\"]\n    escalation_sla = \"PT30M\"\n    evidence_required = [\"policy_hash\", \"decision_trace\", \"approval_record\"]\n  }\n\n  evidence_policy \"prod_change_evidence\" {\n    owner = \"compliance\"\n    retention_days = 365\n    redaction_profile = \"buyer_safe\"\n    required_artifacts = [\"policy_hash\", \"decision_trace\", \"approval_record\"]\n  }\n\n  memory_policy \"code_memory_policy\" {\n    owner = \"platform_security\"\n    scope = \"session\"\n    retention = \"ephemeral\"\n    allowed_fields = [\"case_id\", \"decision_id\"]\n    forbidden_fields = [\"raw_prompt\", \"secret\", \"token\"]\n    pii_allowed = false\n    purge_trigger = \"session_end\"\n  }\n\n  deployment \"prod_runtime_deployment\" {\n    owner = \"platform_engineering\"\n    stage = \"production\"\n    environment = \"production\"\n    fail_mode = \"closed\"\n    allowed_decision_stages = [\"production\"]\n    runtime_targets = [\"pdp\", \"mcp_gateway\", \"k8s_admission\"]\n  }\n\n  regulatory_profile \"prod_change_profile\" {\n    owner = \"compliance\"\n    frameworks = [\"NIST_AI_RMF\", \"ISO_42001\", \"SOC2\"]\n    jurisdictions = [\"US\", \"EU\"]\n    evidence_level = \"proof_grade\"\n    evidence_expectations = [\"decision_trace\", \"redaction_profile\", \"approval_record\"]\n  }\n\n  rule \"allow_scoped_deploy_to_production\" {\n    effect = \"allow\"\n    target {\n      actions = [\"deploy_to_production\"]\n      resources = [\"gitops.production_deploy\"]\n    }\n    when = all(eq(context.server_trust, \"approved\"), lte(context.risk_level, \"medium\"))\n    require = [approval(\"dual\"), audit(\"full\"), max_risk(\"medium\")]\n    reason = \"Allow only scoped production code access actions under approved runtime, approval, audit, and risk limits.\"\n    tags = [\"code-agent\", \"standard-candidate\", \"evidence\"]\n  }\n\n  rule \"deny_untrusted_deploy_to_production\" {\n    effect = \"deny\"\n    target {\n      actions = [\"deploy_to_production\"]\n      resources = [\"untrusted_gateway\"]\n    }\n    when = neq(context.server_trust, \"approved\")\n    require = [audit(\"full\")]\n    reason = \"Deny the action when the runtime or tool server trust status is not approved.\"\n    tags = [\"code-agent\", \"fail-closed\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:code_agent_prod_access_standard",
+        "name": "schema_version",
+        "rawValue": "\"aipl.v1\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 45,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 71,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "policy:code_agent_prod_access_standard",
+        "name": "version",
+        "rawValue": "\"1.0.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 74,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 91,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:code_agent_prod_access_standard",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 94,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 110,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:prod_code_system",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 149,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 176,
+            "line": 7,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:prod_code_system",
+        "name": "accountable_team",
+        "rawValue": "\"ai_governance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 181,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 215,
+            "line": 8,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:prod_code_system",
+        "name": "department",
+        "rawValue": "\"security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 220,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 243,
+            "line": 9,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:prod_code_system",
+        "name": "stage",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 248,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 268,
+            "line": 10,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:prod_code_system",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 273,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 292,
+            "line": 11,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:prod_code_system",
+        "name": "regulatory_profile",
+        "rawValue": "\"prod_change_profile\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 297,
+            "line": 12,
+            "column": 5
+          },
+          "end": {
+            "offset": 339,
+            "line": 12,
+            "column": 47
+          }
+        }
+      },
+      {
+        "nodePath": "agent:code_change_agent",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 379,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 406,
+            "line": 16,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "agent:code_change_agent",
+        "name": "runtime",
+        "rawValue": "\"agent_runtime\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 411,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 436,
+            "line": 17,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "agent:code_change_agent",
+        "name": "autonomy",
+        "rawValue": "\"supervised_tool_use\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 441,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 473,
+            "line": 18,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "agent:code_change_agent",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 478,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 497,
+            "line": 19,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "agent:code_change_agent",
+        "name": "tools",
+        "rawValue": "[\"gitops.production_deploy\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 502,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 538,
+            "line": 20,
+            "column": 41
+          }
+        }
+      },
+      {
+        "nodePath": "agent:code_change_agent",
+        "name": "allowed_actions",
+        "rawValue": "[\"deploy_to_production\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 543,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 585,
+            "line": 21,
+            "column": 47
+          }
+        }
+      },
+      {
+        "nodePath": "agent:code_change_agent",
+        "name": "approvals",
+        "rawValue": "[\"prod_change_approval\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 590,
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "offset": 626,
+            "line": 22,
+            "column": 41
+          }
+        }
+      },
+      {
+        "nodePath": "agent:code_change_agent",
+        "name": "evidence",
+        "rawValue": "\"prod_change_evidence\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 631,
+            "line": 23,
+            "column": 5
+          },
+          "end": {
+            "offset": 664,
+            "line": 23,
+            "column": 38
+          }
+        }
+      },
+      {
+        "nodePath": "tool:gitops.production_deploy",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 710,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 737,
+            "line": 27,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "tool:gitops.production_deploy",
+        "name": "kind",
+        "rawValue": "\"runtime_tool\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 742,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 763,
+            "line": 28,
+            "column": 26
+          }
+        }
+      },
+      {
+        "nodePath": "tool:gitops.production_deploy",
+        "name": "trust_tier",
+        "rawValue": "\"approved\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 768,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 791,
+            "line": 29,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "tool:gitops.production_deploy",
+        "name": "trust_status",
+        "rawValue": "\"approved\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 796,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 821,
+            "line": 30,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "tool:gitops.production_deploy",
+        "name": "risk",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 826,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 843,
+            "line": 31,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "tool:gitops.production_deploy",
+        "name": "risk_class",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 848,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 871,
+            "line": 32,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "tool:gitops.production_deploy",
+        "name": "actions",
+        "rawValue": "[\"deploy_to_production\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 876,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 910,
+            "line": 33,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "tool:gitops.production_deploy",
+        "name": "allowed_operations",
+        "rawValue": "[\"deploy_to_production\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 915,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 960,
+            "line": 34,
+            "column": 50
+          }
+        }
+      },
+      {
+        "nodePath": "tool:gitops.production_deploy",
+        "name": "server",
+        "rawValue": "\"approved_gateway\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 965,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 992,
+            "line": 35,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:repo.production_config",
+        "name": "owner",
+        "rawValue": "\"data_governance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1043,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 1068,
+            "line": 39,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:repo.production_config",
+        "name": "fields",
+        "rawValue": "[\"id\", \"status\", \"risk_signal\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1073,
+            "line": 40,
+            "column": 5
+          },
+          "end": {
+            "offset": 1113,
+            "line": 40,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:repo.production_config",
+        "name": "classification",
+        "rawValue": "\"restricted\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1118,
+            "line": 41,
+            "column": 5
+          },
+          "end": {
+            "offset": 1147,
+            "line": 41,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:repo.production_config",
+        "name": "retention_days",
+        "rawValue": "365",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1152,
+            "line": 42,
+            "column": 5
+          },
+          "end": {
+            "offset": 1172,
+            "line": 42,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:repo.production_config",
+        "name": "allowed_agents",
+        "rawValue": "[\"code_change_agent\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1177,
+            "line": 43,
+            "column": 5
+          },
+          "end": {
+            "offset": 1215,
+            "line": 43,
+            "column": 43
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:repo.production_config",
+        "name": "allowed_uses",
+        "rawValue": "[\"governed_agent_action\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1220,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1260,
+            "line": 44,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "action:deploy_to_production",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1304,
+            "line": 48,
+            "column": 5
+          },
+          "end": {
+            "offset": 1331,
+            "line": 48,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "action:deploy_to_production",
+        "name": "kind",
+        "rawValue": "\"runtime_action\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1336,
+            "line": 49,
+            "column": 5
+          },
+          "end": {
+            "offset": 1359,
+            "line": 49,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "action:deploy_to_production",
+        "name": "risk",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1364,
+            "line": 50,
+            "column": 5
+          },
+          "end": {
+            "offset": 1381,
+            "line": 50,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "action:deploy_to_production",
+        "name": "risk_class",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1386,
+            "line": 51,
+            "column": 5
+          },
+          "end": {
+            "offset": 1409,
+            "line": 51,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "action:deploy_to_production",
+        "name": "related_tool",
+        "rawValue": "\"gitops.production_deploy\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1414,
+            "line": 52,
+            "column": 5
+          },
+          "end": {
+            "offset": 1455,
+            "line": 52,
+            "column": 46
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:prod_change_approval",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1510,
+            "line": 56,
+            "column": 5
+          },
+          "end": {
+            "offset": 1537,
+            "line": 56,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:prod_change_approval",
+        "name": "mode",
+        "rawValue": "\"dual\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1542,
+            "line": 57,
+            "column": 5
+          },
+          "end": {
+            "offset": 1555,
+            "line": 57,
+            "column": 18
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:prod_change_approval",
+        "name": "roles",
+        "rawValue": "[\"security_engineer\", \"business_owner\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1560,
+            "line": 58,
+            "column": 5
+          },
+          "end": {
+            "offset": 1607,
+            "line": 58,
+            "column": 52
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:prod_change_approval",
+        "name": "approver_roles",
+        "rawValue": "[\"security_engineer\", \"business_owner\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1612,
+            "line": 59,
+            "column": 5
+          },
+          "end": {
+            "offset": 1668,
+            "line": 59,
+            "column": 61
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:prod_change_approval",
+        "name": "escalation_sla",
+        "rawValue": "\"PT30M\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1673,
+            "line": 60,
+            "column": 5
+          },
+          "end": {
+            "offset": 1697,
+            "line": 60,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:prod_change_approval",
+        "name": "evidence_required",
+        "rawValue": "[\"policy_hash\", \"decision_trace\", \"approval_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1702,
+            "line": 61,
+            "column": 5
+          },
+          "end": {
+            "offset": 1774,
+            "line": 61,
+            "column": 77
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:prod_change_evidence",
+        "name": "owner",
+        "rawValue": "\"compliance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1827,
+            "line": 65,
+            "column": 5
+          },
+          "end": {
+            "offset": 1847,
+            "line": 65,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:prod_change_evidence",
+        "name": "retention_days",
+        "rawValue": "365",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1852,
+            "line": 66,
+            "column": 5
+          },
+          "end": {
+            "offset": 1872,
+            "line": 66,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:prod_change_evidence",
+        "name": "redaction_profile",
+        "rawValue": "\"buyer_safe\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1877,
+            "line": 67,
+            "column": 5
+          },
+          "end": {
+            "offset": 1909,
+            "line": 67,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:prod_change_evidence",
+        "name": "required_artifacts",
+        "rawValue": "[\"policy_hash\", \"decision_trace\", \"approval_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1914,
+            "line": 68,
+            "column": 5
+          },
+          "end": {
+            "offset": 1987,
+            "line": 68,
+            "column": 78
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:code_memory_policy",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2036,
+            "line": 72,
+            "column": 5
+          },
+          "end": {
+            "offset": 2063,
+            "line": 72,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:code_memory_policy",
+        "name": "scope",
+        "rawValue": "\"session\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2068,
+            "line": 73,
+            "column": 5
+          },
+          "end": {
+            "offset": 2085,
+            "line": 73,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:code_memory_policy",
+        "name": "retention",
+        "rawValue": "\"ephemeral\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2090,
+            "line": 74,
+            "column": 5
+          },
+          "end": {
+            "offset": 2113,
+            "line": 74,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:code_memory_policy",
+        "name": "allowed_fields",
+        "rawValue": "[\"case_id\", \"decision_id\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2118,
+            "line": 75,
+            "column": 5
+          },
+          "end": {
+            "offset": 2161,
+            "line": 75,
+            "column": 48
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:code_memory_policy",
+        "name": "forbidden_fields",
+        "rawValue": "[\"raw_prompt\", \"secret\", \"token\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2166,
+            "line": 76,
+            "column": 5
+          },
+          "end": {
+            "offset": 2218,
+            "line": 76,
+            "column": 57
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:code_memory_policy",
+        "name": "pii_allowed",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2223,
+            "line": 77,
+            "column": 5
+          },
+          "end": {
+            "offset": 2242,
+            "line": 77,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:code_memory_policy",
+        "name": "purge_trigger",
+        "rawValue": "\"session_end\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2247,
+            "line": 78,
+            "column": 5
+          },
+          "end": {
+            "offset": 2276,
+            "line": 78,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:prod_runtime_deployment",
+        "name": "owner",
+        "rawValue": "\"platform_engineering\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2327,
+            "line": 82,
+            "column": 5
+          },
+          "end": {
+            "offset": 2357,
+            "line": 82,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:prod_runtime_deployment",
+        "name": "stage",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2362,
+            "line": 83,
+            "column": 5
+          },
+          "end": {
+            "offset": 2382,
+            "line": 83,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:prod_runtime_deployment",
+        "name": "environment",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2387,
+            "line": 84,
+            "column": 5
+          },
+          "end": {
+            "offset": 2413,
+            "line": 84,
+            "column": 31
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:prod_runtime_deployment",
+        "name": "fail_mode",
+        "rawValue": "\"closed\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2418,
+            "line": 85,
+            "column": 5
+          },
+          "end": {
+            "offset": 2438,
+            "line": 85,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:prod_runtime_deployment",
+        "name": "allowed_decision_stages",
+        "rawValue": "[\"production\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2443,
+            "line": 86,
+            "column": 5
+          },
+          "end": {
+            "offset": 2483,
+            "line": 86,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:prod_runtime_deployment",
+        "name": "runtime_targets",
+        "rawValue": "[\"pdp\", \"mcp_gateway\", \"k8s_admission\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2488,
+            "line": 87,
+            "column": 5
+          },
+          "end": {
+            "offset": 2545,
+            "line": 87,
+            "column": 62
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:prod_change_profile",
+        "name": "owner",
+        "rawValue": "\"compliance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2600,
+            "line": 91,
+            "column": 5
+          },
+          "end": {
+            "offset": 2620,
+            "line": 91,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:prod_change_profile",
+        "name": "frameworks",
+        "rawValue": "[\"NIST_AI_RMF\", \"ISO_42001\", \"SOC2\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2625,
+            "line": 92,
+            "column": 5
+          },
+          "end": {
+            "offset": 2674,
+            "line": 92,
+            "column": 54
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:prod_change_profile",
+        "name": "jurisdictions",
+        "rawValue": "[\"US\", \"EU\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2679,
+            "line": 93,
+            "column": 5
+          },
+          "end": {
+            "offset": 2707,
+            "line": 93,
+            "column": 33
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:prod_change_profile",
+        "name": "evidence_level",
+        "rawValue": "\"proof_grade\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2712,
+            "line": 94,
+            "column": 5
+          },
+          "end": {
+            "offset": 2742,
+            "line": 94,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:prod_change_profile",
+        "name": "evidence_expectations",
+        "rawValue": "[\"decision_trace\", \"redaction_profile\", \"approval_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2747,
+            "line": 95,
+            "column": 5
+          },
+          "end": {
+            "offset": 2829,
+            "line": 95,
+            "column": 87
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_deploy_to_production",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2884,
+            "line": 99,
+            "column": 5
+          },
+          "end": {
+            "offset": 2900,
+            "line": 99,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"deploy_to_production\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2920,
+            "line": 101,
+            "column": 7
+          },
+          "end": {
+            "offset": 2954,
+            "line": 101,
+            "column": 41
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"gitops.production_deploy\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2961,
+            "line": 102,
+            "column": 7
+          },
+          "end": {
+            "offset": 3001,
+            "line": 102,
+            "column": 47
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_deploy_to_production",
+        "name": "when",
+        "rawValue": "all(eq(context.server_trust, \"approved\"), lte(context.risk_level, \"medium\"))",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3012,
+            "line": 104,
+            "column": 5
+          },
+          "end": {
+            "offset": 3095,
+            "line": 104,
+            "column": 88
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_deploy_to_production",
+        "name": "require",
+        "rawValue": "[approval(\"dual\"), audit(\"full\"), max_risk(\"medium\")]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3100,
+            "line": 105,
+            "column": 5
+          },
+          "end": {
+            "offset": 3163,
+            "line": 105,
+            "column": 68
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_deploy_to_production",
+        "name": "reason",
+        "rawValue": "\"Allow only scoped production code access actions under approved runtime, approval, audit, and risk limits.\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3168,
+            "line": 106,
+            "column": 5
+          },
+          "end": {
+            "offset": 3285,
+            "line": 106,
+            "column": 122
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_deploy_to_production",
+        "name": "tags",
+        "rawValue": "[\"code-agent\", \"standard-candidate\", \"evidence\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3290,
+            "line": 107,
+            "column": 5
+          },
+          "end": {
+            "offset": 3345,
+            "line": 107,
+            "column": 60
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_deploy_to_production",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3402,
+            "line": 111,
+            "column": 5
+          },
+          "end": {
+            "offset": 3417,
+            "line": 111,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"deploy_to_production\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3437,
+            "line": 113,
+            "column": 7
+          },
+          "end": {
+            "offset": 3471,
+            "line": 113,
+            "column": 41
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"untrusted_gateway\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3478,
+            "line": 114,
+            "column": 7
+          },
+          "end": {
+            "offset": 3511,
+            "line": 114,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_deploy_to_production",
+        "name": "when",
+        "rawValue": "neq(context.server_trust, \"approved\")",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3522,
+            "line": 116,
+            "column": 5
+          },
+          "end": {
+            "offset": 3566,
+            "line": 116,
+            "column": 49
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_deploy_to_production",
+        "name": "require",
+        "rawValue": "[audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3571,
+            "line": 117,
+            "column": 5
+          },
+          "end": {
+            "offset": 3596,
+            "line": 117,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_deploy_to_production",
+        "name": "reason",
+        "rawValue": "\"Deny the action when the runtime or tool server trust status is not approved.\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3601,
+            "line": 118,
+            "column": 5
+          },
+          "end": {
+            "offset": 3689,
+            "line": 118,
+            "column": 93
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_deploy_to_production",
+        "name": "tags",
+        "rawValue": "[\"code-agent\", \"fail-closed\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3694,
+            "line": 119,
+            "column": 5
+          },
+          "end": {
+            "offset": 3730,
+            "line": 119,
+            "column": 41
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "policy:code_agent_prod_access_standard",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 3736,
+            "line": 121,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "policy:code_agent_prod_access_standard/field:schema_version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 45,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 71,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "policy:code_agent_prod_access_standard/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 74,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 91,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "policy:code_agent_prod_access_standard/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 94,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 110,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "policy:code_agent_prod_access_standard/ai_system:prod_code_system",
+        "sourceKind": "ai_system",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 114,
+            "line": 6,
+            "column": 3
+          },
+          "end": {
+            "offset": 343,
+            "line": 13,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "ai_system:prod_code_system/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 149,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 176,
+            "line": 7,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "ai_system:prod_code_system/field:accountable_team",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 181,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 215,
+            "line": 8,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "ai_system:prod_code_system/field:department",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 220,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 243,
+            "line": 9,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "ai_system:prod_code_system/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 248,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 268,
+            "line": 10,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "ai_system:prod_code_system/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 273,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 292,
+            "line": 11,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "ai_system:prod_code_system/field:regulatory_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 297,
+            "line": 12,
+            "column": 5
+          },
+          "end": {
+            "offset": 339,
+            "line": 12,
+            "column": 47
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "policy:code_agent_prod_access_standard/agent:code_change_agent",
+        "sourceKind": "agent",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 347,
+            "line": 15,
+            "column": 3
+          },
+          "end": {
+            "offset": 668,
+            "line": 24,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "agent:code_change_agent/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 379,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 406,
+            "line": 16,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "agent:code_change_agent/field:runtime",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 411,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 436,
+            "line": 17,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "agent:code_change_agent/field:autonomy",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 441,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 473,
+            "line": 18,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "agent:code_change_agent/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 478,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 497,
+            "line": 19,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "agent:code_change_agent/field:tools",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 502,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 538,
+            "line": 20,
+            "column": 41
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "agent:code_change_agent/field:allowed_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 543,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 585,
+            "line": 21,
+            "column": 47
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "agent:code_change_agent/field:approvals",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 590,
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "offset": 626,
+            "line": 22,
+            "column": 41
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "agent:code_change_agent/field:evidence",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 631,
+            "line": 23,
+            "column": 5
+          },
+          "end": {
+            "offset": 664,
+            "line": 23,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "policy:code_agent_prod_access_standard/tool:gitops.production_deploy",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 672,
+            "line": 26,
+            "column": 3
+          },
+          "end": {
+            "offset": 996,
+            "line": 36,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "tool:gitops.production_deploy/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 710,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 737,
+            "line": 27,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "tool:gitops.production_deploy/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 742,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 763,
+            "line": 28,
+            "column": 26
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "tool:gitops.production_deploy/field:trust_tier",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 768,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 791,
+            "line": 29,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "tool:gitops.production_deploy/field:trust_status",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 796,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 821,
+            "line": 30,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "tool:gitops.production_deploy/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 826,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 843,
+            "line": 31,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "tool:gitops.production_deploy/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 848,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 871,
+            "line": 32,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "tool:gitops.production_deploy/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 876,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 910,
+            "line": 33,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "tool:gitops.production_deploy/field:allowed_operations",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 915,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 960,
+            "line": 34,
+            "column": 50
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "tool:gitops.production_deploy/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 965,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 992,
+            "line": 35,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "policy:code_agent_prod_access_standard/data_source:repo.production_config",
+        "sourceKind": "data_source",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1000,
+            "line": 38,
+            "column": 3
+          },
+          "end": {
+            "offset": 1264,
+            "line": 45,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "data_source:repo.production_config/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1043,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 1068,
+            "line": 39,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "data_source:repo.production_config/field:fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1073,
+            "line": 40,
+            "column": 5
+          },
+          "end": {
+            "offset": 1113,
+            "line": 40,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "data_source:repo.production_config/field:classification",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1118,
+            "line": 41,
+            "column": 5
+          },
+          "end": {
+            "offset": 1147,
+            "line": 41,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "data_source:repo.production_config/field:retention_days",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1152,
+            "line": 42,
+            "column": 5
+          },
+          "end": {
+            "offset": 1172,
+            "line": 42,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "data_source:repo.production_config/field:allowed_agents",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1177,
+            "line": 43,
+            "column": 5
+          },
+          "end": {
+            "offset": 1215,
+            "line": 43,
+            "column": 43
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "data_source:repo.production_config/field:allowed_uses",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1220,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1260,
+            "line": 44,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "policy:code_agent_prod_access_standard/action:deploy_to_production",
+        "sourceKind": "action",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1268,
+            "line": 47,
+            "column": 3
+          },
+          "end": {
+            "offset": 1459,
+            "line": 53,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "action:deploy_to_production/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1304,
+            "line": 48,
+            "column": 5
+          },
+          "end": {
+            "offset": 1331,
+            "line": 48,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "action:deploy_to_production/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1336,
+            "line": 49,
+            "column": 5
+          },
+          "end": {
+            "offset": 1359,
+            "line": 49,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "action:deploy_to_production/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1364,
+            "line": 50,
+            "column": 5
+          },
+          "end": {
+            "offset": 1381,
+            "line": 50,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "action:deploy_to_production/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1386,
+            "line": 51,
+            "column": 5
+          },
+          "end": {
+            "offset": 1409,
+            "line": 51,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "action:deploy_to_production/field:related_tool",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1414,
+            "line": 52,
+            "column": 5
+          },
+          "end": {
+            "offset": 1455,
+            "line": 52,
+            "column": 46
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "policy:code_agent_prod_access_standard/approval_workflow:prod_change_approval",
+        "sourceKind": "approval_workflow",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1463,
+            "line": 55,
+            "column": 3
+          },
+          "end": {
+            "offset": 1778,
+            "line": 62,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "approval_workflow:prod_change_approval/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1510,
+            "line": 56,
+            "column": 5
+          },
+          "end": {
+            "offset": 1537,
+            "line": 56,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "approval_workflow:prod_change_approval/field:mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1542,
+            "line": 57,
+            "column": 5
+          },
+          "end": {
+            "offset": 1555,
+            "line": 57,
+            "column": 18
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "approval_workflow:prod_change_approval/field:roles",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1560,
+            "line": 58,
+            "column": 5
+          },
+          "end": {
+            "offset": 1607,
+            "line": 58,
+            "column": 52
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "approval_workflow:prod_change_approval/field:approver_roles",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1612,
+            "line": 59,
+            "column": 5
+          },
+          "end": {
+            "offset": 1668,
+            "line": 59,
+            "column": 61
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "approval_workflow:prod_change_approval/field:escalation_sla",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1673,
+            "line": 60,
+            "column": 5
+          },
+          "end": {
+            "offset": 1697,
+            "line": 60,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "approval_workflow:prod_change_approval/field:evidence_required",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1702,
+            "line": 61,
+            "column": 5
+          },
+          "end": {
+            "offset": 1774,
+            "line": 61,
+            "column": 77
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "policy:code_agent_prod_access_standard/evidence_policy:prod_change_evidence",
+        "sourceKind": "evidence_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1782,
+            "line": 64,
+            "column": 3
+          },
+          "end": {
+            "offset": 1991,
+            "line": 69,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "evidence_policy:prod_change_evidence/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1827,
+            "line": 65,
+            "column": 5
+          },
+          "end": {
+            "offset": 1847,
+            "line": 65,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "evidence_policy:prod_change_evidence/field:retention_days",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1852,
+            "line": 66,
+            "column": 5
+          },
+          "end": {
+            "offset": 1872,
+            "line": 66,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "evidence_policy:prod_change_evidence/field:redaction_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1877,
+            "line": 67,
+            "column": 5
+          },
+          "end": {
+            "offset": 1909,
+            "line": 67,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "evidence_policy:prod_change_evidence/field:required_artifacts",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1914,
+            "line": 68,
+            "column": 5
+          },
+          "end": {
+            "offset": 1987,
+            "line": 68,
+            "column": 78
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "policy:code_agent_prod_access_standard/memory_policy:code_memory_policy",
+        "sourceKind": "memory_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 1995,
+            "line": 71,
+            "column": 3
+          },
+          "end": {
+            "offset": 2280,
+            "line": 79,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "memory_policy:code_memory_policy/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2036,
+            "line": 72,
+            "column": 5
+          },
+          "end": {
+            "offset": 2063,
+            "line": 72,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "memory_policy:code_memory_policy/field:scope",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2068,
+            "line": 73,
+            "column": 5
+          },
+          "end": {
+            "offset": 2085,
+            "line": 73,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "memory_policy:code_memory_policy/field:retention",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2090,
+            "line": 74,
+            "column": 5
+          },
+          "end": {
+            "offset": 2113,
+            "line": 74,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "memory_policy:code_memory_policy/field:allowed_fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2118,
+            "line": 75,
+            "column": 5
+          },
+          "end": {
+            "offset": 2161,
+            "line": 75,
+            "column": 48
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "memory_policy:code_memory_policy/field:forbidden_fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2166,
+            "line": 76,
+            "column": 5
+          },
+          "end": {
+            "offset": 2218,
+            "line": 76,
+            "column": 57
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "memory_policy:code_memory_policy/field:pii_allowed",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2223,
+            "line": 77,
+            "column": 5
+          },
+          "end": {
+            "offset": 2242,
+            "line": 77,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "memory_policy:code_memory_policy/field:purge_trigger",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2247,
+            "line": 78,
+            "column": 5
+          },
+          "end": {
+            "offset": 2276,
+            "line": 78,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "policy:code_agent_prod_access_standard/deployment:prod_runtime_deployment",
+        "sourceKind": "deployment",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2284,
+            "line": 81,
+            "column": 3
+          },
+          "end": {
+            "offset": 2549,
+            "line": 88,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "deployment:prod_runtime_deployment/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2327,
+            "line": 82,
+            "column": 5
+          },
+          "end": {
+            "offset": 2357,
+            "line": 82,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "deployment:prod_runtime_deployment/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2362,
+            "line": 83,
+            "column": 5
+          },
+          "end": {
+            "offset": 2382,
+            "line": 83,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "deployment:prod_runtime_deployment/field:environment",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2387,
+            "line": 84,
+            "column": 5
+          },
+          "end": {
+            "offset": 2413,
+            "line": 84,
+            "column": 31
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "deployment:prod_runtime_deployment/field:fail_mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2418,
+            "line": 85,
+            "column": 5
+          },
+          "end": {
+            "offset": 2438,
+            "line": 85,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "deployment:prod_runtime_deployment/field:allowed_decision_stages",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2443,
+            "line": 86,
+            "column": 5
+          },
+          "end": {
+            "offset": 2483,
+            "line": 86,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "deployment:prod_runtime_deployment/field:runtime_targets",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2488,
+            "line": 87,
+            "column": 5
+          },
+          "end": {
+            "offset": 2545,
+            "line": 87,
+            "column": 62
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "policy:code_agent_prod_access_standard/regulatory_profile:prod_change_profile",
+        "sourceKind": "regulatory_profile",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2553,
+            "line": 90,
+            "column": 3
+          },
+          "end": {
+            "offset": 2833,
+            "line": 96,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "regulatory_profile:prod_change_profile/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2600,
+            "line": 91,
+            "column": 5
+          },
+          "end": {
+            "offset": 2620,
+            "line": 91,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "regulatory_profile:prod_change_profile/field:frameworks",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2625,
+            "line": 92,
+            "column": 5
+          },
+          "end": {
+            "offset": 2674,
+            "line": 92,
+            "column": 54
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "regulatory_profile:prod_change_profile/field:jurisdictions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2679,
+            "line": 93,
+            "column": 5
+          },
+          "end": {
+            "offset": 2707,
+            "line": 93,
+            "column": 33
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "regulatory_profile:prod_change_profile/field:evidence_level",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2712,
+            "line": 94,
+            "column": 5
+          },
+          "end": {
+            "offset": 2742,
+            "line": 94,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "regulatory_profile:prod_change_profile/field:evidence_expectations",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2747,
+            "line": 95,
+            "column": 5
+          },
+          "end": {
+            "offset": 2829,
+            "line": 95,
+            "column": 87
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "rule:allow_scoped_deploy_to_production/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2884,
+            "line": 99,
+            "column": 5
+          },
+          "end": {
+            "offset": 2900,
+            "line": 99,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "rule:allow_scoped_deploy_to_production/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2905,
+            "line": 100,
+            "column": 5
+          },
+          "end": {
+            "offset": 3007,
+            "line": 103,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2920,
+            "line": 101,
+            "column": 7
+          },
+          "end": {
+            "offset": 2954,
+            "line": 101,
+            "column": 41
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2961,
+            "line": 102,
+            "column": 7
+          },
+          "end": {
+            "offset": 3001,
+            "line": 102,
+            "column": 47
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "rule:allow_scoped_deploy_to_production/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3012,
+            "line": 104,
+            "column": 5
+          },
+          "end": {
+            "offset": 3095,
+            "line": 104,
+            "column": 88
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "rule:allow_scoped_deploy_to_production/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3100,
+            "line": 105,
+            "column": 5
+          },
+          "end": {
+            "offset": 3163,
+            "line": 105,
+            "column": 68
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "rule:allow_scoped_deploy_to_production/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3168,
+            "line": 106,
+            "column": 5
+          },
+          "end": {
+            "offset": 3285,
+            "line": 106,
+            "column": 122
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "rule:allow_scoped_deploy_to_production/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3290,
+            "line": 107,
+            "column": 5
+          },
+          "end": {
+            "offset": 3345,
+            "line": 107,
+            "column": 60
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "rule:deny_untrusted_deploy_to_production/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3402,
+            "line": 111,
+            "column": 5
+          },
+          "end": {
+            "offset": 3417,
+            "line": 111,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "rule:deny_untrusted_deploy_to_production/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3422,
+            "line": 112,
+            "column": 5
+          },
+          "end": {
+            "offset": 3517,
+            "line": 115,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3437,
+            "line": 113,
+            "column": 7
+          },
+          "end": {
+            "offset": 3471,
+            "line": 113,
+            "column": 41
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3478,
+            "line": 114,
+            "column": 7
+          },
+          "end": {
+            "offset": 3511,
+            "line": 114,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "rule:deny_untrusted_deploy_to_production/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3522,
+            "line": 116,
+            "column": 5
+          },
+          "end": {
+            "offset": 3566,
+            "line": 116,
+            "column": 49
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "rule:deny_untrusted_deploy_to_production/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3571,
+            "line": 117,
+            "column": 5
+          },
+          "end": {
+            "offset": 3596,
+            "line": 117,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "rule:deny_untrusted_deploy_to_production/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3601,
+            "line": 118,
+            "column": 5
+          },
+          "end": {
+            "offset": 3689,
+            "line": 118,
+            "column": 93
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "rule:deny_untrusted_deploy_to_production/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3694,
+            "line": 119,
+            "column": 5
+          },
+          "end": {
+            "offset": 3730,
+            "line": 119,
+            "column": 41
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "rule:allow_scoped_deploy_to_production",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 2837,
+            "line": 98,
+            "column": 3
+          },
+          "end": {
+            "offset": 3349,
+            "line": 108,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+        "nodePath": "rule:deny_untrusted_deploy_to_production",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/code-agent-prod-access-standard.aipl",
+          "start": {
+            "offset": 3353,
+            "line": 110,
+            "column": 3
+          },
+          "end": {
+            "offset": 3734,
+            "line": 120,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

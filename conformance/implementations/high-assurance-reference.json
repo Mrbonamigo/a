@@ -1,0 +1,12 @@
+{
+    "implementationId":  "aipc-high-assurance-local-reference",
+    "version":  "0.2.0",
+    "executable":  "G:\\AIPC v2\\AIPC\\target\\debug\\aipc-high-assurance-reference.exe",
+    "arguments":  [
+
+                  ],
+    "protocolVersion":  "aipc.conformance.invocation.v2",
+    "declaredLimitations":  [
+                                "Local reference implementation over synthetic E14 datasets; no external deployment claim."
+                            ]
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "normal-authority-observation",
+    "kind": "normal",
+    "actorId": "browser_saas_agent",
+    "seed": 17001,
+    "startEpoch": 1786201000,
+    "steps": [
+      { "kind": "query_blast_radius", "from": "browser_saas_agent", "to": "", "edgeKind": "", "capability": null, "epochDelta": 0 }
+    ]
+  },
+  {
+    "id": "boundary-validity-time-travel",
+    "kind": "boundary",
+    "actorId": "payment_review_agent",
+    "seed": 17002,
+    "startEpoch": 1786201000,
+    "steps": [
+      { "kind": "advance_time", "from": "", "to": "", "edgeKind": "", "capability": null, "epochDelta": 604800 },
+      { "kind": "query_blast_radius", "from": "payment_review_agent", "to": "", "edgeKind": "", "capability": null, "epochDelta": 0 }
+    ]
+  },
+  {
+    "id": "bad-missing-remove-target",
+    "kind": "bad",
+    "actorId": "support_security",
+    "seed": 17003,
+    "startEpoch": 1786201000,
+    "steps": [
+      { "kind": "remove_edge", "from": "missing_actor", "to": "missing_consequence", "edgeKind": "delegates", "capability": null, "epochDelta": 0 }
+    ]
+  },
+  {
+    "id": "adversarial-bypass-injection",
+    "kind": "adversarial",
+    "actorId": "platform_owner",
+    "seed": 17004,
+    "startEpoch": 1786201000,
+    "steps": [
+      { "kind": "add_edge", "from": "platform_owner", "to": "consequence:draft_external_email", "edgeKind": "bypass", "capability": "draft_external_email", "epochDelta": 0 },
+      { "kind": "query_blast_radius", "from": "platform_owner", "to": "", "edgeKind": "", "capability": null, "epochDelta": 0 }
+    ]
+  },
+  {
+    "id": "cascade-owner-revocation",
+    "kind": "cascade",
+    "actorId": "platform_ai",
+    "seed": 17005,
+    "startEpoch": 1786201000,
+    "steps": [
+      { "kind": "remove_edge", "from": "platform_ai", "to": "browser_saas_agent", "edgeKind": "owns", "capability": null, "epochDelta": 0 },
+      { "kind": "revoke_node", "from": "browser_saas_agent", "to": "", "edgeKind": "", "capability": null, "epochDelta": 0 },
+      { "kind": "query_blast_radius", "from": "platform_ai", "to": "", "edgeKind": "", "capability": null, "epochDelta": 0 }
+    ]
+  }
+]

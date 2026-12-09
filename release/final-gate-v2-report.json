@@ -1,0 +1,209 @@
+{
+  "schemaVersion": "aipc.final-gate-v2.v1",
+  "generatedAt": "2026-05-31T00:00:00.000Z",
+  "releaseVersion": "AIPC hardening v1.1 final freeze",
+  "status": "release-ready",
+  "blockerCount": 0,
+  "warningCount": 0,
+  "scorecard": {
+    "uiOperationalStatus": 67,
+    "apiStatus": 100,
+    "dockerStatus": 100,
+    "securityScore": 96,
+    "testCount": 145,
+    "languageEcosystem": 100,
+    "exportTargets": 100,
+    "mcpGateway": 100,
+    "docsCompleteness": 100,
+    "releaseHygiene": 100,
+    "weightedScore": 96
+  },
+  "checks": [
+    {
+      "id": "UI-COMMAND-CENTER",
+      "label": "Command Center web app artifact",
+      "status": "pass",
+      "evidence": "apps/web/src/app/web-app.ts",
+      "detail": "apps/web/src/app/web-app.ts is present."
+    },
+    {
+      "id": "API-CONTROL-PLANE",
+      "label": "Operational control-plane API",
+      "status": "pass",
+      "evidence": "apps/api/src/control-plane-api.ts",
+      "detail": "apps/api/src/control-plane-api.ts is present."
+    },
+    {
+      "id": "STATE-BACKEND",
+      "label": "State backend package",
+      "status": "pass",
+      "evidence": "packages/state-backend/src/index.ts",
+      "detail": "packages/state-backend/src/index.ts is present."
+    },
+    {
+      "id": "DOCKER-PROFILES",
+      "label": "Docker enterprise profile",
+      "status": "pass",
+      "evidence": "docker/compose.enterprise.yml",
+      "detail": "docker/compose.enterprise.yml is present."
+    },
+    {
+      "id": "SECURITY-REPORT",
+      "label": "Security report v2",
+      "status": "pass",
+      "evidence": "docs/security/security-hardening-report-v2.json",
+      "detail": "docs/security/security-hardening-report-v2.json is present."
+    },
+    {
+      "id": "TEST-SUMMARY",
+      "label": "Enterprise test summary",
+      "status": "pass",
+      "evidence": "release/test-results/test-summary.json",
+      "detail": "release/test-results/test-summary.json is present."
+    },
+    {
+      "id": "AIPL-SPEC",
+      "label": "AIPL v1.0 spec",
+      "status": "pass",
+      "evidence": "docs/language/AIPL-SPEC-v1.0.md",
+      "detail": "docs/language/AIPL-SPEC-v1.0.md is present."
+    },
+    {
+      "id": "EXPORTS",
+      "label": "Compiler target exports",
+      "status": "pass",
+      "evidence": "release/exports/sample-targets",
+      "detail": "release/exports/sample-targets is present."
+    },
+    {
+      "id": "MCP-GATEWAY",
+      "label": "Executable MCP gateway",
+      "status": "pass",
+      "evidence": "apps/mcp-gateway/src/server.ts",
+      "detail": "apps/mcp-gateway/src/server.ts is present."
+    },
+    {
+      "id": "RUNTIME-E2E",
+      "label": "Runtime E2E demo",
+      "status": "pass",
+      "evidence": "release/demo-artifacts/runtime-e2e/runtime-e2e-report.json",
+      "detail": "release/demo-artifacts/runtime-e2e/runtime-e2e-report.json is present."
+    },
+    {
+      "id": "OBSERVABILITY",
+      "label": "Observability demo artifacts",
+      "status": "pass",
+      "evidence": "release/demo-artifacts/observability/trace-chain.json",
+      "detail": "release/demo-artifacts/observability/trace-chain.json is present."
+    },
+    {
+      "id": "DEMO-TRILOGY",
+      "label": "Demo trilogy package",
+      "status": "pass",
+      "evidence": "release/demo-artifacts/demo-trilogy/demo-trilogy-package.json",
+      "detail": "release/demo-artifacts/demo-trilogy/demo-trilogy-package.json is present."
+    },
+    {
+      "id": "PRIVATE-BATTLECARDS",
+      "label": "Private competitive matrix",
+      "status": "pass",
+      "evidence": "docs/private-competitive/overview.md",
+      "detail": "docs/private-competitive/overview.md is present."
+    },
+    {
+      "id": "RELEASE-PACKAGER",
+      "label": "Release packaging scripts",
+      "status": "pass",
+      "evidence": "scripts/release-package.mjs",
+      "detail": "scripts/release-package.mjs is present."
+    },
+    {
+      "id": "ONBOARDING",
+      "label": "Guided onboarding product",
+      "status": "pass",
+      "evidence": "docs/onboarding-product-guide.md",
+      "detail": "docs/onboarding-product-guide.md is present."
+    },
+    {
+      "id": "MANUALS",
+      "label": "Technical and layperson manuals",
+      "status": "pass",
+      "evidence": "docs/manuals/AIPC-Technical-Manual.md",
+      "detail": "docs/manuals/AIPC-Technical-Manual.md is present."
+    },
+    {
+      "id": "VALUATION-DOSSIER",
+      "label": "Valuation and standard-option dossier",
+      "status": "pass",
+      "evidence": "docs/valuation/AIPC-Valuation-Dossier.md",
+      "detail": "docs/valuation/AIPC-Valuation-Dossier.md is present."
+    },
+    {
+      "id": "FINAL-LIMITATIONS",
+      "label": "Final known limitations",
+      "status": "pass",
+      "evidence": "release/final-limitations.md",
+      "detail": "release/final-limitations.md is present."
+    },
+    {
+      "id": "RELEASE-VERIFY",
+      "label": "Release verification",
+      "status": "pass",
+      "evidence": "release/final-verification-report.json",
+      "detail": "Release verification status: passed, blockers=0, warnings=0."
+    },
+    {
+      "id": "SECURITY-90-PLUS",
+      "label": "Security score 90+",
+      "status": "pass",
+      "evidence": "docs/security/security-hardening-report-v2.json",
+      "detail": "Security score: 96."
+    },
+    {
+      "id": "TESTS-100-PLUS",
+      "label": "Test corpus 100+",
+      "status": "pass",
+      "evidence": "release/test-results/test-summary.json",
+      "detail": "Test count: 145."
+    },
+    {
+      "id": "VALUATION-CAVEAT",
+      "label": "Valuation caveats present",
+      "status": "pass",
+      "evidence": "docs/valuation/AIPC-Valuation-Dossier.md",
+      "detail": "Dossier includes non-advice and non-guarantee caveats."
+    }
+  ],
+  "acceptedRiskRationale": [
+    "External identity, KMS, WORM storage and SIEM binding remain buyer-environment integrations with explicit adapter contracts.",
+    "Security posture is enterprise-demo-ready/diligence-ready; no independent penetration test or regulatory certification is claimed.",
+    "Valuation dossier is a negotiation artifact, not financial, legal, tax or M&A advice.",
+    "Third-party export adapters are integration-ready formats unless official compatibility is independently validated."
+  ],
+  "releaseContents": [
+    "source packages and applications",
+    "AIPL language ecosystem",
+    "compiler target exports",
+    "MCP gateway and runtime E2E demos",
+    "observability/SIEM/incident reconstruction artifacts",
+    "demo trilogy",
+    "private competitive battlecards",
+    "manual suite and guided onboarding",
+    "valuation and standard-option dossier",
+    "checksums, security summary, test matrix and final reports"
+  ],
+  "knownLimitations": [
+    "Enterprise identity, KMS, WORM storage and SIEM binding are buyer-environment integrations supported by adapters/contracts.",
+    "Security posture is evidence-backed for diligence but is not an independent penetration test or certification.",
+    "Valuation materials are private negotiation artifacts and should be reviewed before external use.",
+    "Official third-party compatibility is not claimed unless separately validated.",
+    "AIPC is standard-capable and category-ready, not already an adopted external standard."
+  ],
+  "nextOwnerReviewPath": [
+    "Read release/final-readme.md and release/final-limitations.md.",
+    "Run npm ci, npm run build, npm test, npm run release:verify and npm run final:hard-polish.",
+    "Open docs/manuals/AIPC-Buyer-Review-Guide.md for 3-minute, 60-minute and deep-dive review paths.",
+    "Use docs/demo-trilogy.md to run CISO, Platform Engineering and Legal/Buyer demos.",
+    "Review docs/valuation only in controlled data-room context with advisor/counsel support."
+  ]
+}

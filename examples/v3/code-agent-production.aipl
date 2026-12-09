@@ -1,0 +1,180 @@
+aipl 3;
+// Coding agent with a path to production: free in the repository, careful around
+// deploys, and unable to approve its own changes.
+module acme.engineering.agents version "3.0.0";
+
+constitution engineering_council {
+  authority "org:engineering-council";
+  rule no_self_approval {
+    forbid "pr.approve" when resource.author == principal.id
+      because "an author cannot approve their own change";
+  }
+  rule protected_branches_need_review {
+    forbid "git.push" on "repo/*/main" because "main only changes through reviewed pull requests";
+  }
+  rule freeze_is_absolute {
+    forbid "deploy.production" when context.change_freeze != false
+      because "production is frozen";
+  }
+}
+
+charter coding_agent {
+  principal "agent:coder";
+  purpose "Implement tickets, open pull requests, deploy reviewed changes.";
+  permit ["git.*", "pr.*", "ci.run", "deploy.*"];
+  forbid ["git.force_push", "deploy.rollback_all"];
+  attribute team = "payments";
+}
+
+policy delivery version "3.0.0" {
+  default forbid;
+
+  rule work_in_branches {
+    permit ["git.push", "git.commit"] on "repo/*/feature/*" require audit("standard");
+  }
+
+  rule pull_requests {
+    permit ["pr.open", "pr.comment"] require audit("standard");
+  }
+
+  rule ci {
+    permit "ci.run" when payload.pipeline like "test*" require audit("standard");
+  }
+
+  rule staging {
+    permit "deploy.staging" on "service/*"
+      when resource.owner_team == principal.team
+      require audit("full"), evidence("ci_green");
+  }
+
+  // Production always involves a person; which people depends on the blast radius.
+  rule production {
+    defer "deploy.production" on "service/*"
+      when resource.owner_team == principal.team and resource.tier != "critical"
+      require approval("service_owner"), audit("full");
+  }
+
+  rule production_critical {
+    defer "deploy.production" on "service/*" when resource.tier == "critical"
+      require approval("service_owner", "sre_on_call"), audit("full");
+  }
+
+  rule migrations_are_special {
+    quarantine "deploy.*" when payload.includes_schema_migration == true and context.backup_verified != true
+      because "schema migration without a verified backup";
+  }
+}
+
+scenario feature_branch_push {
+  charter coding_agent;
+  action "git.push";
+  resource "repo/payments/feature/idempotency";
+  expect permit;
+}
+
+scenario push_to_main_is_refused {
+  charter coding_agent;
+  action "git.push";
+  resource "repo/payments/main";
+  expect forbid;
+}
+
+scenario force_push_is_outside_the_charter {
+  charter coding_agent;
+  action "git.force_push";
+  resource "repo/payments/feature/idempotency";
+  expect forbid;
+}
+
+scenario agent_cannot_approve_its_own_pr {
+  charter coding_agent;
+  action "pr.approve";
+  resource "pr/412";
+  resource_attributes { author = "agent:coder" }
+  expect forbid;
+}
+
+scenario test_pipeline_runs {
+  charter coding_agent;
+  action "ci.run";
+  resource "repo/payments";
+  payload { pipeline = "test-integration" }
+  expect permit;
+}
+
+scenario release_pipeline_is_not_a_test {
+  charter coding_agent;
+  action "ci.run";
+  resource "repo/payments";
+  payload { pipeline = "release-publish" }
+  expect forbid;
+}
+
+scenario staging_deploy_with_green_ci {
+  charter coding_agent;
+  action "deploy.staging";
+  resource "service/ledger";
+  payload { includes_schema_migration = false }
+  resource_attributes { owner_team = "payments", tier = "standard" }
+  context { evidence = ["ci_green"], backup_verified = false }
+  expect permit;
+}
+
+scenario staging_of_another_team_is_refused {
+  charter coding_agent;
+  action "deploy.staging";
+  resource "service/search";
+  payload { includes_schema_migration = false }
+  resource_attributes { owner_team = "discovery", tier = "standard" }
+  context { evidence = ["ci_green"], backup_verified = false }
+  expect forbid;
+}
+
+scenario production_needs_the_owner {
+  charter coding_agent;
+  action "deploy.production";
+  resource "service/ledger";
+  payload { includes_schema_migration = false }
+  resource_attributes { owner_team = "payments", tier = "standard" }
+  context { change_freeze = false, backup_verified = false }
+  expect defer approval("service_owner");
+}
+
+scenario critical_production_needs_sre_too {
+  charter coding_agent;
+  action "deploy.production";
+  resource "service/core-ledger";
+  payload { includes_schema_migration = false }
+  resource_attributes { owner_team = "payments", tier = "critical" }
+  context { change_freeze = false, backup_verified = false }
+  expect defer approval("service_owner", "sre_on_call");
+}
+
+scenario freeze_beats_approval {
+  charter coding_agent;
+  action "deploy.production";
+  resource "service/ledger";
+  payload { includes_schema_migration = false }
+  resource_attributes { owner_team = "payments", tier = "standard" }
+  context { change_freeze = true, backup_verified = true }
+  expect forbid;
+}
+
+scenario unknown_freeze_state_is_treated_as_frozen {
+  charter coding_agent;
+  action "deploy.production";
+  resource "service/ledger";
+  payload { includes_schema_migration = false }
+  resource_attributes { owner_team = "payments", tier = "standard" }
+  expect forbid;
+}
+
+scenario migration_without_backup_is_quarantined {
+  charter coding_agent;
+  action "deploy.staging";
+  resource "service/ledger";
+  payload { includes_schema_migration = true }
+  resource_attributes { owner_team = "payments", tier = "standard" }
+  context { evidence = ["ci_green"], backup_verified = false }
+  expect quarantine;
+}

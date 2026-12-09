@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.ambiguous_data_reference",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "ambiguous_data_reference",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_read",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "read_customer"
+              ],
+              "resources": [
+                "customer_profile"
+              ]
+            },
+            "condition": null,
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Ambiguous fixture that should surface a warning, not a crash.",
+            "tags": [
+              "fixture"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    }
+  ]
+}

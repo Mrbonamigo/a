@@ -1,0 +1,44 @@
+{
+    "schemaVersion":  "aipc.conformance.case-manifest.v2",
+    "caseId":  "REFERENCE-COMPILE-VALID-0001",
+    "title":  "Reference compiler accepts valid linked policy",
+    "plane":  "syntax",
+    "purpose":  "normative_behavior",
+    "proves":  "public Node compile-json accepts a valid source",
+    "normativeRequirementIds":  [
+                                    "AIPC-COMPILE-V1-VALID"
+                                ],
+    "specificationLinks":  [
+                               "protocols/conformance/v2/case-manifest.schema.json#AIPC-COMPILE-V1-VALID"
+                           ],
+    "profileIds":  [
+                       "reference-runtime-linked-e13"
+                   ],
+    "invocation":  {
+                       "schemaVersion":  "aipc.conformance.invocation.v2",
+                       "caseId":  "REFERENCE-COMPILE-VALID-0001",
+                       "operation":  "compile_json",
+                       "input":  {
+                                     "schemaVersion": "aipc.compile.v1",
+                                     "requestId": "e13-reference-valid",
+                                     "locale": "en-US",
+                                     "sourceName": "valid-policy.aipl",
+                                     "source": "# E01 real vertical-slice source\npolicy invoice_review {\n  purpose \"Review an invoice before an external action.\"\n  effect permit\n}\n"
+                                 }
+                   },
+    "assertions":  [
+                       {
+                           "path":  "output.ok",
+                           "operator":  "equals",
+                           "expected":  true,
+                           "normativeReason":  "valid linked source compiles"
+                       }
+                   ],
+    "acceptedExitCodes":  [
+                              0
+                          ],
+    "timeoutMs":  5000,
+    "maximumDurationMs":  null,
+    "rationalePtBr":  "O caso REFERENCE-COMPILE-VALID-0001 prova public Node compile-json accepts a valid source.",
+    "rationaleEnUs":  "Case REFERENCE-COMPILE-VALID-0001 proves public Node compile-json accepts a valid source."
+}

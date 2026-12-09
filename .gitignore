@@ -1,0 +1,13 @@
+dist/
+.artifacts/
+node_modules/
+*.log
+target/
+**/bin/Debug/
+**/bin/Release/
+**/obj/
+__pycache__/
+*.zip
+.aipc-demo-state/
+.registry*/
+apps/web/out/

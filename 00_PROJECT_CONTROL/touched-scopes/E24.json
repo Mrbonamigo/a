@@ -1,0 +1,7 @@
+{
+  "schemaVersion":"aipc.project-control.touched-scope.v1","stage":"E24","createdAt":"2026-08-09T02:25:00Z",
+  "files":["release/reference-edition-r001/**","release/installer/**","release/evidence/e24/**","release/dotnet/Aipc.ReferenceEdition.Signer/**","docs/release-r001/**","scripts/e24-*.ps1","00_PROJECT_CONTROL/**"],
+  "validation":["939/939 source-destination closure","checksum-only composition of frozen-green artifacts","clean install","installed Workbench launch","Node packaged entrypoint","Observatory and Canon HTTP availability","upgrade/data preservation","rollback","backup/restore","air-gap closure","clean ZIP extraction","signed manifest and evidence room","Definition of Complete scan"],
+  "frozenDependencies":["E00-E23"],
+  "baselineScopesInvalidated":[],"greenV2ScopesInvalidated":[]
+}

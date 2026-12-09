@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E10",
+  "createdAt": "2026-08-08T19:36:00Z",
+  "files": [
+    "runtime/rust/aipc-decision/**",
+    "runtime/rust/aipc-enforcement/**",
+    "node/rust/aipc-node/**",
+    "node/rust/aipc-node-core/**",
+    "database/postgresql/migrations/004_decision_enforcement.sql",
+    "protocols/runtime/v2/**",
+    "examples/v2/e10/**",
+    "tools/runtime/**",
+    "release/evidence/e10/**",
+    "Cargo.toml",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "publicContracts": ["signed decision v2", "enforcement request/result v2", "acknowledgement v2", "compensation v2", "MCP/HTTP/Kubernetes/webhook adapter v2"],
+  "dependents": ["E11 evidence ledger", "E13 conformance", "E14 resilience", "E17 Scenario Lab", "E18 Runtime Decisions"],
+  "baselineScopesInvalidated": [],
+  "greenV2ScopesInvalidated": ["E08 Node API and PostgreSQL schema extension only", "E09 Charter lookup dependency only"],
+  "validation": ["decision correctness tests", "enforcement correctness tests", "adapter conformance shards", "block/transform/compensate traces", "fail-mode report"]
+}

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "aipc.compiler-target-artifact.v1",
+  "target": "mcp-policy",
+  "policyName": "mcp_governance_standard",
+  "policyVersion": "1.0.0",
+  "generatedAt": "2026-05-31T00:00:00.000Z",
+  "sourceHash": "e7d5aec2d7bc3702d475f5ac2777af87b42a254dc32081447d306e430e4066d8",
+  "files": [
+    {
+      "path": "mcp-policy/mcp-policy.json",
+      "sha256": "e46587b72e0807901c35c756cd6dc7c7db0e8d176e2b1eec7045e3857badf6ed"
+    },
+    {
+      "path": "mcp-policy/source-map.json",
+      "sha256": "20e6082ab7eea1a570e27c74f7b0286414b924b440b8e821c475e1cc58370c8f"
+    },
+    {
+      "path": "mcp-policy/README.md",
+      "sha256": "8847e0e917b4d1e72816a646eccba9a5997d6d629727a42d02837671fcfaf477"
+    }
+  ],
+  "metadata": {
+    "targetVersion": "mcp-policy.review.v1",
+    "tools": [
+      {
+        "name": "mcp.code_exec",
+        "trustTier": "approved",
+        "riskClass": "critical",
+        "allowedOperations": [
+          "mcp_code_execution"
+        ],
+        "defaultEffect": "deny"
+      }
+    ],
+    "rules": [
+      {
+        "sourceRuleId": "mcp_governance_standard.allow_scoped_mcp_code_execution.1",
+        "sourceRuleName": "allow_scoped_mcp_code_execution",
+        "effect": "allow",
+        "actionPatterns": [
+          "mcp_code_execution"
+        ],
+        "resourcePatterns": [
+          "mcp.code_exec"
+        ],
+        "approvalRequired": true,
+        "auditRequired": true,
+        "maxRisk": "medium"
+      },
+      {
+        "sourceRuleId": "mcp_governance_standard.deny_untrusted_mcp_code_execution.2",
+        "sourceRuleName": "deny_untrusted_mcp_code_execution",
+        "effect": "deny",
+        "actionPatterns": [
+          "mcp_code_execution"
+        ],
+        "resourcePatterns": [
+          "untrusted_gateway"
+        ],
+        "approvalRequired": false,
+        "auditRequired": true
+      }
+    ]
+  },
+  "limitations": [
+    "MCP policy export is an integration format; live interception is provided by AIPC MCP gateway/runtime packs.",
+    "Buyer environments must bind real MCP server identity and transport security."
+  ]
+}

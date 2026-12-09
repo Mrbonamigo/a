@@ -1,0 +1,2024 @@
+﻿{
+    "schemaVersion":  "aipc.reference-edition.evidence-room-manifest.v1",
+    "releaseId":  "AIPC-v2-Reference-Edition-R001",
+    "files":  403,
+    "bytes":  18267931,
+    "aggregateSha256":  "5da5302d4168fb29cdb1a2932fd777e4f47aea6d4076f17baf8ada3f596e56d9",
+    "entries":  [
+                    {
+                        "path":  "e24/air-gap-security-hygiene-test.json",
+                        "sha256":  "2b8badfb10e1fa2e511d8c19818d6fbd8e7a4cfbf89b1fed6f86492256323b2c",
+                        "bytes":  884
+                    },
+                    {
+                        "path":  "e24/backup-receipt.json",
+                        "sha256":  "de48c394c75fc18a3be3df388fc22c06f2268ba00da359e78903b906f31d4cd0",
+                        "bytes":  574
+                    },
+                    {
+                        "path":  "e24/clean-install-receipt.json",
+                        "sha256":  "863790c9167801a2a42a54f079e27a56e9e10a1ff3fcf610255cde7e55cc9448",
+                        "bytes":  450
+                    },
+                    {
+                        "path":  "e24/E24_DEFINITION_OF_COMPLETE.json",
+                        "sha256":  "0f07376a764104fdafe6536bdcfc13d4f4955efa17f27ffda6425434dc0dc924",
+                        "bytes":  2233
+                    },
+                    {
+                        "path":  "e24/E24_PRE_HANDOFF_VALIDATION_REPORT.md",
+                        "sha256":  "0519f1eec523c609cb62c7abe71cb8724fbc9b7d802c28e785f3d41608339609",
+                        "bytes":  1416
+                    },
+                    {
+                        "path":  "e24/install-upgrade-rollback-test.json",
+                        "sha256":  "f681575a494789eec17163994d0ef3ed793b544534e7175828c80c6454e87b08",
+                        "bytes":  897
+                    },
+                    {
+                        "path":  "e24/release-integrity-test.json",
+                        "sha256":  "aa6f0584d608ea72de5f9ff8716f7105c485505b223ec8842569795eace54ad3",
+                        "bytes":  578
+                    },
+                    {
+                        "path":  "e24/restore-receipt.json",
+                        "sha256":  "b7cfe4e6c04298ab3ccb0fda364d649ed89cd1f9e1ae7f77d47cb92e3429f138",
+                        "bytes":  446
+                    },
+                    {
+                        "path":  "e24/rollback-receipt.json",
+                        "sha256":  "c7801abb614fe7996b1a35999fc379a85a38400b73d996f179c96acf09cee599",
+                        "bytes":  548
+                    },
+                    {
+                        "path":  "e24/SOURCE_DESTINATION_CLOSURE_REPORT.md",
+                        "sha256":  "49941933c65b4ac35f74397cc12dd17dcf4cf95a78b619f12af8f7a9c999c337",
+                        "bytes":  603
+                    },
+                    {
+                        "path":  "e24/source-destination-closure.csv",
+                        "sha256":  "3d2639029ca589167dda11a7878f8734b7aa3955dfdd9b714c687c87084cebe9",
+                        "bytes":  339284
+                    },
+                    {
+                        "path":  "e24/source-destination-closure.json",
+                        "sha256":  "b73a7b68bd5bdaa0486d987c647ec622cf495e87a8483da59fa1ac07373bc5fe",
+                        "bytes":  636
+                    },
+                    {
+                        "path":  "e24/upgrade-install-receipt.json",
+                        "sha256":  "404f6b5fbee039e991d5df07892ca9b63e7189dcd45e78363c464b980ad46ea4",
+                        "bytes":  519
+                    },
+                    {
+                        "path":  "project-control/AUTHORITY_ORDER.md",
+                        "sha256":  "fff7b978ef8263620f395d1334095c5f58a2e49b7216e3d55dfdd4310119fadd",
+                        "bytes":  595
+                    },
+                    {
+                        "path":  "project-control/DECISION_LOG.md",
+                        "sha256":  "5c5ccd2020bd615bd24e2c1028c18bf871469f39900004026ae2773aa03168e3",
+                        "bytes":  944
+                    },
+                    {
+                        "path":  "project-control/GREEN_EVIDENCE_REGISTRY.json",
+                        "sha256":  "a931ebf588db169fff82fd2e16ceb8d12b056e7cb5a57907ce28371f4a892543",
+                        "bytes":  28140
+                    },
+                    {
+                        "path":  "project-control/LIMITATIONS.md",
+                        "sha256":  "5b41afff8851ae12628df3d099fd4ecec6cfcb5c54030d6585c33c351ce800f2",
+                        "bytes":  5494
+                    },
+                    {
+                        "path":  "project-control/PROJECT_CONSTITUTION.md",
+                        "sha256":  "fe3b5d917d6dee62b457d35ba2bc1ab583b32cf8396447f6267eb04092e39e0e",
+                        "bytes":  1694
+                    },
+                    {
+                        "path":  "project-control/ROADMAP_EXECUTION.md",
+                        "sha256":  "a69d43f8817052e64482da260a937bd30acfeb5a4485ea2948073a4dcd010a81",
+                        "bytes":  3906
+                    },
+                    {
+                        "path":  "project-control/SOURCE_DESTINATION_MATRIX.csv",
+                        "sha256":  "19d92e4662f21079afe8ba2024a8fc42e7e857d3440dab14d36ab754806637e1",
+                        "bytes":  321183
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E00.md",
+                        "sha256":  "d482aed3a48c3aa17bdbbe1647930f1ee4ad0e1263d97a6bda14b8dd65073e2f",
+                        "bytes":  989
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E01.md",
+                        "sha256":  "ded6eb4aaeb3a3b467fd7f6eeec81c560384779496882ae2c4cc88713fc18d7b",
+                        "bytes":  1098
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E02.md",
+                        "sha256":  "f8de48224f719715a9400c7b61506de289ca9c704dc8c107cb7e12f7a9fef4ea",
+                        "bytes":  903
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E03.md",
+                        "sha256":  "ff051f6e7d8b15b7739d5261d6373eb399bc2b35404a6b576fb0cb60ee63f671",
+                        "bytes":  833
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E04.md",
+                        "sha256":  "1c834a77e6d8637e2c72603e72e8ad6898051ffa6bea23ed2d55da9257c00c22",
+                        "bytes":  782
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E05.md",
+                        "sha256":  "44c77c9eb6ca9bcb239d8b581aa9f1651840c0408903f819b6ccd7b01074d906",
+                        "bytes":  861
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E06.md",
+                        "sha256":  "895b89e16d848e01901818c86121c6be3a73ed0ac837d1cf332f17031058d249",
+                        "bytes":  917
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E07.md",
+                        "sha256":  "b1c89c21ad6df4f9a4c44bf01779a86bbe668e1a8d082c8aff937cd991c778f0",
+                        "bytes":  753
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E08.md",
+                        "sha256":  "af6bd48cc21e644c849250b669d2fb3cda0e41acede85bd7e72fcadf4dd76c02",
+                        "bytes":  831
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E09.md",
+                        "sha256":  "2d5505221fdb63611a79170d32d71b29f044dd3bd48e725b6c27b54ec2026bbd",
+                        "bytes":  961
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E10.md",
+                        "sha256":  "9a239d2f134a3e1829d2d1932440b749c43f24ee56d3665fbc67e1fe62dec77c",
+                        "bytes":  955
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E11.md",
+                        "sha256":  "56fe7c8e4c1e4dd529818080cf7a6dfce99aa8a1de08cab19605dcc3719f2a24",
+                        "bytes":  915
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E12.md",
+                        "sha256":  "63c2ce38d65182ba8208bb4ff7de21f946e1b1680466a00a9b03c29546a29ba2",
+                        "bytes":  957
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E13.md",
+                        "sha256":  "f6d0cc8ec38ae787afdedf92e8aef917a8afea4fb2993300d304324a1990641e",
+                        "bytes":  913
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E14.md",
+                        "sha256":  "ae2e500ebe9eca27e9dea350eaf688b6cbf10d73bbdc44455f4c50accbde788e",
+                        "bytes":  1087
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E15.md",
+                        "sha256":  "0f48740e977ada7e806ddde9f6df0f18ef6d779a77f2e09dde65e8ee91d4a1aa",
+                        "bytes":  997
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E16.md",
+                        "sha256":  "f17a9dc4f43e027fbb57095d40af4110b72a7db23625b1977f8cb744ab98d05f",
+                        "bytes":  1200
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E17.md",
+                        "sha256":  "2c5cd3a7de90a4ee20618ca42c768d2296169f3b6f7a84c7ded37fb0a1c1dcb2",
+                        "bytes":  1136
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E18.md",
+                        "sha256":  "23ce86d34708bd7e10fdfe6175390e307757cd2e7c6bd41866296d812e165767",
+                        "bytes":  1073
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E19.md",
+                        "sha256":  "c08b8623c9fda6598c598c92a31956519d210aefb7cecb0f88289ce4ce87c772",
+                        "bytes":  785
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E20.md",
+                        "sha256":  "aac64aa0c5d904d2e5d526ac05c84c51a5027fddc83bf6fb3dfe17e4b155033c",
+                        "bytes":  835
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E21.md",
+                        "sha256":  "418b98c438b8aa8ad831a836b462fc8a0e4b0b81fc480c3910df03402eed070c",
+                        "bytes":  484
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E22.md",
+                        "sha256":  "4723e5bee5da9ba8a07143c6670ea6e8ff37950eedd3c94f9daca5dedb389131",
+                        "bytes":  392
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E23.md",
+                        "sha256":  "68afa1af8ff54cbabdb3de59f976636f6faf475d1fa8aceb8e3c01d2c3eb6324",
+                        "bytes":  466
+                    },
+                    {
+                        "path":  "project-control/stage-contracts/E24.md",
+                        "sha256":  "164f2a67c60059e3122d95ae5216c2adca8d407e5e4f3ca45972c7e79bd94427",
+                        "bytes":  1299
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E00.json",
+                        "sha256":  "906fd9a293633a9f142e049658b6505c7191e5d2ba1e38add935db43f6428b62",
+                        "bytes":  1152
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E01.json",
+                        "sha256":  "5929a057e4262e78065f2b29a7daeaf31d852b18ec16279701e309ca5a7e52ce",
+                        "bytes":  1142
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E02.json",
+                        "sha256":  "f912c667ff3a219cb6c4bc2590f64ec6f2a7206db6ca07a0b2c65ad217b20e9b",
+                        "bytes":  798
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E03.json",
+                        "sha256":  "faf6126cc89fe6420ec87165d7ec041e6d3cfb2589eaa4903b53415ff8d0aeeb",
+                        "bytes":  931
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E04.json",
+                        "sha256":  "5d1ea24a20c952923e11593a93efb2ecd7f689fa81deab629c228c8239b3487b",
+                        "bytes":  868
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E05.json",
+                        "sha256":  "f1ac1da77443efc9809200b3126d14b803b240934a6eb97745a1a658e3b29f98",
+                        "bytes":  1166
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E06.json",
+                        "sha256":  "61af3cfc7565026daf226b5b6a6f20b14dba76add1d13218e762dc046f31c549",
+                        "bytes":  1460
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E07.json",
+                        "sha256":  "8cdc225b86926bb4973e479bc9875dbfcf363d5c771e65aa652633fb04a12797",
+                        "bytes":  1207
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E08.json",
+                        "sha256":  "94cc395b9b101b0d3d4c0733a39a1f15836b42fb3b34a19e0c3048c3624ab42d",
+                        "bytes":  1770
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E09.json",
+                        "sha256":  "285d1e3f7b1a6d8c505ebc2b84a4af10d3feb707891d61e242344d0da1dead58",
+                        "bytes":  1807
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E10.json",
+                        "sha256":  "5526596a5a31672abecd9a4fb6f9637480f72a3a27905399ad2ce9a5c78926ac",
+                        "bytes":  2105
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E11.json",
+                        "sha256":  "17474d976d37d6c2435d5453917f62d58a15a79fb07cbc7b955f37fb767051e2",
+                        "bytes":  2285
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E12.json",
+                        "sha256":  "9a9d0e41f865b5ed4177aac38c4aa61cd99195ca5525e2409964883e8fb964cc",
+                        "bytes":  2278
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E13.json",
+                        "sha256":  "6ebc6e0c5611b2da155fc1ee083b411da2d2139d8c91752121d4241283b887ae",
+                        "bytes":  1870
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E14.json",
+                        "sha256":  "91bb6881f2a27229657aec887e8b5ed84713f838b81a22e17cb22ae3ddabc18e",
+                        "bytes":  2088
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E15.json",
+                        "sha256":  "e9a39ded525a5e042877f907fcdb7f73b4f09712937be7138b7fd837afef903e",
+                        "bytes":  2298
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E16.json",
+                        "sha256":  "2ccaf6390fdaeb05abf888ede9875968454e0aba7d7ef05111117cf43da8ba15",
+                        "bytes":  2657
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E17.json",
+                        "sha256":  "329336c60bf9a912d08a0e5260332213858262aebefa9df9827158ef85ade27b",
+                        "bytes":  2358
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E18.json",
+                        "sha256":  "1bdb92918d102bf7c5dc99cc9071826741b9c47c51f11c1639de44161473628b",
+                        "bytes":  2125
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E19.json",
+                        "sha256":  "5a44dd3d32714d931155ce21ef0d2e58f7e55028fad42e3f56e49cad21080a92",
+                        "bytes":  1890
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E20.json",
+                        "sha256":  "38cfe2f96fd918249d3aae0222f30dbd776f3f2f7890b425db3408c50571154b",
+                        "bytes":  1685
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E21.json",
+                        "sha256":  "cbb703f78d84595a5aa8083c5beba9f583cf08cf4431712f6ba71fccaac03b1b",
+                        "bytes":  1330
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E22.json",
+                        "sha256":  "c2d64b11bbc6bd8955bc7d03e3e33e7684222fa90c02612943f24ccb44375c85",
+                        "bytes":  1480
+                    },
+                    {
+                        "path":  "project-control/stage-receipts/E23.json",
+                        "sha256":  "e7f322589cd691e53bce4e94dd8b465c7ac41d92e0f4f128cba278a6f4f9a669",
+                        "bytes":  1459
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E00.json",
+                        "sha256":  "18ef77879126a52ea72b2b20fc92f9994bce7f6b290674ae057e870d36490222",
+                        "bytes":  487
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E01.json",
+                        "sha256":  "572d762e425b8b90f1b3f10b56148ba3261180949603071a9420d54919a31172",
+                        "bytes":  1294
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E02.json",
+                        "sha256":  "402f25cc256b9b02059ebb10da783562623d6a554fbb0670f9352fbcabe1a66e",
+                        "bytes":  1475
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E03.json",
+                        "sha256":  "51f0cd4a6eecf4d282d3ceccff3c80df4ed444b7e81ed1e9200fc93e0f34b70a",
+                        "bytes":  1400
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E04.json",
+                        "sha256":  "39ffae60a5312bc47a3295e25804f66a6bd2315eb61cb45eb6ad4d82d70058d5",
+                        "bytes":  1056
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E05.json",
+                        "sha256":  "6112e5213730d7a0d7a4323540ad9f34d284346aa62fef019f41ac12667a4804",
+                        "bytes":  818
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E06.json",
+                        "sha256":  "3f3803906a89a8414f79f5dca6e7daf4b94549c56cf16fdf5d3c44e65762c509",
+                        "bytes":  796
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E07.json",
+                        "sha256":  "030fc13d08827c82072bfcd7ea11a4820c819381226bdc40859cf8ea76d86592",
+                        "bytes":  1054
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E08.json",
+                        "sha256":  "4b362b479e2383622fb18659b892343cd36303c72f6a0dfe04095329db1589e8",
+                        "bytes":  1376
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E09.json",
+                        "sha256":  "b364b0c06b7af1f6abca99999a6d140171f7391dd7750808b45293f223b103f0",
+                        "bytes":  1011
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E10.json",
+                        "sha256":  "3f4057319b4de48c13c1a23a91e3dd0b2f337760777bfe5811d80a94ea6c5387",
+                        "bytes":  1115
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E11.json",
+                        "sha256":  "2da5040de14508a4bdc8c61f5b523c8bd00c4409df71aee4f5f4c2f774627328",
+                        "bytes":  1152
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E12.json",
+                        "sha256":  "1c03361e7cb3077bac08dd5080c60a181c98e17da18761a3642cd4ea13b702c0",
+                        "bytes":  1241
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E13.json",
+                        "sha256":  "aeb41c0eef502ec388b54c0964ca07d275754b1535e24fdd7ed60c01c27ff0b8",
+                        "bytes":  981
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E14.json",
+                        "sha256":  "a438765dd521e7e421329370d3c8b8e001a8a289c65f087be5f9bbcbf5a49eb6",
+                        "bytes":  1080
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E15.json",
+                        "sha256":  "c3c4170673de0a9c6e3b02761dc1d72c14b55707700a4c2f9e485b62b70d28fc",
+                        "bytes":  1089
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E16.json",
+                        "sha256":  "1cabbbd1d47f3155aacc9398c31358f6167ce0d5e3af52564d4f69b1d6acc044",
+                        "bytes":  1109
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E17.json",
+                        "sha256":  "a7b1a9d8697bc9088f580ec18d5c7ed4cd02fbc44212ae71226ac6062a46feb8",
+                        "bytes":  1184
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E18.json",
+                        "sha256":  "aac4a64d8dccb42149eb97530ec53d04b51f78380ecc578695bbbc768038ec3b",
+                        "bytes":  1056
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E19.json",
+                        "sha256":  "5927042138214746bb3c4f2b1e7dd519154014d80723e9ab3ccaf30c4a8df24e",
+                        "bytes":  861
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E20.json",
+                        "sha256":  "710fdff0c923284f80a3f32d2b8fe8572ce726202c6e31820beb646c1f4c4995",
+                        "bytes":  842
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E21.json",
+                        "sha256":  "224da5466125852f69b48c311cbcc9692661bea7befda199d3b83e932495796e",
+                        "bytes":  374
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E22.json",
+                        "sha256":  "23d7380aeb0da7c15d4bf07f8cd5e702643283c08307be0f3e4d5b703a6376f2",
+                        "bytes":  294
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E23.json",
+                        "sha256":  "8cdc61ebf511316145f1c71f74182625ffbf95ef9354ab044a877e352baa04e5",
+                        "bytes":  297
+                    },
+                    {
+                        "path":  "project-control/touched-scopes/E24.json",
+                        "sha256":  "0f615a81237fdc5f7d60c236abf0028323032b9d4d99e961e802d7b6a5869fc7",
+                        "bytes":  762
+                    },
+                    {
+                        "path":  "stages/e01/interaction-transcript.md",
+                        "sha256":  "694d203437ab2b0fb41544f84f5683b5263dda79993e2ff03e725d5ca132f57e",
+                        "bytes":  951
+                    },
+                    {
+                        "path":  "stages/e01/vertical-slice-report.json",
+                        "sha256":  "0a808d9c34a4947bae95100b49e2b9760fedffce158db55d4ec22190eb2f440b",
+                        "bytes":  1962
+                    },
+                    {
+                        "path":  "stages/e02/control-gallery.png",
+                        "sha256":  "64d07695a911b904f3b1aa16c0a73e893cdd8932b6d01c1cf0a0288a79ae3432",
+                        "bytes":  69813
+                    },
+                    {
+                        "path":  "stages/e02/e02-design-system-report.json",
+                        "sha256":  "051a6c6c7f0fc6a8531d86a8252b149faba8e8ec61d6cea3eb2a2e718df88c4c",
+                        "bytes":  1653
+                    },
+                    {
+                        "path":  "stages/e02/token-generation-report.json",
+                        "sha256":  "748ce11b179986ba30b6b6416658ee64debf10596cf8ae32340d4949859e80ba",
+                        "bytes":  2213
+                    },
+                    {
+                        "path":  "stages/e03/bilingual-sample-export.json",
+                        "sha256":  "f4643542c1acbea49620d12c9154e8b91372c7a8f13c64712a5ac287a8d51cd7",
+                        "bytes":  1058
+                    },
+                    {
+                        "path":  "stages/e03/e03-localization-report.json",
+                        "sha256":  "fd46dfb61de7280c2f3dbef4ebb1a0e0d0bffb586aecb2abf4e16356a3774be2",
+                        "bytes":  1134
+                    },
+                    {
+                        "path":  "stages/e03/glossary-manifest.json",
+                        "sha256":  "f8c2393261eb5fcd7a5cdc38a036cbb949aacfbad9c51bd7de7b186b5710e278",
+                        "bytes":  429
+                    },
+                    {
+                        "path":  "stages/e03/no-hardcoded-strings-report.json",
+                        "sha256":  "27f8cf1db3741accaf0eab908a8789d8c571509f056afd1585c520c86dd2e335",
+                        "bytes":  163
+                    },
+                    {
+                        "path":  "stages/e03/overflow-report.json",
+                        "sha256":  "fa7a3bb241c780db24683f01b56214dff73780a3541fbe0f765439c7499c6d3c",
+                        "bytes":  509
+                    },
+                    {
+                        "path":  "stages/e03/parity-report.json",
+                        "sha256":  "f88415e347b16f8f334d951afbed4bf6e40e79dff5dcde37fb4b07a2bee7dfca",
+                        "bytes":  465
+                    },
+                    {
+                        "path":  "stages/e03/workbench-qps-ploc.png",
+                        "sha256":  "83d0ec2192ac08e99947e34918d2c3e50e1f5ff732ab6bfaa36ba60a7ec7c62f",
+                        "bytes":  41815
+                    },
+                    {
+                        "path":  "stages/e04/bilingual-sample-export.json",
+                        "sha256":  "f4643542c1acbea49620d12c9154e8b91372c7a8f13c64712a5ac287a8d51cd7",
+                        "bytes":  1058
+                    },
+                    {
+                        "path":  "stages/e04/e04-syntax-report.json",
+                        "sha256":  "7d15a5f34b91e44c3476abd622804ef7c67e330a7bfadcceb52d9ca39a6f989b",
+                        "bytes":  1036
+                    },
+                    {
+                        "path":  "stages/e04/glossary-manifest.json",
+                        "sha256":  "f8c2393261eb5fcd7a5cdc38a036cbb949aacfbad9c51bd7de7b186b5710e278",
+                        "bytes":  429
+                    },
+                    {
+                        "path":  "stages/e04/parity-report.json",
+                        "sha256":  "b0cd76982c8e281cb0f0548066c4ec61704350f96f88e57b66f83e9038f6d78d",
+                        "bytes":  467
+                    },
+                    {
+                        "path":  "stages/e04/syntax-conformance-report.json",
+                        "sha256":  "a91b91f37fda56d2b945024e8e13974abcf381b5cf821af3af637b78706f1715",
+                        "bytes":  2705
+                    },
+                    {
+                        "path":  "stages/e04/v1-source-fixture-migration.json",
+                        "sha256":  "65ce4e6d48864a1e011768ad8c05a669d383c14bb268f1ecd3c249936d034de5",
+                        "bytes":  987
+                    },
+                    {
+                        "path":  "stages/e05/e05-typed-ir-report.json",
+                        "sha256":  "9477fd403d8f142c89cb259feae2248a362ec56b6713a9a1ea5e1b01c3394394",
+                        "bytes":  1603
+                    },
+                    {
+                        "path":  "stages/e05/migration-ambiguity-report.json",
+                        "sha256":  "f0a34ae0ea26321fe918ae58929eef7ef052b250ffb0a914f03d4acb3103807f",
+                        "bytes":  1368
+                    },
+                    {
+                        "path":  "stages/e05/migration-corpus-report.json",
+                        "sha256":  "48c1378fe354ccefe67618c94a024392dae24782f8fd6060dab11ae3d7504ac3",
+                        "bytes":  15491
+                    },
+                    {
+                        "path":  "stages/e05/migration-quarantine-report.json",
+                        "sha256":  "aa29274daada2bda70c6c4a163e7c6fd9ec190e08e3fa3bfa1feab828a157e24",
+                        "bytes":  866
+                    },
+                    {
+                        "path":  "stages/e05/no-generic-governance-maps-report.json",
+                        "sha256":  "11ec86c7a4534f47d7df260bf09cc1f722a9e718af02d94981f8d449e32b6cc1",
+                        "bytes":  264
+                    },
+                    {
+                        "path":  "stages/e05/semantic-hash-stability-report.json",
+                        "sha256":  "93c89033acf308549241f6eaac1aa79d12eba014e4593ee611937f1e399ee9fb",
+                        "bytes":  5923
+                    },
+                    {
+                        "path":  "stages/e05/v1-node-disposition-matrix.json",
+                        "sha256":  "7a02fab892b9f22959b21a2c56b7a309544c5b8f6332f94078939d9a226f35ac",
+                        "bytes":  858225
+                    },
+                    {
+                        "path":  "stages/e06/capability-matrix.json",
+                        "sha256":  "76711a79cc048f6552dc29a42677303e504fa8daf0cdce0e586cf63f773191f1",
+                        "bytes":  2128
+                    },
+                    {
+                        "path":  "stages/e06/counterexample-bundle.json",
+                        "sha256":  "d18f68f781ebacb37614391c7da4aa1d3ce5b36465bb02e11447e28047a13f37",
+                        "bytes":  5614
+                    },
+                    {
+                        "path":  "stages/e06/e06-semantics-report.json",
+                        "sha256":  "9a1731fb5f626a97ab0e254371462632723d40022ed6c603a05514bf940e76c1",
+                        "bytes":  848
+                    },
+                    {
+                        "path":  "stages/e06/formal-analysis-gate.json",
+                        "sha256":  "db520b157b05b279b1191dc2bc100447c2fddd4a46013b74af1be289e4d096a3",
+                        "bytes":  606
+                    },
+                    {
+                        "path":  "stages/e06/formal-analysis-report.json",
+                        "sha256":  "fe3041195041d6b0351135f93eae863b85d86c37b358b7d3d80e6a3e8a8656ba",
+                        "bytes":  3897
+                    },
+                    {
+                        "path":  "stages/e06/limitations.json",
+                        "sha256":  "bbe58a624050a0a930fbf377c4eef20fc9108ccf30db58af9d75075b6df4971e",
+                        "bytes":  475
+                    },
+                    {
+                        "path":  "stages/e06/mutation-report.json",
+                        "sha256":  "34e76327b72d553200ef689e17b89cc42a2c8c0ec9dfec13d040d68c25942bf4",
+                        "bytes":  221
+                    },
+                    {
+                        "path":  "stages/e06/normative-analysis-report.json",
+                        "sha256":  "a6093b529bffd1eff750fad8ab4ec2514a4594519c89f9df5e5aed1bd37eb506",
+                        "bytes":  732
+                    },
+                    {
+                        "path":  "stages/e06/semantic-diff-v2.json",
+                        "sha256":  "ff393bec2b7a71753d2a4a286be3ff2be69dd954f3de0fae26c71001cd06c8b2",
+                        "bytes":  276
+                    },
+                    {
+                        "path":  "stages/e06/witness-bundle.json",
+                        "sha256":  "74aaa24f38886be039ab13925c98d773b82cbb8638a254452b80caacfeb59545",
+                        "bytes":  8995
+                    },
+                    {
+                        "path":  "stages/e07/bilingual-help.json",
+                        "sha256":  "a2e587e2e14cc0ee2de21c3f75ab076ce9647f67868186f2e4f418b29404347d",
+                        "bytes":  1785
+                    },
+                    {
+                        "path":  "stages/e07/bilingual-sample-export.json",
+                        "sha256":  "f4643542c1acbea49620d12c9154e8b91372c7a8f13c64712a5ac287a8d51cd7",
+                        "bytes":  1058
+                    },
+                    {
+                        "path":  "stages/e07/command-matrix.json",
+                        "sha256":  "af4becb1f492e364d7c633cd054a34e302f19ea90b23bbc9df2058f559f5c771",
+                        "bytes":  3617
+                    },
+                    {
+                        "path":  "stages/e07/e07-toolchain-report.json",
+                        "sha256":  "9cead81bf4c495d84a7433a9b60f9066739c25c7195fb99df7ea953571170691",
+                        "bytes":  1191
+                    },
+                    {
+                        "path":  "stages/e07/glossary-manifest.json",
+                        "sha256":  "f8c2393261eb5fcd7a5cdc38a036cbb949aacfbad9c51bd7de7b186b5710e278",
+                        "bytes":  429
+                    },
+                    {
+                        "path":  "stages/e07/lsp-transcript.json",
+                        "sha256":  "75f09234de1b94f4cd9537acab630560736b5615dfec38fa4444d6653db3c05b",
+                        "bytes":  10626
+                    },
+                    {
+                        "path":  "stages/e07/parity-report.json",
+                        "sha256":  "86ac2f7e1123f5a7b3c2e6ea67debea9671ae7de8db3e8ddda1144fd228efcbe",
+                        "bytes":  469
+                    },
+                    {
+                        "path":  "stages/e07/public-boundary-report.json",
+                        "sha256":  "e2b86713cfeae772b5bd6a7d644941e8cdc8c8416803843c4ec0f6c1ffa5d4f0",
+                        "bytes":  412
+                    },
+                    {
+                        "path":  "stages/e07/standalone-editor-session.json",
+                        "sha256":  "22f27e7cef0eed368d8d220950549f0a178c209651c07c10552ed12ed931931e",
+                        "bytes":  298
+                    },
+                    {
+                        "path":  "stages/e08/aipc_e08.backup",
+                        "sha256":  "81f02060439b9f21465712f7ba0543f9645904a2b5526d2336b53d68174e63c2",
+                        "bytes":  13295
+                    },
+                    {
+                        "path":  "stages/e08/api-contract-snapshot.json",
+                        "sha256":  "f3c554b53bb1e40c3c50747e6a0eedcd05e36f84d04fdafd6cdd5ef90b8c5fc0",
+                        "bytes":  726
+                    },
+                    {
+                        "path":  "stages/e08/backup-restore-report.json",
+                        "sha256":  "4c6b8d5b695c536dbf8ea193a12aa187fb16aa036a7d17d6deaf60149fa3defe",
+                        "bytes":  272
+                    },
+                    {
+                        "path":  "stages/e08/E08_NODE_FOUNDATION_REPORT.md",
+                        "sha256":  "0daba79a1393ae88793bea644f952ac7b298f48e7ad9d232ea4aa4d4342f59b6",
+                        "bytes":  2169
+                    },
+                    {
+                        "path":  "stages/e08/e08-closure-audit.json",
+                        "sha256":  "368aa5196c83f705cf572e68e64bb244d9d174712a1e30ce39a78239a5daacf7",
+                        "bytes":  934
+                    },
+                    {
+                        "path":  "stages/e08/health-report.json",
+                        "sha256":  "d7a554e6dbdf63f729e1965b2b58c5e88cd28994f4a062dfa52c7543308446f1",
+                        "bytes":  223
+                    },
+                    {
+                        "path":  "stages/e08/local-service-package-report.json",
+                        "sha256":  "afbf6bdb24028e8586cc769acce9f468094dd94ff6234a444a3b3f610203a046",
+                        "bytes":  372
+                    },
+                    {
+                        "path":  "stages/e08/migration-report.json",
+                        "sha256":  "d29c676cc8d6215f080f44eb0b87bce8506b2f99c6e0799e3fc2f04910fb3b02",
+                        "bytes":  202
+                    },
+                    {
+                        "path":  "stages/e08/node-service.stderr.log",
+                        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                        "bytes":  0
+                    },
+                    {
+                        "path":  "stages/e08/node-service.stdout.log",
+                        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                        "bytes":  0
+                    },
+                    {
+                        "path":  "stages/e08/package-clean-extraction-report.json",
+                        "sha256":  "cbe86122d70fcce77af6f1a5031a181f07d28cf9fe3858c8aac59153395ec6a6",
+                        "bytes":  481
+                    },
+                    {
+                        "path":  "stages/e08/vertical-slice-report.json",
+                        "sha256":  "7d568f92854acabca7c9517f96ad3a26e1c5e1e8572859517ac1e29439a000a3",
+                        "bytes":  553
+                    },
+                    {
+                        "path":  "stages/e08/workbench-host-report.json",
+                        "sha256":  "9ed2dc63786ac171c06c66ef79431d00884ee7df5eca5d7bb0bc1d04d7210f63",
+                        "bytes":  1165
+                    },
+                    {
+                        "path":  "stages/e09/authority-graph-snapshot.json",
+                        "sha256":  "9edf4de2f55bfbfc34ffcd46ccd407404bf0da3539a00a8f1bf7169abcd9585b",
+                        "bytes":  3909
+                    },
+                    {
+                        "path":  "stages/e09/authority-path-bundle.json",
+                        "sha256":  "a3347a5beecead5cd920d59e2e9ece8ab5a72f6e567ed7539eb5b2c60a59ce19",
+                        "bytes":  1064
+                    },
+                    {
+                        "path":  "stages/e09/authority-service.stderr.log",
+                        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                        "bytes":  0
+                    },
+                    {
+                        "path":  "stages/e09/authority-service.stdout.log",
+                        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                        "bytes":  0
+                    },
+                    {
+                        "path":  "stages/e09/charter-registry-api-snapshot.json",
+                        "sha256":  "6cbf796ec041bd477b81c98a39514c5d9a7de414cc548d98bb67017adf4dd0dd",
+                        "bytes":  2978
+                    },
+                    {
+                        "path":  "stages/e09/delegation-adversarial-cases.json",
+                        "sha256":  "bff4d9081151c1d605a45a3d368eebdf4a61f47eacecf3cdb875cd9b5022faaf",
+                        "bytes":  955
+                    },
+                    {
+                        "path":  "stages/e09/delegation-chain-service-report.json",
+                        "sha256":  "5d995667e9836d76129f3a109e2e92ad183c844f55c8e0d77e9c7398f0abf29a",
+                        "bytes":  273
+                    },
+                    {
+                        "path":  "stages/e09/E09_IDENTITY_CHARTERS_AUTHORITY_REPORT.md",
+                        "sha256":  "365c90017b7213265331381e20e71b4715e043f360936f866afba8c163b4a450",
+                        "bytes":  2269
+                    },
+                    {
+                        "path":  "stages/e09/e09-closure-audit.json",
+                        "sha256":  "9b6ef09d62d916db6d4b747dfdc8f90bf2f9027a01a100b7c08649c72beb9ff8",
+                        "bytes":  1572
+                    },
+                    {
+                        "path":  "stages/e09/migration-report.json",
+                        "sha256":  "1ac8f594b24720451274db4bc34c806034de2062e959ae94d52d616fbdefd913",
+                        "bytes":  233
+                    },
+                    {
+                        "path":  "stages/e09/node-authority-graph-snapshot.json",
+                        "sha256":  "6fe9ed9053afcd5f850fb8419259d0695f33d687e3978b410f3ba0cab0f3a2c2",
+                        "bytes":  4099
+                    },
+                    {
+                        "path":  "stages/e09/sample-charter-coverage.json",
+                        "sha256":  "de779f99cb2828cc8f806395661e12b510f768038402d3d1e558fe0e7fcf7988",
+                        "bytes":  2137
+                    },
+                    {
+                        "path":  "stages/e09/service-fixtures/amplified-child.charter.json",
+                        "sha256":  "f97da75fbe4753a6085b7a3aac9740e75f6826243baa4b991d9cb5d690e65f47",
+                        "bytes":  1065
+                    },
+                    {
+                        "path":  "stages/e09/service-fixtures/missing-owner.charter.json",
+                        "sha256":  "f456ab378195988058571d464a838d978be35ad8960f5558c1a9f0680b343019",
+                        "bytes":  1152
+                    },
+                    {
+                        "path":  "stages/e09/service-fixtures/missing-purpose.charter.json",
+                        "sha256":  "d62d384ab1ce60783e65309b66252f93997214edb84f02b86da6ba9afaa78f8f",
+                        "bytes":  1096
+                    },
+                    {
+                        "path":  "stages/e09/service-fixtures/revocation-probe.charter.json",
+                        "sha256":  "2951cbe8aa4f071141b45f09f9a7523335fea62b219c3fc4101080269e945e0c",
+                        "bytes":  987
+                    },
+                    {
+                        "path":  "stages/e09/service-fixtures/tampered.charter.json",
+                        "sha256":  "0960cfb34043f07744fa2dac2753e3777f8a343e7d4c5f85f69c72113c178b40",
+                        "bytes":  1190
+                    },
+                    {
+                        "path":  "stages/e10/adapter-conformance-report.json",
+                        "sha256":  "8fe84bc9c348650ec8a385b5dfa802489e44a69b26dd4e26bc4eb3455423fc5b",
+                        "bytes":  1480
+                    },
+                    {
+                        "path":  "stages/e10/authoritative-runtime-records.json",
+                        "sha256":  "d44617ef5e63eb625d83fb282e9cdf70774feb9b4249c79ca79d280ea66682d4",
+                        "bytes":  26679
+                    },
+                    {
+                        "path":  "stages/e10/block-transform-compensate-bundle.json",
+                        "sha256":  "309e663f2d025d76267f58c61d2a150293f2aa358689c7fade7653592845f4bf",
+                        "bytes":  10417
+                    },
+                    {
+                        "path":  "stages/e10/decision-correctness-report.json",
+                        "sha256":  "d4aed1073524c81c1539542492edc6de770e7071105d36d1d74992721f517b04",
+                        "bytes":  1729
+                    },
+                    {
+                        "path":  "stages/e10/E10_DECISION_ENFORCEMENT_REPORT.md",
+                        "sha256":  "f413352ebe14ccf5ef59ed75143e5faeca3e65db7ddec8004e7116ff3dad770e",
+                        "bytes":  2429
+                    },
+                    {
+                        "path":  "stages/e10/e10-closure-audit.json",
+                        "sha256":  "63af009e5769f8777c85641585bb3ae6de1ad895947b7c937344edc631fcb6bc",
+                        "bytes":  1158
+                    },
+                    {
+                        "path":  "stages/e10/end-to-end-traces.json",
+                        "sha256":  "e821e51ad8d36663724823cbffe8086ba50755760d4a60e7fa0124c576012e4c",
+                        "bytes":  2521
+                    },
+                    {
+                        "path":  "stages/e10/enforcement-correctness-report.json",
+                        "sha256":  "dfeaea70fcb1d462f7c6988836a72e52b2861e7daf38b7b5996f4a70913702e1",
+                        "bytes":  2821
+                    },
+                    {
+                        "path":  "stages/e10/fail-mode-report.json",
+                        "sha256":  "4747f01866d3db8fc813a5316b95d8195e1c4d2a509ae627dadc98e8b3a8b664",
+                        "bytes":  1251
+                    },
+                    {
+                        "path":  "stages/e10/guardrail-report.json",
+                        "sha256":  "3e694029016677bf8557222c90e127ac66b83797e584c48d32d33fdbcda8012d",
+                        "bytes":  529
+                    },
+                    {
+                        "path":  "stages/e10/migration-report.json",
+                        "sha256":  "65598565b8d48481d5646dedffc5806b89dd76a57c672512a0b8a4f54c6b5f68",
+                        "bytes":  266
+                    },
+                    {
+                        "path":  "stages/e10/obligation-execution-report.json",
+                        "sha256":  "f1d7c5daa78b35285c2cadb21a99790940a402ecef1bbd2f7f0cc4f182dd5079",
+                        "bytes":  1895
+                    },
+                    {
+                        "path":  "stages/e10/obligation-persistence-report.json",
+                        "sha256":  "7e3c1722de8788cbcfd5a2af65cbc30ae225d7bc8f67757852f6fbfa8dfd14b9",
+                        "bytes":  438
+                    },
+                    {
+                        "path":  "stages/e10/replay-and-schema-report.json",
+                        "sha256":  "a1578c90e7e330c86a4868ec2e37e03bfb7708559546d5830be2ed712ad6d9a1",
+                        "bytes":  353
+                    },
+                    {
+                        "path":  "stages/e10/runtime-service.stderr.log",
+                        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                        "bytes":  0
+                    },
+                    {
+                        "path":  "stages/e10/runtime-service.stdout.log",
+                        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                        "bytes":  0
+                    },
+                    {
+                        "path":  "stages/e10/service-vertical-slice.json",
+                        "sha256":  "a91985c61d846ba8702032508cd3f4247f82bb35b282384c6736c98bc73f0f52",
+                        "bytes":  628
+                    },
+                    {
+                        "path":  "stages/e11/claim-state-examples.json",
+                        "sha256":  "9fc1b6d034422190d46682df22071140b0803fe0ae0678073fb70ba6cca77f1b",
+                        "bytes":  5981
+                    },
+                    {
+                        "path":  "stages/e11/database-guard-evidence.json",
+                        "sha256":  "04f72c9796c45d6d8de3d2bc69e6db645825b0baafb4d58db88c40ec09057cd4",
+                        "bytes":  1511
+                    },
+                    {
+                        "path":  "stages/e11/E11_EVIDENCE_CLAIM_LEDGER_REPORT.md",
+                        "sha256":  "0636c1e42db763b7a8e6d9c4031d6336e4a7a345de75fb5355b85f674f75a2ff",
+                        "bytes":  3145
+                    },
+                    {
+                        "path":  "stages/e11/e11-closure-audit.json",
+                        "sha256":  "6f76e9669f1509ff4304fd5f2a57f1807820876257a31e33fb2935c043a6a65a",
+                        "bytes":  9441
+                    },
+                    {
+                        "path":  "stages/e11/generated-artifacts/9647dd87eb4ebfab6cf5e7b3340294e24618ca6a1b5ba65e3ae68bbdbcec61ae.json",
+                        "sha256":  "9647dd87eb4ebfab6cf5e7b3340294e24618ca6a1b5ba65e3ae68bbdbcec61ae",
+                        "bytes":  48
+                    },
+                    {
+                        "path":  "stages/e11/ledger-adversarial-verification.json",
+                        "sha256":  "9124af31ce4d4f89a28ad176dd92c3c52b58d4136acf5e93ec64a27b667d6298",
+                        "bytes":  1161
+                    },
+                    {
+                        "path":  "stages/e11/legacy-migration-verification.json",
+                        "sha256":  "29d7bde695a583c6a059282d2a6d6fa330b976db8c39fe873f61bdd41ba65a5b",
+                        "bytes":  366
+                    },
+                    {
+                        "path":  "stages/e11/library-proof-bundle.json",
+                        "sha256":  "224c91bf5a56d8a0759e8ce193e3313cd8a2f4ba3b0674acf26a309b436e95fe",
+                        "bytes":  2722
+                    },
+                    {
+                        "path":  "stages/e11/proof-bundle-verification.json",
+                        "sha256":  "1a99214c6a182c84f20663aec4092e14b8c5e86101a54902aa2960b7c2772a30",
+                        "bytes":  529
+                    },
+                    {
+                        "path":  "stages/e11/service-proof-bundle.json",
+                        "sha256":  "f532d3df621bc3493d64c5c99e202721963e4d40ad03bef5c901fb347684d531",
+                        "bytes":  9830
+                    },
+                    {
+                        "path":  "stages/e11/service-runtime-evidence.json",
+                        "sha256":  "327eef11e889a1f0cb83ef459d6b0f1bcb7b332ea9fe2ee2b73495aaa87254e0",
+                        "bytes":  2515
+                    },
+                    {
+                        "path":  "stages/e11/targeted-validation-receipt.json",
+                        "sha256":  "324c2cc0cb7b22ad04ff77319871762c86fce817036a425b4183f856ab6cb2b5",
+                        "bytes":  1692
+                    },
+                    {
+                        "path":  "stages/e12/core-13-contracts.json",
+                        "sha256":  "6c95e38a4ebae93131300e396df327a992c66ca543ee883911f9485ae3362a92",
+                        "bytes":  20805
+                    },
+                    {
+                        "path":  "stages/e12/core-13-synthetic-reports.json",
+                        "sha256":  "586706edca01f4a5449a57e6847accae2eec480205e8089150ec66fc8bb4261b",
+                        "bytes":  73824
+                    },
+                    {
+                        "path":  "stages/e12/database-guard-evidence.json",
+                        "sha256":  "a9c51899482d9f88618a9611da037ca8f69b354100808b3156d7954b71a452ff",
+                        "bytes":  847
+                    },
+                    {
+                        "path":  "stages/e12/E12_GOVERNANCE_MEASUREMENT_REPORT.md",
+                        "sha256":  "595b10271fd757643476431e516efe01bc940d6c319e7c16fa3b720ce5c1f700",
+                        "bytes":  3155
+                    },
+                    {
+                        "path":  "stages/e12/e12-closure-audit.json",
+                        "sha256":  "fce40279f8c7e130589a12ffba99486fb2893029f8042ba91a47b08c074070db",
+                        "bytes":  10451
+                    },
+                    {
+                        "path":  "stages/e12/formulas-limitations-threshold-actions.json",
+                        "sha256":  "0ac7c28eab24feead19441904c4dcf094fe2f7f70e3b611a9b215fa78500b482",
+                        "bytes":  9270
+                    },
+                    {
+                        "path":  "stages/e12/replay-verification.json",
+                        "sha256":  "3c6ea51d0551a48c331f5e4136f8033b87a40b2b6c47c2f4c6f961d8cf0391f1",
+                        "bytes":  4054
+                    },
+                    {
+                        "path":  "stages/e12/sample-dashboard.en-US.json",
+                        "sha256":  "9bd3916e2d7b32add82450e27c462b015d06bc5979f2bfc61564507d8843bd42",
+                        "bytes":  82336
+                    },
+                    {
+                        "path":  "stages/e12/sample-dashboard.pt-BR.json",
+                        "sha256":  "1c4929b47425b6307433b09827121bcc6f1e6170362cf8f2713ef6a421d507c6",
+                        "bytes":  82422
+                    },
+                    {
+                        "path":  "stages/e12/service-runtime-evidence.json",
+                        "sha256":  "4bb51c494b95e74caab190eaad427974eee4cc657c8171865af618d4f89bcd9b",
+                        "bytes":  2533
+                    },
+                    {
+                        "path":  "stages/e12/siem-mapping-samples.json",
+                        "sha256":  "cb092dffc47669a0c0c2d918fdc01ce60cdab4881551ab36d0568b45aaa0b816",
+                        "bytes":  3937
+                    },
+                    {
+                        "path":  "stages/e12/targeted-validation-receipt.json",
+                        "sha256":  "3f3b1c77ff98682f312e1afb3c080f81802ec8100446f3e7cd2736506bf6c581",
+                        "bytes":  2235
+                    },
+                    {
+                        "path":  "stages/e12/unknown-and-anti-gaming-report.json",
+                        "sha256":  "0de4cab2e80d7b5d839641011211bef4ff1d62cb3c3c187d7e26f9a40898fdcc",
+                        "bytes":  14502
+                    },
+                    {
+                        "path":  "stages/e13/corpus-coverage-map.json",
+                        "sha256":  "0f64669653035360fc993f792119ea7051db6efa9ad3e5e59be681b88b71a7a0",
+                        "bytes":  10918
+                    },
+                    {
+                        "path":  "stages/e13/dummy-external-signed-result.json",
+                        "sha256":  "db6501bd2593f41d540c6252ac02b84a0a1a327a9e80f1dc611cd95ca9716842",
+                        "bytes":  13925
+                    },
+                    {
+                        "path":  "stages/e13/E13_CONFORMANCE_FRAMEWORK_REPORT.md",
+                        "sha256":  "991b46f0ee5bf75527c5d4343b78f207516f86ea52a0ad3827e5ae6f77ef2592",
+                        "bytes":  2584
+                    },
+                    {
+                        "path":  "stages/e13/e13-closure-audit.json",
+                        "sha256":  "821d8dca1c77f916034b141e1696b72c2d3632fb88909d9ad6f2213e44f5c7a6",
+                        "bytes":  8671
+                    },
+                    {
+                        "path":  "stages/e13/environment-manifest.json",
+                        "sha256":  "aecd8d4f5980362dad94cbfb2ae9545d623d90272b9894bb5655e4790adb6308",
+                        "bytes":  1386
+                    },
+                    {
+                        "path":  "stages/e13/profile-results-summary.json",
+                        "sha256":  "cbf716791945871356b2bb1519d62075eda810b232acfd7e19c58c0507a82600",
+                        "bytes":  2248
+                    },
+                    {
+                        "path":  "stages/e13/protocol-and-corpus-audit.json",
+                        "sha256":  "77c3fea9d28f9f8b8bab2f1914ecbced948a71c2265dcedfed0de1c0f7eb25d9",
+                        "bytes":  1027
+                    },
+                    {
+                        "path":  "stages/e13/reference-runtime-signed-result.json",
+                        "sha256":  "0faf78bb49fa8b56c7cb4b2b62ce8d05525ff605ad38ada16bf72179aab79e5a",
+                        "bytes":  4111
+                    },
+                    {
+                        "path":  "stages/e13/runner-independence-audit.json",
+                        "sha256":  "7ddc7d2f61975159d28de6907883c3b79f21da125c9fccb97bd7a30240501d5a",
+                        "bytes":  605
+                    },
+                    {
+                        "path":  "stages/e13/signature-verification.json",
+                        "sha256":  "a4d65d9c9f2273259fd30c1e5733406c3cffa9fcf6bc20e69c77c507d352bc07",
+                        "bytes":  660
+                    },
+                    {
+                        "path":  "stages/e13/targeted-validation-receipt.json",
+                        "sha256":  "4ccbe945cd163be136228174d0f599c783d07e5756f31dcb4c63d4ff309b4074",
+                        "bytes":  724
+                    },
+                    {
+                        "path":  "stages/e14/attack-traces.json",
+                        "sha256":  "28680f74a72719777f10f46226120f5c820ad0ce3a412c888d3961f9e2ed9e16",
+                        "bytes":  14717
+                    },
+                    {
+                        "path":  "stages/e14/benchmark-large.json",
+                        "sha256":  "13c150e064dbe3fd4184ae6232d8f325d97ce3eee3a071f5eca4b8adef8898ec",
+                        "bytes":  1111
+                    },
+                    {
+                        "path":  "stages/e14/benchmark-medium.json",
+                        "sha256":  "eae3da5eb0c5d420e1496cd756389f0abd0441559a80552c8c9039d683b9c3b3",
+                        "bytes":  1110
+                    },
+                    {
+                        "path":  "stages/e14/benchmark-small.json",
+                        "sha256":  "6977e463332e3fff43eb99d2106c1d7e6459947410206be637a014f0c56e19d4",
+                        "bytes":  1105
+                    },
+                    {
+                        "path":  "stages/e14/E14_HIGH_ASSURANCE_REPORT.md",
+                        "sha256":  "ff698d8ed9e0437225101b24d62183f664ad6da123ffc5f33f855fe77b819e13",
+                        "bytes":  2902
+                    },
+                    {
+                        "path":  "stages/e14/e14-closure-audit.json",
+                        "sha256":  "fc749b9a6a08f69a155f46700a9350f903d48171e634c99dded29c64f3f925b9",
+                        "bytes":  11312
+                    },
+                    {
+                        "path":  "stages/e14/high-assurance-signed-result.json",
+                        "sha256":  "d9b210378f681b60422459a9fbcb36b81a01f09ce28c2a90777b566084307941",
+                        "bytes":  28359
+                    },
+                    {
+                        "path":  "stages/e14/performance-metadata.json",
+                        "sha256":  "41d19d14d24e95584269c04e0697f352555c24c3516e1fb87a60288a79a23b66",
+                        "bytes":  8158
+                    },
+                    {
+                        "path":  "stages/e14/plugin-artifact-tamper-verification.json",
+                        "sha256":  "5a75c377b6a4a76ddfaddfb5d27869ee45b41bdb6f4632571c8e567bed5d6476",
+                        "bytes":  300
+                    },
+                    {
+                        "path":  "stages/e14/plugin-capability-verification.json",
+                        "sha256":  "6541f4e3c6f2fc73b3d41066fa8b3016b704dc5b1baf209fec9681c63b498d8d",
+                        "bytes":  300
+                    },
+                    {
+                        "path":  "stages/e14/plugin-execution.json",
+                        "sha256":  "ad28a9991f8849183f5dca485e0469c3c8abaad29def6cd030a8f00e95c38122",
+                        "bytes":  562
+                    },
+                    {
+                        "path":  "stages/e14/plugin-revoked-verification.json",
+                        "sha256":  "c93a2a03d54b3a7765e2828dd6d824afd664d7f8560b30d544e72253decb5ae9",
+                        "bytes":  308
+                    },
+                    {
+                        "path":  "stages/e14/plugin-sbom-tamper-verification.json",
+                        "sha256":  "5acb6889b482e57ac6b8236e7a1027fbfdf9b401b78c6454adb0eaa53268a93e",
+                        "bytes":  296
+                    },
+                    {
+                        "path":  "stages/e14/plugin-trusted-verification.json",
+                        "sha256":  "5e7b874de17001ae2a9fa92012620d18ee02fdac32882012238325518f0ac7ed",
+                        "bytes":  291
+                    },
+                    {
+                        "path":  "stages/e14/semantic-loss-report.json",
+                        "sha256":  "8b34c6507e323ca887584048efc139952482ba3c611c5ae38169cf45afc2cb15",
+                        "bytes":  22285
+                    },
+                    {
+                        "path":  "stages/e14/supply-chain-report.json",
+                        "sha256":  "1caf0ca6cc3fd70a3e9bdedd36b1d15492e9a0246edf89f4235a458a41def4d5",
+                        "bytes":  5815
+                    },
+                    {
+                        "path":  "stages/e14/target-basic-semantic-report.json",
+                        "sha256":  "ad43e726590d2d7ddaeba8decc53c2d3899c9ca4f6f9e3d436a65284054561cc",
+                        "bytes":  3953
+                    },
+                    {
+                        "path":  "stages/e14/targeted-validation-receipt.json",
+                        "sha256":  "87938632cf410e2bb61949e3cfe8d7b5fe33afa8057f3d6709fb2544dc697533",
+                        "bytes":  605
+                    },
+                    {
+                        "path":  "stages/e14/target-transform-semantic-report.json",
+                        "sha256":  "fc044daf12a1fd38fcafb84e61e29ae63cb4fb3f055eecf95eb6f3c246394389",
+                        "bytes":  3831
+                    },
+                    {
+                        "path":  "stages/e15/crash-recovery-case.json",
+                        "sha256":  "249790f7b29a75749dca9219cec9c57688146e0ce7ce496b6cc7dcebc22877fe",
+                        "bytes":  369
+                    },
+                    {
+                        "path":  "stages/e15/database-persistence-evidence.json",
+                        "sha256":  "91bcd0eeff665bc93bde808a4e892c45dfa46115c4d354262da991c38dce6476",
+                        "bytes":  406
+                    },
+                    {
+                        "path":  "stages/e15/E15_WORKBENCH_FOUNDATION_REPORT.md",
+                        "sha256":  "cee4d0422a45cf39fd20c6bbe4a74dc8b7650abf78403272a13ec1d528350656",
+                        "bytes":  3467
+                    },
+                    {
+                        "path":  "stages/e15/e15-closure-audit.json",
+                        "sha256":  "5d9323cd169cc0993bd5d58a28df476efd7f76cbed6c47138a6a7cda334d1c3b",
+                        "bytes":  10126
+                    },
+                    {
+                        "path":  "stages/e15/focus-accessibility-report.json",
+                        "sha256":  "81bef5b8715457522eb58c317ec38ebf8fc0dcacf8fa27d2bf9bacc3d6351981",
+                        "bytes":  2544
+                    },
+                    {
+                        "path":  "stages/e15/foundation-test-result.json",
+                        "sha256":  "6272af1670dd0a210ecf6ca4f5df2702acbd8a3d3e9a1063afdad698dc84f349",
+                        "bytes":  1155
+                    },
+                    {
+                        "path":  "stages/e15/interaction-transcript.json",
+                        "sha256":  "18996b0661a0041b30570df2bce56e31bad40f42c0342aca6348034256ea0dab",
+                        "bytes":  3682
+                    },
+                    {
+                        "path":  "stages/e15/native-architecture-audit.json",
+                        "sha256":  "943521c856fb913699649951139c18c6e68df1abc4b075a78904f39a8578f940",
+                        "bytes":  1172
+                    },
+                    {
+                        "path":  "stages/e15/render-regression.json",
+                        "sha256":  "74be7571bb4be50d07260eecc70b04e117b45f01732b2f0dfba1d4cdadde66b3",
+                        "bytes":  1020
+                    },
+                    {
+                        "path":  "stages/e15/targeted-validation-receipt.json",
+                        "sha256":  "a8422450b02583fb52c6c36e831300f7ff173d9bdefc120a800afe619746a2b6",
+                        "bytes":  690
+                    },
+                    {
+                        "path":  "stages/e15/ui-automation-en-US.json",
+                        "sha256":  "07af0d33755052ddeb1718bca4820a9d5352e6132ac47de3a68d70f8b8304d5c",
+                        "bytes":  378
+                    },
+                    {
+                        "path":  "stages/e15/ui-automation-pt-BR.json",
+                        "sha256":  "1260f87e801d42bf96cb848c9e2ba343e702ced49e8edb99894248eda610254c",
+                        "bytes":  378
+                    },
+                    {
+                        "path":  "stages/e15/workbench-en-US.png",
+                        "sha256":  "5d019c64636ea5cd568bb9bbde762dfc627378fbe6b0bf73cd7af5a9d39ea624",
+                        "bytes":  65094
+                    },
+                    {
+                        "path":  "stages/e15/workbench-pt-BR.png",
+                        "sha256":  "6cda5ca62624b3605a33a9444ea7d078f2e53d91ad780dd0850ed53cf31ca4ba",
+                        "bytes":  64392
+                    },
+                    {
+                        "path":  "stages/e16/accessibility-help-report.json",
+                        "sha256":  "c263976a43d4047548eac8c8e240a7d911f3f68d53b5e4bc0346344d7fda35ca",
+                        "bytes":  1760
+                    },
+                    {
+                        "path":  "stages/e16/authoring-scenarios.json",
+                        "sha256":  "f16a58c52a0b46c2ddd61e7a911d73850037ed78d7d13cefe8804e87bbd00ab1",
+                        "bytes":  1221
+                    },
+                    {
+                        "path":  "stages/e16/bad-missing-owner-pt-BR.json",
+                        "sha256":  "bf6e71795c9bfb32d875ab998fe138c8d39e4106c19b16a70638d0d1ee25cea5",
+                        "bytes":  356
+                    },
+                    {
+                        "path":  "stages/e16/bad-missing-owner-pt-BR.png",
+                        "sha256":  "942813b5b9edd86206d264e1a7e0fdf97f0ff2123b1e1fbdd339d9d37ccb5f9e",
+                        "bytes":  91734
+                    },
+                    {
+                        "path":  "stages/e16/charter-en-US.json",
+                        "sha256":  "6a61b0e38d112d42e016114bfca45fd3ce47bd3ab4843a87f2ea405fe8a780d9",
+                        "bytes":  961
+                    },
+                    {
+                        "path":  "stages/e16/charter-en-US.png",
+                        "sha256":  "1ffa5bf88c33d8c291262e3af76ae42b4e88ce273deba8e2d71601700b7606a6",
+                        "bytes":  109278
+                    },
+                    {
+                        "path":  "stages/e16/compiled-authoring-bundle.json",
+                        "sha256":  "f280d7e53004bbc30428dc3c949adffe93099547632756a0fb3c79b547148437",
+                        "bytes":  53685
+                    },
+                    {
+                        "path":  "stages/e16/constitution-pt-BR.json",
+                        "sha256":  "8068762e0a2513558f2bd9c40d454bfc4bb9b20e8203296adc7623933a766bd5",
+                        "bytes":  991
+                    },
+                    {
+                        "path":  "stages/e16/constitution-pt-BR.png",
+                        "sha256":  "f9f0ddb86223551508ca36bc7714c0b20902369f929d5226c168729d13a5cf57",
+                        "bytes":  84965
+                    },
+                    {
+                        "path":  "stages/e16/database-charter-evidence.json",
+                        "sha256":  "fffc71a2036753f4d60a27f45cf029912556026094314ff7e45e61f688df3452",
+                        "bytes":  479
+                    },
+                    {
+                        "path":  "stages/e16/dotnet-app-build.log",
+                        "sha256":  "a84502dc6c900667dea8ae3c43931b56dd60dc2a9e254846a3e3d86e178384b6",
+                        "bytes":  1084
+                    },
+                    {
+                        "path":  "stages/e16/dotnet-build.log",
+                        "sha256":  "a9219ae6a089798f273a0763f28656f3c6fa0667ec8adb1d6ae13eeb05f5eb1b",
+                        "bytes":  636
+                    },
+                    {
+                        "path":  "stages/e16/dotnet-scenarios.log",
+                        "sha256":  "e9baffb6d90adc2a6f575050b403354f9211d620f46a9f3fe24a7efc576cb3a9",
+                        "bytes":  2444
+                    },
+                    {
+                        "path":  "stages/e16/E16_AUTHORING_WORKSPACES_REPORT.md",
+                        "sha256":  "88c9f3e365d9c21352f700fa88c8c313f1ee4097e143efdb9b3c414838e8ba35",
+                        "bytes":  2286
+                    },
+                    {
+                        "path":  "stages/e16/e16-closure-audit.json",
+                        "sha256":  "9a09234709e41bbe27c5867eb3f33acf5d440073ae81172a343a3033ae52bedd",
+                        "bytes":  13199
+                    },
+                    {
+                        "path":  "stages/e16/exports/approval-trace.json",
+                        "sha256":  "4a4f387d29aa8ce38d5452adf0fb0e075893eb07bacba7233d6d083d286c5f8b",
+                        "bytes":  1129
+                    },
+                    {
+                        "path":  "stages/e16/exports/charter.envelope.json",
+                        "sha256":  "f284dd7a0c4c05636f7eca1f0effb440992b7eb1a93a390c10cd2080b0ce8ea3",
+                        "bytes":  1262
+                    },
+                    {
+                        "path":  "stages/e16/exports/constitution.canonical.json",
+                        "sha256":  "6dac1c6b20bdf5b8cff807d92400f2f61834aac156fc59da5da3de8ed7272fde",
+                        "bytes":  7010
+                    },
+                    {
+                        "path":  "stages/e16/exports/policy.bundle.json",
+                        "sha256":  "42f545e3ad4ba73fcc58572eadb3632e311d75b77a3d9c03fd2602bfa7065293",
+                        "bytes":  6685
+                    },
+                    {
+                        "path":  "stages/e16/exports/proof.bundle.json",
+                        "sha256":  "e1ad5c45e06f20d7fc64ed8e91e101c24b6b5eb64c0c9bdb9f47d8c58170cb50",
+                        "bytes":  18032
+                    },
+                    {
+                        "path":  "stages/e16/exports-charter-en-US/approval-trace.json",
+                        "sha256":  "39cb92a8cb9b0aa72fdaad6484b4cea72bdfe7f7c6dab569c7238ff74b9dac33",
+                        "bytes":  1129
+                    },
+                    {
+                        "path":  "stages/e16/exports-charter-en-US/charter.envelope.json",
+                        "sha256":  "f284dd7a0c4c05636f7eca1f0effb440992b7eb1a93a390c10cd2080b0ce8ea3",
+                        "bytes":  1262
+                    },
+                    {
+                        "path":  "stages/e16/exports-charter-en-US/constitution.canonical.json",
+                        "sha256":  "6dac1c6b20bdf5b8cff807d92400f2f61834aac156fc59da5da3de8ed7272fde",
+                        "bytes":  7010
+                    },
+                    {
+                        "path":  "stages/e16/exports-charter-en-US/policy.bundle.json",
+                        "sha256":  "42f545e3ad4ba73fcc58572eadb3632e311d75b77a3d9c03fd2602bfa7065293",
+                        "bytes":  6685
+                    },
+                    {
+                        "path":  "stages/e16/exports-charter-en-US/proof.bundle.json",
+                        "sha256":  "e1ad5c45e06f20d7fc64ed8e91e101c24b6b5eb64c0c9bdb9f47d8c58170cb50",
+                        "bytes":  18032
+                    },
+                    {
+                        "path":  "stages/e16/exports-constitution-pt-BR/approval-trace.json",
+                        "sha256":  "39cb92a8cb9b0aa72fdaad6484b4cea72bdfe7f7c6dab569c7238ff74b9dac33",
+                        "bytes":  1129
+                    },
+                    {
+                        "path":  "stages/e16/exports-constitution-pt-BR/charter.envelope.json",
+                        "sha256":  "f284dd7a0c4c05636f7eca1f0effb440992b7eb1a93a390c10cd2080b0ce8ea3",
+                        "bytes":  1262
+                    },
+                    {
+                        "path":  "stages/e16/exports-constitution-pt-BR/constitution.canonical.json",
+                        "sha256":  "6dac1c6b20bdf5b8cff807d92400f2f61834aac156fc59da5da3de8ed7272fde",
+                        "bytes":  7010
+                    },
+                    {
+                        "path":  "stages/e16/exports-constitution-pt-BR/policy.bundle.json",
+                        "sha256":  "42f545e3ad4ba73fcc58572eadb3632e311d75b77a3d9c03fd2602bfa7065293",
+                        "bytes":  6685
+                    },
+                    {
+                        "path":  "stages/e16/exports-constitution-pt-BR/proof.bundle.json",
+                        "sha256":  "e1ad5c45e06f20d7fc64ed8e91e101c24b6b5eb64c0c9bdb9f47d8c58170cb50",
+                        "bytes":  18032
+                    },
+                    {
+                        "path":  "stages/e16/interaction-transcript.json",
+                        "sha256":  "01ba6afb2e2f79d4ef7031d8f6c6b7722bc16166eaded67ff1be4032cbb9824d",
+                        "bytes":  3620
+                    },
+                    {
+                        "path":  "stages/e16/native-architecture-audit.json",
+                        "sha256":  "4a32f8867f8b322a410f5fab659b52b0a330b39b26f7e1da81b746a4988ecb50",
+                        "bytes":  876
+                    },
+                    {
+                        "path":  "stages/e16/render-regression.json",
+                        "sha256":  "70d483d072db4f018c04416d85ba80763886edf1639a72f27674b9639d781717",
+                        "bytes":  1461
+                    },
+                    {
+                        "path":  "stages/e16/rust-tests.log",
+                        "sha256":  "053e9694f1af170646cf8611ecbb51dc1b91568f55467bbde0dc65839876132b",
+                        "bytes":  2584
+                    },
+                    {
+                        "path":  "stages/e16/targeted-validation-receipt.json",
+                        "sha256":  "38c02e3736109466395bc0d585b1d0cffcb021fba3e1dc2681f5884d5f2931d8",
+                        "bytes":  1205
+                    },
+                    {
+                        "path":  "stages/e17/authority-canvas-pt-BR.json",
+                        "sha256":  "4c2c0f4ba02996dafadb91c8747711081f3cd759255bd187f937426ce223fae1",
+                        "bytes":  575
+                    },
+                    {
+                        "path":  "stages/e17/authority-canvas-pt-BR.png",
+                        "sha256":  "367a16c3dc7b8511505e15d380aaf622e97deaf7a441bba6175d64b25a40471d",
+                        "bytes":  104461
+                    },
+                    {
+                        "path":  "stages/e17/change-review-en-US.json",
+                        "sha256":  "f132ed9d10869b3c658817c35b6154bef2bccb1b9641a494ce297a5d8de02f8d",
+                        "bytes":  572
+                    },
+                    {
+                        "path":  "stages/e17/change-review-en-US.png",
+                        "sha256":  "85c81aac71dedb2388f6562cebfb815634c3dd08561de42b366f9fe6de910c88",
+                        "bytes":  89972
+                    },
+                    {
+                        "path":  "stages/e17/cli-ui-parity.json",
+                        "sha256":  "c1dbb4809bfbc33d871366dd1ee5585fe222bf5d4e837b10e20cc930f5845bd2",
+                        "bytes":  325
+                    },
+                    {
+                        "path":  "stages/e17/E17_AUTHORITY_OPERATIONS_REPORT.md",
+                        "sha256":  "18e36af7350c0cd6c51a2d225056d6a91ee956cf7764612c8e2759655bae25f0",
+                        "bytes":  2540
+                    },
+                    {
+                        "path":  "stages/e17/e17-closure-audit.json",
+                        "sha256":  "a3a5671d284bd3a5740b2e08f6a942abe65bc53a8d751c205e67d2de35426b5c",
+                        "bytes":  2231
+                    },
+                    {
+                        "path":  "stages/e17/frame-time-report.json",
+                        "sha256":  "3acff48290dcf5ac1098a0f9e0402891b7075e2e54eb664b562cb7736a2edda6",
+                        "bytes":  1117
+                    },
+                    {
+                        "path":  "stages/e17/node-graph-snapshot.json",
+                        "sha256":  "101307e22076f4b59d26218873ae268a5e5ff974f5509d013405f33671475654",
+                        "bytes":  4875
+                    },
+                    {
+                        "path":  "stages/e17/plan-evidence.json",
+                        "sha256":  "2999e912d5ffb3bac85e7b8bc17289da045d6fbdcd8de65d2314911fd1949140",
+                        "bytes":  2818
+                    },
+                    {
+                        "path":  "stages/e17/render-regression.json",
+                        "sha256":  "a4a6cf8e2497d7847771ddcc06e3d89603a860584bfc62ebe9c68a3ce7507edb",
+                        "bytes":  1485
+                    },
+                    {
+                        "path":  "stages/e17/scenario-lab-pt-BR.json",
+                        "sha256":  "59015f0645da8808e3a45c78445790b106d166fbd1192eb7948b8d39c878dcd4",
+                        "bytes":  573
+                    },
+                    {
+                        "path":  "stages/e17/scenario-lab-pt-BR.png",
+                        "sha256":  "459d131ad7fbda7ec583d24f89e855e0f57b1d3d6d0a13af42b2ee45222b5aec",
+                        "bytes":  143210
+                    },
+                    {
+                        "path":  "stages/e17/scenario-replay-artifacts.json",
+                        "sha256":  "13a2df6629c7eb397ca7b2d39e9c0ff3346b700cc676267764c25c41e9b51b87",
+                        "bytes":  4232
+                    },
+                    {
+                        "path":  "stages/e17/signed-graph-export.json",
+                        "sha256":  "e16da9d3f2377535881d3b31e99b2464e1f7d6f60c6dcc47ce7937bba2bda1cb",
+                        "bytes":  3301476
+                    },
+                    {
+                        "path":  "stages/e17/signed-scenario-export.json",
+                        "sha256":  "3424932cf73cdee4650cc38f4852a689d62c83515df3c965b9678641aa54a9e3",
+                        "bytes":  4326
+                    },
+                    {
+                        "path":  "stages/e17/targeted-tests.json",
+                        "sha256":  "d6811e2db93a57d79f29d379f17f3260918a9be1b08cdba6b3a657a7696025eb",
+                        "bytes":  813
+                    },
+                    {
+                        "path":  "stages/e17/ui-exports-canvas/graph.signed.json",
+                        "sha256":  "a16084b8d4014d3b991272a48c3ae0861b0ebf5a64d5dbbf7102ae908511e42b",
+                        "bytes":  3301474
+                    },
+                    {
+                        "path":  "stages/e17/ui-exports-canvas/scenario.signed.json",
+                        "sha256":  "c77ad3dcce1f799ab9627f0165d8471e3c385afff6dccef48c838bad9de5d72a",
+                        "bytes":  1314
+                    },
+                    {
+                        "path":  "stages/e17/ui-exports-change/graph.signed.json",
+                        "sha256":  "a16084b8d4014d3b991272a48c3ae0861b0ebf5a64d5dbbf7102ae908511e42b",
+                        "bytes":  3301474
+                    },
+                    {
+                        "path":  "stages/e17/ui-exports-change/scenario.signed.json",
+                        "sha256":  "c77ad3dcce1f799ab9627f0165d8471e3c385afff6dccef48c838bad9de5d72a",
+                        "bytes":  1314
+                    },
+                    {
+                        "path":  "stages/e17/ui-exports-scenario/graph.signed.json",
+                        "sha256":  "a16084b8d4014d3b991272a48c3ae0861b0ebf5a64d5dbbf7102ae908511e42b",
+                        "bytes":  3301474
+                    },
+                    {
+                        "path":  "stages/e17/ui-exports-scenario/scenario.signed.json",
+                        "sha256":  "c77ad3dcce1f799ab9627f0165d8471e3c385afff6dccef48c838bad9de5d72a",
+                        "bytes":  1314
+                    },
+                    {
+                        "path":  "stages/e18/assurance-en-US.json",
+                        "sha256":  "a49ab627f176f9292fbdfc3dec21e1edaa952f13e9686eb7a00e9f399f238455",
+                        "bytes":  504
+                    },
+                    {
+                        "path":  "stages/e18/assurance-en-US.png",
+                        "sha256":  "313e2fc9df4050d066ff5e3afc54386b21397dad5283d78f34af60a9c8136686",
+                        "bytes":  131821
+                    },
+                    {
+                        "path":  "stages/e18/decision-to-claim-trace.json",
+                        "sha256":  "a10f093ffc3095042f0a3826f22645a5ff063558d416fb58256fedc4da998713",
+                        "bytes":  27220
+                    },
+                    {
+                        "path":  "stages/e18/E18_PROOF_SPINE_ASSURANCE_REPORT.md",
+                        "sha256":  "c224a7d24f378ba98a387f609f2ef910dc4d8c6832559ec2b7d3f879483811ff",
+                        "bytes":  2088
+                    },
+                    {
+                        "path":  "stages/e18/e18-closure-audit.json",
+                        "sha256":  "2fa2655089eb5b42d6c79e8af2077d01a7cc2c0a60b4fa1b71bd9bfeab262c14",
+                        "bytes":  1401
+                    },
+                    {
+                        "path":  "stages/e18/evidence-packet.en-US.json",
+                        "sha256":  "e748b8c990689441e33bb20e8930addde9772872a09183f2d0cd6447e60b25f4",
+                        "bytes":  29069
+                    },
+                    {
+                        "path":  "stages/e18/evidence-packet.pt-BR.json",
+                        "sha256":  "2cb5d4fe9283b830295b3c8994360dd11f6638b977e66d7098bdf04e47f6a573",
+                        "bytes":  29082
+                    },
+                    {
+                        "path":  "stages/e18/outside-scope-case.json",
+                        "sha256":  "e9671bcfbf40c90fe9db3da99fc16f46c327772854129211bcf4dfc8d50e6448",
+                        "bytes":  27234
+                    },
+                    {
+                        "path":  "stages/e18/proof-gap-case.json",
+                        "sha256":  "8bafd7d6eca62d73d51645cc89ee4d1477e901503629db27c640469aedc6787b",
+                        "bytes":  408
+                    },
+                    {
+                        "path":  "stages/e18/proof-spine-pt-BR.json",
+                        "sha256":  "b3c9cc1417e6df4bcbc1d2cb3186bf5fef3186b38dc9e2f42be3fa08d73df0f3",
+                        "bytes":  502
+                    },
+                    {
+                        "path":  "stages/e18/proof-spine-pt-BR.png",
+                        "sha256":  "0bee2285ffa3ae6a5a655c762954aaf2929534613fd39fa5b3c54b01f47eabbb",
+                        "bytes":  128970
+                    },
+                    {
+                        "path":  "stages/e18/render-regression.json",
+                        "sha256":  "7fdb0392cc41c2eaed474f54f8ce2ee9c0e86589e45f72773581545335f828c9",
+                        "bytes":  883
+                    },
+                    {
+                        "path":  "stages/e18/runtime-decisions-en-US.json",
+                        "sha256":  "01587227ba677cf9e5cd2ca67916b5bfaecfba1c66f0284c2bbe15ff35037453",
+                        "bytes":  511
+                    },
+                    {
+                        "path":  "stages/e18/runtime-decisions-en-US.png",
+                        "sha256":  "50d6ff6d6443ef8bac2f00a22a985c9427da0700ea2904d0ee4c0fe5d48b05f7",
+                        "bytes":  110741
+                    },
+                    {
+                        "path":  "stages/e18/stale-evidence-case.json",
+                        "sha256":  "e61e31c3e5a481aac2828b35ed642530d3ce8d80589c0058fa1b30295fb804ec",
+                        "bytes":  27217
+                    },
+                    {
+                        "path":  "stages/e18/targeted-tests.json",
+                        "sha256":  "5a0664c3afb398952e78483af3929d9740b946362c903c5bcfbd0b6f9cedba96",
+                        "bytes":  953
+                    },
+                    {
+                        "path":  "stages/e18/ui-exports-assurance/evidence-packet.en-US.json",
+                        "sha256":  "7e56233fe74c8506f9a95ea114741b7bfe5a8c66caf7b04db5cb17bfa34c06d1",
+                        "bytes":  29069
+                    },
+                    {
+                        "path":  "stages/e18/ui-exports-assurance/evidence-packet.pt-BR.json",
+                        "sha256":  "6fd291762c69a17685ee4ef4e765519d2506019fed14f6baf30498735b4865eb",
+                        "bytes":  29082
+                    },
+                    {
+                        "path":  "stages/e18/ui-exports-decision/evidence-packet.en-US.json",
+                        "sha256":  "82890af15971244b6d867261cfc8b5203529e01b79d2584a7962500dd829635e",
+                        "bytes":  29069
+                    },
+                    {
+                        "path":  "stages/e18/ui-exports-decision/evidence-packet.pt-BR.json",
+                        "sha256":  "6286c48d6f9c72b36b6e98f7cd26299f074d7ec188cb89e8f6c459e872fc1952",
+                        "bytes":  29082
+                    },
+                    {
+                        "path":  "stages/e18/ui-exports-proof/evidence-packet.en-US.json",
+                        "sha256":  "f1647bbd51967a671111cc7e838de360825d0482b38d2405c743dbb5df0cdf88",
+                        "bytes":  29069
+                    },
+                    {
+                        "path":  "stages/e18/ui-exports-proof/evidence-packet.pt-BR.json",
+                        "sha256":  "a10a8b6681bfb782fb25d202d577b5684835e8a0475089df168283dfe6f1da65",
+                        "bytes":  29082
+                    },
+                    {
+                        "path":  "stages/e19/casebook-results.json",
+                        "sha256":  "9323098f801b11e819ac4fc0781cd0e666ae6b94649a0fefb1a49c7b4d280770",
+                        "bytes":  11984
+                    },
+                    {
+                        "path":  "stages/e19/conformance-lab-pt-BR.json",
+                        "sha256":  "86598e22d3deb4954d73cb9c0a2614a92460adf6784cab06a0fb10392856bb13",
+                        "bytes":  363
+                    },
+                    {
+                        "path":  "stages/e19/conformance-lab-pt-BR.png",
+                        "sha256":  "dae972341f0b4a2d1951c759a3fb8b4ef7fea93f2fb719837fc8ceff54c7a601",
+                        "bytes":  175647
+                    },
+                    {
+                        "path":  "stages/e19/conformance-profile-output.json",
+                        "sha256":  "0c9b296bcc8fe64da39aba9c868e8e7a04e3e4a36117d284084dfb9afc26069a",
+                        "bytes":  1870
+                    },
+                    {
+                        "path":  "stages/e19/deployment-rollback.json",
+                        "sha256":  "ac5b965de204c54699765787f59ee39d9a8f6a6ecc35767e82312bcf5c8d7bff",
+                        "bytes":  4051
+                    },
+                    {
+                        "path":  "stages/e19/deployment-rollback-en-US.json",
+                        "sha256":  "1fa39101dc667c4b1f49222832301e858797d08fd5fbe9879fc2257aff8cd748",
+                        "bytes":  367
+                    },
+                    {
+                        "path":  "stages/e19/deployment-rollback-en-US.png",
+                        "sha256":  "9ac25c502687052fc17dfcfaaf49426137cec047df59baf7db61ad77b3743406",
+                        "bytes":  173013
+                    },
+                    {
+                        "path":  "stages/e19/E19_OPERATIONAL_CLOSURE_REPORT.md",
+                        "sha256":  "dfeeaff33b5b87fe8961275d97baf59404faca073c18f84f99733ccbb1ce634e",
+                        "bytes":  1136
+                    },
+                    {
+                        "path":  "stages/e19/e19-closure-audit.json",
+                        "sha256":  "8196e763baed16c49d25a9c56543280b217abb420fa3f52ae9699564f749ca61",
+                        "bytes":  1265
+                    },
+                    {
+                        "path":  "stages/e19/incident-closure-bundle.json",
+                        "sha256":  "6ac7458ccfd6a3e16aa1784ebba4944627ddb680e4c3e98ccd935d2662253442",
+                        "bytes":  2049
+                    },
+                    {
+                        "path":  "stages/e19/incident-redress-pt-BR.json",
+                        "sha256":  "eb979fd4b43d0c6812a4f0feb7ffe4c429e089e637ac6877f52fea89f5d50277",
+                        "bytes":  364
+                    },
+                    {
+                        "path":  "stages/e19/incident-redress-pt-BR.png",
+                        "sha256":  "d97dd25867091fe7f4c421615db0bf8b9b0165f1bf68ad8502f3013536688a3b",
+                        "bytes":  178507
+                    },
+                    {
+                        "path":  "stages/e19/plugin-trust-result.json",
+                        "sha256":  "071558c814db16e0936b1a5bce119d0c10072feb96d399b0f1855a3d7681a5c8",
+                        "bytes":  1799
+                    },
+                    {
+                        "path":  "stages/e19/render-regression.json",
+                        "sha256":  "d2eeac491103b93d9004c0f5e93f00be42944c956471c8d7f536fd03f53073d0",
+                        "bytes":  765
+                    },
+                    {
+                        "path":  "stages/e19/revocation-latency-report.json",
+                        "sha256":  "12a907b98879368366dceabbd18519851eeec48f309273eb4829727937067382",
+                        "bytes":  1802
+                    },
+                    {
+                        "path":  "stages/e19/targeted-tests.json",
+                        "sha256":  "1a20bb5ce038d41bd391b3130b4472179c2cd641ebdb8ff0db10cec272aa1e00",
+                        "bytes":  452
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-0/case-01-incident-redress.json",
+                        "sha256":  "6ac7458ccfd6a3e16aa1784ebba4944627ddb680e4c3e98ccd935d2662253442",
+                        "bytes":  2049
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-0/case-02-revocation-latency.json",
+                        "sha256":  "12a907b98879368366dceabbd18519851eeec48f309273eb4829727937067382",
+                        "bytes":  1802
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-0/case-03-deployment-rollback.json",
+                        "sha256":  "779ef1652c515754afcb4d9aceddd8633a4f8892993f77522f4db78365addbca",
+                        "bytes":  2037
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-0/case-04-kill-switch.json",
+                        "sha256":  "47d66a2a0f9d01db78052deca913edba8ad43a19cef99c5145b444b1a2b21904",
+                        "bytes":  1756
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-0/case-05-plugin-trust.json",
+                        "sha256":  "071558c814db16e0936b1a5bce119d0c10072feb96d399b0f1855a3d7681a5c8",
+                        "bytes":  1799
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-0/case-06-conformance.json",
+                        "sha256":  "0c9b296bcc8fe64da39aba9c868e8e7a04e3e4a36117d284084dfb9afc26069a",
+                        "bytes":  1870
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-2/case-01-incident-redress.json",
+                        "sha256":  "6ac7458ccfd6a3e16aa1784ebba4944627ddb680e4c3e98ccd935d2662253442",
+                        "bytes":  2049
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-2/case-02-revocation-latency.json",
+                        "sha256":  "12a907b98879368366dceabbd18519851eeec48f309273eb4829727937067382",
+                        "bytes":  1802
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-2/case-03-deployment-rollback.json",
+                        "sha256":  "779ef1652c515754afcb4d9aceddd8633a4f8892993f77522f4db78365addbca",
+                        "bytes":  2037
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-2/case-04-kill-switch.json",
+                        "sha256":  "47d66a2a0f9d01db78052deca913edba8ad43a19cef99c5145b444b1a2b21904",
+                        "bytes":  1756
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-2/case-05-plugin-trust.json",
+                        "sha256":  "071558c814db16e0936b1a5bce119d0c10072feb96d399b0f1855a3d7681a5c8",
+                        "bytes":  1799
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-2/case-06-conformance.json",
+                        "sha256":  "0c9b296bcc8fe64da39aba9c868e8e7a04e3e4a36117d284084dfb9afc26069a",
+                        "bytes":  1870
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-5/case-01-incident-redress.json",
+                        "sha256":  "6ac7458ccfd6a3e16aa1784ebba4944627ddb680e4c3e98ccd935d2662253442",
+                        "bytes":  2049
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-5/case-02-revocation-latency.json",
+                        "sha256":  "12a907b98879368366dceabbd18519851eeec48f309273eb4829727937067382",
+                        "bytes":  1802
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-5/case-03-deployment-rollback.json",
+                        "sha256":  "779ef1652c515754afcb4d9aceddd8633a4f8892993f77522f4db78365addbca",
+                        "bytes":  2037
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-5/case-04-kill-switch.json",
+                        "sha256":  "47d66a2a0f9d01db78052deca913edba8ad43a19cef99c5145b444b1a2b21904",
+                        "bytes":  1756
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-5/case-05-plugin-trust.json",
+                        "sha256":  "071558c814db16e0936b1a5bce119d0c10072feb96d399b0f1855a3d7681a5c8",
+                        "bytes":  1799
+                    },
+                    {
+                        "path":  "stages/e19/ui-exports-5/case-06-conformance.json",
+                        "sha256":  "0c9b296bcc8fe64da39aba9c868e8e7a04e3e4a36117d284084dfb9afc26069a",
+                        "bytes":  1870
+                    },
+                    {
+                        "path":  "stages/e20/browser-runtime-result.json",
+                        "sha256":  "9c5f15802aec8f4148a8e1f58852bbf7227aaab92b52139367cc26de45c78a87",
+                        "bytes":  1115
+                    },
+                    {
+                        "path":  "stages/e20/E20_OBSERVATORY_CLOSURE_REPORT.md",
+                        "sha256":  "a917572c3f603e76add778b4c3fb6a26722962ef3021357af70929760bb7d37c",
+                        "bytes":  1516
+                    },
+                    {
+                        "path":  "stages/e20/observatory-desktop-1440x900.png",
+                        "sha256":  "9c9e1d8c8a71ea3e4d15f66c3edbaaa6309ed146cffc6d6f9a4666318e8f7f6c",
+                        "bytes":  95515
+                    },
+                    {
+                        "path":  "stages/e20/observatory-partner-en-snapshot-1440x900.png",
+                        "sha256":  "dc6a021c7c04c64fe37dcc36945b23cc2c636f1f611c9cbd9f335967dfe3e0fa",
+                        "bytes":  88986
+                    },
+                    {
+                        "path":  "stages/e20/observatory-responsive-768x900.png",
+                        "sha256":  "94c0e3c42f37ffe8bb893d041af8da4b33bb0a1cc6ed0184ffd6b50d36c29acf",
+                        "bytes":  94996
+                    },
+                    {
+                        "path":  "stages/e20/partner-mode-test.json",
+                        "sha256":  "54a15c082e68d891f855a2cfbc22e362028609433f0cdbb07f10f315f3854c89",
+                        "bytes":  1366
+                    },
+                    {
+                        "path":  "stages/e20/redaction-report.json",
+                        "sha256":  "a371fe3bf855aa450b8ab64d3a4ade7152032e2b0fc0d29dab2641f371dda821",
+                        "bytes":  334
+                    },
+                    {
+                        "path":  "stages/e20/route-matrix.json",
+                        "sha256":  "8e37630c7647107622cdc8857d45251c3701c0eca4c83a192591f6f06b900d82",
+                        "bytes":  2074
+                    },
+                    {
+                        "path":  "stages/e20/security-session-report.json",
+                        "sha256":  "c598effb90bb1a5055b1178e910e6c0cc9104aaa60488faea0a1d1028447d1c6",
+                        "bytes":  343
+                    },
+                    {
+                        "path":  "stages/e20/signed-snapshot.json",
+                        "sha256":  "104c22fd0ea5ae82ad441f18b57085dab00a52c5c05f86deffbf465382ff08c1",
+                        "bytes":  683
+                    },
+                    {
+                        "path":  "stages/e20/snapshot-verification.json",
+                        "sha256":  "ebff35e1eeaf24deedfe03e4c642b2a58c3083cd7c112486b660d9dc554266b4",
+                        "bytes":  156
+                    },
+                    {
+                        "path":  "stages/e20/targeted-tests.json",
+                        "sha256":  "9c2c1dcde3ead211228f57029808c35d8bd932e646b6f4b8355c4fbc793240f2",
+                        "bytes":  2821
+                    },
+                    {
+                        "path":  "stages/e21/canon-manifest.json",
+                        "sha256":  "ed1415037c7c340acb8829aa473f96ed0350f2b0676cb550c0592acf612e297f",
+                        "bytes":  571
+                    },
+                    {
+                        "path":  "stages/e21/E21_CANON_CLOSURE_REPORT.md",
+                        "sha256":  "b4a7406a6b2412da9a5eb912597dcff94c7e2baa50c80cd275a14cbe856beec1",
+                        "bytes":  980
+                    },
+                    {
+                        "path":  "stages/e21/link-graph.json",
+                        "sha256":  "255c1d3fbe58fed4f5f9fdd7f6e361a07e5554e8497e14ee72604bbb5908754b",
+                        "bytes":  5930
+                    },
+                    {
+                        "path":  "stages/e21/locale-parity.json",
+                        "sha256":  "d528c3df046e142c2ca878e50eebfb4f905194ea2faef643d5210afb5d1d92b5",
+                        "bytes":  141
+                    },
+                    {
+                        "path":  "stages/e21/signed-canon-release.json",
+                        "sha256":  "805de43262ea6ca6a266415939fb54e9de7699db350964f2b3a806a97d01b2dd",
+                        "bytes":  1673
+                    },
+                    {
+                        "path":  "stages/e21/spec-test-coverage.json",
+                        "sha256":  "7a04e82b4bf04ed460d8be8c8842f26399fb1bfb0dfce5e2517aa163d27e97ea",
+                        "bytes":  743
+                    },
+                    {
+                        "path":  "stages/e21/targeted-tests.json",
+                        "sha256":  "47f2c2a0015bf63bed9e6366585378058d4e47f7701f2e684755f299919505e1",
+                        "bytes":  2980
+                    },
+                    {
+                        "path":  "stages/e22/break-glass-closure.json",
+                        "sha256":  "a695f1b73fbfceda3c4fccfc303a9ae387b294e6f90319894ec059b37999f79e",
+                        "bytes":  480
+                    },
+                    {
+                        "path":  "stages/e22/denied-unauthorized-change.json",
+                        "sha256":  "7be4716743f1053717e80bb90462f36c5d61360a41557eed613be90341448850",
+                        "bytes":  822
+                    },
+                    {
+                        "path":  "stages/e22/E22_SELF_GOVERNANCE_CLOSURE_REPORT.md",
+                        "sha256":  "6d01b9c38a8df30faf9d520591759be6f6c5366346b0f71ce8a1498cdfdd0d53",
+                        "bytes":  1040
+                    },
+                    {
+                        "path":  "stages/e22/governed-release-trace.json",
+                        "sha256":  "c712d40bf82513fa3dc657ca46b0adb53e495694587e961a08777189ff74d55d",
+                        "bytes":  839
+                    },
+                    {
+                        "path":  "stages/e22/independent-build-attestation.json",
+                        "sha256":  "006a65741d83b81ce525fc7dce0d0584c0f3be46fd93365763358ec327bf5e7b",
+                        "bytes":  450
+                    },
+                    {
+                        "path":  "stages/e22/policy-matrix.json",
+                        "sha256":  "021aa3e860443258254f7aa88c3cee050676fcd9b8e07ffceb47081d5ac28799",
+                        "bytes":  647
+                    },
+                    {
+                        "path":  "stages/e22/secure-update-rings.json",
+                        "sha256":  "aa63edd40ad753176fc31f4cdd8aea301bd8023993e3047bd0777f56139c919c",
+                        "bytes":  329
+                    },
+                    {
+                        "path":  "stages/e22/signed-provenance.json",
+                        "sha256":  "b88f4341514057aa6c423bac1cac74629d40b5a8f8889e64e09e4bfe54b92f67",
+                        "bytes":  2601
+                    },
+                    {
+                        "path":  "stages/e22/targeted-tests.json",
+                        "sha256":  "df278e7aa7648105bab02c0ba9572f9ad2d8c634ccb24a7afb387946acae0d7b",
+                        "bytes":  158
+                    },
+                    {
+                        "path":  "stages/e23/E23_PARTNER_DISTRIBUTION_CLOSURE_REPORT.md",
+                        "sha256":  "9dd83dbe0b06a55f856235e819fcb52e6ccd834acbfdc0909b4e7aa4a8d9dd4a",
+                        "bytes":  1167
+                    },
+                    {
+                        "path":  "stages/e23/external-implementation-conformance-sample.json",
+                        "sha256":  "9a1ddd6b6439ca1b1cef80962afc072d3802b6dfe9dd40998841b466a26c09b5",
+                        "bytes":  7532
+                    },
+                    {
+                        "path":  "stages/e23/external-implementation-conformance-sample.signed.json",
+                        "sha256":  "c85459a89ee278837c87a11e365584d0b313cabc1703b00a9b61c9eaa5ec8e81",
+                        "bytes":  827
+                    },
+                    {
+                        "path":  "stages/e23/INSTALL_USE_TRANSCRIPT.md",
+                        "sha256":  "5213eab2dbde52ce5c20994e93f9259b15fb38b7000088f9e16c6908bba4038d",
+                        "bytes":  711
+                    },
+                    {
+                        "path":  "stages/e23/limitations.json",
+                        "sha256":  "ea104ea175802b98e54df8f08aca9a76b4564e6007a14e3f60672a536a55651b",
+                        "bytes":  399
+                    },
+                    {
+                        "path":  "stages/e23/partner-feedback-schema.json",
+                        "sha256":  "7cb27689b8c05fbf6e15ecc2d47502a9afaebfd0d5f0634192437666228b2df8",
+                        "bytes":  619
+                    },
+                    {
+                        "path":  "stages/e23/targeted-tests.json",
+                        "sha256":  "c1264d04e9d91e74bb8c913c7fb813fdb5f3edca664f7d2874d6ddd698d2f850",
+                        "bytes":  361
+                    }
+                ]
+}

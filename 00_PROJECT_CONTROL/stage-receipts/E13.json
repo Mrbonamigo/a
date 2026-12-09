@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E13",
+  "status": "green",
+  "closedAt": "2026-08-08T21:15:02Z",
+  "gate": "The runner calls no private AIPC functions and can test a dummy external implementation.",
+  "result": {
+    "runnerSelfTestsPassed": 3,
+    "dummyExternalCasesPassed": 10,
+    "referenceLinkedCasesPassed": 2,
+    "conformancePlanesCovered": 10,
+    "publicProfilesDefined": 7,
+    "validationProfiles": 2,
+    "signedResultsVerified": 2,
+    "tamperedPayloadRejected": true,
+    "closureChecksPassed": 30,
+    "workbenchBuilds": 0,
+    "unrelatedGreenStagesRecompiled": 0,
+    "unrelatedGreenStagesReaudited": 0,
+    "downloads": 0
+  },
+  "revalidatedDependencies": [
+    "AIPC Node documented compile-json CLI boundary only",
+    "E01 valid and missing-effect source fixtures only"
+  ],
+  "evidence": [
+    "release/evidence/e13/E13_CONFORMANCE_FRAMEWORK_REPORT.md",
+    "release/evidence/e13/dummy-external-signed-result.json",
+    "release/evidence/e13/reference-runtime-signed-result.json",
+    "release/evidence/e13/profile-results-summary.json",
+    "release/evidence/e13/environment-manifest.json",
+    "release/evidence/e13/corpus-coverage-map.json",
+    "release/evidence/e13/runner-independence-audit.json",
+    "release/evidence/e13/protocol-and-corpus-audit.json",
+    "release/evidence/e13/signature-verification.json",
+    "release/evidence/e13/targeted-validation-receipt.json",
+    "release/evidence/e13/e13-closure-audit.json",
+    "conformance/registry/local-registry.json"
+  ],
+  "limitations": [
+    "The dummy result proves runner portability, not AIPC product conformance.",
+    "The reference result covers only two linked public compiler cases and is not a full AIPL Compiler Conformant claim.",
+    "The High-Assurance profile is definition-only until E14 completes its required corpus."
+  ]
+}

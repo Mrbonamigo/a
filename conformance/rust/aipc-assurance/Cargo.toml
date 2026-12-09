@@ -1,0 +1,19 @@
+[package]
+name = "aipc-assurance"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aipc-crypto = { path = "../../../core/rust/aipc-crypto" }
+serde.workspace = true
+serde_json.workspace = true
+aipc-conformance = { path = "../aipc-conformance" }
+
+[[bin]]
+name = "aipc-assurance"
+path = "src/main.rs"
+
+[[bin]]
+name = "aipc-high-assurance-reference"
+path = "src/bin/high_assurance_reference.rs"

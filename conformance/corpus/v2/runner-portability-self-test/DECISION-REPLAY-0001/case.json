@@ -1,0 +1,46 @@
+{
+    "schemaVersion":  "aipc.conformance.case-manifest.v2",
+    "caseId":  "DECISION-REPLAY-0001",
+    "title":  "Nonce replay is rejected",
+    "plane":  "decision_protocol",
+    "purpose":  "failure_mode",
+    "proves":  "decision replay protection",
+    "normativeRequirementIds":  [
+                                    "AIPC-DECISION-REPLAY"
+                                ],
+    "specificationLinks":  [
+                               "protocols/conformance/v2/case-manifest.schema.json#AIPC-DECISION-REPLAY"
+                           ],
+    "profileIds":  [
+                       "runner-portability-self-test"
+                   ],
+    "invocation":  {
+                       "schemaVersion":  "aipc.conformance.invocation.v2",
+                       "caseId":  "DECISION-REPLAY-0001",
+                       "operation":  "decision_replay_reject",
+                       "input":  {
+
+                                 }
+                   },
+    "assertions":  [
+                       {
+                           "path":  "output.replay",
+                           "operator":  "equals",
+                           "expected":  "rejected",
+                           "normativeReason":  "replay is rejected"
+                       },
+                       {
+                           "path":  "output.reasonCode",
+                           "operator":  "equals",
+                           "expected":  "nonce_replay",
+                           "normativeReason":  "reason is stable"
+                       }
+                   ],
+    "acceptedExitCodes":  [
+                              0
+                          ],
+    "timeoutMs":  5000,
+    "maximumDurationMs":  null,
+    "rationalePtBr":  "O caso DECISION-REPLAY-0001 prova decision replay protection.",
+    "rationaleEnUs":  "Case DECISION-REPLAY-0001 proves decision replay protection."
+}

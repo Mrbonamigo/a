@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "aipc.release-package-result.v1",
+  "generatedAt": "2026-05-31T01:01:49.794Z",
+  "stagingDir": "release/package-staging",
+  "copiedSections": [
+    {
+      "name": "Source packages",
+      "fileCount": 73,
+      "bytes": 853588
+    },
+    {
+      "name": "Applications",
+      "fileCount": 59,
+      "bytes": 197533
+    },
+    {
+      "name": "Scripts",
+      "fileCount": 22,
+      "bytes": 40819
+    },
+    {
+      "name": "Examples",
+      "fileCount": 56,
+      "bytes": 90154
+    },
+    {
+      "name": "Documentation",
+      "fileCount": 103,
+      "bytes": 238117
+    },
+    {
+      "name": "OpenAPI",
+      "fileCount": 1,
+      "bytes": 6299
+    },
+    {
+      "name": "Buyer room",
+      "fileCount": 6,
+      "bytes": 29910
+    },
+    {
+      "name": "Demo artifacts",
+      "fileCount": 16,
+      "bytes": 139649
+    },
+    {
+      "name": "Security",
+      "fileCount": 4,
+      "bytes": 10682
+    },
+    {
+      "name": "Test results",
+      "fileCount": 2,
+      "bytes": 6428
+    },
+    {
+      "name": "Screenshots",
+      "fileCount": 1,
+      "bytes": 279
+    }
+  ],
+  "checksumCount": 343,
+  "zipStatus": "created",
+  "zipPath": "release/AIPC_RELEASE_PACKAGE.zip"
+}

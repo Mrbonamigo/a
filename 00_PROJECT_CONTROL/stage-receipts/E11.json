@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E11",
+  "status": "green",
+  "closedAt": "2026-08-08T20:27:05Z",
+  "gate": "A critical claim reaches verified only with typed, fresh evidence and a compatible verifier.",
+  "result": {
+    "rustTestsPassed": 6,
+    "closureChecksPassed": 32,
+    "serviceClaimCheckpointsPassed": 4,
+    "postgresAppendOnlyGuardsPassed": 3,
+    "proofBundlesVerified": 2,
+    "claimStatesDemonstrated": 5,
+    "legacyBundlesMapped": 4,
+    "legacyBundlesByteForBytePreserved": 4,
+    "selfVerificationBlocked": true,
+    "criticalClaimGate": true,
+    "migrationChecksumFailures": 0,
+    "unrelatedGreenStagesRecompiled": 0,
+    "unrelatedGreenStagesReaudited": 0,
+    "downloads": 0
+  },
+  "revalidatedDependencies": [
+    "E08 Node API and PostgreSQL schema extension only",
+    "E10 enforcement receipt linkage only"
+  ],
+  "evidence": [
+    "release/evidence/e11/E11_EVIDENCE_CLAIM_LEDGER_REPORT.md",
+    "release/evidence/e11/service-runtime-evidence.json",
+    "release/evidence/e11/service-proof-bundle.json",
+    "release/evidence/e11/library-proof-bundle.json",
+    "release/evidence/e11/proof-bundle-verification.json",
+    "release/evidence/e11/claim-state-examples.json",
+    "release/evidence/e11/ledger-adversarial-verification.json",
+    "release/evidence/e11/database-guard-evidence.json",
+    "release/evidence/e11/legacy-migration-verification.json",
+    "release/evidence/e11/targeted-validation-receipt.json",
+    "release/evidence/e11/e11-closure-audit.json",
+    "migrations/v1-to-v2/evidence-ledger/legacy-ledger-migration-map.json",
+    "protocols/evidence/v2/evidence-envelope.schema.json",
+    "protocols/evidence/v2/attestation.schema.json",
+    "protocols/evidence/v2/claim.schema.json",
+    "protocols/evidence/v2/proof-bundle.schema.json"
+  ],
+  "limitations": [
+    "The local reference uses a distinct symmetric verifier key and role; external organizational custody and hardware-backed signing remain deployment integrations.",
+    "PostgreSQL append-only triggers provide the local authoritative guard; external WORM retention remains an environment-specific integration.",
+    "Legacy buyer bundles are preserved compatibility inputs and cannot independently verify a critical v2 claim."
+  ]
+}

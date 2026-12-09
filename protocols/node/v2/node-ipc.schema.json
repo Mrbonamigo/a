@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/schemas/node-ipc-v2.json",
+  "title": "AIPC Node local IPC v2",
+  "type": "object",
+  "required": ["command", "stdin", "stdout", "exitCodes"],
+  "properties": {
+    "command": { "enum": ["compile-json", "compile-persist-json", "db-migrate", "health-json", "session-create", "job-enqueue", "job-run", "backup-verify", "serve", "version"] },
+    "stdin": { "enum": ["none", "aipc.compile.v1 JSON"] },
+    "stdout": { "type": "string" },
+    "exitCodes": { "type": "object", "additionalProperties": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

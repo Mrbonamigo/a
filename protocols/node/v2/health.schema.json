@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/schemas/node-health-v2.json",
+  "type": "object",
+  "required": ["status", "database", "databaseAuthoritative", "policyCount", "artifactCount", "queuedJobs", "brokenArtifactLinks"],
+  "properties": {
+    "status": { "const": "ready" },
+    "database": { "type": "string" },
+    "databaseAuthoritative": { "const": true },
+    "policyCount": { "type": "integer", "minimum": 0 },
+    "artifactCount": { "type": "integer", "minimum": 0 },
+    "queuedJobs": { "type": "integer", "minimum": 0 },
+    "brokenArtifactLinks": { "type": "integer", "const": 0 }
+  },
+  "additionalProperties": false
+}

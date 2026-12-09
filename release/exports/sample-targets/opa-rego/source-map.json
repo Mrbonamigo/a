@@ -1,0 +1,14 @@
+[
+  {
+    "ruleId": "mcp_governance_standard.allow_scoped_mcp_code_execution.1",
+    "ruleName": "allow_scoped_mcp_code_execution",
+    "regoSet": "matched_allow",
+    "exportedRuleRef": "data.aipc.mcp_governance_standard.matched_allow[\"mcp_governance_standard.allow_scoped_mcp_code_execution.1\"]"
+  },
+  {
+    "ruleId": "mcp_governance_standard.deny_untrusted_mcp_code_execution.2",
+    "ruleName": "deny_untrusted_mcp_code_execution",
+    "regoSet": "matched_deny",
+    "exportedRuleRef": "data.aipc.mcp_governance_standard.matched_deny[\"mcp_governance_standard.deny_untrusted_mcp_code_execution.2\"]"
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "aipc.project-control.e00-integrity-report.v1",
+  "generatedAt": "2026-08-08T17:32:07.777484+00:00",
+  "zipExtraction": {
+    "zipFileCount": 939,
+    "extractedBaselineFileCount": 939,
+    "issues": [],
+    "status": "passed"
+  },
+  "jsonFilesParsed": 260,
+  "jsonParseFailures": [
+    {
+      "path": "docs/language/ast-schema.json",
+      "error": "Invalid \\escape: line 10 column 55 (char 423)"
+    },
+    {
+      "path": "release/package-staging/docs/language/ast-schema.json",
+      "error": "Invalid \\escape: line 10 column 55 (char 423)"
+    }
+  ],
+  "testsExecuted": 0,
+  "buildsExecuted": 0,
+  "classificationCounts": {
+    "compatibility": 19,
+    "frozen": 511,
+    "migrate": 328,
+    "private-isolated": 79,
+    "quarantine": 2
+  },
+  "matrixRows": 939,
+  "gateSatisfied": true
+}

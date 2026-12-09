@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" role="img" aria-labelledby="title desc">
+  <title id="title">AIPC primary lockup</title>
+  <desc id="desc">Covenant Lattice mark, AIPC wordmark, and Compile authority. Preserve proof. tagline.</desc>
+  <rect width="960" height="280" rx="24" fill="#070B10"/>
+  <g transform="translate(40 28) scale(.875)">
+    <path d="M72 48H48v160h24M184 48h24v160h-24" fill="none" stroke="#35D0C5" stroke-width="14"/>
+    <path d="M104 48H88v160h16M152 48h16v160h-16" fill="none" stroke="#4B9FFF" stroke-width="12"/>
+    <path d="M128 56v144" stroke="#8D7CFF" stroke-width="8"/>
+    <g fill="#D5DEE4" stroke="#070B10" stroke-width="5">
+      <circle cx="128" cy="76" r="12"/><circle cx="128" cy="112" r="12"/>
+      <circle cx="128" cy="148" r="12"/><circle cx="128" cy="184" r="12"/>
+    </g>
+  </g>
+  <text x="290" y="132" fill="#D5DEE4" font-family="Inter, sans-serif" font-size="88" font-weight="650">AIPC</text>
+  <text x="294" y="188" fill="#35D0C5" font-family="Inter, sans-serif" font-size="29" letter-spacing="1">COMPILE AUTHORITY. PRESERVE PROOF.</text>
+</svg>
+

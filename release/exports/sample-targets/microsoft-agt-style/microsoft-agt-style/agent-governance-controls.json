@@ -1,0 +1,45 @@
+{
+  "policy": {
+    "name": "mcp_governance_standard",
+    "version": "1.0.0",
+    "sourceHash": "e7d5aec2d7bc3702d475f5ac2777af87b42a254dc32081447d306e430e4066d8"
+  },
+  "controls": [
+    {
+      "controlId": "agt_control_1_allow_scoped_mcp_code_execution",
+      "agentNames": [
+        "research_agent"
+      ],
+      "toolNames": [
+        "mcp.code_exec"
+      ],
+      "actionNames": [
+        "mcp_code_execution"
+      ],
+      "effect": "allow",
+      "requiredApprovals": [
+        "dual"
+      ],
+      "evidenceMode": "audit-bound",
+      "sourceRuleId": "mcp_governance_standard.allow_scoped_mcp_code_execution.1"
+    },
+    {
+      "controlId": "agt_control_2_deny_untrusted_mcp_code_execution",
+      "agentNames": [
+        "research_agent"
+      ],
+      "toolNames": [],
+      "actionNames": [
+        "mcp_code_execution"
+      ],
+      "effect": "deny",
+      "requiredApprovals": [],
+      "evidenceMode": "audit-bound",
+      "sourceRuleId": "mcp_governance_standard.deny_untrusted_mcp_code_execution.2"
+    }
+  ],
+  "defaults": {
+    "finalEffect": "deny",
+    "failMode": "closed-recommended"
+  }
+}

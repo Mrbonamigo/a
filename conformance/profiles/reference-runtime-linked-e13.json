@@ -1,0 +1,18 @@
+{
+    "schemaVersion":  "aipc.conformance.profile.v2",
+    "profileId":  "reference-runtime-linked-e13",
+    "title":  "Reference Runtime Linked E13 Validation",
+    "claimPermitted":  "Only that the public AIPC Node compiler command satisfies the linked E13 cases.",
+    "includedPlanes":  [
+                           "syntax"
+                       ],
+    "normativeRequirementIds":  [
+                                    "AIPC-COMPILE-V1-VALID",
+                                    "AIPC-COMPILE-V1-MISSING-EFFECT"
+                                ],
+    "corpusVersion":  "2.0.0-e13",
+    "expirySeconds":  86400,
+    "limitations":  [
+                        "Linked-case validation only; not the full AIPL Compiler Conformant profile."
+                    ]
+}

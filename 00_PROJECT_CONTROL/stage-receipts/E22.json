@@ -1,0 +1,8 @@
+{
+  "schemaVersion":"aipc.project-control.stage-receipt.v1","stage":"E22","status":"green","closedAt":"2026-08-09T00:18:00Z",
+  "gate":"AIPC is governed by AIPC is mechanically demonstrable.",
+  "result":{"targetedChecksPassed":32,"targetedChecksFailed":0,"governedPolicyFamilies":7,"governedArtifactsSigned":10,"unauthorizedChangeDenied":true,"ringSkipDenied":true,"breakGlassClosureRequired":true,"selfAttestedHighAssuranceDenied":true,"releaseSignatureVerified":true,"independentRoleAttestationVerified":true,"productionCertificationClaimed":false,"privateKeysEmbedded":false,"unchangedProductScopesRevalidated":0,"retainedDependencyDownloads":0,"newInstallations":0},
+  "hashes":{"selfGovernanceAiplSha256":"e3fe8ec2f0d299fdf32c3da97c1cc287df593095542c80b36a0bc363d74b003b","signedBuildChainSha256":"b88f4341514057aa6c423bac1cac74629d40b5a8f8889e64e09e4bfe54b92f67"},
+  "evidence":["release/evidence/e22/E22_SELF_GOVERNANCE_CLOSURE_REPORT.md","release/evidence/e22/governed-release-trace.json","release/evidence/e22/denied-unauthorized-change.json","release/evidence/e22/secure-update-rings.json","release/evidence/e22/break-glass-closure.json","release/evidence/e22/independent-build-attestation.json","release/evidence/e22/policy-matrix.json","release/evidence/e22/signed-provenance.json","release/evidence/e22/targeted-tests.json"],
+  "limitations":["Reference independent-role attestation is not an external production certification or automatic High-Assurance claim."]
+}

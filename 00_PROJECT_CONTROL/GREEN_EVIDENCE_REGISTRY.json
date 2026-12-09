@@ -1,0 +1,496 @@
+{
+  "schemaVersion": "aipc.project-control.green-evidence-registry.v1",
+  "generatedAt": "2026-08-08T17:32:07.777484+00:00",
+  "lastUpdatedAt": "2026-08-08T21:45:00Z",
+  "policy": "Evidence remains green until source hash, contract hash, toolchain boundary or dependency closure changes.",
+  "baselineTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+  "historicalTestCount": 145,
+  "historicalStatus": "passed-local",
+  "scopes": [
+    {
+      "id": "parser",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 15,
+      "scope": "Positive and negative AIPL parser/compiler corpus.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "runtime",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 12,
+      "scope": "Runtime decision, fail-closed and PDP behavior.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "mcp",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 10,
+      "scope": "Tool classification, trust, schema and gateway outcomes.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "ledger-artifacts",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 8,
+      "scope": "Ledger, Merkle, artifact integrity and tamper checks.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "api-rbac",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 13,
+      "scope": "API contracts, security headers, RBAC and buyer-safe routes.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "ui-onboarding",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 9,
+      "scope": "Command Center and persona route smoke coverage.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "security",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 20,
+      "scope": "Encryption, sessions, secret scanning, OIDC/KMS contracts and v2 security report.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "language-ecosystem",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 2,
+      "scope": "AIPL spec, linter, formatter, symbols, VS Code syntax package, and cookbook compile corpus.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "compiler-targets",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 2,
+      "scope": "Multi-target exports for runtime JSON, OPA/Rego, Cedar, MCP policy, K8s admission, and Microsoft-style neutral format.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "mcp-gateway-runtime-e2e",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 6,
+      "scope": "Executable MCP gateway, fail-closed gateway behavior, Kubernetes admission, runtime E2E, and webhook adapter coverage.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "observability-siem-incident",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 3,
+      "scope": "Trace propagation, SIEM exports, forensic-redacted incident reconstruction, and evidence linkage.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "premium-demo-trilogy",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 1,
+      "scope": "CISO, platform engineering, and legal/buyer demo flows with duration variants and claim guardrails.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "private-competitive-battlecards",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 3,
+      "scope": "Private category matrix, battlecards, buyer-specific value cases, standard-option memo, and no-public-leakage review.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "release-packaging-source-hygiene",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 3,
+      "scope": "Repository hygiene, release package plan, required artifacts, checksums, transfer checklist, and release verification gates.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "guided-onboarding-product",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 2,
+      "scope": "Role-specific onboarding product flows, buyer-safe actions, replay/reset state, HTML preview, and screen coverage.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "manual-suite",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 2,
+      "scope": "Technical manual, layperson manual, operator quickstart, buyer review guide, limitations document, and buyer-room manual index.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "valuation-standard-option-dossier",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 3,
+      "scope": "Valuation dossier, standard-option thesis, buyer-specific value cases, strategic discount policy, risk/haircut map, and private caveats.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "final-hard-polish-gate",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 3,
+      "scope": "Final gate v2 scoring, release manifest, known limitations, final demo checklist, checksum inventory, and buyer-room freeze artifacts.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "golden-existing",
+      "status": "frozen-green",
+      "historicalResult": "passed-local",
+      "testCount": 28,
+      "scope": "Prior pack regression corpus from PACK-00 through PACK-23.",
+      "evidenceArtifact": "release/test-results/test-summary.json",
+      "evidenceSha256": "6aa09a6a40e2b8b7b78cd47b25e97befce4f177010dcaa01a93a3f0dd0f2a45e",
+      "sourceTreeSha256": "95aef505de3fa4e485ceb0cd2914fbe03271742530d10d889b821f592d2c3094",
+      "invalidated": false,
+      "limitations": [
+        "Summary reflects the enterprise corpus shipped with PACK-24/25, PACK-26/27, PACK-28/29, and PACK-30/31, PACK-32/33, PACK-34/35, and PACK-36/37. Re-run npm test to regenerate live TAP output in a diligence environment."
+      ]
+    },
+    {
+      "id": "e01-rust-compile-boundary",
+      "status": "green",
+      "stage": "E01",
+      "scope": "aipc-protocol, aipl-compiler, aipc-ffi and aipc-node",
+      "result": "passed",
+      "tests": 6,
+      "evidenceArtifact": "release/evidence/e01/vertical-slice-report.json",
+      "invalidated": false,
+      "lastValidatedStage": "E08",
+      "dependencyClosure": ["core/rust/**", "node/rust/aipc-node/**", "protocols/compile/v1/**"]
+    },
+    {
+      "id": "e01-workbench-node-vertical-slice",
+      "status": "green",
+      "stage": "E01",
+      "scope": "Avalonia host, Node process client, PT-BR/EN-US and real bad case",
+      "result": "passed",
+      "evidenceArtifact": "release/evidence/e01/vertical-slice-report.json",
+      "invalidated": false,
+      "lastValidatedStage": "E15",
+      "dependencyClosure": ["workbench/dotnet/Aipc.Workbench.App/**", "aipc.compile.v1", "aipc-node"]
+    },
+    {
+      "id": "e02-covenant-lattice-design-system",
+      "status": "green",
+      "stage": "E02",
+      "scope": "Shared tokens, brand assets, status patterns and control gallery for Workbench, Observatory and Canon",
+      "result": "passed",
+      "evidenceArtifact": "release/evidence/e02/e02-design-system-report.json",
+      "invalidated": false,
+      "lastValidatedStage": "E15",
+      "dependencyClosure": ["design/**", "Aipc.DesignSystem", "Observatory token CSS", "Canon token CSS"]
+    },
+    {
+      "id": "e03-bilingual-foundation",
+      "status": "green",
+      "stage": "E03",
+      "scope": "PT-BR, EN-US and qps-ploc resources for Workbench, compiler and CLI",
+      "result": "passed",
+      "tests": 7,
+      "evidenceArtifact": "release/evidence/e03/e03-localization-report.json",
+      "invalidated": false,
+      "lastValidatedStage": "E15",
+      "dependencyClosure": ["localization/**", "aipc-localization", "localized compiler diagnostics", "Workbench localization resources"]
+    },
+    {
+      "id": "e04-aipl2-lossless-syntax",
+      "status": "green",
+      "stage": "E04",
+      "scope": "AIPL 2 lexer, lossless CST, formatter primitives, exact ranges, recovery and bilingual syntax diagnostics",
+      "result": "passed",
+      "tests": 6,
+      "evidenceArtifact": "release/evidence/e04/e04-syntax-report.json",
+      "invalidated": false,
+      "dependencyClosure": ["aipl-syntax", "AIPL-2-GRAMMAR.ebnf", "E04 syntax corpus", "syntax diagnostic catalog"]
+    },
+    {
+      "id": "e05-typed-ast-governance-ir",
+      "status": "green",
+      "stage": "E05",
+      "scope": "Nine typed governance declarations, canonical IR, SHA-256 semantic hash, source maps, schema catalog and loss-preserving v1 migration",
+      "result": "passed",
+      "tests": 10,
+      "evidenceArtifact": "release/evidence/e05/e05-typed-ir-report.json",
+      "invalidated": false,
+      "dependencyClosure": ["aipl-types", "aipl-ir", "aipl-migrator", "governance-ir.schema.json", "E05 migration corpus"]
+    },
+    {
+      "id": "e06-policy-algebra-formal-analysis",
+      "status": "green",
+      "stage": "E06",
+      "scope": "Trusted policy algebra, authority precedence, formal issue analysis, witnesses, counterexamples and semantic diff",
+      "result": "passed",
+      "tests": 11,
+      "evidenceArtifact": "release/evidence/e06/e06-semantics-report.json",
+      "invalidated": false,
+      "dependencyClosure": ["aipl-analyzer", "aipl-compiler semantic API", "analysis v2 protocols", "E06 normative corpus"]
+    },
+    {
+      "id": "e07-standalone-cli-lsp",
+      "status": "green",
+      "stage": "E07",
+      "scope": "Public bilingual CLI, LSP, editor grammar, completions, semantic tokens, documentation and standalone session",
+      "result": "passed",
+      "tests": 9,
+      "evidenceArtifact": "release/evidence/e07/e07-toolchain-report.json",
+      "invalidated": false,
+      "lastValidatedStage": "E08",
+      "dependencyClosure": ["aipc-cli", "aipl-lsp", "aipc.editor.v2", "TextMate grammar", "E07 standalone samples"]
+    },
+    {
+      "id": "e08-rust-node-postgresql-foundation",
+      "status": "green",
+      "stage": "E08",
+      "scope": "Rust Node process, PostgreSQL authority, API and IPC contracts, C ABI health, sessions, jobs, audit, artifacts, backup/restore, Workbench persistence, and local service package",
+      "result": "passed",
+      "tests": 7,
+      "evidenceArtifact": "release/evidence/e08/vertical-slice-report.json",
+      "invalidated": false,
+      "dependencyClosure": ["aipc-node", "aipc-node-core", "aipc-cli Node commands", "aipc-ffi Node health", "PostgreSQL migrations", "AIPC Node API v2", "Workbench persistence path", "local service package"]
+    },
+    {
+      "id": "e09-identity-charters-authority-graph",
+      "status": "green",
+      "stage": "E09",
+      "scope": "Principal and workload identity, Charter lifecycle and registry, delegation non-amplification, revocation, authority/consequence graph, and identity-adapter contracts",
+      "result": "passed",
+      "tests": 8,
+      "evidenceArtifact": "release/evidence/e09/e09-closure-audit.json",
+      "invalidated": false,
+      "dependencyClosure": ["aipc-authority", "AIPC Node Charter Registry API", "PostgreSQL authority schema", "authority graph v2", "revocation protocol v2", "six active sample-agent Charters"]
+    },
+    {
+      "id": "e10-decision-enforcement-plane",
+      "status": "green",
+      "stage": "E10",
+      "scope": "Signed decision envelope, effects, obligations, approval, transformation, rate limits, expiry, replay, four gateway adapters, acknowledgement, and compensation",
+      "result": "passed",
+      "tests": 14,
+      "evidenceArtifact": "release/evidence/e10/e10-closure-audit.json",
+      "invalidated": false,
+      "dependencyClosure": ["aipc-decision", "aipc-enforcement", "AIPC Node decision/enforcement APIs", "PostgreSQL runtime schema", "MCP/HTTP/Kubernetes/webhook contracts", "separate correctness proofs"]
+    },
+    {
+      "id": "e11-evidence-attestation-claim-ledger",
+      "status": "green",
+      "stage": "E11",
+      "scope": "Typed evidence envelopes, append-only chain, artifact integrity, independent collection and attestation, Claim Ledger states, freshness, proof gaps, incident linkage, proof bundles, and legacy migration",
+      "result": "passed",
+      "tests": 6,
+      "evidenceArtifact": "release/evidence/e11/e11-closure-audit.json",
+      "invalidated": false,
+      "dependencyClosure": ["aipc-evidence", "AIPC Node evidence and Claim Ledger APIs", "PostgreSQL evidence schema", "evidence protocols v2", "standalone proof-bundle verifier", "legacy evidence migration map"]
+    },
+    {
+      "id": "e12-governance-measurement-specification",
+      "status": "green",
+      "stage": "E12",
+      "scope": "Core 13 measures, state vector, windows, typed telemetry, explicit unknown logic, anti-gaming, SIEM mappings, AIPL assurance binding, bilingual catalogs, and dashboard data contracts",
+      "result": "passed",
+      "tests": 13,
+      "evidenceArtifact": "release/evidence/e12/e12-closure-audit.json",
+      "invalidated": false,
+      "dependencyClosure": ["aipc-measurement", "AIPC Node measurement APIs", "PostgreSQL telemetry and measure reports", "measurement protocols v2", "Core 13 bilingual catalogs", "synthetic and replay datasets", "AIPL assurance-measure binding"]
+    },
+    {
+      "id": "e13-conformance-framework-core",
+      "status": "green",
+      "stage": "E13",
+      "scope": "Independent black-box runner, public protocol, ten-plane corpus skeleton, seven public profiles, signed results, environment capture, specification links, and local registry",
+      "result": "passed",
+      "tests": 15,
+      "evidenceArtifact": "release/evidence/e13/e13-closure-audit.json",
+      "invalidated": false,
+      "dependencyClosure": ["aipc-conformance", "conformance protocol v2", "ten-plane E13 corpus", "public profile definitions", "signed validation results", "local conformance registry"]
+    },
+    {
+      "id": "e14-high-assurance-adversarial-supply-chain",
+      "status": "green",
+      "stage": "E14",
+      "scope": "Complete High-Assurance corpus, adversarial and resilience cases, declared scale profiles, declarative plugin trust and SBOM verification, and cross-target semantic-loss prevention",
+      "result": "passed",
+      "tests": 36,
+      "evidenceArtifact": "release/evidence/e14/e14-closure-audit.json",
+      "invalidated": false,
+      "dependencyClosure": ["aipc-assurance", "High-Assurance E14 corpus", "plugin trust registry and host", "CycloneDX SBOM", "target differential harness", "declared benchmark datasets and reports", "signed High-Assurance result"]
+    },
+    {
+      "id": "e15-native-workbench-foundation",
+      "status": "green",
+      "stage": "E15",
+      "scope": "Native Avalonia app shell, workspace, command palette, docking, named layouts, navigation spine, notifications, permissions, localization, crash recovery, IPC/C ABI clients, UI automation, and real PostgreSQL-backed policy persistence",
+      "result": "passed",
+      "tests": 35,
+      "evidenceArtifact": "release/evidence/e15/e15-closure-audit.json",
+      "invalidated": false,
+      "dependencyClosure": ["Aipc.Workbench.App", "Aipc.Workbench.Tests", "Aipc.DesignSystem shell styles", "Workbench localization resources", "public AIPC Node compile-persist IPC", "PostgreSQL policy record", "native UI captures"]
+    },
+    {
+      "id": "e16-constitution-charter-aipl-studio",
+      "status": "green",
+      "stage": "E16",
+      "scope": "Typed Constitution and Charter authoring, amendment, independent review and approval, Author/Canonical/Proof lenses, LSP navigation, semantic diff, witnesses, counterexamples, exports, Node registration, and PostgreSQL trace",
+      "result": "passed",
+      "tests": 45,
+      "evidenceArtifact": "release/evidence/e16/e16-closure-audit.json",
+      "invalidated": false,
+      "dependencyClosure": ["aipc-authoring", "Aipc.Authoring", "Aipc.Authoring.Tests", "Aipc.Workbench.App authoring surfaces", "public aipc-cli and aipl-lsp binaries", "public AIPC Node Charter Registry", "PostgreSQL Charter record", "native UI captures"]
+    },
+    {
+      "id": "e17-authority-canvas-change-review-scenario-lab",
+      "status": "green",
+      "stage": "E17",
+      "scope": "Native Node-derived Authority Canvas, semantic zoom, time travel, consequence and bypass analysis, approved change lifecycle, deterministic Scenario Lab, CLI parity, signed exports, and declared performance evidence",
+      "result": "passed",
+      "tests": 42,
+      "evidenceArtifact": "release/evidence/e17/e17-closure-audit.json",
+      "invalidated": false,
+      "dependencyClosure": ["Aipc.AuthorityCanvas", "Aipc.AuthorityCanvas.Tests", "Aipc.ScenarioCli", "Aipc.Workbench.App E17 surfaces", "public AIPC Node authority graph", "deterministic scenario suite", "signed graph and scenario exports", "native Skia captures"]
+    },
+    {
+      "id": "e18-runtime-decisions-proof-spine-assurance",
+      "status": "green",
+      "stage": "E18",
+      "scope": "Runtime Decision Explorer, obligations, acknowledgement and outcomes, bidirectional Proof Spine, Claim Ledger states, freshness and scope guardrails, orphan detection, assurance measures, and signed bilingual evidence packets",
+      "result": "passed",
+      "tests": 38,
+      "evidenceArtifact": "release/evidence/e18/e18-closure-audit.json",
+      "invalidated": false,
+      "dependencyClosure": ["Aipc.ProofSpine", "Aipc.ProofSpine.Tests", "Aipc.Workbench.App E18 surfaces", "AIPC Node decision trace", "Claim Ledger and proof bundle", "measure report", "PostgreSQL durable records", "native UI captures"]
+    },
+    {
+      "id": "e19-operational-closure-casebook",
+      "status": "green", "stage": "E19",
+      "scope": "Incident and Redress, revocation latency, deployment rings and rollback, Node health, kill switch, plugin trust, conformance result registry, role layouts, and six Workbench/CLI Casebook journeys",
+      "result": "passed", "tests": 36, "evidenceArtifact": "release/evidence/e19/e19-closure-audit.json", "invalidated": false,
+      "dependencyClosure": ["Aipc.Operations", "Aipc.OperationsCli", "Aipc.Operations.Tests", "Aipc.Workbench.App E19 surfaces", "public Casebook", "AIPC Node health", "operational packets", "native captures"]
+    }
+  ]
+}

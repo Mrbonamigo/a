@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E16",
+  "status": "green",
+  "closedAt": "2026-08-08T22:34:00Z",
+  "gate": "A Constitution and Charter can be authored, reviewed, approved, compiled, and traced without placeholder actions.",
+  "result": {
+    "typedWorkspaces": 3,
+    "lenses": 3,
+    "independentReview": true,
+    "independentApproval": true,
+    "semanticDiffChanges": 1,
+    "sourceNavigationEntries": 4,
+    "witnesses": 6,
+    "constitutionalCounterexamples": 6,
+    "charterRegisteredAndTraced": true,
+    "postgresRecordVerifiable": true,
+    "exports": 5,
+    "rustTestsPassed": 3,
+    "nativeUiAutomationRuns": 3,
+    "screenCaptures": 3,
+    "dotnetWarnings": 0,
+    "dotnetErrors": 0,
+    "closureChecksPassed": 45,
+    "unrelatedGreenStagesReaudited": 0,
+    "retainedDependencyDownloads": 0,
+    "newInstallations": 0,
+    "transientAutomaticDownloadsRemoved": 3,
+    "transientCacheEntriesRemoved": 6,
+    "runtimeCachesRemoved": 1
+  },
+  "revalidatedDependencies": [
+    "E07 public aipc-cli and aipl-lsp process outputs only",
+    "E09 public AIPC Node Charter Registry and trace boundaries only",
+    "E15 affected native Workbench host only"
+  ],
+  "evidence": [
+    "release/evidence/e16/E16_AUTHORING_WORKSPACES_REPORT.md",
+    "release/evidence/e16/e16-closure-audit.json",
+    "release/evidence/e16/authoring-scenarios.json",
+    "release/evidence/e16/compiled-authoring-bundle.json",
+    "release/evidence/e16/interaction-transcript.json",
+    "release/evidence/e16/database-charter-evidence.json",
+    "release/evidence/e16/native-architecture-audit.json",
+    "release/evidence/e16/accessibility-help-report.json",
+    "release/evidence/e16/render-regression.json",
+    "release/evidence/e16/constitution-pt-BR.png",
+    "release/evidence/e16/charter-en-US.png",
+    "release/evidence/e16/bad-missing-owner-pt-BR.png",
+    "release/evidence/e16/exports/constitution.canonical.json",
+    "release/evidence/e16/exports/charter.envelope.json",
+    "release/evidence/e16/exports/policy.bundle.json",
+    "release/evidence/e16/exports/proof.bundle.json",
+    "release/evidence/e16/exports/approval-trace.json",
+    "release/evidence/e16/targeted-validation-receipt.json"
+  ],
+  "limitations": [
+    "Technical AIPL keywords and identifiers remain stable English tokens while help and product chrome are bilingual.",
+    "E16 consumes the existing public CLI, LSP, and Node processes; it does not replace those boundaries with UI-local semantics.",
+    "The native captures prove representative journeys and do not claim exhaustive certification with every external assistive technology."
+  ]
+}

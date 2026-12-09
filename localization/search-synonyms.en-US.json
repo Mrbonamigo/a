@@ -1,0 +1,7 @@
+{
+  "authority": ["authority", "delegated power", "capability boundary"],
+  "evidence": ["evidence", "proof artifact", "attestation input"],
+  "rollback": ["rollback", "restore", "revert"],
+  "blast radius": ["blast radius", "reachable impact", "consequences"]
+}
+

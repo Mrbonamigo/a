@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "aipc.r002.owner-release-status.v1",
+  "packageId": "P07",
+  "status": "STAGED",
+  "ownerGate": "OD-22",
+  "allowedDeliveryMode": "Named buyer/prospect after OD-22 and commercial gate",
+  "expiryRule": "Expires 60 days after named-recipient approval or when product claims/limitations change.",
+  "publicationAuthorized": false,
+  "externalTransmissionAuthorized": false
+}

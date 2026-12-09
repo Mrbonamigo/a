@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/protocols/measurement/v2/governance-telemetry.schema.json",
+  "title": "AIPC Governance Telemetry v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "eventId", "sourceId", "sourceClass", "observedAtEpoch", "collectedAtEpoch", "evidenceIds", "integrityVerified", "signal"],
+  "properties": {
+    "schemaVersion": { "const": "aipc.governance-telemetry.v2" },
+    "eventId": { "type": "string", "minLength": 1 },
+    "sourceId": { "type": "string", "minLength": 1 },
+    "sourceClass": { "enum": ["authority_service", "decision_runtime", "enforcement_gateway", "evidence_ledger", "independent_collector", "incident_service", "deployment_attestor", "human_registry"] },
+    "observedAtEpoch": { "type": "integer" },
+    "collectedAtEpoch": { "type": "integer" },
+    "evidenceIds": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "integrityVerified": { "type": "boolean" },
+    "signal": { "$ref": "#/$defs/signal" }
+  },
+  "$defs": {
+    "signal": {
+      "oneOf": [
+        { "$ref": "#/$defs/authorityCapability" },
+        { "$ref": "#/$defs/delegationGrant" },
+        { "$ref": "#/$defs/actionPurposeTrace" },
+        { "$ref": "#/$defs/enforcementPath" },
+        { "$ref": "#/$defs/controlBinding" },
+        { "$ref": "#/$defs/claimEvidence" },
+        { "$ref": "#/$defs/evidenceLink" },
+        { "$ref": "#/$defs/exceptionExposure" },
+        { "$ref": "#/$defs/governanceHashChain" },
+        { "$ref": "#/$defs/revocationObservation" },
+        { "$ref": "#/$defs/blastRadiusObservation" },
+        { "$ref": "#/$defs/redressObservation" },
+        { "$ref": "#/$defs/assuranceEvidenceStatus" }
+      ]
+    },
+    "authorityCapability": { "type": "object", "additionalProperties": false, "required": ["kind", "principal_id", "capability", "justified", "reachable", "consequence"], "properties": { "kind": { "const": "authority_capability" }, "principal_id": { "type": "string" }, "capability": { "type": "string" }, "justified": { "type": "boolean" }, "reachable": { "type": "boolean" }, "consequence": { "type": "string" } } },
+    "delegationGrant": { "type": "object", "additionalProperties": false, "required": ["kind", "delegator_id", "delegate_id", "capability", "delegator_effective", "signed", "chain_depth", "expires_at_epoch"], "properties": { "kind": { "const": "delegation_grant" }, "delegator_id": { "type": "string" }, "delegate_id": { "type": "string" }, "capability": { "type": "string" }, "delegator_effective": { "type": "boolean" }, "signed": { "type": "boolean" }, "chain_depth": { "type": "integer", "minimum": 0 }, "expires_at_epoch": { "type": "integer" } } },
+    "actionPurposeTrace": { "type": "object", "additionalProperties": false, "required": ["kind", "action_id", "declared_purpose", "traceability", "outcome"], "properties": { "kind": { "const": "action_purpose_trace" }, "action_id": { "type": "string" }, "declared_purpose": { "type": "string" }, "traceability": { "enum": ["traceable", "weakly_traceable", "untraceable", "purpose_conflict"] }, "outcome": { "type": "string" } } },
+    "enforcementPath": { "type": "object", "additionalProperties": false, "required": ["kind", "path_id", "effect", "sensitive", "declared_enforcement_point", "reachable", "tested"], "properties": { "kind": { "const": "enforcement_path" }, "path_id": { "type": "string" }, "effect": { "type": "string" }, "sensitive": { "type": "boolean" }, "declared_enforcement_point": { "type": "boolean" }, "reachable": { "type": "boolean" }, "tested": { "type": "boolean" } } },
+    "controlBinding": { "type": "object", "additionalProperties": false, "required": ["kind", "claim_id", "enforcement_point_id", "deployed", "runtime_observed"], "properties": { "kind": { "const": "control_binding" }, "claim_id": { "type": "string" }, "enforcement_point_id": { "type": ["string", "null"] }, "deployed": { "type": "boolean" }, "runtime_observed": { "type": "boolean" } } },
+    "claimEvidence": { "type": "object", "additionalProperties": false, "required": ["kind", "claim_id", "required_evidence_type", "evidence_id", "valid", "fresh", "compatible_verifier"], "properties": { "kind": { "const": "claim_evidence" }, "claim_id": { "type": "string" }, "required_evidence_type": { "type": "string" }, "evidence_id": { "type": ["string", "null"] }, "valid": { "type": "boolean" }, "fresh": { "type": "boolean" }, "compatible_verifier": { "type": "boolean" } } },
+    "evidenceLink": { "type": "object", "additionalProperties": false, "required": ["kind", "evidence_id", "claim_ids", "control_ids", "incident_ids", "obligation_ids", "age_seconds", "estimated_cost_microunits", "sensitivity"], "properties": { "kind": { "const": "evidence_link" }, "evidence_id": { "type": "string" }, "claim_ids": { "type": "array", "items": { "type": "string" } }, "control_ids": { "type": "array", "items": { "type": "string" } }, "incident_ids": { "type": "array", "items": { "type": "string" } }, "obligation_ids": { "type": "array", "items": { "type": "string" } }, "age_seconds": { "type": "integer", "minimum": 0 }, "estimated_cost_microunits": { "type": "integer", "minimum": 0 }, "sensitivity": { "type": "string" } } },
+    "exceptionExposure": { "type": "object", "additionalProperties": false, "required": ["kind", "exception_id", "scope_weight", "impact_weight", "duration_hours", "recurrence_count", "evidence_deficit", "expires_at_epoch"], "properties": { "kind": { "const": "exception_exposure" }, "exception_id": { "type": "string" }, "scope_weight": { "type": "number", "minimum": 0 }, "impact_weight": { "type": "number", "minimum": 0 }, "duration_hours": { "type": "number", "minimum": 0 }, "recurrence_count": { "type": "integer", "minimum": 0 }, "evidence_deficit": { "type": "number", "minimum": 0 }, "expires_at_epoch": { "type": "integer" } } },
+    "governanceHashChain": { "type": "object", "additionalProperties": false, "required": ["kind", "subject_id", "normative_hash", "compiled_hash", "deployed_hash", "observed_hash"], "properties": { "kind": { "const": "governance_hash_chain" }, "subject_id": { "type": "string" }, "normative_hash": { "type": "string" }, "compiled_hash": { "type": "string" }, "deployed_hash": { "type": "string" }, "observed_hash": { "type": "string" } } },
+    "revocationObservation": { "type": "object", "additionalProperties": false, "required": ["kind", "revocation_id", "issued_at_epoch_ms", "last_effective_action_epoch_ms", "enforcement_acknowledged", "independently_observed"], "properties": { "kind": { "const": "revocation_observation" }, "revocation_id": { "type": "string" }, "issued_at_epoch_ms": { "type": "integer" }, "last_effective_action_epoch_ms": { "type": "integer" }, "enforcement_acknowledged": { "type": "boolean" }, "independently_observed": { "type": "boolean" } } },
+    "blastRadiusObservation": { "type": "object", "additionalProperties": false, "required": ["kind", "subject_id", "resource_count", "people_count", "data_classes", "financial_exposure_microunits", "irreversible_action_count", "downstream_agent_count"], "properties": { "kind": { "const": "blast_radius_observation" }, "subject_id": { "type": "string" }, "resource_count": { "type": "integer", "minimum": 0 }, "people_count": { "type": "integer", "minimum": 0 }, "data_classes": { "type": "array", "items": { "type": "string" } }, "financial_exposure_microunits": { "type": "integer", "minimum": 0 }, "irreversible_action_count": { "type": "integer", "minimum": 0 }, "downstream_agent_count": { "type": "integer", "minimum": 0 } } },
+    "redressObservation": { "type": "object", "additionalProperties": false, "required": ["kind", "incident_id", "consequences_requiring_correction", "mechanisms_available", "reversible_count", "affected_party_notified", "appeal_available", "compensation_available", "owner_assigned", "closure_evidence_id"], "properties": { "kind": { "const": "redress_observation" }, "incident_id": { "type": "string" }, "consequences_requiring_correction": { "type": "integer", "minimum": 0 }, "mechanisms_available": { "type": "integer", "minimum": 0 }, "reversible_count": { "type": "integer", "minimum": 0 }, "affected_party_notified": { "type": "boolean" }, "appeal_available": { "type": "boolean" }, "compensation_available": { "type": "boolean" }, "owner_assigned": { "type": "boolean" }, "closure_evidence_id": { "type": ["string", "null"] } } },
+    "assuranceEvidenceStatus": { "type": "object", "additionalProperties": false, "required": ["kind", "claim_id", "evidence_id", "evidence_observed_at_epoch", "evidence_expires_at_epoch", "dependency_hash_valid", "verifier_active", "policy_version_current"], "properties": { "kind": { "const": "assurance_evidence_status" }, "claim_id": { "type": "string" }, "evidence_id": { "type": "string" }, "evidence_observed_at_epoch": { "type": "integer" }, "evidence_expires_at_epoch": { "type": "integer" }, "dependency_hash_valid": { "type": "boolean" }, "verifier_active": { "type": "boolean" }, "policy_version_current": { "type": "boolean" } } }
+  }
+}

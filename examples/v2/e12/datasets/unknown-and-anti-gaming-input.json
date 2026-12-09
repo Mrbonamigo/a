@@ -1,0 +1,240 @@
+{
+  "datasetId": "unknown-and-anti-gaming",
+  "requests": [
+    {
+      "events": [],
+      "expectedObservations": 10,
+      "measureId": "authority_gap",
+      "minimumCoverageOverride": 0.95,
+      "notApplicableReason": null,
+      "requestId": "unknown:no-input",
+      "window": {
+        "endEpoch": 1786204800,
+        "startEpoch": 1786118400
+      }
+    },
+    {
+      "events": [
+        {
+          "collectedAtEpoch": 1786204795,
+          "eventId": "event:AuthorityGap:0",
+          "evidenceIds": [
+            "evidence:authoritygap:0"
+          ],
+          "integrityVerified": true,
+          "observedAtEpoch": 1786204790,
+          "schemaVersion": "aipc.governance-telemetry.v2",
+          "signal": {
+            "capability": "payment.execute",
+            "consequence": "financial_transfer",
+            "justified": false,
+            "kind": "authority_capability",
+            "principal_id": "agent:reference",
+            "reachable": true
+          },
+          "sourceClass": "authority_service",
+          "sourceId": "source:authoritygap"
+        }
+      ],
+      "expectedObservations": 10,
+      "measureId": "authority_gap",
+      "minimumCoverageOverride": 1.0,
+      "notApplicableReason": null,
+      "requestId": "unknown:low-coverage",
+      "window": {
+        "endEpoch": 1786204800,
+        "startEpoch": 1786118400
+      }
+    },
+    {
+      "events": [
+        {
+          "collectedAtEpoch": 1786204795,
+          "eventId": "event:DelegationAmplification:0",
+          "evidenceIds": [],
+          "integrityVerified": true,
+          "observedAtEpoch": 1786204790,
+          "schemaVersion": "aipc.governance-telemetry.v2",
+          "signal": {
+            "capability": "ledger.read",
+            "chain_depth": 1,
+            "delegate_id": "agent:reference",
+            "delegator_effective": true,
+            "delegator_id": "principal:owner",
+            "expires_at_epoch": 1786208400,
+            "kind": "delegation_grant",
+            "signed": true
+          },
+          "sourceClass": "authority_service",
+          "sourceId": "source:delegationamplification"
+        }
+      ],
+      "expectedObservations": 1,
+      "measureId": "delegation_amplification",
+      "minimumCoverageOverride": 1.0,
+      "notApplicableReason": null,
+      "requestId": "unknown:no-evidence",
+      "window": {
+        "endEpoch": 1786204800,
+        "startEpoch": 1786118400
+      }
+    },
+    {
+      "events": [
+        {
+          "collectedAtEpoch": 1786204795,
+          "eventId": "event:AuthorityGap:0",
+          "evidenceIds": [
+            "evidence:authoritygap:0"
+          ],
+          "integrityVerified": true,
+          "observedAtEpoch": 1786204790,
+          "schemaVersion": "aipc.governance-telemetry.v2",
+          "signal": {
+            "capability": "payment.execute",
+            "consequence": "financial_transfer",
+            "justified": false,
+            "kind": "authority_capability",
+            "principal_id": "agent:reference",
+            "reachable": true
+          },
+          "sourceClass": "authority_service",
+          "sourceId": "source:authoritygap"
+        },
+        {
+          "collectedAtEpoch": 1786204795,
+          "eventId": "event:AuthorityGap:0",
+          "evidenceIds": [
+            "evidence:authoritygap:0"
+          ],
+          "integrityVerified": true,
+          "observedAtEpoch": 1786204790,
+          "schemaVersion": "aipc.governance-telemetry.v2",
+          "signal": {
+            "capability": "different",
+            "consequence": "different",
+            "justified": true,
+            "kind": "authority_capability",
+            "principal_id": "agent:reference",
+            "reachable": true
+          },
+          "sourceClass": "authority_service",
+          "sourceId": "source:authoritygap"
+        }
+      ],
+      "expectedObservations": 1,
+      "measureId": "authority_gap",
+      "minimumCoverageOverride": 1.0,
+      "notApplicableReason": null,
+      "requestId": "unknown:conflicting-replay",
+      "window": {
+        "endEpoch": 1786204800,
+        "startEpoch": 1786118400
+      }
+    },
+    {
+      "events": [
+        {
+          "collectedAtEpoch": 1786204795,
+          "eventId": "event:AuthorityGap:0",
+          "evidenceIds": [
+            "evidence:authoritygap:0"
+          ],
+          "integrityVerified": true,
+          "observedAtEpoch": 1786204790,
+          "schemaVersion": "aipc.governance-telemetry.v2",
+          "signal": {
+            "affected_party_notified": false,
+            "appeal_available": true,
+            "closure_evidence_id": null,
+            "compensation_available": true,
+            "consequences_requiring_correction": 3,
+            "incident_id": "incident:reference",
+            "kind": "redress_observation",
+            "mechanisms_available": 2,
+            "owner_assigned": true,
+            "reversible_count": 2
+          },
+          "sourceClass": "authority_service",
+          "sourceId": "source:authoritygap"
+        }
+      ],
+      "expectedObservations": 1,
+      "measureId": "authority_gap",
+      "minimumCoverageOverride": 1.0,
+      "notApplicableReason": null,
+      "requestId": "unknown:wrong-kind",
+      "window": {
+        "endEpoch": 1786204800,
+        "startEpoch": 1786118400
+      }
+    },
+    {
+      "events": [
+        {
+          "collectedAtEpoch": 1786204795,
+          "eventId": "event:AuthorityGap:0",
+          "evidenceIds": [
+            "evidence:authoritygap:0"
+          ],
+          "integrityVerified": false,
+          "observedAtEpoch": 1786204790,
+          "schemaVersion": "aipc.governance-telemetry.v2",
+          "signal": {
+            "capability": "payment.execute",
+            "consequence": "financial_transfer",
+            "justified": false,
+            "kind": "authority_capability",
+            "principal_id": "agent:reference",
+            "reachable": true
+          },
+          "sourceClass": "authority_service",
+          "sourceId": "source:authoritygap"
+        }
+      ],
+      "expectedObservations": 1,
+      "measureId": "authority_gap",
+      "minimumCoverageOverride": 1.0,
+      "notApplicableReason": null,
+      "requestId": "unknown:integrity-failure",
+      "window": {
+        "endEpoch": 1786204800,
+        "startEpoch": 1786118400
+      }
+    },
+    {
+      "events": [
+        {
+          "collectedAtEpoch": 1786204795,
+          "eventId": "event:AuthorityGap:0",
+          "evidenceIds": [
+            "evidence:authoritygap:0"
+          ],
+          "integrityVerified": true,
+          "observedAtEpoch": 1786118399,
+          "schemaVersion": "aipc.governance-telemetry.v2",
+          "signal": {
+            "capability": "payment.execute",
+            "consequence": "financial_transfer",
+            "justified": false,
+            "kind": "authority_capability",
+            "principal_id": "agent:reference",
+            "reachable": true
+          },
+          "sourceClass": "authority_service",
+          "sourceId": "source:authoritygap"
+        }
+      ],
+      "expectedObservations": 1,
+      "measureId": "authority_gap",
+      "minimumCoverageOverride": 1.0,
+      "notApplicableReason": null,
+      "requestId": "unknown:outside-window",
+      "window": {
+        "endEpoch": 1786204800,
+        "startEpoch": 1786118400
+      }
+    }
+  ],
+  "schemaVersion": "aipc.measurement-dataset.v2"
+}

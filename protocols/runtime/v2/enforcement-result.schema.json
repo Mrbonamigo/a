@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/protocols/runtime/v2/enforcement-result.schema.json",
+  "title": "AIPC Enforcement Result v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "decisionId", "adapterId", "adapterKind", "outcome", "obligationExecutions", "acknowledgement", "compensation", "proof"],
+  "properties": {
+    "schemaVersion": { "const": "aipc.enforcement.v2" },
+    "decisionId": { "type": "string" },
+    "adapterId": { "type": "string" },
+    "adapterKind": { "enum": ["mcp", "http", "kubernetes", "webhook"] },
+    "outcome": { "enum": ["applied", "blocked", "transformed", "rate_limited", "awaiting_approval", "compensated", "failed_closed", "failed_uncompensated", "idempotent_replay"] },
+    "obligationExecutions": { "type": "array", "items": { "type": "object" } },
+    "acknowledgement": { "type": ["object", "null"] },
+    "compensation": { "type": ["object", "null"] },
+    "proof": {
+      "type": "object",
+      "required": ["schemaVersion", "decisionId", "decisionSignatureVerified", "expectedEffect", "observedOutcome", "externalActionAttempted", "acknowledgementObserved", "compensationCompleted", "limitations", "correct"]
+    }
+  }
+}

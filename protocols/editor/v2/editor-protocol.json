@@ -1,0 +1,15 @@
+{
+  "protocol": "aipc.editor.v2",
+  "transport": "LSP 3.17 JSON-RPC over stdio",
+  "methods": [
+    "initialize",
+    "shutdown",
+    "textDocument/didOpen",
+    "textDocument/didChange",
+    "textDocument/completion",
+    "textDocument/hover",
+    "textDocument/formatting",
+    "textDocument/semanticTokens/full"
+  ],
+  "locales": ["pt-BR", "en-US"]
+}

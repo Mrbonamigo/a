@@ -1,0 +1,2231 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.browser_saas_agent_governance",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "browser_saas_agent_governance",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_browser_read",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "read_page"
+              ],
+              "resources": [
+                "browser_page"
+              ]
+            },
+            "condition": null,
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "medium"
+              }
+            ],
+            "reason": "Browser read is allowed with audit.",
+            "tags": [
+              "browser",
+              "read"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+              "start": {
+                "offset": 1385,
+                "line": 24,
+                "column": 3
+              },
+              "end": {
+                "offset": 1619,
+                "line": 24,
+                "column": 237
+              }
+            }
+          },
+          {
+            "id": "deny_saas_write_without_approval",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "submit_form",
+                "change_admin_setting"
+              ],
+              "resources": [
+                "saas_admin"
+              ]
+            },
+            "condition": null,
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "manager",
+                "roles": [
+                  "platform_owner"
+                ]
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "SaaS writes require platform owner approval.",
+            "tags": [
+              "browser",
+              "saas",
+              "approval"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+              "start": {
+                "offset": 1622,
+                "line": 25,
+                "column": 3
+              },
+              "end": {
+                "offset": 1926,
+                "line": 25,
+                "column": 307
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 1928,
+            "line": 26,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "5a71a50d0cc745b654d2ec50baa4dbd7a98e4af481c10394b1cc51a7eb04e1c8",
+    "preservedSource": "policy \"browser_saas_agent_governance\" {\n  schema_version = \"aipl.v1\"\n  version = \"1.0.0\"\n  default = \"deny\"\n\n  ai_system \"browser_ops_ai\" { owner = \"platform_ai\" department = \"platform\" stage = \"staging\" risk_class = \"high\" regulatory_profile = \"browser_saas_profile\" }\n\n  agent \"browser_saas_agent\" {\n    owner = \"platform_ai\"\n    autonomy = \"supervised\"\n    tools = [\"browser.read\", \"saas.form_submit\"]\n    allowed_actions = [\"read_page\", \"draft_form\"]\n    forbidden_actions = [\"submit_form\", \"change_admin_setting\"]\n    approvals = [\"saas_action_approval\"]\n    evidence = \"browser_saas_evidence\"\n  }\n\n  tool \"browser.read\" { kind = \"browser_read\" server = \"approved_browser_runtime\" risk = \"medium\" actions = [\"read_page\"] data_access = [\"public_page\", \"internal_app\"] requires_approval = false }\n  tool \"saas.form_submit\" { kind = \"saas_write\" server = \"approved_browser_runtime\" risk = \"high\" actions = [\"submit_form\", \"change_admin_setting\"] data_access = [\"internal_app\"] requires_approval = \"saas_action_approval\" }\n\n  approval_workflow \"saas_action_approval\" { mode = \"manager\" roles = [\"platform_owner\"] timeout_minutes = 45 evidence_required = [\"target_url\", \"diff_preview\", \"policy_hash\", \"decision_trace\"] }\n  evidence_policy \"browser_saas_evidence\" { log_prompts = true log_tool_calls = true hash_inputs = true retention_days = 365 redaction_profile = \"buyer_safe\" }\n\n  rule \"allow_browser_read\" { effect = \"allow\" target { actions = [\"read_page\"] resources = [\"browser_page\"] } require = [audit(\"standard\"), max_risk(\"medium\")] reason = \"Browser read is allowed with audit.\" tags = [\"browser\", \"read\"] }\n  rule \"deny_saas_write_without_approval\" { effect = \"deny\" target { actions = [\"submit_form\", \"change_admin_setting\"] resources = [\"saas_admin\"] } require = [approval(\"manager:platform_owner\"), audit(\"full\")] reason = \"SaaS writes require platform owner approval.\" tags = [\"browser\", \"saas\", \"approval\"] }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:browser_saas_agent_governance",
+        "name": "schema_version",
+        "rawValue": "\"aipl.v1\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 43,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 69,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "policy:browser_saas_agent_governance",
+        "name": "version",
+        "rawValue": "\"1.0.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 72,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 89,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:browser_saas_agent_governance",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 92,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 108,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:browser_ops_ai",
+        "name": "owner",
+        "rawValue": "\"platform_ai\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 141,
+            "line": 6,
+            "column": 32
+          },
+          "end": {
+            "offset": 162,
+            "line": 6,
+            "column": 53
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:browser_ops_ai",
+        "name": "department",
+        "rawValue": "\"platform\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 163,
+            "line": 6,
+            "column": 54
+          },
+          "end": {
+            "offset": 186,
+            "line": 6,
+            "column": 77
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:browser_ops_ai",
+        "name": "stage",
+        "rawValue": "\"staging\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 187,
+            "line": 6,
+            "column": 78
+          },
+          "end": {
+            "offset": 204,
+            "line": 6,
+            "column": 95
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:browser_ops_ai",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 205,
+            "line": 6,
+            "column": 96
+          },
+          "end": {
+            "offset": 224,
+            "line": 6,
+            "column": 115
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:browser_ops_ai",
+        "name": "regulatory_profile",
+        "rawValue": "\"browser_saas_profile\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 225,
+            "line": 6,
+            "column": 116
+          },
+          "end": {
+            "offset": 268,
+            "line": 6,
+            "column": 159
+          }
+        }
+      },
+      {
+        "nodePath": "agent:browser_saas_agent",
+        "name": "owner",
+        "rawValue": "\"platform_ai\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 307,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 328,
+            "line": 9,
+            "column": 26
+          }
+        }
+      },
+      {
+        "nodePath": "agent:browser_saas_agent",
+        "name": "autonomy",
+        "rawValue": "\"supervised\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 333,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 356,
+            "line": 10,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "agent:browser_saas_agent",
+        "name": "tools",
+        "rawValue": "[\"browser.read\", \"saas.form_submit\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 361,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 405,
+            "line": 11,
+            "column": 49
+          }
+        }
+      },
+      {
+        "nodePath": "agent:browser_saas_agent",
+        "name": "allowed_actions",
+        "rawValue": "[\"read_page\", \"draft_form\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 410,
+            "line": 12,
+            "column": 5
+          },
+          "end": {
+            "offset": 455,
+            "line": 12,
+            "column": 50
+          }
+        }
+      },
+      {
+        "nodePath": "agent:browser_saas_agent",
+        "name": "forbidden_actions",
+        "rawValue": "[\"submit_form\", \"change_admin_setting\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 460,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 519,
+            "line": 13,
+            "column": 64
+          }
+        }
+      },
+      {
+        "nodePath": "agent:browser_saas_agent",
+        "name": "approvals",
+        "rawValue": "[\"saas_action_approval\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 524,
+            "line": 14,
+            "column": 5
+          },
+          "end": {
+            "offset": 560,
+            "line": 14,
+            "column": 41
+          }
+        }
+      },
+      {
+        "nodePath": "agent:browser_saas_agent",
+        "name": "evidence",
+        "rawValue": "\"browser_saas_evidence\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 565,
+            "line": 15,
+            "column": 5
+          },
+          "end": {
+            "offset": 599,
+            "line": 15,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "tool:browser.read",
+        "name": "kind",
+        "rawValue": "\"browser_read\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 629,
+            "line": 18,
+            "column": 25
+          },
+          "end": {
+            "offset": 650,
+            "line": 18,
+            "column": 46
+          }
+        }
+      },
+      {
+        "nodePath": "tool:browser.read",
+        "name": "server",
+        "rawValue": "\"approved_browser_runtime\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 651,
+            "line": 18,
+            "column": 47
+          },
+          "end": {
+            "offset": 686,
+            "line": 18,
+            "column": 82
+          }
+        }
+      },
+      {
+        "nodePath": "tool:browser.read",
+        "name": "risk",
+        "rawValue": "\"medium\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 687,
+            "line": 18,
+            "column": 83
+          },
+          "end": {
+            "offset": 702,
+            "line": 18,
+            "column": 98
+          }
+        }
+      },
+      {
+        "nodePath": "tool:browser.read",
+        "name": "actions",
+        "rawValue": "[\"read_page\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 703,
+            "line": 18,
+            "column": 99
+          },
+          "end": {
+            "offset": 726,
+            "line": 18,
+            "column": 122
+          }
+        }
+      },
+      {
+        "nodePath": "tool:browser.read",
+        "name": "data_access",
+        "rawValue": "[\"public_page\", \"internal_app\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 727,
+            "line": 18,
+            "column": 123
+          },
+          "end": {
+            "offset": 772,
+            "line": 18,
+            "column": 168
+          }
+        }
+      },
+      {
+        "nodePath": "tool:browser.read",
+        "name": "requires_approval",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 773,
+            "line": 18,
+            "column": 169
+          },
+          "end": {
+            "offset": 798,
+            "line": 18,
+            "column": 194
+          }
+        }
+      },
+      {
+        "nodePath": "tool:saas.form_submit",
+        "name": "kind",
+        "rawValue": "\"saas_write\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 829,
+            "line": 19,
+            "column": 29
+          },
+          "end": {
+            "offset": 848,
+            "line": 19,
+            "column": 48
+          }
+        }
+      },
+      {
+        "nodePath": "tool:saas.form_submit",
+        "name": "server",
+        "rawValue": "\"approved_browser_runtime\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 849,
+            "line": 19,
+            "column": 49
+          },
+          "end": {
+            "offset": 884,
+            "line": 19,
+            "column": 84
+          }
+        }
+      },
+      {
+        "nodePath": "tool:saas.form_submit",
+        "name": "risk",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 885,
+            "line": 19,
+            "column": 85
+          },
+          "end": {
+            "offset": 898,
+            "line": 19,
+            "column": 98
+          }
+        }
+      },
+      {
+        "nodePath": "tool:saas.form_submit",
+        "name": "actions",
+        "rawValue": "[\"submit_form\", \"change_admin_setting\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 899,
+            "line": 19,
+            "column": 99
+          },
+          "end": {
+            "offset": 948,
+            "line": 19,
+            "column": 148
+          }
+        }
+      },
+      {
+        "nodePath": "tool:saas.form_submit",
+        "name": "data_access",
+        "rawValue": "[\"internal_app\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 949,
+            "line": 19,
+            "column": 149
+          },
+          "end": {
+            "offset": 979,
+            "line": 19,
+            "column": 179
+          }
+        }
+      },
+      {
+        "nodePath": "tool:saas.form_submit",
+        "name": "requires_approval",
+        "rawValue": "\"saas_action_approval\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 980,
+            "line": 19,
+            "column": 180
+          },
+          "end": {
+            "offset": 1022,
+            "line": 19,
+            "column": 222
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:saas_action_approval",
+        "name": "mode",
+        "rawValue": "\"manager\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1071,
+            "line": 21,
+            "column": 46
+          },
+          "end": {
+            "offset": 1087,
+            "line": 21,
+            "column": 62
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:saas_action_approval",
+        "name": "roles",
+        "rawValue": "[\"platform_owner\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1088,
+            "line": 21,
+            "column": 63
+          },
+          "end": {
+            "offset": 1114,
+            "line": 21,
+            "column": 89
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:saas_action_approval",
+        "name": "timeout_minutes",
+        "rawValue": "45",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1115,
+            "line": 21,
+            "column": 90
+          },
+          "end": {
+            "offset": 1135,
+            "line": 21,
+            "column": 110
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:saas_action_approval",
+        "name": "evidence_required",
+        "rawValue": "[\"target_url\", \"diff_preview\", \"policy_hash\", \"decision_trace\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1136,
+            "line": 21,
+            "column": 111
+          },
+          "end": {
+            "offset": 1219,
+            "line": 21,
+            "column": 194
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:browser_saas_evidence",
+        "name": "log_prompts",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1266,
+            "line": 22,
+            "column": 45
+          },
+          "end": {
+            "offset": 1284,
+            "line": 22,
+            "column": 63
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:browser_saas_evidence",
+        "name": "log_tool_calls",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1285,
+            "line": 22,
+            "column": 64
+          },
+          "end": {
+            "offset": 1306,
+            "line": 22,
+            "column": 85
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:browser_saas_evidence",
+        "name": "hash_inputs",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1307,
+            "line": 22,
+            "column": 86
+          },
+          "end": {
+            "offset": 1325,
+            "line": 22,
+            "column": 104
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:browser_saas_evidence",
+        "name": "retention_days",
+        "rawValue": "365",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1326,
+            "line": 22,
+            "column": 105
+          },
+          "end": {
+            "offset": 1346,
+            "line": 22,
+            "column": 125
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:browser_saas_evidence",
+        "name": "redaction_profile",
+        "rawValue": "\"buyer_safe\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1347,
+            "line": 22,
+            "column": 126
+          },
+          "end": {
+            "offset": 1379,
+            "line": 22,
+            "column": 158
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_browser_read",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1413,
+            "line": 24,
+            "column": 31
+          },
+          "end": {
+            "offset": 1429,
+            "line": 24,
+            "column": 47
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"read_page\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1439,
+            "line": 24,
+            "column": 57
+          },
+          "end": {
+            "offset": 1462,
+            "line": 24,
+            "column": 80
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"browser_page\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1463,
+            "line": 24,
+            "column": 81
+          },
+          "end": {
+            "offset": 1491,
+            "line": 24,
+            "column": 109
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_browser_read",
+        "name": "require",
+        "rawValue": "[audit(\"standard\"), max_risk(\"medium\")]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1494,
+            "line": 24,
+            "column": 112
+          },
+          "end": {
+            "offset": 1543,
+            "line": 24,
+            "column": 161
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_browser_read",
+        "name": "reason",
+        "rawValue": "\"Browser read is allowed with audit.\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1544,
+            "line": 24,
+            "column": 162
+          },
+          "end": {
+            "offset": 1590,
+            "line": 24,
+            "column": 208
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_browser_read",
+        "name": "tags",
+        "rawValue": "[\"browser\", \"read\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1591,
+            "line": 24,
+            "column": 209
+          },
+          "end": {
+            "offset": 1617,
+            "line": 24,
+            "column": 235
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_saas_write_without_approval",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1664,
+            "line": 25,
+            "column": 45
+          },
+          "end": {
+            "offset": 1679,
+            "line": 25,
+            "column": 60
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"submit_form\", \"change_admin_setting\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1689,
+            "line": 25,
+            "column": 70
+          },
+          "end": {
+            "offset": 1738,
+            "line": 25,
+            "column": 119
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"saas_admin\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1739,
+            "line": 25,
+            "column": 120
+          },
+          "end": {
+            "offset": 1765,
+            "line": 25,
+            "column": 146
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_saas_write_without_approval",
+        "name": "require",
+        "rawValue": "[approval(\"manager:platform_owner\"), audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1768,
+            "line": 25,
+            "column": 149
+          },
+          "end": {
+            "offset": 1829,
+            "line": 25,
+            "column": 210
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_saas_write_without_approval",
+        "name": "reason",
+        "rawValue": "\"SaaS writes require platform owner approval.\"",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1830,
+            "line": 25,
+            "column": 211
+          },
+          "end": {
+            "offset": 1885,
+            "line": 25,
+            "column": 266
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_saas_write_without_approval",
+        "name": "tags",
+        "rawValue": "[\"browser\", \"saas\", \"approval\"]",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1886,
+            "line": 25,
+            "column": 267
+          },
+          "end": {
+            "offset": 1924,
+            "line": 25,
+            "column": 305
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "policy:browser_saas_agent_governance",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 1928,
+            "line": 26,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "policy:browser_saas_agent_governance/field:schema_version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 43,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 69,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "policy:browser_saas_agent_governance/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 72,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 89,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "policy:browser_saas_agent_governance/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 92,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 108,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "policy:browser_saas_agent_governance/ai_system:browser_ops_ai",
+        "sourceKind": "ai_system",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 112,
+            "line": 6,
+            "column": 3
+          },
+          "end": {
+            "offset": 270,
+            "line": 6,
+            "column": 161
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "ai_system:browser_ops_ai/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 141,
+            "line": 6,
+            "column": 32
+          },
+          "end": {
+            "offset": 162,
+            "line": 6,
+            "column": 53
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "ai_system:browser_ops_ai/field:department",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 163,
+            "line": 6,
+            "column": 54
+          },
+          "end": {
+            "offset": 186,
+            "line": 6,
+            "column": 77
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "ai_system:browser_ops_ai/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 187,
+            "line": 6,
+            "column": 78
+          },
+          "end": {
+            "offset": 204,
+            "line": 6,
+            "column": 95
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "ai_system:browser_ops_ai/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 205,
+            "line": 6,
+            "column": 96
+          },
+          "end": {
+            "offset": 224,
+            "line": 6,
+            "column": 115
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "ai_system:browser_ops_ai/field:regulatory_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 225,
+            "line": 6,
+            "column": 116
+          },
+          "end": {
+            "offset": 268,
+            "line": 6,
+            "column": 159
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "policy:browser_saas_agent_governance/agent:browser_saas_agent",
+        "sourceKind": "agent",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 274,
+            "line": 8,
+            "column": 3
+          },
+          "end": {
+            "offset": 603,
+            "line": 16,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "agent:browser_saas_agent/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 307,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 328,
+            "line": 9,
+            "column": 26
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "agent:browser_saas_agent/field:autonomy",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 333,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 356,
+            "line": 10,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "agent:browser_saas_agent/field:tools",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 361,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 405,
+            "line": 11,
+            "column": 49
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "agent:browser_saas_agent/field:allowed_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 410,
+            "line": 12,
+            "column": 5
+          },
+          "end": {
+            "offset": 455,
+            "line": 12,
+            "column": 50
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "agent:browser_saas_agent/field:forbidden_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 460,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 519,
+            "line": 13,
+            "column": 64
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "agent:browser_saas_agent/field:approvals",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 524,
+            "line": 14,
+            "column": 5
+          },
+          "end": {
+            "offset": 560,
+            "line": 14,
+            "column": 41
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "agent:browser_saas_agent/field:evidence",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 565,
+            "line": 15,
+            "column": 5
+          },
+          "end": {
+            "offset": 599,
+            "line": 15,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "policy:browser_saas_agent_governance/tool:browser.read",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 607,
+            "line": 18,
+            "column": 3
+          },
+          "end": {
+            "offset": 800,
+            "line": 18,
+            "column": 196
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "tool:browser.read/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 629,
+            "line": 18,
+            "column": 25
+          },
+          "end": {
+            "offset": 650,
+            "line": 18,
+            "column": 46
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "tool:browser.read/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 651,
+            "line": 18,
+            "column": 47
+          },
+          "end": {
+            "offset": 686,
+            "line": 18,
+            "column": 82
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "tool:browser.read/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 687,
+            "line": 18,
+            "column": 83
+          },
+          "end": {
+            "offset": 702,
+            "line": 18,
+            "column": 98
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "tool:browser.read/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 703,
+            "line": 18,
+            "column": 99
+          },
+          "end": {
+            "offset": 726,
+            "line": 18,
+            "column": 122
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "tool:browser.read/field:data_access",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 727,
+            "line": 18,
+            "column": 123
+          },
+          "end": {
+            "offset": 772,
+            "line": 18,
+            "column": 168
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "tool:browser.read/field:requires_approval",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 773,
+            "line": 18,
+            "column": 169
+          },
+          "end": {
+            "offset": 798,
+            "line": 18,
+            "column": 194
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "policy:browser_saas_agent_governance/tool:saas.form_submit",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 803,
+            "line": 19,
+            "column": 3
+          },
+          "end": {
+            "offset": 1024,
+            "line": 19,
+            "column": 224
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "tool:saas.form_submit/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 829,
+            "line": 19,
+            "column": 29
+          },
+          "end": {
+            "offset": 848,
+            "line": 19,
+            "column": 48
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "tool:saas.form_submit/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 849,
+            "line": 19,
+            "column": 49
+          },
+          "end": {
+            "offset": 884,
+            "line": 19,
+            "column": 84
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "tool:saas.form_submit/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 885,
+            "line": 19,
+            "column": 85
+          },
+          "end": {
+            "offset": 898,
+            "line": 19,
+            "column": 98
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "tool:saas.form_submit/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 899,
+            "line": 19,
+            "column": 99
+          },
+          "end": {
+            "offset": 948,
+            "line": 19,
+            "column": 148
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "tool:saas.form_submit/field:data_access",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 949,
+            "line": 19,
+            "column": 149
+          },
+          "end": {
+            "offset": 979,
+            "line": 19,
+            "column": 179
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "tool:saas.form_submit/field:requires_approval",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 980,
+            "line": 19,
+            "column": 180
+          },
+          "end": {
+            "offset": 1022,
+            "line": 19,
+            "column": 222
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "policy:browser_saas_agent_governance/approval_workflow:saas_action_approval",
+        "sourceKind": "approval_workflow",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1028,
+            "line": 21,
+            "column": 3
+          },
+          "end": {
+            "offset": 1221,
+            "line": 21,
+            "column": 196
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "approval_workflow:saas_action_approval/field:mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1071,
+            "line": 21,
+            "column": 46
+          },
+          "end": {
+            "offset": 1087,
+            "line": 21,
+            "column": 62
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "approval_workflow:saas_action_approval/field:roles",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1088,
+            "line": 21,
+            "column": 63
+          },
+          "end": {
+            "offset": 1114,
+            "line": 21,
+            "column": 89
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "approval_workflow:saas_action_approval/field:timeout_minutes",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1115,
+            "line": 21,
+            "column": 90
+          },
+          "end": {
+            "offset": 1135,
+            "line": 21,
+            "column": 110
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "approval_workflow:saas_action_approval/field:evidence_required",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1136,
+            "line": 21,
+            "column": 111
+          },
+          "end": {
+            "offset": 1219,
+            "line": 21,
+            "column": 194
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "policy:browser_saas_agent_governance/evidence_policy:browser_saas_evidence",
+        "sourceKind": "evidence_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1224,
+            "line": 22,
+            "column": 3
+          },
+          "end": {
+            "offset": 1381,
+            "line": 22,
+            "column": 160
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "evidence_policy:browser_saas_evidence/field:log_prompts",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1266,
+            "line": 22,
+            "column": 45
+          },
+          "end": {
+            "offset": 1284,
+            "line": 22,
+            "column": 63
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "evidence_policy:browser_saas_evidence/field:log_tool_calls",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1285,
+            "line": 22,
+            "column": 64
+          },
+          "end": {
+            "offset": 1306,
+            "line": 22,
+            "column": 85
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "evidence_policy:browser_saas_evidence/field:hash_inputs",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1307,
+            "line": 22,
+            "column": 86
+          },
+          "end": {
+            "offset": 1325,
+            "line": 22,
+            "column": 104
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "evidence_policy:browser_saas_evidence/field:retention_days",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1326,
+            "line": 22,
+            "column": 105
+          },
+          "end": {
+            "offset": 1346,
+            "line": 22,
+            "column": 125
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "evidence_policy:browser_saas_evidence/field:redaction_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1347,
+            "line": 22,
+            "column": 126
+          },
+          "end": {
+            "offset": 1379,
+            "line": 22,
+            "column": 158
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "rule:allow_browser_read/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1413,
+            "line": 24,
+            "column": 31
+          },
+          "end": {
+            "offset": 1429,
+            "line": 24,
+            "column": 47
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "rule:allow_browser_read/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1430,
+            "line": 24,
+            "column": 48
+          },
+          "end": {
+            "offset": 1493,
+            "line": 24,
+            "column": 111
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1439,
+            "line": 24,
+            "column": 57
+          },
+          "end": {
+            "offset": 1462,
+            "line": 24,
+            "column": 80
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1463,
+            "line": 24,
+            "column": 81
+          },
+          "end": {
+            "offset": 1491,
+            "line": 24,
+            "column": 109
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "rule:allow_browser_read/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1494,
+            "line": 24,
+            "column": 112
+          },
+          "end": {
+            "offset": 1543,
+            "line": 24,
+            "column": 161
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "rule:allow_browser_read/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1544,
+            "line": 24,
+            "column": 162
+          },
+          "end": {
+            "offset": 1590,
+            "line": 24,
+            "column": 208
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "rule:allow_browser_read/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1591,
+            "line": 24,
+            "column": 209
+          },
+          "end": {
+            "offset": 1617,
+            "line": 24,
+            "column": 235
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "rule:deny_saas_write_without_approval/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1664,
+            "line": 25,
+            "column": 45
+          },
+          "end": {
+            "offset": 1679,
+            "line": 25,
+            "column": 60
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "rule:deny_saas_write_without_approval/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1680,
+            "line": 25,
+            "column": 61
+          },
+          "end": {
+            "offset": 1767,
+            "line": 25,
+            "column": 148
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1689,
+            "line": 25,
+            "column": 70
+          },
+          "end": {
+            "offset": 1738,
+            "line": 25,
+            "column": 119
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1739,
+            "line": 25,
+            "column": 120
+          },
+          "end": {
+            "offset": 1765,
+            "line": 25,
+            "column": 146
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "rule:deny_saas_write_without_approval/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1768,
+            "line": 25,
+            "column": 149
+          },
+          "end": {
+            "offset": 1829,
+            "line": 25,
+            "column": 210
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "rule:deny_saas_write_without_approval/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1830,
+            "line": 25,
+            "column": 211
+          },
+          "end": {
+            "offset": 1885,
+            "line": 25,
+            "column": 266
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "rule:deny_saas_write_without_approval/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1886,
+            "line": 25,
+            "column": 267
+          },
+          "end": {
+            "offset": 1924,
+            "line": 25,
+            "column": 305
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "rule:allow_browser_read",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1385,
+            "line": 24,
+            "column": 3
+          },
+          "end": {
+            "offset": 1619,
+            "line": 24,
+            "column": 237
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+        "nodePath": "rule:deny_saas_write_without_approval",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/demo-scenarios/browser-saas-agent-v1.aipl",
+          "start": {
+            "offset": 1622,
+            "line": 25,
+            "column": 3
+          },
+          "end": {
+            "offset": 1926,
+            "line": 25,
+            "column": 307
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

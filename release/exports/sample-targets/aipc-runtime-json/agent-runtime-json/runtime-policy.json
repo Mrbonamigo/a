@@ -1,0 +1,312 @@
+{
+  "policy": {
+    "name": "mcp_governance_standard",
+    "version": "1.0.0",
+    "sourceHash": "e7d5aec2d7bc3702d475f5ac2777af87b42a254dc32081447d306e430e4066d8",
+    "defaultEffect": "deny"
+  },
+  "lifecycle": {
+    "currentStage": "production",
+    "allowedDecisionStages": [
+      "production"
+    ],
+    "promotionRequiredForProduction": true
+  },
+  "agentic": {
+    "schemaVersion": "aipc.agentic-model.v0.1",
+    "declaredBlockCount": 10,
+    "systems": [
+      {
+        "kind": "ai_system",
+        "name": "mcp_system",
+        "fields": {
+          "owner": "platform_security",
+          "accountable_team": "ai_governance",
+          "department": "security",
+          "stage": "production",
+          "risk_class": "high",
+          "regulatory_profile": "mcp_profile"
+        },
+        "sourceLocation": {
+          "line": 6,
+          "column": 3,
+          "offset": 106
+        }
+      }
+    ],
+    "agents": [
+      {
+        "kind": "agent",
+        "name": "research_agent",
+        "fields": {
+          "owner": "platform_security",
+          "runtime": "agent_runtime",
+          "autonomy": "supervised_tool_use",
+          "risk_class": "high",
+          "tools": [
+            "mcp.code_exec"
+          ],
+          "allowed_actions": [
+            "mcp_code_execution"
+          ],
+          "approvals": [
+            "code_exec_approval"
+          ],
+          "evidence": "mcp_evidence"
+        },
+        "sourceLocation": {
+          "line": 15,
+          "column": 3,
+          "offset": 325
+        }
+      }
+    ],
+    "tools": [
+      {
+        "kind": "tool",
+        "name": "mcp.code_exec",
+        "fields": {
+          "owner": "platform_security",
+          "kind": "runtime_tool",
+          "trust_tier": "approved",
+          "trust_status": "approved",
+          "risk": "critical",
+          "risk_class": "critical",
+          "actions": [
+            "mcp_code_execution"
+          ],
+          "allowed_operations": [
+            "mcp_code_execution"
+          ],
+          "server": "approved_gateway"
+        },
+        "sourceLocation": {
+          "line": 26,
+          "column": 3,
+          "offset": 624
+        }
+      }
+    ],
+    "dataSources": [
+      {
+        "kind": "data_source",
+        "name": "workspace.files",
+        "fields": {
+          "owner": "data_governance",
+          "fields": [
+            "id",
+            "status",
+            "risk_signal"
+          ],
+          "classification": "confidential",
+          "retention_days": 365,
+          "allowed_agents": [
+            "research_agent"
+          ],
+          "allowed_uses": [
+            "governed_agent_action"
+          ]
+        },
+        "sourceLocation": {
+          "line": 38,
+          "column": 3,
+          "offset": 937
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "action",
+        "name": "mcp_code_execution",
+        "fields": {
+          "owner": "platform_security",
+          "kind": "runtime_action",
+          "risk": "critical",
+          "risk_class": "critical",
+          "related_tool": "mcp.code_exec"
+        },
+        "sourceLocation": {
+          "line": 47,
+          "column": 3,
+          "offset": 1197
+        }
+      }
+    ],
+    "approvalWorkflows": [
+      {
+        "kind": "approval_workflow",
+        "name": "code_exec_approval",
+        "fields": {
+          "owner": "platform_security",
+          "mode": "dual",
+          "roles": [
+            "security_engineer",
+            "business_owner"
+          ],
+          "approver_roles": [
+            "security_engineer",
+            "business_owner"
+          ],
+          "escalation_sla": "PT30M",
+          "evidence_required": [
+            "policy_hash",
+            "decision_trace",
+            "approval_record"
+          ]
+        },
+        "sourceLocation": {
+          "line": 55,
+          "column": 3,
+          "offset": 1379
+        }
+      }
+    ],
+    "evidencePolicies": [
+      {
+        "kind": "evidence_policy",
+        "name": "mcp_evidence",
+        "fields": {
+          "owner": "compliance",
+          "retention_days": 365,
+          "redaction_profile": "buyer_safe",
+          "required_artifacts": [
+            "policy_hash",
+            "decision_trace",
+            "approval_record"
+          ]
+        },
+        "sourceLocation": {
+          "line": 64,
+          "column": 3,
+          "offset": 1696
+        }
+      }
+    ],
+    "memoryPolicies": [
+      {
+        "kind": "memory_policy",
+        "name": "mcp_memory_policy",
+        "fields": {
+          "owner": "platform_security",
+          "scope": "session",
+          "retention": "ephemeral",
+          "allowed_fields": [
+            "case_id",
+            "decision_id"
+          ],
+          "forbidden_fields": [
+            "raw_prompt",
+            "secret",
+            "token"
+          ],
+          "pii_allowed": false,
+          "purge_trigger": "session_end"
+        },
+        "sourceLocation": {
+          "line": 71,
+          "column": 3,
+          "offset": 1901
+        }
+      }
+    ],
+    "incidentPolicies": [],
+    "deployments": [
+      {
+        "kind": "deployment",
+        "name": "mcp_runtime_deployment",
+        "fields": {
+          "owner": "platform_engineering",
+          "stage": "production",
+          "environment": "production",
+          "fail_mode": "closed",
+          "allowed_decision_stages": [
+            "production"
+          ],
+          "runtime_targets": [
+            "pdp",
+            "mcp_gateway",
+            "k8s_admission"
+          ]
+        },
+        "sourceLocation": {
+          "line": 81,
+          "column": 3,
+          "offset": 2189
+        }
+      }
+    ],
+    "regulatoryProfiles": [
+      {
+        "kind": "regulatory_profile",
+        "name": "mcp_profile",
+        "fields": {
+          "owner": "compliance",
+          "frameworks": [
+            "NIST_AI_RMF",
+            "ISO_42001",
+            "SOC2"
+          ],
+          "jurisdictions": [
+            "US",
+            "EU"
+          ],
+          "evidence_level": "proof_grade",
+          "evidence_expectations": [
+            "decision_trace",
+            "redaction_profile",
+            "approval_record"
+          ]
+        },
+        "sourceLocation": {
+          "line": 90,
+          "column": 3,
+          "offset": 2457
+        }
+      }
+    ]
+  },
+  "runtimeControls": [
+    {
+      "id": "mcp_governance_standard.allow_scoped_mcp_code_execution.1",
+      "sourceRuleId": "mcp_governance_standard.allow_scoped_mcp_code_execution.1",
+      "finalEffect": "allow",
+      "actions": [
+        "mcp_code_execution"
+      ],
+      "resources": [
+        "mcp.code_exec"
+      ],
+      "requirements": [
+        {
+          "kind": "approval",
+          "mode": "dual"
+        },
+        {
+          "kind": "audit",
+          "level": "full"
+        },
+        {
+          "kind": "max_risk",
+          "level": "medium"
+        }
+      ]
+    },
+    {
+      "id": "mcp_governance_standard.deny_untrusted_mcp_code_execution.2",
+      "sourceRuleId": "mcp_governance_standard.deny_untrusted_mcp_code_execution.2",
+      "finalEffect": "deny",
+      "actions": [
+        "mcp_code_execution"
+      ],
+      "resources": [
+        "untrusted_gateway"
+      ],
+      "requirements": [
+        {
+          "kind": "audit",
+          "level": "full"
+        }
+      ]
+    }
+  ]
+}

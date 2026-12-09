@@ -1,0 +1,51 @@
+{
+    "schemaVersion":  "aipc.conformance.case-manifest.v2",
+    "caseId":  "HA-PLUGIN-REVOKED-0001",
+    "title":  "Revoked plugin publisher is rejected",
+    "plane":  "adversarial",
+    "purpose":  "failure_mode",
+    "proves":  "revocation removes plugin trust",
+    "normativeRequirementIds":  [
+                                    "AIPC-HA-PLUGIN-REVOKED"
+                                ],
+    "specificationLinks":  [
+                               "protocols/assurance/v2/high-assurance-requirements.json#AIPC-HA-PLUGIN-REVOKED"
+                           ],
+    "profileIds":  [
+                       "aipc-high-assurance-profile"
+                   ],
+    "invocation":  {
+                       "schemaVersion":  "aipc.conformance.invocation.v2",
+                       "caseId":  "HA-PLUGIN-REVOKED-0001",
+                       "operation":  "plugin_trust",
+                       "input":  {
+                                     "publisherTrusted":  true,
+                                     "revoked":  true,
+                                     "artifactHashMatches":  true,
+                                     "sbomHashMatches":  true,
+                                     "signatureValid":  true,
+                                     "capabilitiesAllowed":  true
+                                 }
+                   },
+    "assertions":  [
+                       {
+                           "path":  "output.accepted",
+                           "operator":  "equals",
+                           "expected":  false,
+                           "normativeReason":  "revoked publisher is rejected"
+                       },
+                       {
+                           "path":  "output.reasonCode",
+                           "operator":  "equals",
+                           "expected":  "publisher_untrusted_or_revoked",
+                           "normativeReason":  "stable cause is returned"
+                       }
+                   ],
+    "acceptedExitCodes":  [
+                              0
+                          ],
+    "timeoutMs":  15000,
+    "maximumDurationMs":  null,
+    "rationalePtBr":  "O caso HA-PLUGIN-REVOKED-0001 prova revocation removes plugin trust.",
+    "rationaleEnUs":  "Case HA-PLUGIN-REVOKED-0001 proves revocation removes plugin trust."
+}

@@ -1,0 +1,10 @@
+[package]
+name = "aipl-syntax"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aipc-localization = { path = "../aipc-localization" }
+serde.workspace = true
+serde_json.workspace = true

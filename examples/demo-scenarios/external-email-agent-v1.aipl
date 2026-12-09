@@ -1,0 +1,72 @@
+policy "external_email_agent_governance" {
+  schema_version = "aipl.v1"
+  version = "1.0.0"
+  default = "deny"
+
+  ai_system "customer_comms_ai" {
+    owner = "customer_success"
+    department = "support"
+    stage = "staging"
+    risk_class = "high"
+    regulatory_profile = "external_comms_profile"
+  }
+
+  agent "external_email_agent" {
+    owner = "customer_success"
+    autonomy = "draft_only"
+    tools = ["email.draft", "email.send"]
+    allowed_actions = ["draft_external_email"]
+    forbidden_actions = ["send_external_email"]
+    approvals = ["external_comms_dual"]
+    evidence = "external_comms_evidence"
+  }
+
+  tool "email.draft" {
+    kind = "saas_action"
+    server = "approved_email_gateway"
+    risk = "medium"
+    actions = ["draft_external_email"]
+    data_access = ["customer_contact.internal"]
+    requires_approval = false
+  }
+
+  tool "email.send" {
+    kind = "external_action"
+    server = "approved_email_gateway"
+    risk = "critical"
+    actions = ["send_external_email"]
+    data_access = ["customer_contact.internal"]
+    requires_approval = "external_comms_dual"
+  }
+
+  approval_workflow "external_comms_dual" {
+    mode = "dual"
+    roles = ["support_manager", "compliance_officer"]
+    timeout_minutes = 60
+    evidence_required = ["reason", "recipient_domain", "policy_hash", "decision_trace"]
+  }
+
+  evidence_policy "external_comms_evidence" {
+    log_prompts = true
+    log_tool_calls = true
+    hash_inputs = true
+    retention_days = 365
+    redaction_profile = "buyer_safe"
+  }
+
+  rule "allow_email_draft" {
+    effect = "allow"
+    target { actions = ["draft_external_email"] resources = ["customer_contact"] }
+    require = [audit("standard"), max_risk("medium")]
+    reason = "Drafting external communication is allowed with audit evidence."
+    tags = ["email", "draft", "agent"]
+  }
+
+  rule "deny_send_without_approval" {
+    effect = "deny"
+    target { actions = ["send_external_email"] resources = ["customer_contact"] }
+    require = [approval("dual:support_manager+compliance_officer"), audit("full")]
+    reason = "Sending external email requires dual approval."
+    tags = ["email", "external-send", "approval"]
+  }
+}

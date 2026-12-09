@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Aipc.DesignSystem.Controls.StatusBadge">
+  <Border x:Name="BadgeBorder" BorderThickness="1" CornerRadius="4" Padding="10,6" Background="{DynamicResource Aipc.Brush.Carbon}">
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <TextBlock x:Name="GlyphText" FontWeight="Bold" />
+      <TextBlock x:Name="LabelText" FontWeight="SemiBold" />
+    </StackPanel>
+  </Border>
+</UserControl>
+

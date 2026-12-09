@@ -1,0 +1,170 @@
+{
+  "schemaVersion": "aipc.project-control.package-map.v1",
+  "generatedAt": "2026-08-08T17:32:07.777484+00:00",
+  "packages": [
+    {
+      "family": "application-source",
+      "fileCount": 98,
+      "bytes": 1423228,
+      "treeSha256": "db0f15080cba409ab46191747df4f48b390efd8685f295ecdb6a078163711c5c",
+      "classificationCounts": {
+        "migrate": 68,
+        "compatibility": 6,
+        "frozen": 24
+      }
+    },
+    {
+      "family": "automation",
+      "fileCount": 22,
+      "bytes": 40819,
+      "treeSha256": "69e1a8ba4ce9382900df0a45e5c5d521b78441e7e028106f204e2db8677b9eda",
+      "classificationCounts": {
+        "migrate": 20,
+        "private-isolated": 2
+      }
+    },
+    {
+      "family": "demonstration",
+      "fileCount": 3,
+      "bytes": 20889,
+      "treeSha256": "9856369afad1fc5df928d9ac6348690d024650c758f260c77f3219d4422a324b",
+      "classificationCounts": {
+        "migrate": 2,
+        "private-isolated": 1
+      }
+    },
+    {
+      "family": "deployment",
+      "fileCount": 9,
+      "bytes": 6518,
+      "treeSha256": "99258bb2b641aa2b965813f41ba449bb67edbe3bff4c2d1621cb6104cc9c3e99",
+      "classificationCounts": {
+        "migrate": 9
+      }
+    },
+    {
+      "family": "documentation",
+      "fileCount": 104,
+      "bytes": 240200,
+      "treeSha256": "589639fe77afdebdcf4851fed44cb06466877ff7b5550735540ac668f9891dc9",
+      "classificationCounts": {
+        "migrate": 76,
+        "private-isolated": 27,
+        "quarantine": 1
+      }
+    },
+    {
+      "family": "generated-artifact",
+      "fileCount": 25,
+      "bytes": 354332,
+      "treeSha256": "ac25db2b4ad92e3272a5325b42e01ca52fe1956d7a3f9b28c31dd269cdc98e01",
+      "classificationCounts": {
+        "frozen": 23,
+        "private-isolated": 2
+      }
+    },
+    {
+      "family": "library-source",
+      "fileCount": 73,
+      "bytes": 853588,
+      "treeSha256": "b309ba20dfbbf23ca6baf4de828ceac78edcd3c0f1bb525a5f26b626c4efe6c5",
+      "classificationCounts": {
+        "migrate": 57,
+        "compatibility": 13,
+        "private-isolated": 3
+      }
+    },
+    {
+      "family": "policy-packs",
+      "fileCount": 1,
+      "bytes": 180,
+      "treeSha256": "c9e10ab29315b5a1ee4cc1e43a4d3cb1c091872ca13e0d390919effa908db2ee",
+      "classificationCounts": {
+        "migrate": 1
+      }
+    },
+    {
+      "family": "protocol",
+      "fileCount": 1,
+      "bytes": 6299,
+      "treeSha256": "79e0bc4cb913cee1380e8a03d7acad7e9c8c8e04c9effd75068ee52ba960d381",
+      "classificationCounts": {
+        "migrate": 1
+      }
+    },
+    {
+      "family": "reference-corpus",
+      "fileCount": 56,
+      "bytes": 90154,
+      "treeSha256": "167351a64fa49f8aa7fe99a17147832c78bae73ac403ef43e2df50837cf468f5",
+      "classificationCounts": {
+        "migrate": 56
+      }
+    },
+    {
+      "family": "registry-state",
+      "fileCount": 21,
+      "bytes": 44289,
+      "treeSha256": "ac9a527dda0d69418f0448a659922fc0765223836e781eaaf794aa77dc9a9be8",
+      "classificationCounts": {
+        "frozen": 21
+      }
+    },
+    {
+      "family": "release-evidence",
+      "fileCount": 440,
+      "bytes": 2987146,
+      "treeSha256": "6ea66aa509321a185290cf09fe7fc44d93342fd42523d39786cd86c4447d503b",
+      "classificationCounts": {
+        "frozen": 395,
+        "private-isolated": 44,
+        "quarantine": 1
+      }
+    },
+    {
+      "family": "repository-control",
+      "fileCount": 10,
+      "bytes": 19844,
+      "treeSha256": "60206fecb350a242e161e5ee3c5142ed4b1f92b55cc51c6e2de3f9889a68d21b",
+      "classificationCounts": {
+        "migrate": 10
+      }
+    },
+    {
+      "family": "runtime-state",
+      "fileCount": 48,
+      "bytes": 1686888,
+      "treeSha256": "3dbc70bbc0e73f7f640f35f1cd1f08509f6aa2415bd43cee4ac0d16da0ca2bce",
+      "classificationCounts": {
+        "frozen": 48
+      }
+    },
+    {
+      "family": "storage",
+      "fileCount": 18,
+      "bytes": 988296,
+      "treeSha256": "c58ade70818f6af60cbe11853efcc481b30a1ae9a41e2036dd5139e0a70a67b8",
+      "classificationCounts": {
+        "migrate": 18
+      }
+    },
+    {
+      "family": "test-source",
+      "fileCount": 4,
+      "bytes": 118498,
+      "treeSha256": "ad27e588e026212a66ef2bb2c034a266ce18f5901bfaf34c14e8e9761b78dd67",
+      "classificationCounts": {
+        "migrate": 4
+      }
+    },
+    {
+      "family": "tooling",
+      "fileCount": 6,
+      "bytes": 3130,
+      "treeSha256": "d54a44492e3613d8fa50f55f1505ed102df878299033d7c226fe22993985f4fc",
+      "classificationCounts": {
+        "migrate": 6
+      }
+    }
+  ]
+}

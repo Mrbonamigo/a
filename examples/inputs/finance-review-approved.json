@@ -1,0 +1,17 @@
+{
+  "action": "review_transfer",
+  "resource": "payment_request",
+  "actor": {
+    "role": "finance_analyst",
+    "department": "finance"
+  },
+  "data": {
+    "classification": "confidential"
+  },
+  "context": {
+    "risk_level": "medium"
+  },
+  "audit": {
+    "level": "standard"
+  }
+}

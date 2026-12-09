@@ -1,0 +1,118 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.browser_saas_agent_governance",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "browser_saas_agent_governance",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_browser_read",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "read_page"
+              ],
+              "resources": [
+                "browser_page"
+              ]
+            },
+            "condition": null,
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "medium"
+              }
+            ],
+            "reason": "Browser read is allowed with audit.",
+            "tags": [
+              "browser",
+              "read"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          },
+          {
+            "id": "deny_saas_write_without_approval",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "change_admin_setting",
+                "submit_form"
+              ],
+              "resources": [
+                "saas_admin"
+              ]
+            },
+            "condition": null,
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "manager",
+                "roles": [
+                  "platform_owner"
+                ]
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "SaaS writes require platform owner approval.",
+            "tags": [
+              "approval",
+              "browser",
+              "saas"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    }
+  ]
+}

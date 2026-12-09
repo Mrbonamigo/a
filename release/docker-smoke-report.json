@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "aipc.docker-smoke-report.v1",
+  "generatedAt": "2026-05-31T00:04:53.588Z",
+  "status": "passed",
+  "checks": [
+    {
+      "path": "docker/Dockerfile.api",
+      "status": "passed"
+    },
+    {
+      "path": "docker/Dockerfile.web",
+      "status": "passed"
+    },
+    {
+      "path": "docker/compose.demo.yml",
+      "status": "passed"
+    },
+    {
+      "path": "docker/compose.enterprise.yml",
+      "status": "passed"
+    },
+    {
+      "path": "docker/healthcheck-api.sh",
+      "status": "passed"
+    },
+    {
+      "path": "docker/healthcheck-web.sh",
+      "status": "passed"
+    },
+    {
+      "path": "apps/api/src/db/schema.sql",
+      "status": "passed"
+    },
+    {
+      "path": "apps/api/src/db/migrations/001_state_backend_core.sql",
+      "status": "passed"
+    },
+    {
+      "path": "schema:policies",
+      "status": "passed"
+    },
+    {
+      "path": "schema:evidence_bundles",
+      "status": "passed"
+    }
+  ],
+  "profiles": [
+    "demo",
+    "enterprise-review"
+  ],
+  "note": "This static smoke verifies runtime profile completeness without requiring Docker daemon access in CI-lite environments."
+}

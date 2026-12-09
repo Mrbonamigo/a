@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "aipc.compiler-target-artifact.v1",
+  "target": "aipc-runtime-json",
+  "policyName": "mcp_governance_standard",
+  "policyVersion": "1.0.0",
+  "generatedAt": "2026-05-31T00:00:00.000Z",
+  "sourceHash": "e7d5aec2d7bc3702d475f5ac2777af87b42a254dc32081447d306e430e4066d8",
+  "files": [
+    {
+      "path": "agent-runtime-json/runtime-policy.json",
+      "sha256": "bc711617365f945ccabb355c72273a0b2cb5fac5965110851e7df1538b66026f"
+    },
+    {
+      "path": "agent-runtime-json/source-map.json",
+      "sha256": "e62bdaff5f62806ae734c0730ffaff5be1047326b8f447d403260d5f14227ed0"
+    },
+    {
+      "path": "agent-runtime-json/README.md",
+      "sha256": "ab7be8e08dcd3d67285914ca7bd1e883624b966c9a31c5081794bda1a990de70"
+    }
+  ],
+  "metadata": {
+    "native": true
+  },
+  "limitations": [
+    "Generic runtime JSON is intended for mapping and adapter work, not as a replacement for buyer-specific runtime SDK integration.",
+    "Identity, transport security, and production authorization context must be bound in the buyer runtime."
+  ]
+}

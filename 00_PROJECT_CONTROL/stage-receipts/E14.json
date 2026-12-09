@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E14",
+  "status": "green",
+  "closedAt": "2026-08-08T21:30:22Z",
+  "gate": "High-Assurance has all required cases; unsupported target semantics fail compilation explicitly.",
+  "result": {
+    "assuranceCrateTestsPassed": 17,
+    "correctedTargetTestPassed": 1,
+    "highAssuranceCasesPassed": 19,
+    "conformancePlanesCovered": 10,
+    "normativeRequirementsCovered": 19,
+    "pluginPositiveCasesPassed": 2,
+    "pluginNegativeCasesPassed": 4,
+    "targetReportsPassed": 2,
+    "unsupportedTargetsFailedExplicitly": 4,
+    "partialArtifactsFromUnsupportedTargets": 0,
+    "benchmarkProfiles": 3,
+    "closureChecksPassed": 40,
+    "e13PortabilityProfileReruns": 0,
+    "e13ReferenceProfileReruns": 0,
+    "unrelatedGreenStagesRecompiled": 0,
+    "unrelatedGreenStagesReaudited": 0,
+    "workbenchBuilds": 0,
+    "downloads": 0
+  },
+  "revalidatedDependencies": [
+    "E13 black-box runner and signed-result verification boundary only",
+    "E10-E12 public effect, revocation, evidence, and measurement semantics represented as linked normative requirements only"
+  ],
+  "evidence": [
+    "release/evidence/e14/E14_HIGH_ASSURANCE_REPORT.md",
+    "release/evidence/e14/high-assurance-signed-result.json",
+    "release/evidence/e14/attack-traces.json",
+    "release/evidence/e14/performance-metadata.json",
+    "release/evidence/e14/supply-chain-report.json",
+    "release/evidence/e14/semantic-loss-report.json",
+    "release/evidence/e14/plugin-execution.json",
+    "release/evidence/e14/targeted-validation-receipt.json",
+    "release/evidence/e14/e14-closure-audit.json",
+    "conformance/registry/local-registry.json"
+  ],
+  "limitations": [
+    "Synthetic local adversarial and scale datasets are not live red-team or production throughput claims.",
+    "The local plugin host uses symmetric HMAC trust; production asymmetric publisher identity remains deployment-specific.",
+    "Target equivalence is defined over normalized semantic sets, not textual output or execution by external policy engines."
+  ]
+}

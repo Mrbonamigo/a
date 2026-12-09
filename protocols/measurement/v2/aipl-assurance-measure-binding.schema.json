@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/protocols/measurement/v2/aipl-assurance-measure-binding.schema.json",
+  "title": "AIPL Assurance to Measure Binding v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "assuranceId", "claimIds", "measureIds", "measurementWindowSeconds", "thresholds", "evidenceSourceIds", "actionOnFailure", "sourceIdentity"],
+  "properties": {
+    "schemaVersion": { "const": "aipc.assurance-measure-binding.v2" },
+    "assuranceId": { "type": "string" },
+    "claimIds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "measureIds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "measurementWindowSeconds": { "type": "integer", "minimum": 1 },
+    "thresholds": { "type": "array", "items": { "type": "object", "required": ["measureId", "condition", "action"] } },
+    "evidenceSourceIds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "actionOnFailure": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "sourceIdentity": { "type": "object", "required": ["sourceId", "startOffset", "endOffset"] }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.external_email_agent_governance",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "external_email_agent_governance",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_email_draft",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "draft_external_email"
+              ],
+              "resources": [
+                "customer_contact"
+              ]
+            },
+            "condition": null,
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "medium"
+              }
+            ],
+            "reason": "Drafting external communication is allowed with audit evidence.",
+            "tags": [
+              "agent",
+              "draft",
+              "email"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          },
+          {
+            "id": "deny_send_without_approval",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "send_external_email"
+              ],
+              "resources": [
+                "customer_contact"
+              ]
+            },
+            "condition": null,
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "dual",
+                "roles": [
+                  "support_manager",
+                  "compliance_officer"
+                ]
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Sending external email requires dual approval.",
+            "tags": [
+              "approval",
+              "email",
+              "external-send"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    }
+  ]
+}

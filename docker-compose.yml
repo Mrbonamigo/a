@@ -1,0 +1,56 @@
+services:
+  api:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -lc "npm ci && npm run build && node dist/apps/cli/src/index.js serve examples/agentic/mcp-tool-governance-v1.aipl --host 0.0.0.0 --port 4011 --stage production"
+    ports:
+      - "4011:4011"
+    env_file:
+      - .env.docker.example
+    volumes:
+      - ./:/app
+      - aipc-data:/app/data
+      - aipc-artifacts:/app/.artifacts
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4011/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  web:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -lc "npm ci && npm run build && node dist/apps/cli/src/index.js command-center examples/agentic/mcp-tool-governance-v1.aipl --out-dir ./.artifacts/docker-command-center --stage production && node -e "const http=require('http'),fs=require('fs'); const html=fs.readFileSync('.artifacts/docker-command-center/premium-command-center-preview.html'); http.createServer((req,res)=>{res.setHeader('content-type','text/html');res.end(html)}).listen(4173,'0.0.0.0')""
+    ports:
+      - "4173:4173"
+    env_file:
+      - .env.docker.example
+    volumes:
+      - ./:/app
+    depends_on:
+      api:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: aipc
+      POSTGRES_USER: ${POSTGRES_USER:-aipc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - aipc-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aipc -d aipc"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  aipc-data:
+  aipc-artifacts:
+  aipc-postgres:

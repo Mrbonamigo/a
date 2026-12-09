@@ -1,0 +1,3569 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.mcp_governance_standard",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "mcp_governance_standard",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_scoped_mcp_code_execution",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "mcp_code_execution"
+              ],
+              "resources": [
+                "mcp.code_exec"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "server_trust"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "approved"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "lte",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "risk_level"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "medium"
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "dual",
+                "roles": []
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "medium"
+              }
+            ],
+            "reason": "Allow only scoped MCP governance actions under approved runtime, approval, audit, and risk limits.",
+            "tags": [
+              "mcp",
+              "standard-candidate",
+              "evidence"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+              "start": {
+                "offset": 2733,
+                "line": 98,
+                "column": 3
+              },
+              "end": {
+                "offset": 3215,
+                "line": 108,
+                "column": 4
+              }
+            }
+          },
+          {
+            "id": "deny_untrusted_mcp_code_execution",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "mcp_code_execution"
+              ],
+              "resources": [
+                "untrusted_gateway"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "neq",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "context",
+                  "server_trust"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "approved"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Deny the action when the runtime or tool server trust status is not approved.",
+            "tags": [
+              "mcp",
+              "fail-closed"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+              "start": {
+                "offset": 3219,
+                "line": 110,
+                "column": 3
+              },
+              "end": {
+                "offset": 3589,
+                "line": 120,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 3591,
+            "line": 121,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "c7c8d02779080e59f09f968a9f0476a494131800d8c7f6b038f2d73fbdb38e10",
+    "preservedSource": "policy \"mcp_governance_standard\" {\n  schema_version = \"aipl.v1\"\n  version = \"1.0.0\"\n  default = \"deny\"\n\n  ai_system \"mcp_system\" {\n    owner = \"platform_security\"\n    accountable_team = \"ai_governance\"\n    department = \"security\"\n    stage = \"production\"\n    risk_class = \"high\"\n    regulatory_profile = \"mcp_profile\"\n  }\n\n  agent \"research_agent\" {\n    owner = \"platform_security\"\n    runtime = \"agent_runtime\"\n    autonomy = \"supervised_tool_use\"\n    risk_class = \"high\"\n    tools = [\"mcp.code_exec\"]\n    allowed_actions = [\"mcp_code_execution\"]\n    approvals = [\"code_exec_approval\"]\n    evidence = \"mcp_evidence\"\n  }\n\n  tool \"mcp.code_exec\" {\n    owner = \"platform_security\"\n    kind = \"runtime_tool\"\n    trust_tier = \"approved\"\n    trust_status = \"approved\"\n    risk = \"critical\"\n    risk_class = \"critical\"\n    actions = [\"mcp_code_execution\"]\n    allowed_operations = [\"mcp_code_execution\"]\n    server = \"approved_gateway\"\n  }\n\n  data_source \"workspace.files\" {\n    owner = \"data_governance\"\n    fields = [\"id\", \"status\", \"risk_signal\"]\n    classification = \"confidential\"\n    retention_days = 365\n    allowed_agents = [\"research_agent\"]\n    allowed_uses = [\"governed_agent_action\"]\n  }\n\n  action \"mcp_code_execution\" {\n    owner = \"platform_security\"\n    kind = \"runtime_action\"\n    risk = \"critical\"\n    risk_class = \"critical\"\n    related_tool = \"mcp.code_exec\"\n  }\n\n  approval_workflow \"code_exec_approval\" {\n    owner = \"platform_security\"\n    mode = \"dual\"\n    roles = [\"security_engineer\", \"business_owner\"]\n    approver_roles = [\"security_engineer\", \"business_owner\"]\n    escalation_sla = \"PT30M\"\n    evidence_required = [\"policy_hash\", \"decision_trace\", \"approval_record\"]\n  }\n\n  evidence_policy \"mcp_evidence\" {\n    owner = \"compliance\"\n    retention_days = 365\n    redaction_profile = \"buyer_safe\"\n    required_artifacts = [\"policy_hash\", \"decision_trace\", \"approval_record\"]\n  }\n\n  memory_policy \"mcp_memory_policy\" {\n    owner = \"platform_security\"\n    scope = \"session\"\n    retention = \"ephemeral\"\n    allowed_fields = [\"case_id\", \"decision_id\"]\n    forbidden_fields = [\"raw_prompt\", \"secret\", \"token\"]\n    pii_allowed = false\n    purge_trigger = \"session_end\"\n  }\n\n  deployment \"mcp_runtime_deployment\" {\n    owner = \"platform_engineering\"\n    stage = \"production\"\n    environment = \"production\"\n    fail_mode = \"closed\"\n    allowed_decision_stages = [\"production\"]\n    runtime_targets = [\"pdp\", \"mcp_gateway\", \"k8s_admission\"]\n  }\n\n  regulatory_profile \"mcp_profile\" {\n    owner = \"compliance\"\n    frameworks = [\"NIST_AI_RMF\", \"ISO_42001\", \"SOC2\"]\n    jurisdictions = [\"US\", \"EU\"]\n    evidence_level = \"proof_grade\"\n    evidence_expectations = [\"decision_trace\", \"redaction_profile\", \"approval_record\"]\n  }\n\n  rule \"allow_scoped_mcp_code_execution\" {\n    effect = \"allow\"\n    target {\n      actions = [\"mcp_code_execution\"]\n      resources = [\"mcp.code_exec\"]\n    }\n    when = all(eq(context.server_trust, \"approved\"), lte(context.risk_level, \"medium\"))\n    require = [approval(\"dual\"), audit(\"full\"), max_risk(\"medium\")]\n    reason = \"Allow only scoped MCP governance actions under approved runtime, approval, audit, and risk limits.\"\n    tags = [\"mcp\", \"standard-candidate\", \"evidence\"]\n  }\n\n  rule \"deny_untrusted_mcp_code_execution\" {\n    effect = \"deny\"\n    target {\n      actions = [\"mcp_code_execution\"]\n      resources = [\"untrusted_gateway\"]\n    }\n    when = neq(context.server_trust, \"approved\")\n    require = [audit(\"full\")]\n    reason = \"Deny the action when the runtime or tool server trust status is not approved.\"\n    tags = [\"mcp\", \"fail-closed\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:mcp_governance_standard",
+        "name": "schema_version",
+        "rawValue": "\"aipl.v1\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 37,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 63,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "policy:mcp_governance_standard",
+        "name": "version",
+        "rawValue": "\"1.0.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 66,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 83,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:mcp_governance_standard",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 86,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 102,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:mcp_system",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 135,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 162,
+            "line": 7,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:mcp_system",
+        "name": "accountable_team",
+        "rawValue": "\"ai_governance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 167,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 201,
+            "line": 8,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:mcp_system",
+        "name": "department",
+        "rawValue": "\"security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 206,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 229,
+            "line": 9,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:mcp_system",
+        "name": "stage",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 234,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 254,
+            "line": 10,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:mcp_system",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 259,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 278,
+            "line": 11,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:mcp_system",
+        "name": "regulatory_profile",
+        "rawValue": "\"mcp_profile\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 283,
+            "line": 12,
+            "column": 5
+          },
+          "end": {
+            "offset": 317,
+            "line": 12,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "agent:research_agent",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 354,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 381,
+            "line": 16,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "agent:research_agent",
+        "name": "runtime",
+        "rawValue": "\"agent_runtime\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 386,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 411,
+            "line": 17,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "agent:research_agent",
+        "name": "autonomy",
+        "rawValue": "\"supervised_tool_use\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 416,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 448,
+            "line": 18,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "agent:research_agent",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 453,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 472,
+            "line": 19,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "agent:research_agent",
+        "name": "tools",
+        "rawValue": "[\"mcp.code_exec\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 477,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 502,
+            "line": 20,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "agent:research_agent",
+        "name": "allowed_actions",
+        "rawValue": "[\"mcp_code_execution\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 507,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 547,
+            "line": 21,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "agent:research_agent",
+        "name": "approvals",
+        "rawValue": "[\"code_exec_approval\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 552,
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "offset": 586,
+            "line": 22,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "agent:research_agent",
+        "name": "evidence",
+        "rawValue": "\"mcp_evidence\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 591,
+            "line": 23,
+            "column": 5
+          },
+          "end": {
+            "offset": 616,
+            "line": 23,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.code_exec",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 651,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 678,
+            "line": 27,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.code_exec",
+        "name": "kind",
+        "rawValue": "\"runtime_tool\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 683,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 704,
+            "line": 28,
+            "column": 26
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.code_exec",
+        "name": "trust_tier",
+        "rawValue": "\"approved\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 709,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 732,
+            "line": 29,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.code_exec",
+        "name": "trust_status",
+        "rawValue": "\"approved\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 737,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 762,
+            "line": 30,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.code_exec",
+        "name": "risk",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 767,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 784,
+            "line": 31,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.code_exec",
+        "name": "risk_class",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 789,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 812,
+            "line": 32,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.code_exec",
+        "name": "actions",
+        "rawValue": "[\"mcp_code_execution\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 817,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 849,
+            "line": 33,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.code_exec",
+        "name": "allowed_operations",
+        "rawValue": "[\"mcp_code_execution\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 854,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 897,
+            "line": 34,
+            "column": 48
+          }
+        }
+      },
+      {
+        "nodePath": "tool:mcp.code_exec",
+        "name": "server",
+        "rawValue": "\"approved_gateway\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 902,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 929,
+            "line": 35,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:workspace.files",
+        "name": "owner",
+        "rawValue": "\"data_governance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 973,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 998,
+            "line": 39,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:workspace.files",
+        "name": "fields",
+        "rawValue": "[\"id\", \"status\", \"risk_signal\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1003,
+            "line": 40,
+            "column": 5
+          },
+          "end": {
+            "offset": 1043,
+            "line": 40,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:workspace.files",
+        "name": "classification",
+        "rawValue": "\"confidential\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1048,
+            "line": 41,
+            "column": 5
+          },
+          "end": {
+            "offset": 1079,
+            "line": 41,
+            "column": 36
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:workspace.files",
+        "name": "retention_days",
+        "rawValue": "365",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1084,
+            "line": 42,
+            "column": 5
+          },
+          "end": {
+            "offset": 1104,
+            "line": 42,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:workspace.files",
+        "name": "allowed_agents",
+        "rawValue": "[\"research_agent\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1109,
+            "line": 43,
+            "column": 5
+          },
+          "end": {
+            "offset": 1144,
+            "line": 43,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:workspace.files",
+        "name": "allowed_uses",
+        "rawValue": "[\"governed_agent_action\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1149,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1189,
+            "line": 44,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "action:mcp_code_execution",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1231,
+            "line": 48,
+            "column": 5
+          },
+          "end": {
+            "offset": 1258,
+            "line": 48,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "action:mcp_code_execution",
+        "name": "kind",
+        "rawValue": "\"runtime_action\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1263,
+            "line": 49,
+            "column": 5
+          },
+          "end": {
+            "offset": 1286,
+            "line": 49,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "action:mcp_code_execution",
+        "name": "risk",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1291,
+            "line": 50,
+            "column": 5
+          },
+          "end": {
+            "offset": 1308,
+            "line": 50,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "action:mcp_code_execution",
+        "name": "risk_class",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1313,
+            "line": 51,
+            "column": 5
+          },
+          "end": {
+            "offset": 1336,
+            "line": 51,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "action:mcp_code_execution",
+        "name": "related_tool",
+        "rawValue": "\"mcp.code_exec\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1341,
+            "line": 52,
+            "column": 5
+          },
+          "end": {
+            "offset": 1371,
+            "line": 52,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:code_exec_approval",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1424,
+            "line": 56,
+            "column": 5
+          },
+          "end": {
+            "offset": 1451,
+            "line": 56,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:code_exec_approval",
+        "name": "mode",
+        "rawValue": "\"dual\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1456,
+            "line": 57,
+            "column": 5
+          },
+          "end": {
+            "offset": 1469,
+            "line": 57,
+            "column": 18
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:code_exec_approval",
+        "name": "roles",
+        "rawValue": "[\"security_engineer\", \"business_owner\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1474,
+            "line": 58,
+            "column": 5
+          },
+          "end": {
+            "offset": 1521,
+            "line": 58,
+            "column": 52
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:code_exec_approval",
+        "name": "approver_roles",
+        "rawValue": "[\"security_engineer\", \"business_owner\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1526,
+            "line": 59,
+            "column": 5
+          },
+          "end": {
+            "offset": 1582,
+            "line": 59,
+            "column": 61
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:code_exec_approval",
+        "name": "escalation_sla",
+        "rawValue": "\"PT30M\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1587,
+            "line": 60,
+            "column": 5
+          },
+          "end": {
+            "offset": 1611,
+            "line": 60,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:code_exec_approval",
+        "name": "evidence_required",
+        "rawValue": "[\"policy_hash\", \"decision_trace\", \"approval_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1616,
+            "line": 61,
+            "column": 5
+          },
+          "end": {
+            "offset": 1688,
+            "line": 61,
+            "column": 77
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:mcp_evidence",
+        "name": "owner",
+        "rawValue": "\"compliance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1733,
+            "line": 65,
+            "column": 5
+          },
+          "end": {
+            "offset": 1753,
+            "line": 65,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:mcp_evidence",
+        "name": "retention_days",
+        "rawValue": "365",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1758,
+            "line": 66,
+            "column": 5
+          },
+          "end": {
+            "offset": 1778,
+            "line": 66,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:mcp_evidence",
+        "name": "redaction_profile",
+        "rawValue": "\"buyer_safe\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1783,
+            "line": 67,
+            "column": 5
+          },
+          "end": {
+            "offset": 1815,
+            "line": 67,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:mcp_evidence",
+        "name": "required_artifacts",
+        "rawValue": "[\"policy_hash\", \"decision_trace\", \"approval_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1820,
+            "line": 68,
+            "column": 5
+          },
+          "end": {
+            "offset": 1893,
+            "line": 68,
+            "column": 78
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:mcp_memory_policy",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1941,
+            "line": 72,
+            "column": 5
+          },
+          "end": {
+            "offset": 1968,
+            "line": 72,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:mcp_memory_policy",
+        "name": "scope",
+        "rawValue": "\"session\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1973,
+            "line": 73,
+            "column": 5
+          },
+          "end": {
+            "offset": 1990,
+            "line": 73,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:mcp_memory_policy",
+        "name": "retention",
+        "rawValue": "\"ephemeral\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1995,
+            "line": 74,
+            "column": 5
+          },
+          "end": {
+            "offset": 2018,
+            "line": 74,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:mcp_memory_policy",
+        "name": "allowed_fields",
+        "rawValue": "[\"case_id\", \"decision_id\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2023,
+            "line": 75,
+            "column": 5
+          },
+          "end": {
+            "offset": 2066,
+            "line": 75,
+            "column": 48
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:mcp_memory_policy",
+        "name": "forbidden_fields",
+        "rawValue": "[\"raw_prompt\", \"secret\", \"token\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2071,
+            "line": 76,
+            "column": 5
+          },
+          "end": {
+            "offset": 2123,
+            "line": 76,
+            "column": 57
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:mcp_memory_policy",
+        "name": "pii_allowed",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2128,
+            "line": 77,
+            "column": 5
+          },
+          "end": {
+            "offset": 2147,
+            "line": 77,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:mcp_memory_policy",
+        "name": "purge_trigger",
+        "rawValue": "\"session_end\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2152,
+            "line": 78,
+            "column": 5
+          },
+          "end": {
+            "offset": 2181,
+            "line": 78,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:mcp_runtime_deployment",
+        "name": "owner",
+        "rawValue": "\"platform_engineering\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2231,
+            "line": 82,
+            "column": 5
+          },
+          "end": {
+            "offset": 2261,
+            "line": 82,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:mcp_runtime_deployment",
+        "name": "stage",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2266,
+            "line": 83,
+            "column": 5
+          },
+          "end": {
+            "offset": 2286,
+            "line": 83,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:mcp_runtime_deployment",
+        "name": "environment",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2291,
+            "line": 84,
+            "column": 5
+          },
+          "end": {
+            "offset": 2317,
+            "line": 84,
+            "column": 31
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:mcp_runtime_deployment",
+        "name": "fail_mode",
+        "rawValue": "\"closed\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2322,
+            "line": 85,
+            "column": 5
+          },
+          "end": {
+            "offset": 2342,
+            "line": 85,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:mcp_runtime_deployment",
+        "name": "allowed_decision_stages",
+        "rawValue": "[\"production\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2347,
+            "line": 86,
+            "column": 5
+          },
+          "end": {
+            "offset": 2387,
+            "line": 86,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:mcp_runtime_deployment",
+        "name": "runtime_targets",
+        "rawValue": "[\"pdp\", \"mcp_gateway\", \"k8s_admission\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2392,
+            "line": 87,
+            "column": 5
+          },
+          "end": {
+            "offset": 2449,
+            "line": 87,
+            "column": 62
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:mcp_profile",
+        "name": "owner",
+        "rawValue": "\"compliance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2496,
+            "line": 91,
+            "column": 5
+          },
+          "end": {
+            "offset": 2516,
+            "line": 91,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:mcp_profile",
+        "name": "frameworks",
+        "rawValue": "[\"NIST_AI_RMF\", \"ISO_42001\", \"SOC2\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2521,
+            "line": 92,
+            "column": 5
+          },
+          "end": {
+            "offset": 2570,
+            "line": 92,
+            "column": 54
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:mcp_profile",
+        "name": "jurisdictions",
+        "rawValue": "[\"US\", \"EU\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2575,
+            "line": 93,
+            "column": 5
+          },
+          "end": {
+            "offset": 2603,
+            "line": 93,
+            "column": 33
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:mcp_profile",
+        "name": "evidence_level",
+        "rawValue": "\"proof_grade\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2608,
+            "line": 94,
+            "column": 5
+          },
+          "end": {
+            "offset": 2638,
+            "line": 94,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:mcp_profile",
+        "name": "evidence_expectations",
+        "rawValue": "[\"decision_trace\", \"redaction_profile\", \"approval_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2643,
+            "line": 95,
+            "column": 5
+          },
+          "end": {
+            "offset": 2725,
+            "line": 95,
+            "column": 87
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_mcp_code_execution",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2778,
+            "line": 99,
+            "column": 5
+          },
+          "end": {
+            "offset": 2794,
+            "line": 99,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"mcp_code_execution\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2814,
+            "line": 101,
+            "column": 7
+          },
+          "end": {
+            "offset": 2846,
+            "line": 101,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"mcp.code_exec\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2853,
+            "line": 102,
+            "column": 7
+          },
+          "end": {
+            "offset": 2882,
+            "line": 102,
+            "column": 36
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_mcp_code_execution",
+        "name": "when",
+        "rawValue": "all(eq(context.server_trust, \"approved\"), lte(context.risk_level, \"medium\"))",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2893,
+            "line": 104,
+            "column": 5
+          },
+          "end": {
+            "offset": 2976,
+            "line": 104,
+            "column": 88
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_mcp_code_execution",
+        "name": "require",
+        "rawValue": "[approval(\"dual\"), audit(\"full\"), max_risk(\"medium\")]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2981,
+            "line": 105,
+            "column": 5
+          },
+          "end": {
+            "offset": 3044,
+            "line": 105,
+            "column": 68
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_mcp_code_execution",
+        "name": "reason",
+        "rawValue": "\"Allow only scoped MCP governance actions under approved runtime, approval, audit, and risk limits.\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3049,
+            "line": 106,
+            "column": 5
+          },
+          "end": {
+            "offset": 3158,
+            "line": 106,
+            "column": 114
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_mcp_code_execution",
+        "name": "tags",
+        "rawValue": "[\"mcp\", \"standard-candidate\", \"evidence\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3163,
+            "line": 107,
+            "column": 5
+          },
+          "end": {
+            "offset": 3211,
+            "line": 107,
+            "column": 53
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_mcp_code_execution",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3266,
+            "line": 111,
+            "column": 5
+          },
+          "end": {
+            "offset": 3281,
+            "line": 111,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"mcp_code_execution\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3301,
+            "line": 113,
+            "column": 7
+          },
+          "end": {
+            "offset": 3333,
+            "line": 113,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"untrusted_gateway\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3340,
+            "line": 114,
+            "column": 7
+          },
+          "end": {
+            "offset": 3373,
+            "line": 114,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_mcp_code_execution",
+        "name": "when",
+        "rawValue": "neq(context.server_trust, \"approved\")",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3384,
+            "line": 116,
+            "column": 5
+          },
+          "end": {
+            "offset": 3428,
+            "line": 116,
+            "column": 49
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_mcp_code_execution",
+        "name": "require",
+        "rawValue": "[audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3433,
+            "line": 117,
+            "column": 5
+          },
+          "end": {
+            "offset": 3458,
+            "line": 117,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_mcp_code_execution",
+        "name": "reason",
+        "rawValue": "\"Deny the action when the runtime or tool server trust status is not approved.\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3463,
+            "line": 118,
+            "column": 5
+          },
+          "end": {
+            "offset": 3551,
+            "line": 118,
+            "column": 93
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_mcp_code_execution",
+        "name": "tags",
+        "rawValue": "[\"mcp\", \"fail-closed\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3556,
+            "line": 119,
+            "column": 5
+          },
+          "end": {
+            "offset": 3585,
+            "line": 119,
+            "column": 34
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "policy:mcp_governance_standard",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 3591,
+            "line": 121,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "policy:mcp_governance_standard/field:schema_version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 37,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 63,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "policy:mcp_governance_standard/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 66,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 83,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "policy:mcp_governance_standard/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 86,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 102,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "policy:mcp_governance_standard/ai_system:mcp_system",
+        "sourceKind": "ai_system",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 106,
+            "line": 6,
+            "column": 3
+          },
+          "end": {
+            "offset": 321,
+            "line": 13,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "ai_system:mcp_system/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 135,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 162,
+            "line": 7,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "ai_system:mcp_system/field:accountable_team",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 167,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 201,
+            "line": 8,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "ai_system:mcp_system/field:department",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 206,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 229,
+            "line": 9,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "ai_system:mcp_system/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 234,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 254,
+            "line": 10,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "ai_system:mcp_system/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 259,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 278,
+            "line": 11,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "ai_system:mcp_system/field:regulatory_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 283,
+            "line": 12,
+            "column": 5
+          },
+          "end": {
+            "offset": 317,
+            "line": 12,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "policy:mcp_governance_standard/agent:research_agent",
+        "sourceKind": "agent",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 325,
+            "line": 15,
+            "column": 3
+          },
+          "end": {
+            "offset": 620,
+            "line": 24,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "agent:research_agent/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 354,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 381,
+            "line": 16,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "agent:research_agent/field:runtime",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 386,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 411,
+            "line": 17,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "agent:research_agent/field:autonomy",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 416,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 448,
+            "line": 18,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "agent:research_agent/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 453,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 472,
+            "line": 19,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "agent:research_agent/field:tools",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 477,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 502,
+            "line": 20,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "agent:research_agent/field:allowed_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 507,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 547,
+            "line": 21,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "agent:research_agent/field:approvals",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 552,
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "offset": 586,
+            "line": 22,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "agent:research_agent/field:evidence",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 591,
+            "line": 23,
+            "column": 5
+          },
+          "end": {
+            "offset": 616,
+            "line": 23,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "policy:mcp_governance_standard/tool:mcp.code_exec",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 624,
+            "line": 26,
+            "column": 3
+          },
+          "end": {
+            "offset": 933,
+            "line": 36,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "tool:mcp.code_exec/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 651,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 678,
+            "line": 27,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "tool:mcp.code_exec/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 683,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 704,
+            "line": 28,
+            "column": 26
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "tool:mcp.code_exec/field:trust_tier",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 709,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 732,
+            "line": 29,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "tool:mcp.code_exec/field:trust_status",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 737,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 762,
+            "line": 30,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "tool:mcp.code_exec/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 767,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 784,
+            "line": 31,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "tool:mcp.code_exec/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 789,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 812,
+            "line": 32,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "tool:mcp.code_exec/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 817,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 849,
+            "line": 33,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "tool:mcp.code_exec/field:allowed_operations",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 854,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 897,
+            "line": 34,
+            "column": 48
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "tool:mcp.code_exec/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 902,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 929,
+            "line": 35,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "policy:mcp_governance_standard/data_source:workspace.files",
+        "sourceKind": "data_source",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 937,
+            "line": 38,
+            "column": 3
+          },
+          "end": {
+            "offset": 1193,
+            "line": 45,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "data_source:workspace.files/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 973,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 998,
+            "line": 39,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "data_source:workspace.files/field:fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1003,
+            "line": 40,
+            "column": 5
+          },
+          "end": {
+            "offset": 1043,
+            "line": 40,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "data_source:workspace.files/field:classification",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1048,
+            "line": 41,
+            "column": 5
+          },
+          "end": {
+            "offset": 1079,
+            "line": 41,
+            "column": 36
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "data_source:workspace.files/field:retention_days",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1084,
+            "line": 42,
+            "column": 5
+          },
+          "end": {
+            "offset": 1104,
+            "line": 42,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "data_source:workspace.files/field:allowed_agents",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1109,
+            "line": 43,
+            "column": 5
+          },
+          "end": {
+            "offset": 1144,
+            "line": 43,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "data_source:workspace.files/field:allowed_uses",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1149,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1189,
+            "line": 44,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "policy:mcp_governance_standard/action:mcp_code_execution",
+        "sourceKind": "action",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1197,
+            "line": 47,
+            "column": 3
+          },
+          "end": {
+            "offset": 1375,
+            "line": 53,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "action:mcp_code_execution/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1231,
+            "line": 48,
+            "column": 5
+          },
+          "end": {
+            "offset": 1258,
+            "line": 48,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "action:mcp_code_execution/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1263,
+            "line": 49,
+            "column": 5
+          },
+          "end": {
+            "offset": 1286,
+            "line": 49,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "action:mcp_code_execution/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1291,
+            "line": 50,
+            "column": 5
+          },
+          "end": {
+            "offset": 1308,
+            "line": 50,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "action:mcp_code_execution/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1313,
+            "line": 51,
+            "column": 5
+          },
+          "end": {
+            "offset": 1336,
+            "line": 51,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "action:mcp_code_execution/field:related_tool",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1341,
+            "line": 52,
+            "column": 5
+          },
+          "end": {
+            "offset": 1371,
+            "line": 52,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "policy:mcp_governance_standard/approval_workflow:code_exec_approval",
+        "sourceKind": "approval_workflow",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1379,
+            "line": 55,
+            "column": 3
+          },
+          "end": {
+            "offset": 1692,
+            "line": 62,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "approval_workflow:code_exec_approval/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1424,
+            "line": 56,
+            "column": 5
+          },
+          "end": {
+            "offset": 1451,
+            "line": 56,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "approval_workflow:code_exec_approval/field:mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1456,
+            "line": 57,
+            "column": 5
+          },
+          "end": {
+            "offset": 1469,
+            "line": 57,
+            "column": 18
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "approval_workflow:code_exec_approval/field:roles",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1474,
+            "line": 58,
+            "column": 5
+          },
+          "end": {
+            "offset": 1521,
+            "line": 58,
+            "column": 52
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "approval_workflow:code_exec_approval/field:approver_roles",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1526,
+            "line": 59,
+            "column": 5
+          },
+          "end": {
+            "offset": 1582,
+            "line": 59,
+            "column": 61
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "approval_workflow:code_exec_approval/field:escalation_sla",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1587,
+            "line": 60,
+            "column": 5
+          },
+          "end": {
+            "offset": 1611,
+            "line": 60,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "approval_workflow:code_exec_approval/field:evidence_required",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1616,
+            "line": 61,
+            "column": 5
+          },
+          "end": {
+            "offset": 1688,
+            "line": 61,
+            "column": 77
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "policy:mcp_governance_standard/evidence_policy:mcp_evidence",
+        "sourceKind": "evidence_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1696,
+            "line": 64,
+            "column": 3
+          },
+          "end": {
+            "offset": 1897,
+            "line": 69,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "evidence_policy:mcp_evidence/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1733,
+            "line": 65,
+            "column": 5
+          },
+          "end": {
+            "offset": 1753,
+            "line": 65,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "evidence_policy:mcp_evidence/field:retention_days",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1758,
+            "line": 66,
+            "column": 5
+          },
+          "end": {
+            "offset": 1778,
+            "line": 66,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "evidence_policy:mcp_evidence/field:redaction_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1783,
+            "line": 67,
+            "column": 5
+          },
+          "end": {
+            "offset": 1815,
+            "line": 67,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "evidence_policy:mcp_evidence/field:required_artifacts",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1820,
+            "line": 68,
+            "column": 5
+          },
+          "end": {
+            "offset": 1893,
+            "line": 68,
+            "column": 78
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "policy:mcp_governance_standard/memory_policy:mcp_memory_policy",
+        "sourceKind": "memory_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1901,
+            "line": 71,
+            "column": 3
+          },
+          "end": {
+            "offset": 2185,
+            "line": 79,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "memory_policy:mcp_memory_policy/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1941,
+            "line": 72,
+            "column": 5
+          },
+          "end": {
+            "offset": 1968,
+            "line": 72,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "memory_policy:mcp_memory_policy/field:scope",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1973,
+            "line": 73,
+            "column": 5
+          },
+          "end": {
+            "offset": 1990,
+            "line": 73,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "memory_policy:mcp_memory_policy/field:retention",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 1995,
+            "line": 74,
+            "column": 5
+          },
+          "end": {
+            "offset": 2018,
+            "line": 74,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "memory_policy:mcp_memory_policy/field:allowed_fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2023,
+            "line": 75,
+            "column": 5
+          },
+          "end": {
+            "offset": 2066,
+            "line": 75,
+            "column": 48
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "memory_policy:mcp_memory_policy/field:forbidden_fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2071,
+            "line": 76,
+            "column": 5
+          },
+          "end": {
+            "offset": 2123,
+            "line": 76,
+            "column": 57
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "memory_policy:mcp_memory_policy/field:pii_allowed",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2128,
+            "line": 77,
+            "column": 5
+          },
+          "end": {
+            "offset": 2147,
+            "line": 77,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "memory_policy:mcp_memory_policy/field:purge_trigger",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2152,
+            "line": 78,
+            "column": 5
+          },
+          "end": {
+            "offset": 2181,
+            "line": 78,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "policy:mcp_governance_standard/deployment:mcp_runtime_deployment",
+        "sourceKind": "deployment",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2189,
+            "line": 81,
+            "column": 3
+          },
+          "end": {
+            "offset": 2453,
+            "line": 88,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "deployment:mcp_runtime_deployment/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2231,
+            "line": 82,
+            "column": 5
+          },
+          "end": {
+            "offset": 2261,
+            "line": 82,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "deployment:mcp_runtime_deployment/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2266,
+            "line": 83,
+            "column": 5
+          },
+          "end": {
+            "offset": 2286,
+            "line": 83,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "deployment:mcp_runtime_deployment/field:environment",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2291,
+            "line": 84,
+            "column": 5
+          },
+          "end": {
+            "offset": 2317,
+            "line": 84,
+            "column": 31
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "deployment:mcp_runtime_deployment/field:fail_mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2322,
+            "line": 85,
+            "column": 5
+          },
+          "end": {
+            "offset": 2342,
+            "line": 85,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "deployment:mcp_runtime_deployment/field:allowed_decision_stages",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2347,
+            "line": 86,
+            "column": 5
+          },
+          "end": {
+            "offset": 2387,
+            "line": 86,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "deployment:mcp_runtime_deployment/field:runtime_targets",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2392,
+            "line": 87,
+            "column": 5
+          },
+          "end": {
+            "offset": 2449,
+            "line": 87,
+            "column": 62
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "policy:mcp_governance_standard/regulatory_profile:mcp_profile",
+        "sourceKind": "regulatory_profile",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2457,
+            "line": 90,
+            "column": 3
+          },
+          "end": {
+            "offset": 2729,
+            "line": 96,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "regulatory_profile:mcp_profile/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2496,
+            "line": 91,
+            "column": 5
+          },
+          "end": {
+            "offset": 2516,
+            "line": 91,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "regulatory_profile:mcp_profile/field:frameworks",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2521,
+            "line": 92,
+            "column": 5
+          },
+          "end": {
+            "offset": 2570,
+            "line": 92,
+            "column": 54
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "regulatory_profile:mcp_profile/field:jurisdictions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2575,
+            "line": 93,
+            "column": 5
+          },
+          "end": {
+            "offset": 2603,
+            "line": 93,
+            "column": 33
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "regulatory_profile:mcp_profile/field:evidence_level",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2608,
+            "line": 94,
+            "column": 5
+          },
+          "end": {
+            "offset": 2638,
+            "line": 94,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "regulatory_profile:mcp_profile/field:evidence_expectations",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2643,
+            "line": 95,
+            "column": 5
+          },
+          "end": {
+            "offset": 2725,
+            "line": 95,
+            "column": 87
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "rule:allow_scoped_mcp_code_execution/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2778,
+            "line": 99,
+            "column": 5
+          },
+          "end": {
+            "offset": 2794,
+            "line": 99,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "rule:allow_scoped_mcp_code_execution/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2799,
+            "line": 100,
+            "column": 5
+          },
+          "end": {
+            "offset": 2888,
+            "line": 103,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2814,
+            "line": 101,
+            "column": 7
+          },
+          "end": {
+            "offset": 2846,
+            "line": 101,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2853,
+            "line": 102,
+            "column": 7
+          },
+          "end": {
+            "offset": 2882,
+            "line": 102,
+            "column": 36
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "rule:allow_scoped_mcp_code_execution/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2893,
+            "line": 104,
+            "column": 5
+          },
+          "end": {
+            "offset": 2976,
+            "line": 104,
+            "column": 88
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "rule:allow_scoped_mcp_code_execution/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2981,
+            "line": 105,
+            "column": 5
+          },
+          "end": {
+            "offset": 3044,
+            "line": 105,
+            "column": 68
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "rule:allow_scoped_mcp_code_execution/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3049,
+            "line": 106,
+            "column": 5
+          },
+          "end": {
+            "offset": 3158,
+            "line": 106,
+            "column": 114
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "rule:allow_scoped_mcp_code_execution/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3163,
+            "line": 107,
+            "column": 5
+          },
+          "end": {
+            "offset": 3211,
+            "line": 107,
+            "column": 53
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "rule:deny_untrusted_mcp_code_execution/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3266,
+            "line": 111,
+            "column": 5
+          },
+          "end": {
+            "offset": 3281,
+            "line": 111,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "rule:deny_untrusted_mcp_code_execution/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3286,
+            "line": 112,
+            "column": 5
+          },
+          "end": {
+            "offset": 3379,
+            "line": 115,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3301,
+            "line": 113,
+            "column": 7
+          },
+          "end": {
+            "offset": 3333,
+            "line": 113,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3340,
+            "line": 114,
+            "column": 7
+          },
+          "end": {
+            "offset": 3373,
+            "line": 114,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "rule:deny_untrusted_mcp_code_execution/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3384,
+            "line": 116,
+            "column": 5
+          },
+          "end": {
+            "offset": 3428,
+            "line": 116,
+            "column": 49
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "rule:deny_untrusted_mcp_code_execution/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3433,
+            "line": 117,
+            "column": 5
+          },
+          "end": {
+            "offset": 3458,
+            "line": 117,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "rule:deny_untrusted_mcp_code_execution/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3463,
+            "line": 118,
+            "column": 5
+          },
+          "end": {
+            "offset": 3551,
+            "line": 118,
+            "column": 93
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "rule:deny_untrusted_mcp_code_execution/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3556,
+            "line": 119,
+            "column": 5
+          },
+          "end": {
+            "offset": 3585,
+            "line": 119,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "rule:allow_scoped_mcp_code_execution",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 2733,
+            "line": 98,
+            "column": 3
+          },
+          "end": {
+            "offset": 3215,
+            "line": 108,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/mcp-governance-standard.aipl",
+        "nodePath": "rule:deny_untrusted_mcp_code_execution",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/mcp-governance-standard.aipl",
+          "start": {
+            "offset": 3219,
+            "line": 110,
+            "column": 3
+          },
+          "end": {
+            "offset": 3589,
+            "line": 120,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

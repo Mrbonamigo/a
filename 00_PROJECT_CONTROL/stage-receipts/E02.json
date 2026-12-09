@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E02",
+  "status": "green",
+  "closedAt": "2026-08-08T18:03:00Z",
+  "gate": "Workbench, Observatory and Canon reproduce the same tokens without hardcoded visual values.",
+  "result": {
+    "tokenTargets": 3,
+    "hardcodedConsumerVisualValues": 0,
+    "observatoryCanonVariableDiff": 0,
+    "contrastFailures": 0,
+    "svgParseFailures": 0,
+    "buildWarnings": 0,
+    "buildErrors": 0,
+    "visualRegression": "passed"
+  },
+  "evidence": [
+    "release/evidence/e02/e02-design-system-report.json",
+    "release/evidence/e02/token-generation-report.json",
+    "release/evidence/e02/control-gallery.png",
+    "design/brand/generated/brand-manifest.json",
+    "docs/brand/COVENANT_LATTICE_USAGE.md"
+  ],
+  "limitations": []
+}
+

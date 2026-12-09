@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "aipc.architecture.dependency-manifest.v1",
+  "stage": "E01",
+  "rust": {
+    "toolchain": "1.96.0",
+    "dependencies": [
+      { "name": "serde", "version": "1.0.228", "source": "existing local Cargo cache" },
+      { "name": "serde_json", "version": "1.0.150", "source": "existing local Cargo cache" },
+      { "name": "thiserror", "version": "2.0.18", "source": "existing local Cargo cache" }
+    ]
+  },
+  "dotnet": {
+    "sdk": "10.0.301",
+    "dependencies": [
+      { "name": "Avalonia", "version": "12.1.0", "source": "NuGet; absent locally and required by R001" },
+      { "name": "Avalonia.Desktop", "version": "12.1.0", "source": "NuGet; absent locally and required by R001" },
+      { "name": "Avalonia.Themes.Fluent", "version": "12.1.0", "source": "NuGet; absent locally and required by R001" },
+      { "name": "Avalonia.Fonts.Inter", "version": "12.1.0", "source": "NuGet; absent locally and required by R001" }
+    ]
+  },
+  "baselineDependenciesChanged": false
+}
+

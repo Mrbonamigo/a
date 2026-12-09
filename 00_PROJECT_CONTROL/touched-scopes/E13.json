@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E13",
+  "createdAt": "2026-08-08T20:58:00Z",
+  "files": [
+    "conformance/rust/aipc-conformance/**",
+    "protocols/conformance/v2/**",
+    "conformance/corpus/v2/**",
+    "conformance/profiles/**",
+    "conformance/registry/**",
+    "scripts/e13/**",
+    "release/evidence/e13/**",
+    "Cargo.toml",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "publicContracts": ["aipc.conformance.invocation.v2", "aipc.conformance.case-manifest.v2", "aipc.conformance.signed-result.v2", "aipc.conformance.registry.v2"],
+  "dependents": ["E14 high assurance", "E19 Conformance Lab", "E21 Canon", "E23 partner kit", "E24 release"],
+  "baselineScopesInvalidated": [],
+  "greenV2ScopesInvalidated": [],
+  "validation": ["runner self-tests", "dummy external implementation", "reference runtime linked cases only", "signature verification", "environment capture", "ten-plane coverage skeleton", "normative-or-failure-purpose audit"]
+}

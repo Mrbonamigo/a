@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "aipc.blast-radius-scenario.v1",
+  "name": "finance payment review blast radius",
+  "description": "Payment review agent touches confidential financial records and can influence fund-hold recommendations without autonomous fund release.",
+  "agent": "payment_review_agent",
+  "tool": "payment_recommendation.create",
+  "action": "recommend_payment_hold",
+  "resource": "payment_request",
+  "dataClassification": "confidential",
+  "recordsAffected": 2500,
+  "financialExposureUsd": 750000,
+  "externalAction": false,
+  "regulatoryFrameworks": ["NIST_AI_RMF", "ISO_42001"],
+  "toolChainDepth": 2,
+  "humanApprovalPresent": true,
+  "evidencePresent": true,
+  "notes": ["Scenario is intentionally conservative for buyer demo review."]
+}

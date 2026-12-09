@@ -1,0 +1,3311 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.enterprise_agent_governance",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "enterprise_agent_governance",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_internal_ticket_creation_with_audit",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "create_ticket"
+              ],
+              "resources": [
+                "service_desk_ticket"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "eq",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "actor",
+                  "department"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "support"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "medium"
+              }
+            ],
+            "reason": "Internal ticket creation is allowed for support actors with standard audit.",
+            "tags": [
+              "agent",
+              "ticketing",
+              "runtime"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+              "start": {
+                "offset": 2575,
+                "line": 93,
+                "column": 3
+              },
+              "end": {
+                "offset": 2978,
+                "line": 103,
+                "column": 4
+              }
+            }
+          },
+          {
+            "id": "deny_external_send_without_approval",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "send_external_email"
+              ],
+              "resources": [
+                "external_email"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "eq",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "context",
+                  "approval_status"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "missing"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "External agent communication requires dual human approval before send.",
+            "tags": [
+              "agent",
+              "external-action",
+              "approval"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+              "start": {
+                "offset": 2982,
+                "line": 105,
+                "column": 3
+              },
+              "end": {
+                "offset": 3364,
+                "line": 115,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 3366,
+            "line": 116,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "0e1346520badcaaa96b01e39d635c8806452241e55c532dc2a50d0d7dde4b044",
+    "preservedSource": "policy \"enterprise_agent_governance\" {\n  schema_version = \"aipl.v1\"\n  version = \"1.0.0\"\n  default = \"deny\"\n\n  ai_system \"enterprise_ai_ops\" {\n    owner = \"platform_ai\"\n    department = \"security\"\n    stage = \"production\"\n    risk_class = \"high\"\n    regulatory_profile = \"enterprise_ai_governance\"\n  }\n\n  regulatory_profile \"enterprise_ai_governance\" {\n    jurisdictions = [\"EU\", \"US\"]\n    frameworks = [\"EU_AI_ACT\", \"NIST_AI_RMF\", \"ISO_42001\"]\n    risk_type = \"enterprise_agent\"\n    evidence_level = \"full\"\n  }\n\n  agent \"enterprise_ops_agent\" {\n    owner = \"platform_ai\"\n    autonomy = \"supervised_action\"\n    tools = [\"ticket.create\", \"email.draft\", \"knowledge.search\"]\n    allowed_actions = [\"create_ticket\", \"draft_external_email\", \"search_internal_knowledge\"]\n    forbidden_actions = [\"send_external_email\", \"modify_identity\", \"execute_code\"]\n    approvals = [\"external_comms_dual\"]\n    evidence = \"agent_decision_evidence\"\n    memory = \"limited_session_memory\"\n    blast_radius = \"enterprise_ops_radius\"\n  }\n\n  tool \"ticket.create\" {\n    kind = \"saas_action\"\n    server = \"internal_service_desk\"\n    risk = \"medium\"\n    actions = [\"create_ticket\"]\n    data_access = [\"ticket_context.internal\"]\n    requires_approval = false\n  }\n\n  tool \"email.draft\" {\n    kind = \"saas_action\"\n    server = \"enterprise_mail\"\n    risk = \"medium\"\n    actions = [\"draft_external_email\"]\n    data_access = [\"customer_contact.internal\"]\n    requires_approval = false\n  }\n\n\n  tool \"knowledge.search\" {\n    kind = \"retrieval\"\n    server = \"enterprise_knowledge_base\"\n    risk = \"low\"\n    actions = [\"search_internal_knowledge\"]\n    data_access = [\"knowledge_base.internal\"]\n    requires_approval = false\n  }\n\n  approval_workflow \"external_comms_dual\" {\n    mode = \"dual\"\n    roles = [\"manager\", \"compliance_officer\"]\n    timeout_minutes = 60\n    expiry_minutes = 120\n    evidence_required = [\"reason\", \"approver_identity\", \"policy_hash\", \"decision_trace\"]\n  }\n\n  evidence_policy \"agent_decision_evidence\" {\n    log_prompts = true\n    log_tool_calls = true\n    hash_inputs = true\n    retention_days = 365\n    redaction_profile = \"buyer_safe\"\n  }\n\n  memory_policy \"limited_session_memory\" {\n    scope = \"session\"\n    allowed_fields = [\"case_id\", \"ticket_id\"]\n    forbidden_fields = [\"payment_card\", \"government_id\"]\n    ttl_minutes = 120\n    poisoning_checks = true\n  }\n\n  deployment \"enterprise_agent_prod\" {\n    stage = \"production\"\n    allowed_decision_stages = [\"production\"]\n    fail_mode = \"fail_closed_for_critical\"\n    rollout = \"manual_approval\"\n    rollback = \"previous_version\"\n  }\n\n  rule \"allow_internal_ticket_creation_with_audit\" {\n    effect = \"allow\"\n    target {\n      actions = [\"create_ticket\"]\n      resources = [\"service_desk_ticket\"]\n    }\n    when = eq(actor.department, \"support\")\n    require = [audit(\"standard\"), max_risk(\"medium\")]\n    reason = \"Internal ticket creation is allowed for support actors with standard audit.\"\n    tags = [\"agent\", \"ticketing\", \"runtime\"]\n  }\n\n  rule \"deny_external_send_without_approval\" {\n    effect = \"deny\"\n    target {\n      actions = [\"send_external_email\"]\n      resources = [\"external_email\"]\n    }\n    when = eq(context.approval_status, \"missing\")\n    require = [audit(\"full\")]\n    reason = \"External agent communication requires dual human approval before send.\"\n    tags = [\"agent\", \"external-action\", \"approval\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:enterprise_agent_governance",
+        "name": "schema_version",
+        "rawValue": "\"aipl.v1\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 41,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 67,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "policy:enterprise_agent_governance",
+        "name": "version",
+        "rawValue": "\"1.0.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 70,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 87,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:enterprise_agent_governance",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 90,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 106,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:enterprise_ai_ops",
+        "name": "owner",
+        "rawValue": "\"platform_ai\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 146,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 167,
+            "line": 7,
+            "column": 26
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:enterprise_ai_ops",
+        "name": "department",
+        "rawValue": "\"security\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 172,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 195,
+            "line": 8,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:enterprise_ai_ops",
+        "name": "stage",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 200,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 220,
+            "line": 9,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:enterprise_ai_ops",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 225,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 244,
+            "line": 10,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:enterprise_ai_ops",
+        "name": "regulatory_profile",
+        "rawValue": "\"enterprise_ai_governance\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 249,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 296,
+            "line": 11,
+            "column": 52
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:enterprise_ai_governance",
+        "name": "jurisdictions",
+        "rawValue": "[\"EU\", \"US\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 356,
+            "line": 15,
+            "column": 5
+          },
+          "end": {
+            "offset": 384,
+            "line": 15,
+            "column": 33
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:enterprise_ai_governance",
+        "name": "frameworks",
+        "rawValue": "[\"EU_AI_ACT\", \"NIST_AI_RMF\", \"ISO_42001\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 389,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 443,
+            "line": 16,
+            "column": 59
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:enterprise_ai_governance",
+        "name": "risk_type",
+        "rawValue": "\"enterprise_agent\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 448,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 478,
+            "line": 17,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:enterprise_ai_governance",
+        "name": "evidence_level",
+        "rawValue": "\"full\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 483,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 506,
+            "line": 18,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "agent:enterprise_ops_agent",
+        "name": "owner",
+        "rawValue": "\"platform_ai\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 549,
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "offset": 570,
+            "line": 22,
+            "column": 26
+          }
+        }
+      },
+      {
+        "nodePath": "agent:enterprise_ops_agent",
+        "name": "autonomy",
+        "rawValue": "\"supervised_action\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 575,
+            "line": 23,
+            "column": 5
+          },
+          "end": {
+            "offset": 605,
+            "line": 23,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "agent:enterprise_ops_agent",
+        "name": "tools",
+        "rawValue": "[\"ticket.create\", \"email.draft\", \"knowledge.search\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 610,
+            "line": 24,
+            "column": 5
+          },
+          "end": {
+            "offset": 670,
+            "line": 24,
+            "column": 65
+          }
+        }
+      },
+      {
+        "nodePath": "agent:enterprise_ops_agent",
+        "name": "allowed_actions",
+        "rawValue": "[\"create_ticket\", \"draft_external_email\", \"search_internal_knowledge\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 675,
+            "line": 25,
+            "column": 5
+          },
+          "end": {
+            "offset": 763,
+            "line": 25,
+            "column": 93
+          }
+        }
+      },
+      {
+        "nodePath": "agent:enterprise_ops_agent",
+        "name": "forbidden_actions",
+        "rawValue": "[\"send_external_email\", \"modify_identity\", \"execute_code\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 768,
+            "line": 26,
+            "column": 5
+          },
+          "end": {
+            "offset": 846,
+            "line": 26,
+            "column": 83
+          }
+        }
+      },
+      {
+        "nodePath": "agent:enterprise_ops_agent",
+        "name": "approvals",
+        "rawValue": "[\"external_comms_dual\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 851,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 886,
+            "line": 27,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "agent:enterprise_ops_agent",
+        "name": "evidence",
+        "rawValue": "\"agent_decision_evidence\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 891,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 927,
+            "line": 28,
+            "column": 41
+          }
+        }
+      },
+      {
+        "nodePath": "agent:enterprise_ops_agent",
+        "name": "memory",
+        "rawValue": "\"limited_session_memory\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 932,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 965,
+            "line": 29,
+            "column": 38
+          }
+        }
+      },
+      {
+        "nodePath": "agent:enterprise_ops_agent",
+        "name": "blast_radius",
+        "rawValue": "\"enterprise_ops_radius\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 970,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 1008,
+            "line": 30,
+            "column": 43
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ticket.create",
+        "name": "kind",
+        "rawValue": "\"saas_action\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1043,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 1063,
+            "line": 34,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ticket.create",
+        "name": "server",
+        "rawValue": "\"internal_service_desk\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1068,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 1100,
+            "line": 35,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ticket.create",
+        "name": "risk",
+        "rawValue": "\"medium\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1105,
+            "line": 36,
+            "column": 5
+          },
+          "end": {
+            "offset": 1120,
+            "line": 36,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ticket.create",
+        "name": "actions",
+        "rawValue": "[\"create_ticket\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1125,
+            "line": 37,
+            "column": 5
+          },
+          "end": {
+            "offset": 1152,
+            "line": 37,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ticket.create",
+        "name": "data_access",
+        "rawValue": "[\"ticket_context.internal\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1157,
+            "line": 38,
+            "column": 5
+          },
+          "end": {
+            "offset": 1198,
+            "line": 38,
+            "column": 46
+          }
+        }
+      },
+      {
+        "nodePath": "tool:ticket.create",
+        "name": "requires_approval",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1203,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 1228,
+            "line": 39,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.draft",
+        "name": "kind",
+        "rawValue": "\"saas_action\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1261,
+            "line": 43,
+            "column": 5
+          },
+          "end": {
+            "offset": 1281,
+            "line": 43,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.draft",
+        "name": "server",
+        "rawValue": "\"enterprise_mail\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1286,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1312,
+            "line": 44,
+            "column": 31
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.draft",
+        "name": "risk",
+        "rawValue": "\"medium\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1317,
+            "line": 45,
+            "column": 5
+          },
+          "end": {
+            "offset": 1332,
+            "line": 45,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.draft",
+        "name": "actions",
+        "rawValue": "[\"draft_external_email\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1337,
+            "line": 46,
+            "column": 5
+          },
+          "end": {
+            "offset": 1371,
+            "line": 46,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.draft",
+        "name": "data_access",
+        "rawValue": "[\"customer_contact.internal\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1376,
+            "line": 47,
+            "column": 5
+          },
+          "end": {
+            "offset": 1419,
+            "line": 47,
+            "column": 48
+          }
+        }
+      },
+      {
+        "nodePath": "tool:email.draft",
+        "name": "requires_approval",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1424,
+            "line": 48,
+            "column": 5
+          },
+          "end": {
+            "offset": 1449,
+            "line": 48,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "tool:knowledge.search",
+        "name": "kind",
+        "rawValue": "\"retrieval\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1488,
+            "line": 53,
+            "column": 5
+          },
+          "end": {
+            "offset": 1506,
+            "line": 53,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "tool:knowledge.search",
+        "name": "server",
+        "rawValue": "\"enterprise_knowledge_base\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1511,
+            "line": 54,
+            "column": 5
+          },
+          "end": {
+            "offset": 1547,
+            "line": 54,
+            "column": 41
+          }
+        }
+      },
+      {
+        "nodePath": "tool:knowledge.search",
+        "name": "risk",
+        "rawValue": "\"low\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1552,
+            "line": 55,
+            "column": 5
+          },
+          "end": {
+            "offset": 1564,
+            "line": 55,
+            "column": 17
+          }
+        }
+      },
+      {
+        "nodePath": "tool:knowledge.search",
+        "name": "actions",
+        "rawValue": "[\"search_internal_knowledge\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1569,
+            "line": 56,
+            "column": 5
+          },
+          "end": {
+            "offset": 1608,
+            "line": 56,
+            "column": 44
+          }
+        }
+      },
+      {
+        "nodePath": "tool:knowledge.search",
+        "name": "data_access",
+        "rawValue": "[\"knowledge_base.internal\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1613,
+            "line": 57,
+            "column": 5
+          },
+          "end": {
+            "offset": 1654,
+            "line": 57,
+            "column": 46
+          }
+        }
+      },
+      {
+        "nodePath": "tool:knowledge.search",
+        "name": "requires_approval",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1659,
+            "line": 58,
+            "column": 5
+          },
+          "end": {
+            "offset": 1684,
+            "line": 58,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:external_comms_dual",
+        "name": "mode",
+        "rawValue": "\"dual\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1738,
+            "line": 62,
+            "column": 5
+          },
+          "end": {
+            "offset": 1751,
+            "line": 62,
+            "column": 18
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:external_comms_dual",
+        "name": "roles",
+        "rawValue": "[\"manager\", \"compliance_officer\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1756,
+            "line": 63,
+            "column": 5
+          },
+          "end": {
+            "offset": 1797,
+            "line": 63,
+            "column": 46
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:external_comms_dual",
+        "name": "timeout_minutes",
+        "rawValue": "60",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1802,
+            "line": 64,
+            "column": 5
+          },
+          "end": {
+            "offset": 1822,
+            "line": 64,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:external_comms_dual",
+        "name": "expiry_minutes",
+        "rawValue": "120",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1827,
+            "line": 65,
+            "column": 5
+          },
+          "end": {
+            "offset": 1847,
+            "line": 65,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:external_comms_dual",
+        "name": "evidence_required",
+        "rawValue": "[\"reason\", \"approver_identity\", \"policy_hash\", \"decision_trace\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1852,
+            "line": 66,
+            "column": 5
+          },
+          "end": {
+            "offset": 1936,
+            "line": 66,
+            "column": 89
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:agent_decision_evidence",
+        "name": "log_prompts",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1992,
+            "line": 70,
+            "column": 5
+          },
+          "end": {
+            "offset": 2010,
+            "line": 70,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:agent_decision_evidence",
+        "name": "log_tool_calls",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2015,
+            "line": 71,
+            "column": 5
+          },
+          "end": {
+            "offset": 2036,
+            "line": 71,
+            "column": 26
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:agent_decision_evidence",
+        "name": "hash_inputs",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2041,
+            "line": 72,
+            "column": 5
+          },
+          "end": {
+            "offset": 2059,
+            "line": 72,
+            "column": 23
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:agent_decision_evidence",
+        "name": "retention_days",
+        "rawValue": "365",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2064,
+            "line": 73,
+            "column": 5
+          },
+          "end": {
+            "offset": 2084,
+            "line": 73,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:agent_decision_evidence",
+        "name": "redaction_profile",
+        "rawValue": "\"buyer_safe\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2089,
+            "line": 74,
+            "column": 5
+          },
+          "end": {
+            "offset": 2121,
+            "line": 74,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:limited_session_memory",
+        "name": "scope",
+        "rawValue": "\"session\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2174,
+            "line": 78,
+            "column": 5
+          },
+          "end": {
+            "offset": 2191,
+            "line": 78,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:limited_session_memory",
+        "name": "allowed_fields",
+        "rawValue": "[\"case_id\", \"ticket_id\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2196,
+            "line": 79,
+            "column": 5
+          },
+          "end": {
+            "offset": 2237,
+            "line": 79,
+            "column": 46
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:limited_session_memory",
+        "name": "forbidden_fields",
+        "rawValue": "[\"payment_card\", \"government_id\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2242,
+            "line": 80,
+            "column": 5
+          },
+          "end": {
+            "offset": 2294,
+            "line": 80,
+            "column": 57
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:limited_session_memory",
+        "name": "ttl_minutes",
+        "rawValue": "120",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2299,
+            "line": 81,
+            "column": 5
+          },
+          "end": {
+            "offset": 2316,
+            "line": 81,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:limited_session_memory",
+        "name": "poisoning_checks",
+        "rawValue": "true",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2321,
+            "line": 82,
+            "column": 5
+          },
+          "end": {
+            "offset": 2344,
+            "line": 82,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:enterprise_agent_prod",
+        "name": "stage",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2393,
+            "line": 86,
+            "column": 5
+          },
+          "end": {
+            "offset": 2413,
+            "line": 86,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:enterprise_agent_prod",
+        "name": "allowed_decision_stages",
+        "rawValue": "[\"production\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2418,
+            "line": 87,
+            "column": 5
+          },
+          "end": {
+            "offset": 2458,
+            "line": 87,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:enterprise_agent_prod",
+        "name": "fail_mode",
+        "rawValue": "\"fail_closed_for_critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2463,
+            "line": 88,
+            "column": 5
+          },
+          "end": {
+            "offset": 2501,
+            "line": 88,
+            "column": 43
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:enterprise_agent_prod",
+        "name": "rollout",
+        "rawValue": "\"manual_approval\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2506,
+            "line": 89,
+            "column": 5
+          },
+          "end": {
+            "offset": 2533,
+            "line": 89,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:enterprise_agent_prod",
+        "name": "rollback",
+        "rawValue": "\"previous_version\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2538,
+            "line": 90,
+            "column": 5
+          },
+          "end": {
+            "offset": 2567,
+            "line": 90,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_internal_ticket_creation_with_audit",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2630,
+            "line": 94,
+            "column": 5
+          },
+          "end": {
+            "offset": 2646,
+            "line": 94,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"create_ticket\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2666,
+            "line": 96,
+            "column": 7
+          },
+          "end": {
+            "offset": 2693,
+            "line": 96,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"service_desk_ticket\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2700,
+            "line": 97,
+            "column": 7
+          },
+          "end": {
+            "offset": 2735,
+            "line": 97,
+            "column": 42
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_internal_ticket_creation_with_audit",
+        "name": "when",
+        "rawValue": "eq(actor.department, \"support\")",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2746,
+            "line": 99,
+            "column": 5
+          },
+          "end": {
+            "offset": 2784,
+            "line": 99,
+            "column": 43
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_internal_ticket_creation_with_audit",
+        "name": "require",
+        "rawValue": "[audit(\"standard\"), max_risk(\"medium\")]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2789,
+            "line": 100,
+            "column": 5
+          },
+          "end": {
+            "offset": 2838,
+            "line": 100,
+            "column": 54
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_internal_ticket_creation_with_audit",
+        "name": "reason",
+        "rawValue": "\"Internal ticket creation is allowed for support actors with standard audit.\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2843,
+            "line": 101,
+            "column": 5
+          },
+          "end": {
+            "offset": 2929,
+            "line": 101,
+            "column": 91
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_internal_ticket_creation_with_audit",
+        "name": "tags",
+        "rawValue": "[\"agent\", \"ticketing\", \"runtime\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2934,
+            "line": 102,
+            "column": 5
+          },
+          "end": {
+            "offset": 2974,
+            "line": 102,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_external_send_without_approval",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 3031,
+            "line": 106,
+            "column": 5
+          },
+          "end": {
+            "offset": 3046,
+            "line": 106,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"send_external_email\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 3066,
+            "line": 108,
+            "column": 7
+          },
+          "end": {
+            "offset": 3099,
+            "line": 108,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"external_email\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 3106,
+            "line": 109,
+            "column": 7
+          },
+          "end": {
+            "offset": 3136,
+            "line": 109,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_external_send_without_approval",
+        "name": "when",
+        "rawValue": "eq(context.approval_status, \"missing\")",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 3147,
+            "line": 111,
+            "column": 5
+          },
+          "end": {
+            "offset": 3192,
+            "line": 111,
+            "column": 50
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_external_send_without_approval",
+        "name": "require",
+        "rawValue": "[audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 3197,
+            "line": 112,
+            "column": 5
+          },
+          "end": {
+            "offset": 3222,
+            "line": 112,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_external_send_without_approval",
+        "name": "reason",
+        "rawValue": "\"External agent communication requires dual human approval before send.\"",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 3227,
+            "line": 113,
+            "column": 5
+          },
+          "end": {
+            "offset": 3308,
+            "line": 113,
+            "column": 86
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_external_send_without_approval",
+        "name": "tags",
+        "rawValue": "[\"agent\", \"external-action\", \"approval\"]",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 3313,
+            "line": 114,
+            "column": 5
+          },
+          "end": {
+            "offset": 3360,
+            "line": 114,
+            "column": 52
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "policy:enterprise_agent_governance",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 3366,
+            "line": 116,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "policy:enterprise_agent_governance/field:schema_version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 41,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 67,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "policy:enterprise_agent_governance/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 70,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 87,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "policy:enterprise_agent_governance/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 90,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 106,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "policy:enterprise_agent_governance/ai_system:enterprise_ai_ops",
+        "sourceKind": "ai_system",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 110,
+            "line": 6,
+            "column": 3
+          },
+          "end": {
+            "offset": 300,
+            "line": 12,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "ai_system:enterprise_ai_ops/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 146,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 167,
+            "line": 7,
+            "column": 26
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "ai_system:enterprise_ai_ops/field:department",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 172,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 195,
+            "line": 8,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "ai_system:enterprise_ai_ops/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 200,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 220,
+            "line": 9,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "ai_system:enterprise_ai_ops/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 225,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 244,
+            "line": 10,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "ai_system:enterprise_ai_ops/field:regulatory_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 249,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 296,
+            "line": 11,
+            "column": 52
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "policy:enterprise_agent_governance/regulatory_profile:enterprise_ai_governance",
+        "sourceKind": "regulatory_profile",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 304,
+            "line": 14,
+            "column": 3
+          },
+          "end": {
+            "offset": 510,
+            "line": 19,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "regulatory_profile:enterprise_ai_governance/field:jurisdictions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 356,
+            "line": 15,
+            "column": 5
+          },
+          "end": {
+            "offset": 384,
+            "line": 15,
+            "column": 33
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "regulatory_profile:enterprise_ai_governance/field:frameworks",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 389,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 443,
+            "line": 16,
+            "column": 59
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "regulatory_profile:enterprise_ai_governance/field:risk_type",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 448,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 478,
+            "line": 17,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "regulatory_profile:enterprise_ai_governance/field:evidence_level",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 483,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 506,
+            "line": 18,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "policy:enterprise_agent_governance/agent:enterprise_ops_agent",
+        "sourceKind": "agent",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 514,
+            "line": 21,
+            "column": 3
+          },
+          "end": {
+            "offset": 1012,
+            "line": 31,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "agent:enterprise_ops_agent/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 549,
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "offset": 570,
+            "line": 22,
+            "column": 26
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "agent:enterprise_ops_agent/field:autonomy",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 575,
+            "line": 23,
+            "column": 5
+          },
+          "end": {
+            "offset": 605,
+            "line": 23,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "agent:enterprise_ops_agent/field:tools",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 610,
+            "line": 24,
+            "column": 5
+          },
+          "end": {
+            "offset": 670,
+            "line": 24,
+            "column": 65
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "agent:enterprise_ops_agent/field:allowed_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 675,
+            "line": 25,
+            "column": 5
+          },
+          "end": {
+            "offset": 763,
+            "line": 25,
+            "column": 93
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "agent:enterprise_ops_agent/field:forbidden_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 768,
+            "line": 26,
+            "column": 5
+          },
+          "end": {
+            "offset": 846,
+            "line": 26,
+            "column": 83
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "agent:enterprise_ops_agent/field:approvals",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 851,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 886,
+            "line": 27,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "agent:enterprise_ops_agent/field:evidence",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 891,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 927,
+            "line": 28,
+            "column": 41
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "agent:enterprise_ops_agent/field:memory",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 932,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 965,
+            "line": 29,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "agent:enterprise_ops_agent/field:blast_radius",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 970,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 1008,
+            "line": 30,
+            "column": 43
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "policy:enterprise_agent_governance/tool:ticket.create",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1016,
+            "line": 33,
+            "column": 3
+          },
+          "end": {
+            "offset": 1232,
+            "line": 40,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:ticket.create/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1043,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 1063,
+            "line": 34,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:ticket.create/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1068,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 1100,
+            "line": 35,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:ticket.create/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1105,
+            "line": 36,
+            "column": 5
+          },
+          "end": {
+            "offset": 1120,
+            "line": 36,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:ticket.create/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1125,
+            "line": 37,
+            "column": 5
+          },
+          "end": {
+            "offset": 1152,
+            "line": 37,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:ticket.create/field:data_access",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1157,
+            "line": 38,
+            "column": 5
+          },
+          "end": {
+            "offset": 1198,
+            "line": 38,
+            "column": 46
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:ticket.create/field:requires_approval",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1203,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 1228,
+            "line": 39,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "policy:enterprise_agent_governance/tool:email.draft",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1236,
+            "line": 42,
+            "column": 3
+          },
+          "end": {
+            "offset": 1453,
+            "line": 49,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:email.draft/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1261,
+            "line": 43,
+            "column": 5
+          },
+          "end": {
+            "offset": 1281,
+            "line": 43,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:email.draft/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1286,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1312,
+            "line": 44,
+            "column": 31
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:email.draft/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1317,
+            "line": 45,
+            "column": 5
+          },
+          "end": {
+            "offset": 1332,
+            "line": 45,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:email.draft/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1337,
+            "line": 46,
+            "column": 5
+          },
+          "end": {
+            "offset": 1371,
+            "line": 46,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:email.draft/field:data_access",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1376,
+            "line": 47,
+            "column": 5
+          },
+          "end": {
+            "offset": 1419,
+            "line": 47,
+            "column": 48
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:email.draft/field:requires_approval",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1424,
+            "line": 48,
+            "column": 5
+          },
+          "end": {
+            "offset": 1449,
+            "line": 48,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "policy:enterprise_agent_governance/tool:knowledge.search",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1458,
+            "line": 52,
+            "column": 3
+          },
+          "end": {
+            "offset": 1688,
+            "line": 59,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:knowledge.search/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1488,
+            "line": 53,
+            "column": 5
+          },
+          "end": {
+            "offset": 1506,
+            "line": 53,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:knowledge.search/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1511,
+            "line": 54,
+            "column": 5
+          },
+          "end": {
+            "offset": 1547,
+            "line": 54,
+            "column": 41
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:knowledge.search/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1552,
+            "line": 55,
+            "column": 5
+          },
+          "end": {
+            "offset": 1564,
+            "line": 55,
+            "column": 17
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:knowledge.search/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1569,
+            "line": 56,
+            "column": 5
+          },
+          "end": {
+            "offset": 1608,
+            "line": 56,
+            "column": 44
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:knowledge.search/field:data_access",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1613,
+            "line": 57,
+            "column": 5
+          },
+          "end": {
+            "offset": 1654,
+            "line": 57,
+            "column": 46
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "tool:knowledge.search/field:requires_approval",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1659,
+            "line": 58,
+            "column": 5
+          },
+          "end": {
+            "offset": 1684,
+            "line": 58,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "policy:enterprise_agent_governance/approval_workflow:external_comms_dual",
+        "sourceKind": "approval_workflow",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1692,
+            "line": 61,
+            "column": 3
+          },
+          "end": {
+            "offset": 1940,
+            "line": 67,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "approval_workflow:external_comms_dual/field:mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1738,
+            "line": 62,
+            "column": 5
+          },
+          "end": {
+            "offset": 1751,
+            "line": 62,
+            "column": 18
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "approval_workflow:external_comms_dual/field:roles",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1756,
+            "line": 63,
+            "column": 5
+          },
+          "end": {
+            "offset": 1797,
+            "line": 63,
+            "column": 46
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "approval_workflow:external_comms_dual/field:timeout_minutes",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1802,
+            "line": 64,
+            "column": 5
+          },
+          "end": {
+            "offset": 1822,
+            "line": 64,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "approval_workflow:external_comms_dual/field:expiry_minutes",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1827,
+            "line": 65,
+            "column": 5
+          },
+          "end": {
+            "offset": 1847,
+            "line": 65,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "approval_workflow:external_comms_dual/field:evidence_required",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1852,
+            "line": 66,
+            "column": 5
+          },
+          "end": {
+            "offset": 1936,
+            "line": 66,
+            "column": 89
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "policy:enterprise_agent_governance/evidence_policy:agent_decision_evidence",
+        "sourceKind": "evidence_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1944,
+            "line": 69,
+            "column": 3
+          },
+          "end": {
+            "offset": 2125,
+            "line": 75,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "evidence_policy:agent_decision_evidence/field:log_prompts",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 1992,
+            "line": 70,
+            "column": 5
+          },
+          "end": {
+            "offset": 2010,
+            "line": 70,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "evidence_policy:agent_decision_evidence/field:log_tool_calls",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2015,
+            "line": 71,
+            "column": 5
+          },
+          "end": {
+            "offset": 2036,
+            "line": 71,
+            "column": 26
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "evidence_policy:agent_decision_evidence/field:hash_inputs",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2041,
+            "line": 72,
+            "column": 5
+          },
+          "end": {
+            "offset": 2059,
+            "line": 72,
+            "column": 23
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "evidence_policy:agent_decision_evidence/field:retention_days",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2064,
+            "line": 73,
+            "column": 5
+          },
+          "end": {
+            "offset": 2084,
+            "line": 73,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "evidence_policy:agent_decision_evidence/field:redaction_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2089,
+            "line": 74,
+            "column": 5
+          },
+          "end": {
+            "offset": 2121,
+            "line": 74,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "policy:enterprise_agent_governance/memory_policy:limited_session_memory",
+        "sourceKind": "memory_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2129,
+            "line": 77,
+            "column": 3
+          },
+          "end": {
+            "offset": 2348,
+            "line": 83,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "memory_policy:limited_session_memory/field:scope",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2174,
+            "line": 78,
+            "column": 5
+          },
+          "end": {
+            "offset": 2191,
+            "line": 78,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "memory_policy:limited_session_memory/field:allowed_fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2196,
+            "line": 79,
+            "column": 5
+          },
+          "end": {
+            "offset": 2237,
+            "line": 79,
+            "column": 46
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "memory_policy:limited_session_memory/field:forbidden_fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2242,
+            "line": 80,
+            "column": 5
+          },
+          "end": {
+            "offset": 2294,
+            "line": 80,
+            "column": 57
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "memory_policy:limited_session_memory/field:ttl_minutes",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2299,
+            "line": 81,
+            "column": 5
+          },
+          "end": {
+            "offset": 2316,
+            "line": 81,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "memory_policy:limited_session_memory/field:poisoning_checks",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2321,
+            "line": 82,
+            "column": 5
+          },
+          "end": {
+            "offset": 2344,
+            "line": 82,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "policy:enterprise_agent_governance/deployment:enterprise_agent_prod",
+        "sourceKind": "deployment",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2352,
+            "line": 85,
+            "column": 3
+          },
+          "end": {
+            "offset": 2571,
+            "line": 91,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "deployment:enterprise_agent_prod/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2393,
+            "line": 86,
+            "column": 5
+          },
+          "end": {
+            "offset": 2413,
+            "line": 86,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "deployment:enterprise_agent_prod/field:allowed_decision_stages",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2418,
+            "line": 87,
+            "column": 5
+          },
+          "end": {
+            "offset": 2458,
+            "line": 87,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "deployment:enterprise_agent_prod/field:fail_mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2463,
+            "line": 88,
+            "column": 5
+          },
+          "end": {
+            "offset": 2501,
+            "line": 88,
+            "column": 43
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "deployment:enterprise_agent_prod/field:rollout",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2506,
+            "line": 89,
+            "column": 5
+          },
+          "end": {
+            "offset": 2533,
+            "line": 89,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "deployment:enterprise_agent_prod/field:rollback",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2538,
+            "line": 90,
+            "column": 5
+          },
+          "end": {
+            "offset": 2567,
+            "line": 90,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "rule:allow_internal_ticket_creation_with_audit/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2630,
+            "line": 94,
+            "column": 5
+          },
+          "end": {
+            "offset": 2646,
+            "line": 94,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "rule:allow_internal_ticket_creation_with_audit/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2651,
+            "line": 95,
+            "column": 5
+          },
+          "end": {
+            "offset": 2741,
+            "line": 98,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2666,
+            "line": 96,
+            "column": 7
+          },
+          "end": {
+            "offset": 2693,
+            "line": 96,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2700,
+            "line": 97,
+            "column": 7
+          },
+          "end": {
+            "offset": 2735,
+            "line": 97,
+            "column": 42
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "rule:allow_internal_ticket_creation_with_audit/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2746,
+            "line": 99,
+            "column": 5
+          },
+          "end": {
+            "offset": 2784,
+            "line": 99,
+            "column": 43
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "rule:allow_internal_ticket_creation_with_audit/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2789,
+            "line": 100,
+            "column": 5
+          },
+          "end": {
+            "offset": 2838,
+            "line": 100,
+            "column": 54
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "rule:allow_internal_ticket_creation_with_audit/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2843,
+            "line": 101,
+            "column": 5
+          },
+          "end": {
+            "offset": 2929,
+            "line": 101,
+            "column": 91
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "rule:allow_internal_ticket_creation_with_audit/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2934,
+            "line": 102,
+            "column": 5
+          },
+          "end": {
+            "offset": 2974,
+            "line": 102,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "rule:deny_external_send_without_approval/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 3031,
+            "line": 106,
+            "column": 5
+          },
+          "end": {
+            "offset": 3046,
+            "line": 106,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "rule:deny_external_send_without_approval/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 3051,
+            "line": 107,
+            "column": 5
+          },
+          "end": {
+            "offset": 3142,
+            "line": 110,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 3066,
+            "line": 108,
+            "column": 7
+          },
+          "end": {
+            "offset": 3099,
+            "line": 108,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 3106,
+            "line": 109,
+            "column": 7
+          },
+          "end": {
+            "offset": 3136,
+            "line": 109,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "rule:deny_external_send_without_approval/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 3147,
+            "line": 111,
+            "column": 5
+          },
+          "end": {
+            "offset": 3192,
+            "line": 111,
+            "column": 50
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "rule:deny_external_send_without_approval/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 3197,
+            "line": 112,
+            "column": 5
+          },
+          "end": {
+            "offset": 3222,
+            "line": 112,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "rule:deny_external_send_without_approval/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 3227,
+            "line": 113,
+            "column": 5
+          },
+          "end": {
+            "offset": 3308,
+            "line": 113,
+            "column": 86
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "rule:deny_external_send_without_approval/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 3313,
+            "line": 114,
+            "column": 5
+          },
+          "end": {
+            "offset": 3360,
+            "line": 114,
+            "column": 52
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "rule:allow_internal_ticket_creation_with_audit",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2575,
+            "line": 93,
+            "column": 3
+          },
+          "end": {
+            "offset": 2978,
+            "line": 103,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/agentic/enterprise-agent-v1.aipl",
+        "nodePath": "rule:deny_external_send_without_approval",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/agentic/enterprise-agent-v1.aipl",
+          "start": {
+            "offset": 2982,
+            "line": 105,
+            "column": 3
+          },
+          "end": {
+            "offset": 3364,
+            "line": 115,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

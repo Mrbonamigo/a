@@ -1,0 +1,17 @@
+{
+  "action": "execute_transfer",
+  "resource": "payment_request",
+  "data": {
+    "classification": "confidential"
+  },
+  "context": {
+    "risk_level": "high"
+  },
+  "audit": {
+    "level": "full"
+  },
+  "approvals": {
+    "manager": true,
+    "compliance_officer": true
+  }
+}

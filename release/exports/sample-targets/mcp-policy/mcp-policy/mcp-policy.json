@@ -1,0 +1,48 @@
+{
+  "policy": {
+    "name": "mcp_governance_standard",
+    "version": "1.0.0",
+    "sourceHash": "e7d5aec2d7bc3702d475f5ac2777af87b42a254dc32081447d306e430e4066d8"
+  },
+  "tools": [
+    {
+      "name": "mcp.code_exec",
+      "trustTier": "approved",
+      "riskClass": "critical",
+      "allowedOperations": [
+        "mcp_code_execution"
+      ],
+      "defaultEffect": "deny"
+    }
+  ],
+  "rules": [
+    {
+      "sourceRuleId": "mcp_governance_standard.allow_scoped_mcp_code_execution.1",
+      "sourceRuleName": "allow_scoped_mcp_code_execution",
+      "effect": "allow",
+      "actionPatterns": [
+        "mcp_code_execution"
+      ],
+      "resourcePatterns": [
+        "mcp.code_exec"
+      ],
+      "approvalRequired": true,
+      "auditRequired": true,
+      "maxRisk": "medium"
+    },
+    {
+      "sourceRuleId": "mcp_governance_standard.deny_untrusted_mcp_code_execution.2",
+      "sourceRuleName": "deny_untrusted_mcp_code_execution",
+      "effect": "deny",
+      "actionPatterns": [
+        "mcp_code_execution"
+      ],
+      "resourcePatterns": [
+        "untrusted_gateway"
+      ],
+      "approvalRequired": false,
+      "auditRequired": true
+    }
+  ],
+  "failMode": "closed"
+}

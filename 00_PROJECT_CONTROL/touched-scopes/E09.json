@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E09",
+  "createdAt": "2026-08-08T19:18:00Z",
+  "files": [
+    "authority/rust/aipc-authority/**",
+    "node/rust/aipc-node/**",
+    "node/rust/aipc-node-core/**",
+    "database/postgresql/migrations/003_authority_charters.sql",
+    "protocols/authority/v2/**",
+    "examples/v2/e09/**",
+    "tools/authority/**",
+    "release/evidence/e09/**",
+    "Cargo.toml",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "publicContracts": ["aipc.authority.v2", "Charter Registry API", "authority graph v2", "revocation protocol v2", "identity adapter contract v2"],
+  "dependents": ["E10 decision and enforcement", "E13 conformance", "E16 Charter Registry", "E17 Authority Canvas"],
+  "baselineScopesInvalidated": [],
+  "greenV2ScopesInvalidated": ["E08 Node API and PostgreSQL schema extension only"],
+  "validation": ["authority crate tests", "Node authority API tests", "delegation adversarial corpus", "graph snapshots", "sample-agent Charter coverage"]
+}

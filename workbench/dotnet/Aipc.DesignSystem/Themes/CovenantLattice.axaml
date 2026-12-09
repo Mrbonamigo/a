@@ -1,0 +1,102 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <Color x:Key="Aipc.Color.Obsidian">#070B10</Color>
+    <SolidColorBrush x:Key="Aipc.Brush.Obsidian" Color="{StaticResource Aipc.Color.Obsidian}" />
+    <Color x:Key="Aipc.Color.Carbon">#0D141B</Color>
+    <SolidColorBrush x:Key="Aipc.Brush.Carbon" Color="{StaticResource Aipc.Color.Carbon}" />
+    <Color x:Key="Aipc.Color.Graphite">#151F29</Color>
+    <SolidColorBrush x:Key="Aipc.Brush.Graphite" Color="{StaticResource Aipc.Color.Graphite}" />
+    <Color x:Key="Aipc.Color.Frost">#EDF3F6</Color>
+    <SolidColorBrush x:Key="Aipc.Brush.Frost" Color="{StaticResource Aipc.Color.Frost}" />
+    <Color x:Key="Aipc.Color.Mist">#D5DEE4</Color>
+    <SolidColorBrush x:Key="Aipc.Brush.Mist" Color="{StaticResource Aipc.Color.Mist}" />
+    <Color x:Key="Aipc.Color.Muted">#91A2AE</Color>
+    <SolidColorBrush x:Key="Aipc.Brush.Muted" Color="{StaticResource Aipc.Color.Muted}" />
+    <Color x:Key="Aipc.Color.Rule">#263644</Color>
+    <SolidColorBrush x:Key="Aipc.Brush.Rule" Color="{StaticResource Aipc.Color.Rule}" />
+    <Color x:Key="Aipc.Color.CovenantTeal">#35D0C5</Color>
+    <SolidColorBrush x:Key="Aipc.Brush.CovenantTeal" Color="{StaticResource Aipc.Color.CovenantTeal}" />
+    <Color x:Key="Aipc.Color.TraceBlue">#4B9FFF</Color>
+    <SolidColorBrush x:Key="Aipc.Brush.TraceBlue" Color="{StaticResource Aipc.Color.TraceBlue}" />
+    <Color x:Key="Aipc.Color.JurisdictionViolet">#8D7CFF</Color>
+    <SolidColorBrush x:Key="Aipc.Brush.JurisdictionViolet" Color="{StaticResource Aipc.Color.JurisdictionViolet}" />
+    <Color x:Key="Aipc.Color.Verified">#55D6A1</Color>
+    <SolidColorBrush x:Key="Aipc.Brush.Verified" Color="{StaticResource Aipc.Color.Verified}" />
+    <Color x:Key="Aipc.Color.Exception">#F0B95A</Color>
+    <SolidColorBrush x:Key="Aipc.Brush.Exception" Color="{StaticResource Aipc.Color.Exception}" />
+    <Color x:Key="Aipc.Color.Violation">#FF6F7A</Color>
+    <SolidColorBrush x:Key="Aipc.Brush.Violation" Color="{StaticResource Aipc.Color.Violation}" />
+    <Color x:Key="Aipc.Color.Unknown">#91A2AE</Color>
+    <SolidColorBrush x:Key="Aipc.Brush.Unknown" Color="{StaticResource Aipc.Color.Unknown}" />
+    <x:Double x:Key="Aipc.Space.Xs">4</x:Double>
+    <x:Double x:Key="Aipc.Space.Sm">8</x:Double>
+    <x:Double x:Key="Aipc.Space.Md">12</x:Double>
+    <x:Double x:Key="Aipc.Space.Lg">18</x:Double>
+    <x:Double x:Key="Aipc.Space.Xl">28</x:Double>
+    <x:Double x:Key="Aipc.Space.Xxl">40</x:Double>
+    <x:Double x:Key="Aipc.Density.Focused">48</x:Double>
+    <x:Double x:Key="Aipc.Density.Operational">40</x:Double>
+    <x:Double x:Key="Aipc.Density.Forensic">32</x:Double>
+    <x:Double x:Key="Aipc.Motion.FastMs">90</x:Double>
+    <x:Double x:Key="Aipc.Motion.StandardMs">180</x:Double>
+    <x:Double x:Key="Aipc.Motion.DeliberateMs">320</x:Double>
+    <x:Double x:Key="Aipc.Motion.ReducedMotionMs">0</x:Double>
+    <CornerRadius x:Key="Aipc.Radius.Control">4</CornerRadius>
+    <CornerRadius x:Key="Aipc.Radius.Panel">8</CornerRadius>
+    <CornerRadius x:Key="Aipc.Radius.Plate">12</CornerRadius>
+    <x:Double x:Key="Aipc.Type.DisplaySize">28</x:Double>
+    <x:Double x:Key="Aipc.Type.TitleSize">20</x:Double>
+    <x:Double x:Key="Aipc.Type.BodySize">14</x:Double>
+    <x:Double x:Key="Aipc.Type.CaptionSize">12</x:Double>
+  </Styles.Resources>
+  <Style Selector="Window">
+    <Setter Property="FontFamily" Value="Inter" />
+    <Setter Property="Background" Value="{DynamicResource Aipc.Brush.Obsidian}" />
+    <Setter Property="Foreground" Value="{DynamicResource Aipc.Brush.Mist}" />
+  </Style>
+  <Style Selector="TextBlock.aipc-display">
+    <Setter Property="FontFamily" Value="Inter" />
+    <Setter Property="FontSize" Value="{DynamicResource Aipc.Type.DisplaySize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Aipc.Brush.Mist}" />
+  </Style>
+  <Style Selector="TextBlock.aipc-eyebrow">
+    <Setter Property="FontFamily" Value="Inter" />
+    <Setter Property="FontSize" Value="{DynamicResource Aipc.Type.CaptionSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Aipc.Brush.CovenantTeal}" />
+  </Style>
+  <Style Selector="Border.aipc-panel">
+    <Setter Property="Background" Value="{DynamicResource Aipc.Brush.Carbon}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Aipc.Brush.Rule}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Aipc.Radius.Panel}" />
+  </Style>
+  <Style Selector="Button.aipc-primary">
+    <Setter Property="Background" Value="{DynamicResource Aipc.Brush.CovenantTeal}" />
+    <Setter Property="Foreground" Value="{DynamicResource Aipc.Brush.Obsidian}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Aipc.Radius.Control}" />
+  </Style>
+  <Style Selector="Border.aipc-rail">
+    <Setter Property="Background" Value="{DynamicResource Aipc.Brush.Carbon}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Aipc.Brush.Rule}" />
+    <Setter Property="BorderThickness" Value="0,0,1,0" />
+  </Style>
+  <Style Selector="Button.aipc-rail-action">
+    <Setter Property="MinHeight" Value="58" />
+    <Setter Property="Padding" Value="5,7" />
+    <Setter Property="Margin" Value="0,0,0,6" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Border.aipc-workspace-pane">
+    <Setter Property="Background" Value="{DynamicResource Aipc.Brush.Carbon}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Aipc.Brush.Rule}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.aipc-tool-header">
+    <Setter Property="Background" Value="{DynamicResource Aipc.Brush.Graphite}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Aipc.Brush.Rule}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+</Styles>

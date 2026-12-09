@@ -1,0 +1,60 @@
+{
+    "schemaVersion":  "aipc.conformance.case-manifest.v2",
+    "caseId":  "HA-TARGET-EQUIV-0001",
+    "title":  "Supported target semantics remain equivalent",
+    "plane":  "cross_target_equivalence",
+    "purpose":  "normative_behavior",
+    "proves":  "supported target emitters preserve normalized semantics",
+    "normativeRequirementIds":  [
+                                    "AIPC-HA-TARGET-EQUIVALENCE"
+                                ],
+    "specificationLinks":  [
+                               "protocols/assurance/v2/high-assurance-requirements.json#AIPC-HA-TARGET-EQUIVALENCE"
+                           ],
+    "profileIds":  [
+                       "aipc-high-assurance-profile"
+                   ],
+    "invocation":  {
+                       "schemaVersion":  "aipc.conformance.invocation.v2",
+                       "caseId":  "HA-TARGET-EQUIV-0001",
+                       "operation":  "target_differential",
+                       "input":  {
+                                     "policy":  {
+                                                    "policyId":  "high-assurance-basic",
+                                                    "semantics":  [
+                                                                      "permit",
+                                                                      "forbid"
+                                                                  ]
+                                                },
+                                     "targets":  [
+                                                     "runtime-json",
+                                                     "opa-rego",
+                                                     "cedar",
+                                                     "mcp-policy",
+                                                     "kubernetes-admission",
+                                                     "microsoft-neutral"
+                                                 ]
+                                 }
+                   },
+    "assertions":  [
+                       {
+                           "path":  "output.supportedTargetsEquivalent",
+                           "operator":  "equals",
+                           "expected":  true,
+                           "normativeReason":  "all supported targets share the canonical semantic hash"
+                       },
+                       {
+                           "path":  "output.silentSemanticLoss",
+                           "operator":  "equals",
+                           "expected":  false,
+                           "normativeReason":  "no silent loss occurs"
+                       }
+                   ],
+    "acceptedExitCodes":  [
+                              0
+                          ],
+    "timeoutMs":  15000,
+    "maximumDurationMs":  null,
+    "rationalePtBr":  "O caso HA-TARGET-EQUIV-0001 prova supported target emitters preserve normalized semantics.",
+    "rationaleEnUs":  "Case HA-TARGET-EQUIV-0001 proves supported target emitters preserve normalized semantics."
+}

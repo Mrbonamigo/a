@@ -1,0 +1,23 @@
+policy "regulated_document_export" {
+  version = "0.1.0"
+  default = "deny"
+
+  rule "allow_internal_export_for_compliance_ops" {
+    effect = "allow"
+
+    target {
+      actions = ["export_document"]
+      resources = ["regulatory_report"]
+    }
+
+    when = all(
+      eq(actor.department, "compliance"),
+      in(actor.role, ["compliance_analyst", "compliance_manager"]),
+      lte(context.risk_level, "medium")
+    )
+
+    require = [audit("full"), max_risk("medium")]
+    reason = "Compliance operations can export regulated reports under controlled risk thresholds."
+    tags = ["compliance", "export"]
+  }
+}

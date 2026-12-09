@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-browser1.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <WasmSingleFileBundle>false</WasmSingleFileBundle>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <PublishTrimmed>false</PublishTrimmed>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <WasmMainJSPath>wwwroot/main.js</WasmMainJSPath>
+    <WasmMainHtmlPath>wwwroot/index.html</WasmMainHtmlPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Aipc.Observatory.Shared\Aipc.Observatory.Shared.csproj" />
+    <ProjectReference Include="..\..\..\core\dotnet\Aipc.Crypto.Pqc\Aipc.Crypto.Pqc.csproj" />
+    <PackageReference Include="Avalonia.Browser" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+  </ItemGroup>
+  <ItemGroup>
+    <WasmExtraFilesToDeploy Include="wwwroot\aipc.tokens.css" />
+    <WasmExtraFilesToDeploy Include="wwwroot\headers.json" />
+    <WasmExtraFilesToDeploy Include="wwwroot\snapshot.json" />
+    <WasmExtraFilesToDeploy Include="wwwroot\trust-store.json" />
+    <EmbeddedResource Include="wwwroot\snapshot.json" />
+    <EmbeddedResource Include="wwwroot\trust-store.json" />
+  </ItemGroup>
+</Project>

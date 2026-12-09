@@ -1,0 +1,3569 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.browser_saas_standard",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "browser_saas_standard",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_scoped_update_crm_record",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "update_crm_record"
+              ],
+              "resources": [
+                "browser.crm_update"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "server_trust"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "approved"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "lte",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "risk_level"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "medium"
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "dual",
+                "roles": []
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "medium"
+              }
+            ],
+            "reason": "Allow only scoped browser SaaS actions under approved runtime, approval, audit, and risk limits.",
+            "tags": [
+              "browser",
+              "standard-candidate",
+              "evidence"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+              "start": {
+                "offset": 2802,
+                "line": 98,
+                "column": 3
+              },
+              "end": {
+                "offset": 3289,
+                "line": 108,
+                "column": 4
+              }
+            }
+          },
+          {
+            "id": "deny_untrusted_update_crm_record",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "update_crm_record"
+              ],
+              "resources": [
+                "untrusted_gateway"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "neq",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "context",
+                  "server_trust"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "approved"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Deny the action when the runtime or tool server trust status is not approved.",
+            "tags": [
+              "browser",
+              "fail-closed"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+              "start": {
+                "offset": 3293,
+                "line": 110,
+                "column": 3
+              },
+              "end": {
+                "offset": 3665,
+                "line": 120,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 3667,
+            "line": 121,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "1f7fda074a7e28fa1e2b7854e0881dc1d2bee23249902e7ce175ee9939e60dba",
+    "preservedSource": "policy \"browser_saas_standard\" {\n  schema_version = \"aipl.v1\"\n  version = \"1.0.0\"\n  default = \"deny\"\n\n  ai_system \"browser_saas_system\" {\n    owner = \"platform_security\"\n    accountable_team = \"ai_governance\"\n    department = \"security\"\n    stage = \"production\"\n    risk_class = \"high\"\n    regulatory_profile = \"browser_saas_profile\"\n  }\n\n  agent \"browser_operator_agent\" {\n    owner = \"platform_security\"\n    runtime = \"agent_runtime\"\n    autonomy = \"supervised_tool_use\"\n    risk_class = \"high\"\n    tools = [\"browser.crm_update\"]\n    allowed_actions = [\"update_crm_record\"]\n    approvals = [\"crm_change_approval\"]\n    evidence = \"browser_saas_evidence\"\n  }\n\n  tool \"browser.crm_update\" {\n    owner = \"platform_security\"\n    kind = \"runtime_tool\"\n    trust_tier = \"approved\"\n    trust_status = \"approved\"\n    risk = \"high\"\n    risk_class = \"high\"\n    actions = [\"update_crm_record\"]\n    allowed_operations = [\"update_crm_record\"]\n    server = \"approved_gateway\"\n  }\n\n  data_source \"crm.customer_records\" {\n    owner = \"data_governance\"\n    fields = [\"id\", \"status\", \"risk_signal\"]\n    classification = \"confidential\"\n    retention_days = 365\n    allowed_agents = [\"browser_operator_agent\"]\n    allowed_uses = [\"governed_agent_action\"]\n  }\n\n  action \"update_crm_record\" {\n    owner = \"platform_security\"\n    kind = \"runtime_action\"\n    risk = \"high\"\n    risk_class = \"high\"\n    related_tool = \"browser.crm_update\"\n  }\n\n  approval_workflow \"crm_change_approval\" {\n    owner = \"platform_security\"\n    mode = \"dual\"\n    roles = [\"security_engineer\", \"business_owner\"]\n    approver_roles = [\"security_engineer\", \"business_owner\"]\n    escalation_sla = \"PT30M\"\n    evidence_required = [\"policy_hash\", \"decision_trace\", \"approval_record\"]\n  }\n\n  evidence_policy \"browser_saas_evidence\" {\n    owner = \"compliance\"\n    retention_days = 365\n    redaction_profile = \"buyer_safe\"\n    required_artifacts = [\"policy_hash\", \"decision_trace\", \"approval_record\"]\n  }\n\n  memory_policy \"browser_memory_policy\" {\n    owner = \"platform_security\"\n    scope = \"session\"\n    retention = \"ephemeral\"\n    allowed_fields = [\"case_id\", \"decision_id\"]\n    forbidden_fields = [\"raw_prompt\", \"secret\", \"token\"]\n    pii_allowed = false\n    purge_trigger = \"session_end\"\n  }\n\n  deployment \"browser_runtime_deployment\" {\n    owner = \"platform_engineering\"\n    stage = \"production\"\n    environment = \"production\"\n    fail_mode = \"closed\"\n    allowed_decision_stages = [\"production\"]\n    runtime_targets = [\"pdp\", \"mcp_gateway\", \"k8s_admission\"]\n  }\n\n  regulatory_profile \"browser_saas_profile\" {\n    owner = \"compliance\"\n    frameworks = [\"NIST_AI_RMF\", \"ISO_42001\", \"SOC2\"]\n    jurisdictions = [\"US\", \"EU\"]\n    evidence_level = \"proof_grade\"\n    evidence_expectations = [\"decision_trace\", \"redaction_profile\", \"approval_record\"]\n  }\n\n  rule \"allow_scoped_update_crm_record\" {\n    effect = \"allow\"\n    target {\n      actions = [\"update_crm_record\"]\n      resources = [\"browser.crm_update\"]\n    }\n    when = all(eq(context.server_trust, \"approved\"), lte(context.risk_level, \"medium\"))\n    require = [approval(\"dual\"), audit(\"full\"), max_risk(\"medium\")]\n    reason = \"Allow only scoped browser SaaS actions under approved runtime, approval, audit, and risk limits.\"\n    tags = [\"browser\", \"standard-candidate\", \"evidence\"]\n  }\n\n  rule \"deny_untrusted_update_crm_record\" {\n    effect = \"deny\"\n    target {\n      actions = [\"update_crm_record\"]\n      resources = [\"untrusted_gateway\"]\n    }\n    when = neq(context.server_trust, \"approved\")\n    require = [audit(\"full\")]\n    reason = \"Deny the action when the runtime or tool server trust status is not approved.\"\n    tags = [\"browser\", \"fail-closed\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:browser_saas_standard",
+        "name": "schema_version",
+        "rawValue": "\"aipl.v1\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 35,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 61,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "policy:browser_saas_standard",
+        "name": "version",
+        "rawValue": "\"1.0.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 64,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 81,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:browser_saas_standard",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 84,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 100,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:browser_saas_system",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 142,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 169,
+            "line": 7,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:browser_saas_system",
+        "name": "accountable_team",
+        "rawValue": "\"ai_governance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 174,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 208,
+            "line": 8,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:browser_saas_system",
+        "name": "department",
+        "rawValue": "\"security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 213,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 236,
+            "line": 9,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:browser_saas_system",
+        "name": "stage",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 241,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 261,
+            "line": 10,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:browser_saas_system",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 266,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 285,
+            "line": 11,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:browser_saas_system",
+        "name": "regulatory_profile",
+        "rawValue": "\"browser_saas_profile\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 290,
+            "line": 12,
+            "column": 5
+          },
+          "end": {
+            "offset": 333,
+            "line": 12,
+            "column": 48
+          }
+        }
+      },
+      {
+        "nodePath": "agent:browser_operator_agent",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 378,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 405,
+            "line": 16,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "agent:browser_operator_agent",
+        "name": "runtime",
+        "rawValue": "\"agent_runtime\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 410,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 435,
+            "line": 17,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "agent:browser_operator_agent",
+        "name": "autonomy",
+        "rawValue": "\"supervised_tool_use\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 440,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 472,
+            "line": 18,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "agent:browser_operator_agent",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 477,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 496,
+            "line": 19,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "agent:browser_operator_agent",
+        "name": "tools",
+        "rawValue": "[\"browser.crm_update\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 501,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 531,
+            "line": 20,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "agent:browser_operator_agent",
+        "name": "allowed_actions",
+        "rawValue": "[\"update_crm_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 536,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 575,
+            "line": 21,
+            "column": 44
+          }
+        }
+      },
+      {
+        "nodePath": "agent:browser_operator_agent",
+        "name": "approvals",
+        "rawValue": "[\"crm_change_approval\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 580,
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "offset": 615,
+            "line": 22,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "agent:browser_operator_agent",
+        "name": "evidence",
+        "rawValue": "\"browser_saas_evidence\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 620,
+            "line": 23,
+            "column": 5
+          },
+          "end": {
+            "offset": 654,
+            "line": 23,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "tool:browser.crm_update",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 694,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 721,
+            "line": 27,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "tool:browser.crm_update",
+        "name": "kind",
+        "rawValue": "\"runtime_tool\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 726,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 747,
+            "line": 28,
+            "column": 26
+          }
+        }
+      },
+      {
+        "nodePath": "tool:browser.crm_update",
+        "name": "trust_tier",
+        "rawValue": "\"approved\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 752,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 775,
+            "line": 29,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "tool:browser.crm_update",
+        "name": "trust_status",
+        "rawValue": "\"approved\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 780,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 805,
+            "line": 30,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "tool:browser.crm_update",
+        "name": "risk",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 810,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 823,
+            "line": 31,
+            "column": 18
+          }
+        }
+      },
+      {
+        "nodePath": "tool:browser.crm_update",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 828,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 847,
+            "line": 32,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "tool:browser.crm_update",
+        "name": "actions",
+        "rawValue": "[\"update_crm_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 852,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 883,
+            "line": 33,
+            "column": 36
+          }
+        }
+      },
+      {
+        "nodePath": "tool:browser.crm_update",
+        "name": "allowed_operations",
+        "rawValue": "[\"update_crm_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 888,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 930,
+            "line": 34,
+            "column": 47
+          }
+        }
+      },
+      {
+        "nodePath": "tool:browser.crm_update",
+        "name": "server",
+        "rawValue": "\"approved_gateway\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 935,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 962,
+            "line": 35,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:crm.customer_records",
+        "name": "owner",
+        "rawValue": "\"data_governance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1011,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 1036,
+            "line": 39,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:crm.customer_records",
+        "name": "fields",
+        "rawValue": "[\"id\", \"status\", \"risk_signal\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1041,
+            "line": 40,
+            "column": 5
+          },
+          "end": {
+            "offset": 1081,
+            "line": 40,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:crm.customer_records",
+        "name": "classification",
+        "rawValue": "\"confidential\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1086,
+            "line": 41,
+            "column": 5
+          },
+          "end": {
+            "offset": 1117,
+            "line": 41,
+            "column": 36
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:crm.customer_records",
+        "name": "retention_days",
+        "rawValue": "365",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1122,
+            "line": 42,
+            "column": 5
+          },
+          "end": {
+            "offset": 1142,
+            "line": 42,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:crm.customer_records",
+        "name": "allowed_agents",
+        "rawValue": "[\"browser_operator_agent\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1147,
+            "line": 43,
+            "column": 5
+          },
+          "end": {
+            "offset": 1190,
+            "line": 43,
+            "column": 48
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:crm.customer_records",
+        "name": "allowed_uses",
+        "rawValue": "[\"governed_agent_action\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1195,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1235,
+            "line": 44,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "action:update_crm_record",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1276,
+            "line": 48,
+            "column": 5
+          },
+          "end": {
+            "offset": 1303,
+            "line": 48,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "action:update_crm_record",
+        "name": "kind",
+        "rawValue": "\"runtime_action\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1308,
+            "line": 49,
+            "column": 5
+          },
+          "end": {
+            "offset": 1331,
+            "line": 49,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "action:update_crm_record",
+        "name": "risk",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1336,
+            "line": 50,
+            "column": 5
+          },
+          "end": {
+            "offset": 1349,
+            "line": 50,
+            "column": 18
+          }
+        }
+      },
+      {
+        "nodePath": "action:update_crm_record",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1354,
+            "line": 51,
+            "column": 5
+          },
+          "end": {
+            "offset": 1373,
+            "line": 51,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "action:update_crm_record",
+        "name": "related_tool",
+        "rawValue": "\"browser.crm_update\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1378,
+            "line": 52,
+            "column": 5
+          },
+          "end": {
+            "offset": 1413,
+            "line": 52,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:crm_change_approval",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1467,
+            "line": 56,
+            "column": 5
+          },
+          "end": {
+            "offset": 1494,
+            "line": 56,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:crm_change_approval",
+        "name": "mode",
+        "rawValue": "\"dual\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1499,
+            "line": 57,
+            "column": 5
+          },
+          "end": {
+            "offset": 1512,
+            "line": 57,
+            "column": 18
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:crm_change_approval",
+        "name": "roles",
+        "rawValue": "[\"security_engineer\", \"business_owner\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1517,
+            "line": 58,
+            "column": 5
+          },
+          "end": {
+            "offset": 1564,
+            "line": 58,
+            "column": 52
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:crm_change_approval",
+        "name": "approver_roles",
+        "rawValue": "[\"security_engineer\", \"business_owner\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1569,
+            "line": 59,
+            "column": 5
+          },
+          "end": {
+            "offset": 1625,
+            "line": 59,
+            "column": 61
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:crm_change_approval",
+        "name": "escalation_sla",
+        "rawValue": "\"PT30M\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1630,
+            "line": 60,
+            "column": 5
+          },
+          "end": {
+            "offset": 1654,
+            "line": 60,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:crm_change_approval",
+        "name": "evidence_required",
+        "rawValue": "[\"policy_hash\", \"decision_trace\", \"approval_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1659,
+            "line": 61,
+            "column": 5
+          },
+          "end": {
+            "offset": 1731,
+            "line": 61,
+            "column": 77
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:browser_saas_evidence",
+        "name": "owner",
+        "rawValue": "\"compliance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1785,
+            "line": 65,
+            "column": 5
+          },
+          "end": {
+            "offset": 1805,
+            "line": 65,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:browser_saas_evidence",
+        "name": "retention_days",
+        "rawValue": "365",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1810,
+            "line": 66,
+            "column": 5
+          },
+          "end": {
+            "offset": 1830,
+            "line": 66,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:browser_saas_evidence",
+        "name": "redaction_profile",
+        "rawValue": "\"buyer_safe\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1835,
+            "line": 67,
+            "column": 5
+          },
+          "end": {
+            "offset": 1867,
+            "line": 67,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:browser_saas_evidence",
+        "name": "required_artifacts",
+        "rawValue": "[\"policy_hash\", \"decision_trace\", \"approval_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1872,
+            "line": 68,
+            "column": 5
+          },
+          "end": {
+            "offset": 1945,
+            "line": 68,
+            "column": 78
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:browser_memory_policy",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1997,
+            "line": 72,
+            "column": 5
+          },
+          "end": {
+            "offset": 2024,
+            "line": 72,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:browser_memory_policy",
+        "name": "scope",
+        "rawValue": "\"session\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2029,
+            "line": 73,
+            "column": 5
+          },
+          "end": {
+            "offset": 2046,
+            "line": 73,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:browser_memory_policy",
+        "name": "retention",
+        "rawValue": "\"ephemeral\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2051,
+            "line": 74,
+            "column": 5
+          },
+          "end": {
+            "offset": 2074,
+            "line": 74,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:browser_memory_policy",
+        "name": "allowed_fields",
+        "rawValue": "[\"case_id\", \"decision_id\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2079,
+            "line": 75,
+            "column": 5
+          },
+          "end": {
+            "offset": 2122,
+            "line": 75,
+            "column": 48
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:browser_memory_policy",
+        "name": "forbidden_fields",
+        "rawValue": "[\"raw_prompt\", \"secret\", \"token\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2127,
+            "line": 76,
+            "column": 5
+          },
+          "end": {
+            "offset": 2179,
+            "line": 76,
+            "column": 57
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:browser_memory_policy",
+        "name": "pii_allowed",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2184,
+            "line": 77,
+            "column": 5
+          },
+          "end": {
+            "offset": 2203,
+            "line": 77,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:browser_memory_policy",
+        "name": "purge_trigger",
+        "rawValue": "\"session_end\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2208,
+            "line": 78,
+            "column": 5
+          },
+          "end": {
+            "offset": 2237,
+            "line": 78,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:browser_runtime_deployment",
+        "name": "owner",
+        "rawValue": "\"platform_engineering\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2291,
+            "line": 82,
+            "column": 5
+          },
+          "end": {
+            "offset": 2321,
+            "line": 82,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:browser_runtime_deployment",
+        "name": "stage",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2326,
+            "line": 83,
+            "column": 5
+          },
+          "end": {
+            "offset": 2346,
+            "line": 83,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:browser_runtime_deployment",
+        "name": "environment",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2351,
+            "line": 84,
+            "column": 5
+          },
+          "end": {
+            "offset": 2377,
+            "line": 84,
+            "column": 31
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:browser_runtime_deployment",
+        "name": "fail_mode",
+        "rawValue": "\"closed\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2382,
+            "line": 85,
+            "column": 5
+          },
+          "end": {
+            "offset": 2402,
+            "line": 85,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:browser_runtime_deployment",
+        "name": "allowed_decision_stages",
+        "rawValue": "[\"production\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2407,
+            "line": 86,
+            "column": 5
+          },
+          "end": {
+            "offset": 2447,
+            "line": 86,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:browser_runtime_deployment",
+        "name": "runtime_targets",
+        "rawValue": "[\"pdp\", \"mcp_gateway\", \"k8s_admission\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2452,
+            "line": 87,
+            "column": 5
+          },
+          "end": {
+            "offset": 2509,
+            "line": 87,
+            "column": 62
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:browser_saas_profile",
+        "name": "owner",
+        "rawValue": "\"compliance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2565,
+            "line": 91,
+            "column": 5
+          },
+          "end": {
+            "offset": 2585,
+            "line": 91,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:browser_saas_profile",
+        "name": "frameworks",
+        "rawValue": "[\"NIST_AI_RMF\", \"ISO_42001\", \"SOC2\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2590,
+            "line": 92,
+            "column": 5
+          },
+          "end": {
+            "offset": 2639,
+            "line": 92,
+            "column": 54
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:browser_saas_profile",
+        "name": "jurisdictions",
+        "rawValue": "[\"US\", \"EU\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2644,
+            "line": 93,
+            "column": 5
+          },
+          "end": {
+            "offset": 2672,
+            "line": 93,
+            "column": 33
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:browser_saas_profile",
+        "name": "evidence_level",
+        "rawValue": "\"proof_grade\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2677,
+            "line": 94,
+            "column": 5
+          },
+          "end": {
+            "offset": 2707,
+            "line": 94,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:browser_saas_profile",
+        "name": "evidence_expectations",
+        "rawValue": "[\"decision_trace\", \"redaction_profile\", \"approval_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2712,
+            "line": 95,
+            "column": 5
+          },
+          "end": {
+            "offset": 2794,
+            "line": 95,
+            "column": 87
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_update_crm_record",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2846,
+            "line": 99,
+            "column": 5
+          },
+          "end": {
+            "offset": 2862,
+            "line": 99,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"update_crm_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2882,
+            "line": 101,
+            "column": 7
+          },
+          "end": {
+            "offset": 2913,
+            "line": 101,
+            "column": 38
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"browser.crm_update\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2920,
+            "line": 102,
+            "column": 7
+          },
+          "end": {
+            "offset": 2954,
+            "line": 102,
+            "column": 41
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_update_crm_record",
+        "name": "when",
+        "rawValue": "all(eq(context.server_trust, \"approved\"), lte(context.risk_level, \"medium\"))",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2965,
+            "line": 104,
+            "column": 5
+          },
+          "end": {
+            "offset": 3048,
+            "line": 104,
+            "column": 88
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_update_crm_record",
+        "name": "require",
+        "rawValue": "[approval(\"dual\"), audit(\"full\"), max_risk(\"medium\")]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3053,
+            "line": 105,
+            "column": 5
+          },
+          "end": {
+            "offset": 3116,
+            "line": 105,
+            "column": 68
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_update_crm_record",
+        "name": "reason",
+        "rawValue": "\"Allow only scoped browser SaaS actions under approved runtime, approval, audit, and risk limits.\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3121,
+            "line": 106,
+            "column": 5
+          },
+          "end": {
+            "offset": 3228,
+            "line": 106,
+            "column": 112
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_update_crm_record",
+        "name": "tags",
+        "rawValue": "[\"browser\", \"standard-candidate\", \"evidence\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3233,
+            "line": 107,
+            "column": 5
+          },
+          "end": {
+            "offset": 3285,
+            "line": 107,
+            "column": 57
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_update_crm_record",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3339,
+            "line": 111,
+            "column": 5
+          },
+          "end": {
+            "offset": 3354,
+            "line": 111,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"update_crm_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3374,
+            "line": 113,
+            "column": 7
+          },
+          "end": {
+            "offset": 3405,
+            "line": 113,
+            "column": 38
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"untrusted_gateway\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3412,
+            "line": 114,
+            "column": 7
+          },
+          "end": {
+            "offset": 3445,
+            "line": 114,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_update_crm_record",
+        "name": "when",
+        "rawValue": "neq(context.server_trust, \"approved\")",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3456,
+            "line": 116,
+            "column": 5
+          },
+          "end": {
+            "offset": 3500,
+            "line": 116,
+            "column": 49
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_update_crm_record",
+        "name": "require",
+        "rawValue": "[audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3505,
+            "line": 117,
+            "column": 5
+          },
+          "end": {
+            "offset": 3530,
+            "line": 117,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_update_crm_record",
+        "name": "reason",
+        "rawValue": "\"Deny the action when the runtime or tool server trust status is not approved.\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3535,
+            "line": 118,
+            "column": 5
+          },
+          "end": {
+            "offset": 3623,
+            "line": 118,
+            "column": 93
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_update_crm_record",
+        "name": "tags",
+        "rawValue": "[\"browser\", \"fail-closed\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3628,
+            "line": 119,
+            "column": 5
+          },
+          "end": {
+            "offset": 3661,
+            "line": 119,
+            "column": 38
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "policy:browser_saas_standard",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 3667,
+            "line": 121,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "policy:browser_saas_standard/field:schema_version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 35,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 61,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "policy:browser_saas_standard/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 64,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 81,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "policy:browser_saas_standard/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 84,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 100,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "policy:browser_saas_standard/ai_system:browser_saas_system",
+        "sourceKind": "ai_system",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 104,
+            "line": 6,
+            "column": 3
+          },
+          "end": {
+            "offset": 337,
+            "line": 13,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "ai_system:browser_saas_system/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 142,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 169,
+            "line": 7,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "ai_system:browser_saas_system/field:accountable_team",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 174,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 208,
+            "line": 8,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "ai_system:browser_saas_system/field:department",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 213,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 236,
+            "line": 9,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "ai_system:browser_saas_system/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 241,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 261,
+            "line": 10,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "ai_system:browser_saas_system/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 266,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 285,
+            "line": 11,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "ai_system:browser_saas_system/field:regulatory_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 290,
+            "line": 12,
+            "column": 5
+          },
+          "end": {
+            "offset": 333,
+            "line": 12,
+            "column": 48
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "policy:browser_saas_standard/agent:browser_operator_agent",
+        "sourceKind": "agent",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 341,
+            "line": 15,
+            "column": 3
+          },
+          "end": {
+            "offset": 658,
+            "line": 24,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "agent:browser_operator_agent/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 378,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 405,
+            "line": 16,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "agent:browser_operator_agent/field:runtime",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 410,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 435,
+            "line": 17,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "agent:browser_operator_agent/field:autonomy",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 440,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 472,
+            "line": 18,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "agent:browser_operator_agent/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 477,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 496,
+            "line": 19,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "agent:browser_operator_agent/field:tools",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 501,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 531,
+            "line": 20,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "agent:browser_operator_agent/field:allowed_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 536,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 575,
+            "line": 21,
+            "column": 44
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "agent:browser_operator_agent/field:approvals",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 580,
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "offset": 615,
+            "line": 22,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "agent:browser_operator_agent/field:evidence",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 620,
+            "line": 23,
+            "column": 5
+          },
+          "end": {
+            "offset": 654,
+            "line": 23,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "policy:browser_saas_standard/tool:browser.crm_update",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 662,
+            "line": 26,
+            "column": 3
+          },
+          "end": {
+            "offset": 966,
+            "line": 36,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "tool:browser.crm_update/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 694,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 721,
+            "line": 27,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "tool:browser.crm_update/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 726,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 747,
+            "line": 28,
+            "column": 26
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "tool:browser.crm_update/field:trust_tier",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 752,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 775,
+            "line": 29,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "tool:browser.crm_update/field:trust_status",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 780,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 805,
+            "line": 30,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "tool:browser.crm_update/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 810,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 823,
+            "line": 31,
+            "column": 18
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "tool:browser.crm_update/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 828,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 847,
+            "line": 32,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "tool:browser.crm_update/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 852,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 883,
+            "line": 33,
+            "column": 36
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "tool:browser.crm_update/field:allowed_operations",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 888,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 930,
+            "line": 34,
+            "column": 47
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "tool:browser.crm_update/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 935,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 962,
+            "line": 35,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "policy:browser_saas_standard/data_source:crm.customer_records",
+        "sourceKind": "data_source",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 970,
+            "line": 38,
+            "column": 3
+          },
+          "end": {
+            "offset": 1239,
+            "line": 45,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "data_source:crm.customer_records/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1011,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 1036,
+            "line": 39,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "data_source:crm.customer_records/field:fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1041,
+            "line": 40,
+            "column": 5
+          },
+          "end": {
+            "offset": 1081,
+            "line": 40,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "data_source:crm.customer_records/field:classification",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1086,
+            "line": 41,
+            "column": 5
+          },
+          "end": {
+            "offset": 1117,
+            "line": 41,
+            "column": 36
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "data_source:crm.customer_records/field:retention_days",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1122,
+            "line": 42,
+            "column": 5
+          },
+          "end": {
+            "offset": 1142,
+            "line": 42,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "data_source:crm.customer_records/field:allowed_agents",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1147,
+            "line": 43,
+            "column": 5
+          },
+          "end": {
+            "offset": 1190,
+            "line": 43,
+            "column": 48
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "data_source:crm.customer_records/field:allowed_uses",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1195,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1235,
+            "line": 44,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "policy:browser_saas_standard/action:update_crm_record",
+        "sourceKind": "action",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1243,
+            "line": 47,
+            "column": 3
+          },
+          "end": {
+            "offset": 1417,
+            "line": 53,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "action:update_crm_record/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1276,
+            "line": 48,
+            "column": 5
+          },
+          "end": {
+            "offset": 1303,
+            "line": 48,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "action:update_crm_record/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1308,
+            "line": 49,
+            "column": 5
+          },
+          "end": {
+            "offset": 1331,
+            "line": 49,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "action:update_crm_record/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1336,
+            "line": 50,
+            "column": 5
+          },
+          "end": {
+            "offset": 1349,
+            "line": 50,
+            "column": 18
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "action:update_crm_record/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1354,
+            "line": 51,
+            "column": 5
+          },
+          "end": {
+            "offset": 1373,
+            "line": 51,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "action:update_crm_record/field:related_tool",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1378,
+            "line": 52,
+            "column": 5
+          },
+          "end": {
+            "offset": 1413,
+            "line": 52,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "policy:browser_saas_standard/approval_workflow:crm_change_approval",
+        "sourceKind": "approval_workflow",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1421,
+            "line": 55,
+            "column": 3
+          },
+          "end": {
+            "offset": 1735,
+            "line": 62,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "approval_workflow:crm_change_approval/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1467,
+            "line": 56,
+            "column": 5
+          },
+          "end": {
+            "offset": 1494,
+            "line": 56,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "approval_workflow:crm_change_approval/field:mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1499,
+            "line": 57,
+            "column": 5
+          },
+          "end": {
+            "offset": 1512,
+            "line": 57,
+            "column": 18
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "approval_workflow:crm_change_approval/field:roles",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1517,
+            "line": 58,
+            "column": 5
+          },
+          "end": {
+            "offset": 1564,
+            "line": 58,
+            "column": 52
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "approval_workflow:crm_change_approval/field:approver_roles",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1569,
+            "line": 59,
+            "column": 5
+          },
+          "end": {
+            "offset": 1625,
+            "line": 59,
+            "column": 61
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "approval_workflow:crm_change_approval/field:escalation_sla",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1630,
+            "line": 60,
+            "column": 5
+          },
+          "end": {
+            "offset": 1654,
+            "line": 60,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "approval_workflow:crm_change_approval/field:evidence_required",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1659,
+            "line": 61,
+            "column": 5
+          },
+          "end": {
+            "offset": 1731,
+            "line": 61,
+            "column": 77
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "policy:browser_saas_standard/evidence_policy:browser_saas_evidence",
+        "sourceKind": "evidence_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1739,
+            "line": 64,
+            "column": 3
+          },
+          "end": {
+            "offset": 1949,
+            "line": 69,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "evidence_policy:browser_saas_evidence/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1785,
+            "line": 65,
+            "column": 5
+          },
+          "end": {
+            "offset": 1805,
+            "line": 65,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "evidence_policy:browser_saas_evidence/field:retention_days",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1810,
+            "line": 66,
+            "column": 5
+          },
+          "end": {
+            "offset": 1830,
+            "line": 66,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "evidence_policy:browser_saas_evidence/field:redaction_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1835,
+            "line": 67,
+            "column": 5
+          },
+          "end": {
+            "offset": 1867,
+            "line": 67,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "evidence_policy:browser_saas_evidence/field:required_artifacts",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1872,
+            "line": 68,
+            "column": 5
+          },
+          "end": {
+            "offset": 1945,
+            "line": 68,
+            "column": 78
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "policy:browser_saas_standard/memory_policy:browser_memory_policy",
+        "sourceKind": "memory_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1953,
+            "line": 71,
+            "column": 3
+          },
+          "end": {
+            "offset": 2241,
+            "line": 79,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "memory_policy:browser_memory_policy/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 1997,
+            "line": 72,
+            "column": 5
+          },
+          "end": {
+            "offset": 2024,
+            "line": 72,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "memory_policy:browser_memory_policy/field:scope",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2029,
+            "line": 73,
+            "column": 5
+          },
+          "end": {
+            "offset": 2046,
+            "line": 73,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "memory_policy:browser_memory_policy/field:retention",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2051,
+            "line": 74,
+            "column": 5
+          },
+          "end": {
+            "offset": 2074,
+            "line": 74,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "memory_policy:browser_memory_policy/field:allowed_fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2079,
+            "line": 75,
+            "column": 5
+          },
+          "end": {
+            "offset": 2122,
+            "line": 75,
+            "column": 48
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "memory_policy:browser_memory_policy/field:forbidden_fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2127,
+            "line": 76,
+            "column": 5
+          },
+          "end": {
+            "offset": 2179,
+            "line": 76,
+            "column": 57
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "memory_policy:browser_memory_policy/field:pii_allowed",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2184,
+            "line": 77,
+            "column": 5
+          },
+          "end": {
+            "offset": 2203,
+            "line": 77,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "memory_policy:browser_memory_policy/field:purge_trigger",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2208,
+            "line": 78,
+            "column": 5
+          },
+          "end": {
+            "offset": 2237,
+            "line": 78,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "policy:browser_saas_standard/deployment:browser_runtime_deployment",
+        "sourceKind": "deployment",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2245,
+            "line": 81,
+            "column": 3
+          },
+          "end": {
+            "offset": 2513,
+            "line": 88,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "deployment:browser_runtime_deployment/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2291,
+            "line": 82,
+            "column": 5
+          },
+          "end": {
+            "offset": 2321,
+            "line": 82,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "deployment:browser_runtime_deployment/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2326,
+            "line": 83,
+            "column": 5
+          },
+          "end": {
+            "offset": 2346,
+            "line": 83,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "deployment:browser_runtime_deployment/field:environment",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2351,
+            "line": 84,
+            "column": 5
+          },
+          "end": {
+            "offset": 2377,
+            "line": 84,
+            "column": 31
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "deployment:browser_runtime_deployment/field:fail_mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2382,
+            "line": 85,
+            "column": 5
+          },
+          "end": {
+            "offset": 2402,
+            "line": 85,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "deployment:browser_runtime_deployment/field:allowed_decision_stages",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2407,
+            "line": 86,
+            "column": 5
+          },
+          "end": {
+            "offset": 2447,
+            "line": 86,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "deployment:browser_runtime_deployment/field:runtime_targets",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2452,
+            "line": 87,
+            "column": 5
+          },
+          "end": {
+            "offset": 2509,
+            "line": 87,
+            "column": 62
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "policy:browser_saas_standard/regulatory_profile:browser_saas_profile",
+        "sourceKind": "regulatory_profile",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2517,
+            "line": 90,
+            "column": 3
+          },
+          "end": {
+            "offset": 2798,
+            "line": 96,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "regulatory_profile:browser_saas_profile/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2565,
+            "line": 91,
+            "column": 5
+          },
+          "end": {
+            "offset": 2585,
+            "line": 91,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "regulatory_profile:browser_saas_profile/field:frameworks",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2590,
+            "line": 92,
+            "column": 5
+          },
+          "end": {
+            "offset": 2639,
+            "line": 92,
+            "column": 54
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "regulatory_profile:browser_saas_profile/field:jurisdictions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2644,
+            "line": 93,
+            "column": 5
+          },
+          "end": {
+            "offset": 2672,
+            "line": 93,
+            "column": 33
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "regulatory_profile:browser_saas_profile/field:evidence_level",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2677,
+            "line": 94,
+            "column": 5
+          },
+          "end": {
+            "offset": 2707,
+            "line": 94,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "regulatory_profile:browser_saas_profile/field:evidence_expectations",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2712,
+            "line": 95,
+            "column": 5
+          },
+          "end": {
+            "offset": 2794,
+            "line": 95,
+            "column": 87
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "rule:allow_scoped_update_crm_record/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2846,
+            "line": 99,
+            "column": 5
+          },
+          "end": {
+            "offset": 2862,
+            "line": 99,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "rule:allow_scoped_update_crm_record/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2867,
+            "line": 100,
+            "column": 5
+          },
+          "end": {
+            "offset": 2960,
+            "line": 103,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2882,
+            "line": 101,
+            "column": 7
+          },
+          "end": {
+            "offset": 2913,
+            "line": 101,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2920,
+            "line": 102,
+            "column": 7
+          },
+          "end": {
+            "offset": 2954,
+            "line": 102,
+            "column": 41
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "rule:allow_scoped_update_crm_record/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2965,
+            "line": 104,
+            "column": 5
+          },
+          "end": {
+            "offset": 3048,
+            "line": 104,
+            "column": 88
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "rule:allow_scoped_update_crm_record/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3053,
+            "line": 105,
+            "column": 5
+          },
+          "end": {
+            "offset": 3116,
+            "line": 105,
+            "column": 68
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "rule:allow_scoped_update_crm_record/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3121,
+            "line": 106,
+            "column": 5
+          },
+          "end": {
+            "offset": 3228,
+            "line": 106,
+            "column": 112
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "rule:allow_scoped_update_crm_record/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3233,
+            "line": 107,
+            "column": 5
+          },
+          "end": {
+            "offset": 3285,
+            "line": 107,
+            "column": 57
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "rule:deny_untrusted_update_crm_record/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3339,
+            "line": 111,
+            "column": 5
+          },
+          "end": {
+            "offset": 3354,
+            "line": 111,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "rule:deny_untrusted_update_crm_record/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3359,
+            "line": 112,
+            "column": 5
+          },
+          "end": {
+            "offset": 3451,
+            "line": 115,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3374,
+            "line": 113,
+            "column": 7
+          },
+          "end": {
+            "offset": 3405,
+            "line": 113,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3412,
+            "line": 114,
+            "column": 7
+          },
+          "end": {
+            "offset": 3445,
+            "line": 114,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "rule:deny_untrusted_update_crm_record/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3456,
+            "line": 116,
+            "column": 5
+          },
+          "end": {
+            "offset": 3500,
+            "line": 116,
+            "column": 49
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "rule:deny_untrusted_update_crm_record/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3505,
+            "line": 117,
+            "column": 5
+          },
+          "end": {
+            "offset": 3530,
+            "line": 117,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "rule:deny_untrusted_update_crm_record/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3535,
+            "line": 118,
+            "column": 5
+          },
+          "end": {
+            "offset": 3623,
+            "line": 118,
+            "column": 93
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "rule:deny_untrusted_update_crm_record/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3628,
+            "line": 119,
+            "column": 5
+          },
+          "end": {
+            "offset": 3661,
+            "line": 119,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "rule:allow_scoped_update_crm_record",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 2802,
+            "line": 98,
+            "column": 3
+          },
+          "end": {
+            "offset": 3289,
+            "line": 108,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/browser-saas-standard.aipl",
+        "nodePath": "rule:deny_untrusted_update_crm_record",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/browser-saas-standard.aipl",
+          "start": {
+            "offset": 3293,
+            "line": 110,
+            "column": 3
+          },
+          "end": {
+            "offset": 3665,
+            "line": 120,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

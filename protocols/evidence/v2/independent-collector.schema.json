@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/protocols/evidence/v2/independent-collector.schema.json",
+  "title": "AIPC Independent Collector Contract v2",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "collectorId", "producerRole", "supportedEvidenceTypes", "trustBoundary", "limitations"],
+  "properties": {
+    "schemaVersion": { "const": "aipc.independent-collector.v2" }, "collectorId": { "type": "string" },
+    "producerRole": { "const": "independent_collector" },
+    "supportedEvidenceTypes": { "type": "array", "contains": { "const": "independent_observation" } },
+    "trustBoundary": { "type": "string" }, "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

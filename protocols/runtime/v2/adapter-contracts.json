@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "aipc.enforcement-adapter-catalog.v2",
+  "adapters": [
+    { "kind": "mcp", "interceptPoint": "tools/call before MCP server dispatch", "requiredInput": ["signedDecision", "toolSchemaHash", "payload"], "requiredOutput": ["externalActionId", "acknowledgement", "observedPayloadSha256"], "failMode": "fail_closed", "privilegedCodeInAgent": false },
+    { "kind": "http", "interceptPoint": "outbound HTTP gateway before network send", "requiredInput": ["signedDecision", "requestSchemaHash", "payload"], "requiredOutput": ["externalActionId", "acknowledgement", "observedPayloadSha256"], "failMode": "fail_closed", "privilegedCodeInAgent": false },
+    { "kind": "kubernetes", "interceptPoint": "admission/execution gateway before cluster mutation", "requiredInput": ["signedDecision", "resourceSchemaHash", "payload"], "requiredOutput": ["externalActionId", "acknowledgement", "observedPayloadSha256"], "failMode": "fail_closed", "privilegedCodeInAgent": false },
+    { "kind": "webhook", "interceptPoint": "signed webhook dispatcher before delivery", "requiredInput": ["signedDecision", "webhookSchemaHash", "payload"], "requiredOutput": ["externalActionId", "acknowledgement", "observedPayloadSha256"], "failMode": "fail_closed", "privilegedCodeInAgent": false }
+  ]
+}

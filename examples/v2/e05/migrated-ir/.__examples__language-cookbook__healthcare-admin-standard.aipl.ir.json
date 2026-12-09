@@ -1,0 +1,3569 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.healthcare_admin_standard",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "healthcare_admin_standard",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_scoped_update_prior_authorization",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "update_prior_authorization"
+              ],
+              "resources": [
+                "healthcare.prior_auth_update"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "server_trust"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "approved"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "lte",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "risk_level"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "medium"
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "dual",
+                "roles": []
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "medium"
+              }
+            ],
+            "reason": "Allow only scoped healthcare admin actions under approved runtime, approval, audit, and risk limits.",
+            "tags": [
+              "healthcare",
+              "standard-candidate",
+              "evidence"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+              "start": {
+                "offset": 2896,
+                "line": 98,
+                "column": 3
+              },
+              "end": {
+                "offset": 3418,
+                "line": 108,
+                "column": 4
+              }
+            }
+          },
+          {
+            "id": "deny_untrusted_update_prior_authorization",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "update_prior_authorization"
+              ],
+              "resources": [
+                "untrusted_gateway"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "neq",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "context",
+                  "server_trust"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "approved"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Deny the action when the runtime or tool server trust status is not approved.",
+            "tags": [
+              "healthcare",
+              "fail-closed"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+              "start": {
+                "offset": 3422,
+                "line": 110,
+                "column": 3
+              },
+              "end": {
+                "offset": 3815,
+                "line": 120,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 3817,
+            "line": 121,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "847b0aa09cc27292c1293ac3b09606d530341f4872aa990e3243668074d5e6e2",
+    "preservedSource": "policy \"healthcare_admin_standard\" {\n  schema_version = \"aipl.v1\"\n  version = \"1.0.0\"\n  default = \"deny\"\n\n  ai_system \"healthcare_admin_system\" {\n    owner = \"platform_security\"\n    accountable_team = \"ai_governance\"\n    department = \"security\"\n    stage = \"production\"\n    risk_class = \"high\"\n    regulatory_profile = \"healthcare_governance_profile\"\n  }\n\n  agent \"prior_auth_admin_agent\" {\n    owner = \"platform_security\"\n    runtime = \"agent_runtime\"\n    autonomy = \"supervised_tool_use\"\n    risk_class = \"high\"\n    tools = [\"healthcare.prior_auth_update\"]\n    allowed_actions = [\"update_prior_authorization\"]\n    approvals = [\"clinical_admin_approval\"]\n    evidence = \"healthcare_evidence\"\n  }\n\n  tool \"healthcare.prior_auth_update\" {\n    owner = \"platform_security\"\n    kind = \"runtime_tool\"\n    trust_tier = \"approved\"\n    trust_status = \"approved\"\n    risk = \"high\"\n    risk_class = \"high\"\n    actions = [\"update_prior_authorization\"]\n    allowed_operations = [\"update_prior_authorization\"]\n    server = \"approved_gateway\"\n  }\n\n  data_source \"healthcare.member_phi\" {\n    owner = \"data_governance\"\n    fields = [\"id\", \"status\", \"risk_signal\"]\n    classification = \"restricted\"\n    retention_days = 365\n    allowed_agents = [\"prior_auth_admin_agent\"]\n    allowed_uses = [\"governed_agent_action\"]\n  }\n\n  action \"update_prior_authorization\" {\n    owner = \"platform_security\"\n    kind = \"runtime_action\"\n    risk = \"high\"\n    risk_class = \"high\"\n    related_tool = \"healthcare.prior_auth_update\"\n  }\n\n  approval_workflow \"clinical_admin_approval\" {\n    owner = \"platform_security\"\n    mode = \"dual\"\n    roles = [\"security_engineer\", \"business_owner\"]\n    approver_roles = [\"security_engineer\", \"business_owner\"]\n    escalation_sla = \"PT30M\"\n    evidence_required = [\"policy_hash\", \"decision_trace\", \"approval_record\"]\n  }\n\n  evidence_policy \"healthcare_evidence\" {\n    owner = \"compliance\"\n    retention_days = 365\n    redaction_profile = \"buyer_safe\"\n    required_artifacts = [\"policy_hash\", \"decision_trace\", \"approval_record\"]\n  }\n\n  memory_policy \"phi_memory_policy\" {\n    owner = \"platform_security\"\n    scope = \"session\"\n    retention = \"ephemeral\"\n    allowed_fields = [\"case_id\", \"decision_id\"]\n    forbidden_fields = [\"raw_prompt\", \"secret\", \"token\"]\n    pii_allowed = false\n    purge_trigger = \"session_end\"\n  }\n\n  deployment \"healthcare_runtime_deployment\" {\n    owner = \"platform_engineering\"\n    stage = \"production\"\n    environment = \"production\"\n    fail_mode = \"closed\"\n    allowed_decision_stages = [\"production\"]\n    runtime_targets = [\"pdp\", \"mcp_gateway\", \"k8s_admission\"]\n  }\n\n  regulatory_profile \"healthcare_governance_profile\" {\n    owner = \"compliance\"\n    frameworks = [\"NIST_AI_RMF\", \"ISO_42001\", \"SOC2\"]\n    jurisdictions = [\"US\", \"EU\"]\n    evidence_level = \"proof_grade\"\n    evidence_expectations = [\"decision_trace\", \"redaction_profile\", \"approval_record\"]\n  }\n\n  rule \"allow_scoped_update_prior_authorization\" {\n    effect = \"allow\"\n    target {\n      actions = [\"update_prior_authorization\"]\n      resources = [\"healthcare.prior_auth_update\"]\n    }\n    when = all(eq(context.server_trust, \"approved\"), lte(context.risk_level, \"medium\"))\n    require = [approval(\"dual\"), audit(\"full\"), max_risk(\"medium\")]\n    reason = \"Allow only scoped healthcare admin actions under approved runtime, approval, audit, and risk limits.\"\n    tags = [\"healthcare\", \"standard-candidate\", \"evidence\"]\n  }\n\n  rule \"deny_untrusted_update_prior_authorization\" {\n    effect = \"deny\"\n    target {\n      actions = [\"update_prior_authorization\"]\n      resources = [\"untrusted_gateway\"]\n    }\n    when = neq(context.server_trust, \"approved\")\n    require = [audit(\"full\")]\n    reason = \"Deny the action when the runtime or tool server trust status is not approved.\"\n    tags = [\"healthcare\", \"fail-closed\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:healthcare_admin_standard",
+        "name": "schema_version",
+        "rawValue": "\"aipl.v1\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 39,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 65,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "policy:healthcare_admin_standard",
+        "name": "version",
+        "rawValue": "\"1.0.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 68,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 85,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:healthcare_admin_standard",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 88,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 104,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:healthcare_admin_system",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 150,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 177,
+            "line": 7,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:healthcare_admin_system",
+        "name": "accountable_team",
+        "rawValue": "\"ai_governance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 182,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 216,
+            "line": 8,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:healthcare_admin_system",
+        "name": "department",
+        "rawValue": "\"security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 221,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 244,
+            "line": 9,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:healthcare_admin_system",
+        "name": "stage",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 249,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 269,
+            "line": 10,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:healthcare_admin_system",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 274,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 293,
+            "line": 11,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:healthcare_admin_system",
+        "name": "regulatory_profile",
+        "rawValue": "\"healthcare_governance_profile\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 298,
+            "line": 12,
+            "column": 5
+          },
+          "end": {
+            "offset": 350,
+            "line": 12,
+            "column": 57
+          }
+        }
+      },
+      {
+        "nodePath": "agent:prior_auth_admin_agent",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 395,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 422,
+            "line": 16,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "agent:prior_auth_admin_agent",
+        "name": "runtime",
+        "rawValue": "\"agent_runtime\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 427,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 452,
+            "line": 17,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "agent:prior_auth_admin_agent",
+        "name": "autonomy",
+        "rawValue": "\"supervised_tool_use\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 457,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 489,
+            "line": 18,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "agent:prior_auth_admin_agent",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 494,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 513,
+            "line": 19,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "agent:prior_auth_admin_agent",
+        "name": "tools",
+        "rawValue": "[\"healthcare.prior_auth_update\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 518,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 558,
+            "line": 20,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "agent:prior_auth_admin_agent",
+        "name": "allowed_actions",
+        "rawValue": "[\"update_prior_authorization\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 563,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 611,
+            "line": 21,
+            "column": 53
+          }
+        }
+      },
+      {
+        "nodePath": "agent:prior_auth_admin_agent",
+        "name": "approvals",
+        "rawValue": "[\"clinical_admin_approval\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 616,
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "offset": 655,
+            "line": 22,
+            "column": 44
+          }
+        }
+      },
+      {
+        "nodePath": "agent:prior_auth_admin_agent",
+        "name": "evidence",
+        "rawValue": "\"healthcare_evidence\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 660,
+            "line": 23,
+            "column": 5
+          },
+          "end": {
+            "offset": 692,
+            "line": 23,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "tool:healthcare.prior_auth_update",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 742,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 769,
+            "line": 27,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "tool:healthcare.prior_auth_update",
+        "name": "kind",
+        "rawValue": "\"runtime_tool\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 774,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 795,
+            "line": 28,
+            "column": 26
+          }
+        }
+      },
+      {
+        "nodePath": "tool:healthcare.prior_auth_update",
+        "name": "trust_tier",
+        "rawValue": "\"approved\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 800,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 823,
+            "line": 29,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "tool:healthcare.prior_auth_update",
+        "name": "trust_status",
+        "rawValue": "\"approved\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 828,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 853,
+            "line": 30,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "tool:healthcare.prior_auth_update",
+        "name": "risk",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 858,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 871,
+            "line": 31,
+            "column": 18
+          }
+        }
+      },
+      {
+        "nodePath": "tool:healthcare.prior_auth_update",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 876,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 895,
+            "line": 32,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "tool:healthcare.prior_auth_update",
+        "name": "actions",
+        "rawValue": "[\"update_prior_authorization\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 900,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 940,
+            "line": 33,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "tool:healthcare.prior_auth_update",
+        "name": "allowed_operations",
+        "rawValue": "[\"update_prior_authorization\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 945,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 996,
+            "line": 34,
+            "column": 56
+          }
+        }
+      },
+      {
+        "nodePath": "tool:healthcare.prior_auth_update",
+        "name": "server",
+        "rawValue": "\"approved_gateway\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1001,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 1028,
+            "line": 35,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:healthcare.member_phi",
+        "name": "owner",
+        "rawValue": "\"data_governance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1078,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 1103,
+            "line": 39,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:healthcare.member_phi",
+        "name": "fields",
+        "rawValue": "[\"id\", \"status\", \"risk_signal\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1108,
+            "line": 40,
+            "column": 5
+          },
+          "end": {
+            "offset": 1148,
+            "line": 40,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:healthcare.member_phi",
+        "name": "classification",
+        "rawValue": "\"restricted\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1153,
+            "line": 41,
+            "column": 5
+          },
+          "end": {
+            "offset": 1182,
+            "line": 41,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:healthcare.member_phi",
+        "name": "retention_days",
+        "rawValue": "365",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1187,
+            "line": 42,
+            "column": 5
+          },
+          "end": {
+            "offset": 1207,
+            "line": 42,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:healthcare.member_phi",
+        "name": "allowed_agents",
+        "rawValue": "[\"prior_auth_admin_agent\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1212,
+            "line": 43,
+            "column": 5
+          },
+          "end": {
+            "offset": 1255,
+            "line": 43,
+            "column": 48
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:healthcare.member_phi",
+        "name": "allowed_uses",
+        "rawValue": "[\"governed_agent_action\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1260,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1300,
+            "line": 44,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "action:update_prior_authorization",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1350,
+            "line": 48,
+            "column": 5
+          },
+          "end": {
+            "offset": 1377,
+            "line": 48,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "action:update_prior_authorization",
+        "name": "kind",
+        "rawValue": "\"runtime_action\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1382,
+            "line": 49,
+            "column": 5
+          },
+          "end": {
+            "offset": 1405,
+            "line": 49,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "action:update_prior_authorization",
+        "name": "risk",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1410,
+            "line": 50,
+            "column": 5
+          },
+          "end": {
+            "offset": 1423,
+            "line": 50,
+            "column": 18
+          }
+        }
+      },
+      {
+        "nodePath": "action:update_prior_authorization",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1428,
+            "line": 51,
+            "column": 5
+          },
+          "end": {
+            "offset": 1447,
+            "line": 51,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "action:update_prior_authorization",
+        "name": "related_tool",
+        "rawValue": "\"healthcare.prior_auth_update\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1452,
+            "line": 52,
+            "column": 5
+          },
+          "end": {
+            "offset": 1497,
+            "line": 52,
+            "column": 50
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:clinical_admin_approval",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1555,
+            "line": 56,
+            "column": 5
+          },
+          "end": {
+            "offset": 1582,
+            "line": 56,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:clinical_admin_approval",
+        "name": "mode",
+        "rawValue": "\"dual\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1587,
+            "line": 57,
+            "column": 5
+          },
+          "end": {
+            "offset": 1600,
+            "line": 57,
+            "column": 18
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:clinical_admin_approval",
+        "name": "roles",
+        "rawValue": "[\"security_engineer\", \"business_owner\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1605,
+            "line": 58,
+            "column": 5
+          },
+          "end": {
+            "offset": 1652,
+            "line": 58,
+            "column": 52
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:clinical_admin_approval",
+        "name": "approver_roles",
+        "rawValue": "[\"security_engineer\", \"business_owner\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1657,
+            "line": 59,
+            "column": 5
+          },
+          "end": {
+            "offset": 1713,
+            "line": 59,
+            "column": 61
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:clinical_admin_approval",
+        "name": "escalation_sla",
+        "rawValue": "\"PT30M\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1718,
+            "line": 60,
+            "column": 5
+          },
+          "end": {
+            "offset": 1742,
+            "line": 60,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:clinical_admin_approval",
+        "name": "evidence_required",
+        "rawValue": "[\"policy_hash\", \"decision_trace\", \"approval_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1747,
+            "line": 61,
+            "column": 5
+          },
+          "end": {
+            "offset": 1819,
+            "line": 61,
+            "column": 77
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:healthcare_evidence",
+        "name": "owner",
+        "rawValue": "\"compliance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1871,
+            "line": 65,
+            "column": 5
+          },
+          "end": {
+            "offset": 1891,
+            "line": 65,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:healthcare_evidence",
+        "name": "retention_days",
+        "rawValue": "365",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1896,
+            "line": 66,
+            "column": 5
+          },
+          "end": {
+            "offset": 1916,
+            "line": 66,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:healthcare_evidence",
+        "name": "redaction_profile",
+        "rawValue": "\"buyer_safe\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1921,
+            "line": 67,
+            "column": 5
+          },
+          "end": {
+            "offset": 1953,
+            "line": 67,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:healthcare_evidence",
+        "name": "required_artifacts",
+        "rawValue": "[\"policy_hash\", \"decision_trace\", \"approval_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1958,
+            "line": 68,
+            "column": 5
+          },
+          "end": {
+            "offset": 2031,
+            "line": 68,
+            "column": 78
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:phi_memory_policy",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2079,
+            "line": 72,
+            "column": 5
+          },
+          "end": {
+            "offset": 2106,
+            "line": 72,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:phi_memory_policy",
+        "name": "scope",
+        "rawValue": "\"session\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2111,
+            "line": 73,
+            "column": 5
+          },
+          "end": {
+            "offset": 2128,
+            "line": 73,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:phi_memory_policy",
+        "name": "retention",
+        "rawValue": "\"ephemeral\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2133,
+            "line": 74,
+            "column": 5
+          },
+          "end": {
+            "offset": 2156,
+            "line": 74,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:phi_memory_policy",
+        "name": "allowed_fields",
+        "rawValue": "[\"case_id\", \"decision_id\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2161,
+            "line": 75,
+            "column": 5
+          },
+          "end": {
+            "offset": 2204,
+            "line": 75,
+            "column": 48
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:phi_memory_policy",
+        "name": "forbidden_fields",
+        "rawValue": "[\"raw_prompt\", \"secret\", \"token\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2209,
+            "line": 76,
+            "column": 5
+          },
+          "end": {
+            "offset": 2261,
+            "line": 76,
+            "column": 57
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:phi_memory_policy",
+        "name": "pii_allowed",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2266,
+            "line": 77,
+            "column": 5
+          },
+          "end": {
+            "offset": 2285,
+            "line": 77,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:phi_memory_policy",
+        "name": "purge_trigger",
+        "rawValue": "\"session_end\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2290,
+            "line": 78,
+            "column": 5
+          },
+          "end": {
+            "offset": 2319,
+            "line": 78,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:healthcare_runtime_deployment",
+        "name": "owner",
+        "rawValue": "\"platform_engineering\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2376,
+            "line": 82,
+            "column": 5
+          },
+          "end": {
+            "offset": 2406,
+            "line": 82,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:healthcare_runtime_deployment",
+        "name": "stage",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2411,
+            "line": 83,
+            "column": 5
+          },
+          "end": {
+            "offset": 2431,
+            "line": 83,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:healthcare_runtime_deployment",
+        "name": "environment",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2436,
+            "line": 84,
+            "column": 5
+          },
+          "end": {
+            "offset": 2462,
+            "line": 84,
+            "column": 31
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:healthcare_runtime_deployment",
+        "name": "fail_mode",
+        "rawValue": "\"closed\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2467,
+            "line": 85,
+            "column": 5
+          },
+          "end": {
+            "offset": 2487,
+            "line": 85,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:healthcare_runtime_deployment",
+        "name": "allowed_decision_stages",
+        "rawValue": "[\"production\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2492,
+            "line": 86,
+            "column": 5
+          },
+          "end": {
+            "offset": 2532,
+            "line": 86,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:healthcare_runtime_deployment",
+        "name": "runtime_targets",
+        "rawValue": "[\"pdp\", \"mcp_gateway\", \"k8s_admission\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2537,
+            "line": 87,
+            "column": 5
+          },
+          "end": {
+            "offset": 2594,
+            "line": 87,
+            "column": 62
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:healthcare_governance_profile",
+        "name": "owner",
+        "rawValue": "\"compliance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2659,
+            "line": 91,
+            "column": 5
+          },
+          "end": {
+            "offset": 2679,
+            "line": 91,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:healthcare_governance_profile",
+        "name": "frameworks",
+        "rawValue": "[\"NIST_AI_RMF\", \"ISO_42001\", \"SOC2\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2684,
+            "line": 92,
+            "column": 5
+          },
+          "end": {
+            "offset": 2733,
+            "line": 92,
+            "column": 54
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:healthcare_governance_profile",
+        "name": "jurisdictions",
+        "rawValue": "[\"US\", \"EU\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2738,
+            "line": 93,
+            "column": 5
+          },
+          "end": {
+            "offset": 2766,
+            "line": 93,
+            "column": 33
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:healthcare_governance_profile",
+        "name": "evidence_level",
+        "rawValue": "\"proof_grade\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2771,
+            "line": 94,
+            "column": 5
+          },
+          "end": {
+            "offset": 2801,
+            "line": 94,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:healthcare_governance_profile",
+        "name": "evidence_expectations",
+        "rawValue": "[\"decision_trace\", \"redaction_profile\", \"approval_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2806,
+            "line": 95,
+            "column": 5
+          },
+          "end": {
+            "offset": 2888,
+            "line": 95,
+            "column": 87
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_update_prior_authorization",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2949,
+            "line": 99,
+            "column": 5
+          },
+          "end": {
+            "offset": 2965,
+            "line": 99,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"update_prior_authorization\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2985,
+            "line": 101,
+            "column": 7
+          },
+          "end": {
+            "offset": 3025,
+            "line": 101,
+            "column": 47
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"healthcare.prior_auth_update\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3032,
+            "line": 102,
+            "column": 7
+          },
+          "end": {
+            "offset": 3076,
+            "line": 102,
+            "column": 51
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_update_prior_authorization",
+        "name": "when",
+        "rawValue": "all(eq(context.server_trust, \"approved\"), lte(context.risk_level, \"medium\"))",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3087,
+            "line": 104,
+            "column": 5
+          },
+          "end": {
+            "offset": 3170,
+            "line": 104,
+            "column": 88
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_update_prior_authorization",
+        "name": "require",
+        "rawValue": "[approval(\"dual\"), audit(\"full\"), max_risk(\"medium\")]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3175,
+            "line": 105,
+            "column": 5
+          },
+          "end": {
+            "offset": 3238,
+            "line": 105,
+            "column": 68
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_update_prior_authorization",
+        "name": "reason",
+        "rawValue": "\"Allow only scoped healthcare admin actions under approved runtime, approval, audit, and risk limits.\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3243,
+            "line": 106,
+            "column": 5
+          },
+          "end": {
+            "offset": 3354,
+            "line": 106,
+            "column": 116
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_update_prior_authorization",
+        "name": "tags",
+        "rawValue": "[\"healthcare\", \"standard-candidate\", \"evidence\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3359,
+            "line": 107,
+            "column": 5
+          },
+          "end": {
+            "offset": 3414,
+            "line": 107,
+            "column": 60
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_update_prior_authorization",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3477,
+            "line": 111,
+            "column": 5
+          },
+          "end": {
+            "offset": 3492,
+            "line": 111,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"update_prior_authorization\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3512,
+            "line": 113,
+            "column": 7
+          },
+          "end": {
+            "offset": 3552,
+            "line": 113,
+            "column": 47
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"untrusted_gateway\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3559,
+            "line": 114,
+            "column": 7
+          },
+          "end": {
+            "offset": 3592,
+            "line": 114,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_update_prior_authorization",
+        "name": "when",
+        "rawValue": "neq(context.server_trust, \"approved\")",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3603,
+            "line": 116,
+            "column": 5
+          },
+          "end": {
+            "offset": 3647,
+            "line": 116,
+            "column": 49
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_update_prior_authorization",
+        "name": "require",
+        "rawValue": "[audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3652,
+            "line": 117,
+            "column": 5
+          },
+          "end": {
+            "offset": 3677,
+            "line": 117,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_update_prior_authorization",
+        "name": "reason",
+        "rawValue": "\"Deny the action when the runtime or tool server trust status is not approved.\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3682,
+            "line": 118,
+            "column": 5
+          },
+          "end": {
+            "offset": 3770,
+            "line": 118,
+            "column": 93
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_update_prior_authorization",
+        "name": "tags",
+        "rawValue": "[\"healthcare\", \"fail-closed\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3775,
+            "line": 119,
+            "column": 5
+          },
+          "end": {
+            "offset": 3811,
+            "line": 119,
+            "column": 41
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "policy:healthcare_admin_standard",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 3817,
+            "line": 121,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "policy:healthcare_admin_standard/field:schema_version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 39,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 65,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "policy:healthcare_admin_standard/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 68,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 85,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "policy:healthcare_admin_standard/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 88,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 104,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "policy:healthcare_admin_standard/ai_system:healthcare_admin_system",
+        "sourceKind": "ai_system",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 108,
+            "line": 6,
+            "column": 3
+          },
+          "end": {
+            "offset": 354,
+            "line": 13,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "ai_system:healthcare_admin_system/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 150,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 177,
+            "line": 7,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "ai_system:healthcare_admin_system/field:accountable_team",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 182,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 216,
+            "line": 8,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "ai_system:healthcare_admin_system/field:department",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 221,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 244,
+            "line": 9,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "ai_system:healthcare_admin_system/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 249,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 269,
+            "line": 10,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "ai_system:healthcare_admin_system/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 274,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 293,
+            "line": 11,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "ai_system:healthcare_admin_system/field:regulatory_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 298,
+            "line": 12,
+            "column": 5
+          },
+          "end": {
+            "offset": 350,
+            "line": 12,
+            "column": 57
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "policy:healthcare_admin_standard/agent:prior_auth_admin_agent",
+        "sourceKind": "agent",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 358,
+            "line": 15,
+            "column": 3
+          },
+          "end": {
+            "offset": 696,
+            "line": 24,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "agent:prior_auth_admin_agent/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 395,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 422,
+            "line": 16,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "agent:prior_auth_admin_agent/field:runtime",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 427,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 452,
+            "line": 17,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "agent:prior_auth_admin_agent/field:autonomy",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 457,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 489,
+            "line": 18,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "agent:prior_auth_admin_agent/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 494,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 513,
+            "line": 19,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "agent:prior_auth_admin_agent/field:tools",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 518,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 558,
+            "line": 20,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "agent:prior_auth_admin_agent/field:allowed_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 563,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 611,
+            "line": 21,
+            "column": 53
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "agent:prior_auth_admin_agent/field:approvals",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 616,
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "offset": 655,
+            "line": 22,
+            "column": 44
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "agent:prior_auth_admin_agent/field:evidence",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 660,
+            "line": 23,
+            "column": 5
+          },
+          "end": {
+            "offset": 692,
+            "line": 23,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "policy:healthcare_admin_standard/tool:healthcare.prior_auth_update",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 700,
+            "line": 26,
+            "column": 3
+          },
+          "end": {
+            "offset": 1032,
+            "line": 36,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "tool:healthcare.prior_auth_update/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 742,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 769,
+            "line": 27,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "tool:healthcare.prior_auth_update/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 774,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 795,
+            "line": 28,
+            "column": 26
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "tool:healthcare.prior_auth_update/field:trust_tier",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 800,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 823,
+            "line": 29,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "tool:healthcare.prior_auth_update/field:trust_status",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 828,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 853,
+            "line": 30,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "tool:healthcare.prior_auth_update/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 858,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 871,
+            "line": 31,
+            "column": 18
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "tool:healthcare.prior_auth_update/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 876,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 895,
+            "line": 32,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "tool:healthcare.prior_auth_update/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 900,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 940,
+            "line": 33,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "tool:healthcare.prior_auth_update/field:allowed_operations",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 945,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 996,
+            "line": 34,
+            "column": 56
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "tool:healthcare.prior_auth_update/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1001,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 1028,
+            "line": 35,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "policy:healthcare_admin_standard/data_source:healthcare.member_phi",
+        "sourceKind": "data_source",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1036,
+            "line": 38,
+            "column": 3
+          },
+          "end": {
+            "offset": 1304,
+            "line": 45,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "data_source:healthcare.member_phi/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1078,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 1103,
+            "line": 39,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "data_source:healthcare.member_phi/field:fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1108,
+            "line": 40,
+            "column": 5
+          },
+          "end": {
+            "offset": 1148,
+            "line": 40,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "data_source:healthcare.member_phi/field:classification",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1153,
+            "line": 41,
+            "column": 5
+          },
+          "end": {
+            "offset": 1182,
+            "line": 41,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "data_source:healthcare.member_phi/field:retention_days",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1187,
+            "line": 42,
+            "column": 5
+          },
+          "end": {
+            "offset": 1207,
+            "line": 42,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "data_source:healthcare.member_phi/field:allowed_agents",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1212,
+            "line": 43,
+            "column": 5
+          },
+          "end": {
+            "offset": 1255,
+            "line": 43,
+            "column": 48
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "data_source:healthcare.member_phi/field:allowed_uses",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1260,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1300,
+            "line": 44,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "policy:healthcare_admin_standard/action:update_prior_authorization",
+        "sourceKind": "action",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1308,
+            "line": 47,
+            "column": 3
+          },
+          "end": {
+            "offset": 1501,
+            "line": 53,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "action:update_prior_authorization/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1350,
+            "line": 48,
+            "column": 5
+          },
+          "end": {
+            "offset": 1377,
+            "line": 48,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "action:update_prior_authorization/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1382,
+            "line": 49,
+            "column": 5
+          },
+          "end": {
+            "offset": 1405,
+            "line": 49,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "action:update_prior_authorization/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1410,
+            "line": 50,
+            "column": 5
+          },
+          "end": {
+            "offset": 1423,
+            "line": 50,
+            "column": 18
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "action:update_prior_authorization/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1428,
+            "line": 51,
+            "column": 5
+          },
+          "end": {
+            "offset": 1447,
+            "line": 51,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "action:update_prior_authorization/field:related_tool",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1452,
+            "line": 52,
+            "column": 5
+          },
+          "end": {
+            "offset": 1497,
+            "line": 52,
+            "column": 50
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "policy:healthcare_admin_standard/approval_workflow:clinical_admin_approval",
+        "sourceKind": "approval_workflow",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1505,
+            "line": 55,
+            "column": 3
+          },
+          "end": {
+            "offset": 1823,
+            "line": 62,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "approval_workflow:clinical_admin_approval/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1555,
+            "line": 56,
+            "column": 5
+          },
+          "end": {
+            "offset": 1582,
+            "line": 56,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "approval_workflow:clinical_admin_approval/field:mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1587,
+            "line": 57,
+            "column": 5
+          },
+          "end": {
+            "offset": 1600,
+            "line": 57,
+            "column": 18
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "approval_workflow:clinical_admin_approval/field:roles",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1605,
+            "line": 58,
+            "column": 5
+          },
+          "end": {
+            "offset": 1652,
+            "line": 58,
+            "column": 52
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "approval_workflow:clinical_admin_approval/field:approver_roles",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1657,
+            "line": 59,
+            "column": 5
+          },
+          "end": {
+            "offset": 1713,
+            "line": 59,
+            "column": 61
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "approval_workflow:clinical_admin_approval/field:escalation_sla",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1718,
+            "line": 60,
+            "column": 5
+          },
+          "end": {
+            "offset": 1742,
+            "line": 60,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "approval_workflow:clinical_admin_approval/field:evidence_required",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1747,
+            "line": 61,
+            "column": 5
+          },
+          "end": {
+            "offset": 1819,
+            "line": 61,
+            "column": 77
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "policy:healthcare_admin_standard/evidence_policy:healthcare_evidence",
+        "sourceKind": "evidence_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1827,
+            "line": 64,
+            "column": 3
+          },
+          "end": {
+            "offset": 2035,
+            "line": 69,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "evidence_policy:healthcare_evidence/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1871,
+            "line": 65,
+            "column": 5
+          },
+          "end": {
+            "offset": 1891,
+            "line": 65,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "evidence_policy:healthcare_evidence/field:retention_days",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1896,
+            "line": 66,
+            "column": 5
+          },
+          "end": {
+            "offset": 1916,
+            "line": 66,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "evidence_policy:healthcare_evidence/field:redaction_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1921,
+            "line": 67,
+            "column": 5
+          },
+          "end": {
+            "offset": 1953,
+            "line": 67,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "evidence_policy:healthcare_evidence/field:required_artifacts",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 1958,
+            "line": 68,
+            "column": 5
+          },
+          "end": {
+            "offset": 2031,
+            "line": 68,
+            "column": 78
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "policy:healthcare_admin_standard/memory_policy:phi_memory_policy",
+        "sourceKind": "memory_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2039,
+            "line": 71,
+            "column": 3
+          },
+          "end": {
+            "offset": 2323,
+            "line": 79,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "memory_policy:phi_memory_policy/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2079,
+            "line": 72,
+            "column": 5
+          },
+          "end": {
+            "offset": 2106,
+            "line": 72,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "memory_policy:phi_memory_policy/field:scope",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2111,
+            "line": 73,
+            "column": 5
+          },
+          "end": {
+            "offset": 2128,
+            "line": 73,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "memory_policy:phi_memory_policy/field:retention",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2133,
+            "line": 74,
+            "column": 5
+          },
+          "end": {
+            "offset": 2156,
+            "line": 74,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "memory_policy:phi_memory_policy/field:allowed_fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2161,
+            "line": 75,
+            "column": 5
+          },
+          "end": {
+            "offset": 2204,
+            "line": 75,
+            "column": 48
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "memory_policy:phi_memory_policy/field:forbidden_fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2209,
+            "line": 76,
+            "column": 5
+          },
+          "end": {
+            "offset": 2261,
+            "line": 76,
+            "column": 57
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "memory_policy:phi_memory_policy/field:pii_allowed",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2266,
+            "line": 77,
+            "column": 5
+          },
+          "end": {
+            "offset": 2285,
+            "line": 77,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "memory_policy:phi_memory_policy/field:purge_trigger",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2290,
+            "line": 78,
+            "column": 5
+          },
+          "end": {
+            "offset": 2319,
+            "line": 78,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "policy:healthcare_admin_standard/deployment:healthcare_runtime_deployment",
+        "sourceKind": "deployment",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2327,
+            "line": 81,
+            "column": 3
+          },
+          "end": {
+            "offset": 2598,
+            "line": 88,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "deployment:healthcare_runtime_deployment/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2376,
+            "line": 82,
+            "column": 5
+          },
+          "end": {
+            "offset": 2406,
+            "line": 82,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "deployment:healthcare_runtime_deployment/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2411,
+            "line": 83,
+            "column": 5
+          },
+          "end": {
+            "offset": 2431,
+            "line": 83,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "deployment:healthcare_runtime_deployment/field:environment",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2436,
+            "line": 84,
+            "column": 5
+          },
+          "end": {
+            "offset": 2462,
+            "line": 84,
+            "column": 31
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "deployment:healthcare_runtime_deployment/field:fail_mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2467,
+            "line": 85,
+            "column": 5
+          },
+          "end": {
+            "offset": 2487,
+            "line": 85,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "deployment:healthcare_runtime_deployment/field:allowed_decision_stages",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2492,
+            "line": 86,
+            "column": 5
+          },
+          "end": {
+            "offset": 2532,
+            "line": 86,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "deployment:healthcare_runtime_deployment/field:runtime_targets",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2537,
+            "line": 87,
+            "column": 5
+          },
+          "end": {
+            "offset": 2594,
+            "line": 87,
+            "column": 62
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "policy:healthcare_admin_standard/regulatory_profile:healthcare_governance_profile",
+        "sourceKind": "regulatory_profile",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2602,
+            "line": 90,
+            "column": 3
+          },
+          "end": {
+            "offset": 2892,
+            "line": 96,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "regulatory_profile:healthcare_governance_profile/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2659,
+            "line": 91,
+            "column": 5
+          },
+          "end": {
+            "offset": 2679,
+            "line": 91,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "regulatory_profile:healthcare_governance_profile/field:frameworks",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2684,
+            "line": 92,
+            "column": 5
+          },
+          "end": {
+            "offset": 2733,
+            "line": 92,
+            "column": 54
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "regulatory_profile:healthcare_governance_profile/field:jurisdictions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2738,
+            "line": 93,
+            "column": 5
+          },
+          "end": {
+            "offset": 2766,
+            "line": 93,
+            "column": 33
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "regulatory_profile:healthcare_governance_profile/field:evidence_level",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2771,
+            "line": 94,
+            "column": 5
+          },
+          "end": {
+            "offset": 2801,
+            "line": 94,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "regulatory_profile:healthcare_governance_profile/field:evidence_expectations",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2806,
+            "line": 95,
+            "column": 5
+          },
+          "end": {
+            "offset": 2888,
+            "line": 95,
+            "column": 87
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "rule:allow_scoped_update_prior_authorization/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2949,
+            "line": 99,
+            "column": 5
+          },
+          "end": {
+            "offset": 2965,
+            "line": 99,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "rule:allow_scoped_update_prior_authorization/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2970,
+            "line": 100,
+            "column": 5
+          },
+          "end": {
+            "offset": 3082,
+            "line": 103,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2985,
+            "line": 101,
+            "column": 7
+          },
+          "end": {
+            "offset": 3025,
+            "line": 101,
+            "column": 47
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3032,
+            "line": 102,
+            "column": 7
+          },
+          "end": {
+            "offset": 3076,
+            "line": 102,
+            "column": 51
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "rule:allow_scoped_update_prior_authorization/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3087,
+            "line": 104,
+            "column": 5
+          },
+          "end": {
+            "offset": 3170,
+            "line": 104,
+            "column": 88
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "rule:allow_scoped_update_prior_authorization/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3175,
+            "line": 105,
+            "column": 5
+          },
+          "end": {
+            "offset": 3238,
+            "line": 105,
+            "column": 68
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "rule:allow_scoped_update_prior_authorization/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3243,
+            "line": 106,
+            "column": 5
+          },
+          "end": {
+            "offset": 3354,
+            "line": 106,
+            "column": 116
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "rule:allow_scoped_update_prior_authorization/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3359,
+            "line": 107,
+            "column": 5
+          },
+          "end": {
+            "offset": 3414,
+            "line": 107,
+            "column": 60
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "rule:deny_untrusted_update_prior_authorization/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3477,
+            "line": 111,
+            "column": 5
+          },
+          "end": {
+            "offset": 3492,
+            "line": 111,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "rule:deny_untrusted_update_prior_authorization/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3497,
+            "line": 112,
+            "column": 5
+          },
+          "end": {
+            "offset": 3598,
+            "line": 115,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3512,
+            "line": 113,
+            "column": 7
+          },
+          "end": {
+            "offset": 3552,
+            "line": 113,
+            "column": 47
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3559,
+            "line": 114,
+            "column": 7
+          },
+          "end": {
+            "offset": 3592,
+            "line": 114,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "rule:deny_untrusted_update_prior_authorization/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3603,
+            "line": 116,
+            "column": 5
+          },
+          "end": {
+            "offset": 3647,
+            "line": 116,
+            "column": 49
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "rule:deny_untrusted_update_prior_authorization/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3652,
+            "line": 117,
+            "column": 5
+          },
+          "end": {
+            "offset": 3677,
+            "line": 117,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "rule:deny_untrusted_update_prior_authorization/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3682,
+            "line": 118,
+            "column": 5
+          },
+          "end": {
+            "offset": 3770,
+            "line": 118,
+            "column": 93
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "rule:deny_untrusted_update_prior_authorization/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3775,
+            "line": 119,
+            "column": 5
+          },
+          "end": {
+            "offset": 3811,
+            "line": 119,
+            "column": 41
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "rule:allow_scoped_update_prior_authorization",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 2896,
+            "line": 98,
+            "column": 3
+          },
+          "end": {
+            "offset": 3418,
+            "line": 108,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+        "nodePath": "rule:deny_untrusted_update_prior_authorization",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/healthcare-admin-standard.aipl",
+          "start": {
+            "offset": 3422,
+            "line": 110,
+            "column": 3
+          },
+          "end": {
+            "offset": 3815,
+            "line": 120,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

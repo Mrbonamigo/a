@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "aipc.policy-test-suite.v1",
+  "name": "finance-agent-governance-regression",
+  "policyName": "finance_agent_governance",
+  "coverageThreshold": 90,
+  "tests": [
+    {
+      "name": "medium-risk finance review is allowed with audit evidence",
+      "description": "Covers the normal review path and proves audit/evidence expectations are visible to the harness.",
+      "input": {
+        "action": "review_transfer",
+        "resource": "payment_request",
+        "actor": { "department": "finance", "role": "finance_analyst" },
+        "data": { "classification": "confidential" },
+        "context": { "risk_level": "medium" },
+        "audit": { "level": "standard" }
+      },
+      "expect": {
+        "final_effect": "allow",
+        "evidence_required": true,
+        "risk_level": "medium"
+      }
+    },
+    {
+      "name": "autonomous fund release is denied and ledger-classified",
+      "description": "Covers the critical deny path for autonomous financial execution.",
+      "input": {
+        "action": "execute_transfer",
+        "resource": "payment_request",
+        "actor": { "department": "finance", "role": "payment_review_agent" },
+        "data": { "classification": "confidential" },
+        "context": { "risk_level": "critical" },
+        "audit": { "level": "full" }
+      },
+      "expect": {
+        "final_effect": "deny",
+        "denied_reason_contains": "cannot release funds autonomously",
+        "evidence_required": true,
+        "ledger_event_type": "decision_denied",
+        "compliance_gap": "NIST-MEASURE"
+      }
+    }
+  ]
+}

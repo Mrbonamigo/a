@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E06",
+  "createdAt": "2026-08-08T20:15:00Z",
+  "files": [
+    "core/rust/aipl-compiler/**",
+    "core/rust/aipl-analyzer/**",
+    "protocols/analysis/v2/**",
+    "examples/v2/e06/**",
+    "release/evidence/e06/**",
+    "Cargo.toml",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "publicContracts": ["policy algebra", "aipc.analysis.v2", "witness and counterexample format", "semantic diff v2"],
+  "dependents": ["E07 CLI", "E08 Node", "E13 conformance", "E17 Scenario Lab"],
+  "baselineScopesInvalidated": [],
+  "greenV2ScopesInvalidated": ["e01-rust-compile-boundary compiler semantics only"],
+  "validation": ["compiler and analyzer crate tests", "linked normative cases", "mutation tests", "witness and counterexample bundles"]
+}

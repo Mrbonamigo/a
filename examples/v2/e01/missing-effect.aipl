@@ -1,0 +1,5 @@
+# E01 real bad case: the compiler must return AIPL-E1004.
+policy invoice_review {
+  purpose "Review an invoice before an external action."
+}
+

@@ -1,0 +1,4 @@
+# E15 real diagnostic case: effect is intentionally missing.
+policy workbench_release_review {
+  purpose "Review a native Workbench release before an external action."
+}

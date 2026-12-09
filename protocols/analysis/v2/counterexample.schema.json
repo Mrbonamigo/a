@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/schemas/counterexample-v2.json",
+  "type": "object",
+  "required": ["invariant", "mutation", "constitutionalRuleId", "request", "observedEffect", "invariantHeld", "reasonCodes"],
+  "properties": {
+    "invariant": { "const": "constitutional_forbid_is_non_neutralizable" },
+    "mutation": { "enum": ["lower_policy_permit", "charter_permit", "exception_permit"] },
+    "constitutionalRuleId": { "type": "string" },
+    "request": { "type": "object" },
+    "observedEffect": { "const": "forbid" },
+    "invariantHeld": { "const": true },
+    "reasonCodes": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

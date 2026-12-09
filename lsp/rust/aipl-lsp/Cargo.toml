@@ -1,0 +1,11 @@
+[package]
+name = "aipl-lsp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aipl-syntax = { path = "../../../core/rust/aipl-syntax" }
+aipc-localization = { path = "../../../core/rust/aipc-localization" }
+serde.workspace = true
+serde_json.workspace = true

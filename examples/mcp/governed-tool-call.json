@@ -1,0 +1,22 @@
+{
+  "agentName": "research_agent",
+  "tool": {
+    "name": "mcp.code_exec",
+    "server": "local_mcp_lab",
+    "kind": "code_exec",
+    "risk": "critical",
+    "actions": ["mcp_code_execution"],
+    "dataAccess": ["workspace.files"],
+    "requiresApproval": "code_exec_approval",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "command": { "type": "string" }
+      }
+    }
+  },
+  "operation": "mcp_code_execution",
+  "arguments": { "command": "python build.py" },
+  "audit": { "level": "full" },
+  "approvals": {}
+}

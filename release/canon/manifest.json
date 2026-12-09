@@ -1,0 +1,33 @@
+{
+  "entries": 22,
+  "files": [
+    "index.html",
+    "print.html",
+    "search-index.json",
+    "specs.json",
+    "offline-snapshot.json",
+    "content-parity-report.json",
+    "canon.css",
+    "canon.js",
+    "aipc.tokens.css"
+  ],
+  "kinds": [
+    "anti-pattern",
+    "casebook",
+    "framework-dossier",
+    "measure",
+    "normative-requirement",
+    "pattern",
+    "product-surface",
+    "rfc",
+    "spec",
+    "term",
+    "test"
+  ],
+  "locales": [
+    "pt-BR",
+    "en-US"
+  ],
+  "release": "Reference Edition R001",
+  "schemaVersion": "aipc.canon-manifest.v2"
+}

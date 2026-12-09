@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/schemas/analysis-v2.json",
+  "title": "AIPC semantic analysis v2",
+  "type": "object",
+  "required": ["schemaVersion", "issues", "satisfiableRules"],
+  "properties": {
+    "schemaVersion": { "const": "aipc.analysis.v2" },
+    "issues": { "type": "array", "items": { "$ref": "#/$defs/issue" } },
+    "satisfiableRules": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "required": ["kind", "ruleId", "relatedRuleId", "code"],
+      "properties": {
+        "kind": { "enum": ["unsatisfiable", "shadowed", "conflict", "authority_gap", "delegation_invalid", "temporal_invalid", "bypass", "compensation_gap", "redress_gap", "charter_amplification_attempt"] },
+        "ruleId": { "type": "string" },
+        "relatedRuleId": { "type": ["string", "null"] },
+        "code": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

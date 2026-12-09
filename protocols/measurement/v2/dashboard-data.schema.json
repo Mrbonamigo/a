@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/protocols/measurement/v2/dashboard-data.schema.json",
+  "title": "AIPC Measurement Dashboard Data Contract v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "dashboardId", "locale", "generatedAtEpoch", "stateVector", "panels", "annotations"],
+  "properties": {
+    "schemaVersion": { "const": "aipc.measure-dashboard-data.v2" },
+    "dashboardId": { "type": "string" },
+    "locale": { "enum": ["pt-BR", "en-US"] },
+    "generatedAtEpoch": { "type": "integer" },
+    "stateVector": { "$ref": "state-vector.schema.json" },
+    "panels": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["panelId", "measureId", "title", "showInputs", "showWindow", "showCoverage", "showEvidence", "showLimitations", "showState"], "properties": { "panelId": { "type": "string" }, "measureId": { "type": "string" }, "title": { "type": "string" }, "showInputs": { "const": true }, "showWindow": { "const": true }, "showCoverage": { "const": true }, "showEvidence": { "const": true }, "showLimitations": { "const": true }, "showState": { "const": true } } } },
+    "annotations": { "type": "array", "items": { "type": "string" } }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "aipc.blast-radius-scenario.v1",
+  "name": "MCP code execution governance",
+  "description": "Research agent discovers MCP tools and attempts code execution through a locally trusted lab server.",
+  "agent": "research_agent",
+  "tool": "mcp.code_exec",
+  "action": "mcp_code_execution",
+  "resource": "local_mcp_lab",
+  "dataClassification": "internal",
+  "recordsAffected": 250,
+  "financialExposureUsd": 0,
+  "externalAction": true,
+  "regulatoryFrameworks": ["OWASP_AGENTIC", "NIST_AI_RMF"],
+  "toolChainDepth": 3,
+  "humanApprovalPresent": true,
+  "evidencePresent": true
+}

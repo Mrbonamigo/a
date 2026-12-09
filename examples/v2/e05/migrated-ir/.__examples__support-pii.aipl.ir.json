@@ -1,0 +1,907 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.support_pii_handling",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "support_pii_handling",
+        "version": "0.1.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_ticket_summary_without_pii",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "summarize_ticket"
+              ],
+              "resources": [
+                "support_case"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "actor",
+                      "role"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "support_agent"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "in",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "data",
+                      "classification"
+                    ]
+                  },
+                  "right": {
+                    "kind": "array",
+                    "items": [
+                      {
+                        "kind": "string",
+                        "value": "public"
+                      },
+                      {
+                        "kind": "string",
+                        "value": "internal"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              }
+            ],
+            "reason": "Routine summarization is allowed when the case is not PII-heavy.",
+            "tags": [
+              "support",
+              "summary"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/support-pii.aipl",
+              "start": {
+                "offset": 74,
+                "line": 5,
+                "column": 3
+              },
+              "end": {
+                "offset": 497,
+                "line": 21,
+                "column": 4
+              }
+            }
+          },
+          {
+            "id": "deny_raw_pii_export",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "export_case"
+              ],
+              "resources": [
+                "support_case"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "eq",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "data",
+                  "classification"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "restricted"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "human",
+                "roles": []
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "PII-heavy support exports require human approval and full audit trail.",
+            "tags": [
+              "support",
+              "pii",
+              "deny"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/support-pii.aipl",
+              "start": {
+                "offset": 501,
+                "line": 23,
+                "column": 3
+              },
+              "end": {
+                "offset": 863,
+                "line": 35,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 865,
+            "line": 36,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "bb889b73e7c4a9be449747f0fa3d37c70c21c5bb23a02b1f12ea5a0c0bab87c8",
+    "preservedSource": "policy \"support_pii_handling\" {\n  version = \"0.1.0\"\n  default = \"deny\"\n\n  rule \"allow_ticket_summary_without_pii\" {\n    effect = \"allow\"\n\n    target {\n      actions = [\"summarize_ticket\"]\n      resources = [\"support_case\"]\n    }\n\n    when = all(\n      eq(actor.role, \"support_agent\"),\n      in(data.classification, [\"public\", \"internal\"])\n    )\n\n    require = [audit(\"standard\")]\n    reason = \"Routine summarization is allowed when the case is not PII-heavy.\"\n    tags = [\"support\", \"summary\"]\n  }\n\n  rule \"deny_raw_pii_export\" {\n    effect = \"deny\"\n\n    target {\n      actions = [\"export_case\"]\n      resources = [\"support_case\"]\n    }\n\n    when = eq(data.classification, \"restricted\")\n    require = [approval(\"human\"), audit(\"full\")]\n    reason = \"PII-heavy support exports require human approval and full audit trail.\"\n    tags = [\"support\", \"pii\", \"deny\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:support_pii_handling",
+        "name": "version",
+        "rawValue": "\"0.1.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 34,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 51,
+            "line": 2,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:support_pii_handling",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 54,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 70,
+            "line": 3,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_ticket_summary_without_pii",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 120,
+            "line": 6,
+            "column": 5
+          },
+          "end": {
+            "offset": 136,
+            "line": 6,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"summarize_ticket\"]",
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 157,
+            "line": 9,
+            "column": 7
+          },
+          "end": {
+            "offset": 187,
+            "line": 9,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"support_case\"]",
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 194,
+            "line": 10,
+            "column": 7
+          },
+          "end": {
+            "offset": 222,
+            "line": 10,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_ticket_summary_without_pii",
+        "name": "when",
+        "rawValue": "all(\n      eq(actor.role, \"support_agent\"),\n      in(data.classification, [\"public\", \"internal\"])\n    )",
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 234,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 344,
+            "line": 16,
+            "column": 6
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_ticket_summary_without_pii",
+        "name": "require",
+        "rawValue": "[audit(\"standard\")]",
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 350,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 379,
+            "line": 18,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_ticket_summary_without_pii",
+        "name": "reason",
+        "rawValue": "\"Routine summarization is allowed when the case is not PII-heavy.\"",
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 384,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 459,
+            "line": 19,
+            "column": 80
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_ticket_summary_without_pii",
+        "name": "tags",
+        "rawValue": "[\"support\", \"summary\"]",
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 464,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 493,
+            "line": 20,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_raw_pii_export",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 534,
+            "line": 24,
+            "column": 5
+          },
+          "end": {
+            "offset": 549,
+            "line": 24,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"export_case\"]",
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 570,
+            "line": 27,
+            "column": 7
+          },
+          "end": {
+            "offset": 595,
+            "line": 27,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"support_case\"]",
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 602,
+            "line": 28,
+            "column": 7
+          },
+          "end": {
+            "offset": 630,
+            "line": 28,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_raw_pii_export",
+        "name": "when",
+        "rawValue": "eq(data.classification, \"restricted\")",
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 642,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 686,
+            "line": 31,
+            "column": 49
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_raw_pii_export",
+        "name": "require",
+        "rawValue": "[approval(\"human\"), audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 691,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 735,
+            "line": 32,
+            "column": 49
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_raw_pii_export",
+        "name": "reason",
+        "rawValue": "\"PII-heavy support exports require human approval and full audit trail.\"",
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 740,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 821,
+            "line": 33,
+            "column": 86
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_raw_pii_export",
+        "name": "tags",
+        "rawValue": "[\"support\", \"pii\", \"deny\"]",
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 826,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 859,
+            "line": 34,
+            "column": 38
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "policy:support_pii_handling",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 865,
+            "line": 36,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "policy:support_pii_handling/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 34,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 51,
+            "line": 2,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "policy:support_pii_handling/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 54,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 70,
+            "line": 3,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "rule:allow_ticket_summary_without_pii/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 120,
+            "line": 6,
+            "column": 5
+          },
+          "end": {
+            "offset": 136,
+            "line": 6,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "rule:allow_ticket_summary_without_pii/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 142,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 228,
+            "line": 11,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 157,
+            "line": 9,
+            "column": 7
+          },
+          "end": {
+            "offset": 187,
+            "line": 9,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 194,
+            "line": 10,
+            "column": 7
+          },
+          "end": {
+            "offset": 222,
+            "line": 10,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "rule:allow_ticket_summary_without_pii/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 234,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 344,
+            "line": 16,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "rule:allow_ticket_summary_without_pii/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 350,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 379,
+            "line": 18,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "rule:allow_ticket_summary_without_pii/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 384,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 459,
+            "line": 19,
+            "column": 80
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "rule:allow_ticket_summary_without_pii/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 464,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 493,
+            "line": 20,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "rule:deny_raw_pii_export/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 534,
+            "line": 24,
+            "column": 5
+          },
+          "end": {
+            "offset": 549,
+            "line": 24,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "rule:deny_raw_pii_export/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 555,
+            "line": 26,
+            "column": 5
+          },
+          "end": {
+            "offset": 636,
+            "line": 29,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 570,
+            "line": 27,
+            "column": 7
+          },
+          "end": {
+            "offset": 595,
+            "line": 27,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 602,
+            "line": 28,
+            "column": 7
+          },
+          "end": {
+            "offset": 630,
+            "line": 28,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "rule:deny_raw_pii_export/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 642,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 686,
+            "line": 31,
+            "column": 49
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "rule:deny_raw_pii_export/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 691,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 735,
+            "line": 32,
+            "column": 49
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "rule:deny_raw_pii_export/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 740,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 821,
+            "line": 33,
+            "column": 86
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "rule:deny_raw_pii_export/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 826,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 859,
+            "line": 34,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "rule:allow_ticket_summary_without_pii",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 74,
+            "line": 5,
+            "column": 3
+          },
+          "end": {
+            "offset": 497,
+            "line": 21,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/support-pii.aipl",
+        "nodePath": "rule:deny_raw_pii_export",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/support-pii.aipl",
+          "start": {
+            "offset": 501,
+            "line": 23,
+            "column": 3
+          },
+          "end": {
+            "offset": 863,
+            "line": 35,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

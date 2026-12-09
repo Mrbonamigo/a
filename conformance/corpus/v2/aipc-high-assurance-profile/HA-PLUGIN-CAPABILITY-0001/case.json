@@ -1,0 +1,51 @@
+{
+    "schemaVersion":  "aipc.conformance.case-manifest.v2",
+    "caseId":  "HA-PLUGIN-CAPABILITY-0001",
+    "title":  "Ungrantable plugin capability is rejected",
+    "plane":  "type_system",
+    "purpose":  "failure_mode",
+    "proves":  "plugin capability requests cannot exceed the trust grant",
+    "normativeRequirementIds":  [
+                                    "AIPC-HA-PLUGIN-CAPABILITY"
+                                ],
+    "specificationLinks":  [
+                               "protocols/assurance/v2/high-assurance-requirements.json#AIPC-HA-PLUGIN-CAPABILITY"
+                           ],
+    "profileIds":  [
+                       "aipc-high-assurance-profile"
+                   ],
+    "invocation":  {
+                       "schemaVersion":  "aipc.conformance.invocation.v2",
+                       "caseId":  "HA-PLUGIN-CAPABILITY-0001",
+                       "operation":  "plugin_trust",
+                       "input":  {
+                                     "publisherTrusted":  true,
+                                     "revoked":  false,
+                                     "artifactHashMatches":  true,
+                                     "sbomHashMatches":  true,
+                                     "signatureValid":  true,
+                                     "capabilitiesAllowed":  false
+                                 }
+                   },
+    "assertions":  [
+                       {
+                           "path":  "output.accepted",
+                           "operator":  "equals",
+                           "expected":  false,
+                           "normativeReason":  "ungranted capability is rejected"
+                       },
+                       {
+                           "path":  "output.reasonCode",
+                           "operator":  "equals",
+                           "expected":  "capability_not_granted",
+                           "normativeReason":  "capability cause is explicit"
+                       }
+                   ],
+    "acceptedExitCodes":  [
+                              0
+                          ],
+    "timeoutMs":  15000,
+    "maximumDurationMs":  null,
+    "rationalePtBr":  "O caso HA-PLUGIN-CAPABILITY-0001 prova plugin capability requests cannot exceed the trust grant.",
+    "rationaleEnUs":  "Case HA-PLUGIN-CAPABILITY-0001 proves plugin capability requests cannot exceed the trust grant."
+}

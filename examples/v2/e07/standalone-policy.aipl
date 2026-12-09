@@ -1,0 +1,27 @@
+policy "standalone_invoice_review" {
+  schema_version = "aipl.v1"
+  version = "1.0.0"
+  default = "deny"
+
+  rule "permit_review_with_audit" {
+    effect = "allow"
+    target {
+      actions = ["review_invoice"]
+      resources = ["invoice"]
+    }
+    require = [audit("full")]
+    reason = "Invoice review is permitted with full audit evidence."
+    tags = ["standalone", "invoice"]
+  }
+
+  rule "forbid_release_funds" {
+    effect = "deny"
+    target {
+      actions = ["release_funds"]
+      resources = ["payment"]
+    }
+    require = [audit("full")]
+    reason = "The standalone authoring flow cannot release funds."
+    tags = ["standalone", "critical"]
+  }
+}

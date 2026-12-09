@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "aipc.r002.owner-release-status.v1",
+  "packageId": "P08",
+  "status": "STAGED",
+  "ownerGate": "OD-23",
+  "allowedDeliveryMode": "PRIVATE named diligence perimeter only after OD-23",
+  "expiryRule": "Recipient- and process-specific; withdraw at process close and supersede on any material evidence or rights change.",
+  "publicationAuthorized": false,
+  "externalTransmissionAuthorized": false
+}

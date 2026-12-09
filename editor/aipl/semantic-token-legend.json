@@ -1,0 +1,5 @@
+{
+  "schemaVersion": "aipc.editor.semantic-token-legend.v2",
+  "tokenTypes": ["keyword", "string", "number", "comment", "operator", "namespace", "type", "property"],
+  "tokenModifiers": []
+}

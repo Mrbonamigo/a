@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "aipc.release-manifest.v1_1",
+  "generatedAt": "2026-05-31T00:00:00.000Z",
+  "releaseVersion": "AIPC hardening v1.1 final freeze",
+  "status": "release-ready",
+  "blockerCount": 0,
+  "warningCount": 0,
+  "weightedScore": 96,
+  "securityScore": 96,
+  "testCount": 145,
+  "checksumCount": 18972,
+  "requiredReviewFiles": [
+    "release/final-readme.md",
+    "release/final-limitations.md",
+    "release/final-demo-checklist.md",
+    "release/final-gate-v2-report.json",
+    "release/final-verification-report.json",
+    "release/test-results/test-summary.json",
+    "release/security/security-posture-summary.md",
+    "docs/valuation/AIPC-Valuation-Dossier.md"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "aipc.locale-manifest.v1",
+  "locale": "qps-ploc",
+  "fallback": "en-US",
+  "files": [
+    {
+      "path": "localization/resources/qps-ploc/workbench.json",
+      "sha256": "38c5397ba5fc2189021beaecf7e840fa0f8427a290adbd0cf4c624e6fab5d6a8"
+    },
+    {
+      "path": "localization/resources/qps-ploc/compiler.json",
+      "sha256": "ea51ce5c6020dff0d63d16bc9860e0c8ac5fc7c04b1df2fab319c367bbc4dda6"
+    },
+    {
+      "path": "localization/resources/qps-ploc/cli.json",
+      "sha256": "2e697dc5bea7218067d16f0fbd1e07690c788737ae3d1c67073eaae913768b05"
+    }
+  ],
+  "keyCount": 56
+}

@@ -1,0 +1,10 @@
+[package]
+name = "aipc-measurement"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aipl-types = { path = "../../../core/rust/aipl-types" }
+serde.workspace = true
+serde_json.workspace = true

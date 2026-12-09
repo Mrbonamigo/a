@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "aipc.architecture.version-manifest.v1",
+  "stage": "E01",
+  "contracts": [
+    {
+      "id": "aipc.compile.v1",
+      "kind": "json-ipc",
+      "requestSchema": "protocols/compile/v1/compile-request.schema.json",
+      "resultSchema": "protocols/compile/v1/compile-result.schema.json",
+      "producer": "node/rust/aipc-node",
+      "consumers": ["workbench/dotnet/Aipc.Workbench.App", "core/rust/aipc-ffi"]
+    },
+    {
+      "id": "aipc.ffi.v1",
+      "kind": "c-abi",
+      "header": "core/rust/aipc-ffi/include/aipc.h",
+      "implementation": "core/rust/aipc-ffi",
+      "payloadContract": "aipc.compile.v1"
+    }
+  ]
+}
+

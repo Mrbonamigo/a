@@ -1,0 +1,16 @@
+{
+    "schemaVersion":  "aipc.conformance.profile.v2",
+    "profileId":  "aipc-enforcement-gateway-conformant",
+    "title":  "AIPC Enforcement Gateway Conformant",
+    "claimPermitted":  "Interception and applied effect.",
+    "includedPlanes":  [
+                           "enforcement",
+                           "temporal_and_resilience"
+                       ],
+    "normativeRequirementIds":  [
+                                    "AIPC-CONFORMANCE-PUBLIC-PROFILE"
+                                ],
+    "corpusVersion":  "2.0.0-e13",
+    "expirySeconds":  2592000,
+    "limitations":  "Profile definition is public; a claim requires complete linked corpus coverage and an unexpired signed result."
+}

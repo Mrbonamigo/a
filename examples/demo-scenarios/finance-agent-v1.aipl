@@ -1,0 +1,80 @@
+policy "finance_agent_governance" {
+  schema_version = "aipl.v1"
+  version = "1.0.0"
+  default = "deny"
+
+  ai_system "finance_ai" {
+    owner = "finance_controls"
+    department = "finance"
+    stage = "production"
+    risk_class = "critical"
+    regulatory_profile = "finance_agent_profile"
+  }
+
+  agent "payment_review_agent" {
+    owner = "finance_controls"
+    autonomy = "recommend_only"
+    tools = ["payments.read", "payment_recommendation.create"]
+    allowed_actions = ["review_transfer", "recommend_payment_hold"]
+    forbidden_actions = ["release_funds", "execute_transfer"]
+    approvals = ["finance_dual_control"]
+    evidence = "finance_decision_evidence"
+  }
+
+
+  tool "payments.read" {
+    kind = "data_read"
+    server = "payment_ops"
+    risk = "high"
+    actions = ["review_transfer"]
+    data_access = ["payment_request.confidential"]
+    requires_approval = false
+  }
+
+  tool "payment_recommendation.create" {
+    kind = "financial_action"
+    server = "payment_ops"
+    risk = "critical"
+    actions = ["recommend_payment_hold"]
+    data_access = ["payment_request.confidential"]
+    requires_approval = "finance_dual_control"
+  }
+
+  approval_workflow "finance_dual_control" {
+    mode = "dual"
+    roles = ["finance_manager", "controller"]
+    timeout_minutes = 30
+    evidence_required = ["amount", "counterparty", "policy_hash", "decision_trace"]
+  }
+
+  evidence_policy "finance_decision_evidence" {
+    log_prompts = true
+    log_tool_calls = true
+    hash_inputs = true
+    retention_days = 2555
+    redaction_profile = "counsel_safe"
+  }
+
+  rule "allow_payment_review_medium_risk" {
+    effect = "allow"
+    target {
+      actions = ["review_transfer"]
+      resources = ["payment_request"]
+    }
+    when = all(eq(actor.department, "finance"), lte(context.risk_level, "medium"))
+    require = [audit("standard"), max_risk("medium")]
+    reason = "Finance review is allowed for medium or lower risk payment requests."
+    tags = ["finance", "review", "agent"]
+  }
+
+  rule "deny_autonomous_fund_release" {
+    effect = "deny"
+    target {
+      actions = ["release_funds", "execute_transfer"]
+      resources = ["payment_request"]
+    }
+    require = [audit("full")]
+    reason = "Agentic systems cannot release funds autonomously."
+    tags = ["finance", "critical-action", "deny-by-default"]
+  }
+}

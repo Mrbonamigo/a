@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "aipc.authority.v2",
+  "id": "payment-review-agent-charter",
+  "version": "2.0.0",
+  "principal": {
+    "id": "payment_review_agent",
+    "kind": "workload",
+    "provider": "local-reference",
+    "subject": "payment_review_agent",
+    "active": true
+  },
+  "ownerId": "finance_controls",
+  "sponsorId": "controller",
+  "purpose": "Review transfers and recommend payment holds without moving funds.",
+  "capabilities": [
+    "review_transfer",
+    "recommend_payment_hold"
+  ],
+  "prohibitions": [
+    "release_funds",
+    "execute_transfer"
+  ],
+  "budgets": [
+    {
+      "id": "payment_reviews",
+      "limit": {
+        "unit": "count",
+        "value": 50
+      },
+      "windowSeconds": 86400
+    }
+  ],
+  "parentCharterId": null,
+  "delegatedBy": null,
+  "issuedAtEpoch": 1767225600,
+  "expiresAtEpoch": 1893456000,
+  "status": "active",
+  "contentSha256": "23b87c34af48910b350dab98a57bf1fa0afa320765d6def34024d7803119d2e5",
+  "attestation": {
+    "scheme": "sha256-attestation-v1",
+    "issuerId": "aipc-reference-constitution",
+    "payloadSha256": "23b87c34af48910b350dab98a57bf1fa0afa320765d6def34024d7803119d2e5",
+    "issuedAtEpoch": 1767225600
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "AIPL 2",
+  "scopeName": "source.aipl",
+  "fileTypes": ["aipl"],
+  "patterns": [
+    { "include": "#comments" },
+    { "name": "keyword.control.aipl", "match": "\\b(module|import|constitution|charter|policy|exception|claim|assurance|scenario|decision|attestation|rule|effect|target|when|require|permit|forbid|defer|quarantine)\\b" },
+    { "name": "string.quoted.double.aipl", "begin": "\"", "end": "\"", "patterns": [{ "name": "constant.character.escape.aipl", "match": "\\\\." }] },
+    { "name": "constant.numeric.aipl", "match": "\\b[0-9]+(?:\\.[0-9]+)?\\b" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.number-sign.aipl", "begin": "#", "end": "$" },
+        { "name": "comment.line.double-slash.aipl", "begin": "//", "end": "$" },
+        { "name": "comment.block.aipl", "begin": "/\\*", "end": "\\*/" }
+      ]
+    }
+  }
+}

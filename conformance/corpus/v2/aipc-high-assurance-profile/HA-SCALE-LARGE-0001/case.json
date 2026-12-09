@@ -1,0 +1,52 @@
+{
+    "schemaVersion":  "aipc.conformance.case-manifest.v2",
+    "caseId":  "HA-SCALE-LARGE-0001",
+    "title":  "LARGE deterministic scale profile",
+    "plane":  "performance_and_scale",
+    "purpose":  "normative_behavior",
+    "proves":  "declared large scale profile completes without loss",
+    "normativeRequirementIds":  [
+                                    "AIPC-HA-SCALE-LARGE"
+                                ],
+    "specificationLinks":  [
+                               "protocols/assurance/v2/high-assurance-requirements.json#AIPC-HA-SCALE-LARGE"
+                           ],
+    "profileIds":  [
+                       "aipc-high-assurance-profile"
+                   ],
+    "invocation":  {
+                       "schemaVersion":  "aipc.conformance.invocation.v2",
+                       "caseId":  "HA-SCALE-LARGE-0001",
+                       "operation":  "scale_profile",
+                       "input":  {
+                                     "records":  100000
+                                 }
+                   },
+    "assertions":  [
+                       {
+                           "path":  "output.completed",
+                           "operator":  "equals",
+                           "expected":  true,
+                           "normativeReason":  "profile completes"
+                       },
+                       {
+                           "path":  "output.processed",
+                           "operator":  "equals",
+                           "expected":  100000,
+                           "normativeReason":  "all records are processed"
+                       },
+                       {
+                           "path":  "output.dropped",
+                           "operator":  "equals",
+                           "expected":  0,
+                           "normativeReason":  "no records are dropped"
+                       }
+                   ],
+    "acceptedExitCodes":  [
+                              0
+                          ],
+    "timeoutMs":  15000,
+    "maximumDurationMs":  10000,
+    "rationalePtBr":  "O caso HA-SCALE-LARGE-0001 prova declared large scale profile completes without loss.",
+    "rationaleEnUs":  "Case HA-SCALE-LARGE-0001 proves declared large scale profile completes without loss."
+}

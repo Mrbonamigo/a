@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E18",
+  "createdAt": "2026-08-08T22:49:00Z",
+  "files": [
+    "node/rust/aipc-node/src/main.rs",
+    "workbench/dotnet/Aipc.ProofSpine/**",
+    "workbench/dotnet/Aipc.ProofSpine.Tests/**",
+    "workbench/dotnet/Aipc.Workbench.App/**",
+    "examples/v2/e18/**",
+    "release/evidence/e18/**",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "validation": [
+    "public Node decision trace read boundary",
+    "decision, correctness, enforcement, acknowledgement, and outcome exploration",
+    "claim evaluation, proof bundle, evidence freshness, and orphan detection",
+    "Core 13 assurance reports with unknown and stale guardrails",
+    "bidirectional claim-source-outcome navigation with stable source identity",
+    "bilingual signed evidence packet export"
+  ],
+  "baselineScopesInvalidated": [],
+  "greenV2ScopesInvalidated": [],
+  "expectedDependencyEvolution": [
+    "E10-E12 public Node read boundaries gain a composite decision trace command; E15 Workbench gains E18 workspaces"
+  ]
+}

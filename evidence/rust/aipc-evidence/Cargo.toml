@@ -1,0 +1,14 @@
+[package]
+name = "aipc-evidence"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aipc-crypto = { path = "../../../core/rust/aipc-crypto" }
+getrandom.workspace = true
+p384.workspace = true
+ml-dsa.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+

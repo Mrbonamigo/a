@@ -1,0 +1,297 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AIPC Operational Control-Plane API",
+    "version": "0.2.0-pack20-21"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "AipcHealth",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/version": {
+      "get": {
+        "summary": "AipcVersion",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/readiness": {
+      "get": {
+        "summary": "AipcReadiness",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/command-center": {
+      "get": {
+        "summary": "CommandCenterApi",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/policies": {
+      "get": {
+        "summary": "PolicyListResponse",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/policies/{name}/compile": {
+      "post": {
+        "summary": "CompileResponse",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/policies/{name}/plan": {
+      "post": {
+        "summary": "PlanReviewResponse",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/plans/{id}/apply": {
+      "post": {
+        "summary": "ApplyResponse",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/policies/{name}/graph": {
+      "get": {
+        "summary": "GraphApiResponse",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/policies/{name}/blast-radius": {
+      "post": {
+        "summary": "BlastRadiusApiResponse",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/decide": {
+      "post": {
+        "summary": "DecisionTrace",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/compliance/{policyName}": {
+      "get": {
+        "summary": "ComplianceMatrixResponse",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/tests/run": {
+      "post": {
+        "summary": "PolicyTestRun",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/attack-sim/run": {
+      "post": {
+        "summary": "AttackSimulationReport",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/mcp/tools": {
+      "get": {
+        "summary": "McpToolCatalog",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/mcp/tool-call": {
+      "post": {
+        "summary": "McpToolGovernanceResult",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/evidence/bundles": {
+      "post": {
+        "summary": "EvidenceRoomBundle",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/incidents/{id}/reconstruct": {
+      "post": {
+        "summary": "IncidentReconstructionReport",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "RBAC denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    }
+  }
+}

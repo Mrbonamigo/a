@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E21",
+  "status": "green",
+  "closedAt": "2026-08-09T00:05:00Z",
+  "gate": "Terms and normative requirements link bidirectionally to tests, patterns, or product surfaces where applicable.",
+  "result": {"entries":22,"contentKinds":11,"locales":2,"brokenLinks":0,"missingBacklinks":0,"uncoveredNormativeItems":0,"targetedChecksPassed":29,"targetedChecksFailed":0,"httpResourcesChecked":5,"httpResourcesGreen":5,"signedArtifacts":9,"offlineSnapshotSigned":true,"privateKeyEmbedded":false,"unrelatedGreenStagesReaudited":0,"retainedDependencyDownloads":0,"newInstallations":0},
+  "hashes": {"manifestSha256":"ed1415037c7c340acb8829aa473f96ed0350f2b0676cb550c0592acf612e297f","signedReleaseSha256":"805de43262ea6ca6a266415939fb54e9de7699db350964f2b3a806a97d01b2dd"},
+  "evidence": ["release/evidence/e21/E21_CANON_CLOSURE_REPORT.md","release/evidence/e21/canon-manifest.json","release/evidence/e21/locale-parity.json","release/evidence/e21/link-graph.json","release/evidence/e21/spec-test-coverage.json","release/evidence/e21/signed-canon-release.json","release/evidence/e21/targeted-tests.json"],
+  "limitations": ["E20 browser captures remain pending because the embedded browser tab failed; E20 core, security, signing, and package checks remain green."]
+}

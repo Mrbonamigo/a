@@ -1,0 +1,25 @@
+[package]
+name = "aipc-node-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aipc-authority = { path = "../../../authority/rust/aipc-authority" }
+aipc-decision = { path = "../../../runtime/rust/aipc-decision" }
+aipc-enforcement = { path = "../../../runtime/rust/aipc-enforcement" }
+aipc-evidence = { path = "../../../evidence/rust/aipc-evidence" }
+aipc-measurement = { path = "../../../measurement/rust/aipc-measurement" }
+aipc-protocol = { path = "../../../core/rust/aipc-protocol" }
+aipl-compiler = { path = "../../../core/rust/aipl-compiler" }
+aipl-ir = { path = "../../../core/rust/aipl-ir" }
+serde.workspace = true
+serde_json.workspace = true
+postgres = "0.19"
+tokio-postgres-rustls = "0.14"
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12", "logging"] }
+rustls-pemfile = "2"
+webpki-roots = "1"
+
+[dev-dependencies]
+aipl-compiler = { path = "../../../core/rust/aipl-compiler" }

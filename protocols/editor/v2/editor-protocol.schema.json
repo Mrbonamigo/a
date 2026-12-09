@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/schemas/editor-protocol-v2.json",
+  "title": "AIPL editor protocol v2",
+  "type": "object",
+  "required": ["protocol", "transport", "methods", "locales"],
+  "properties": {
+    "protocol": { "const": "aipc.editor.v2" },
+    "transport": { "const": "LSP 3.17 JSON-RPC over stdio" },
+    "methods": {
+      "type": "array",
+      "items": { "enum": ["initialize", "shutdown", "textDocument/didOpen", "textDocument/didChange", "textDocument/completion", "textDocument/hover", "textDocument/formatting", "textDocument/semanticTokens/full"] },
+      "minItems": 8,
+      "uniqueItems": true
+    },
+    "locales": { "const": ["pt-BR", "en-US"] }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,903 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.credit_insurance_ai_accountability",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "credit_insurance_ai_accountability",
+        "version": "0.1.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_financial_decision_with_dual_review",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "quote_premium",
+                "approve_credit_limit"
+              ],
+              "resources": [
+                "financial_decision"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "gte",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "risk_level"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "high"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "data",
+                      "classification"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "restricted"
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "dual",
+                "roles": [
+                  "risk_manager",
+                  "compliance_officer"
+                ]
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "High-impact financial AI decisions require dual-control and full auditability.",
+            "tags": [
+              "financial-decision",
+              "dual-control",
+              "high-impact"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+              "start": {
+                "offset": 88,
+                "line": 5,
+                "column": 3
+              },
+              "end": {
+                "offset": 628,
+                "line": 21,
+                "column": 4
+              }
+            }
+          },
+          {
+            "id": "deny_financial_decision_without_review",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "quote_premium",
+                "approve_credit_limit"
+              ],
+              "resources": [
+                "financial_decision"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "gte",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "context",
+                  "risk_level"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "high"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Financial decisions remain blocked unless the stricter reviewed path is satisfied.",
+            "tags": [
+              "financial-decision",
+              "deny"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+              "start": {
+                "offset": 632,
+                "line": 23,
+                "column": 3
+              },
+              "end": {
+                "offset": 1036,
+                "line": 35,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 1038,
+            "line": 36,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "758be043b2f0ef617a612b3eaefb3b2452adc4dcff30c861c45c638280a37243",
+    "preservedSource": "policy \"credit_insurance_ai_accountability\" {\n  version = \"0.1.0\"\n  default = \"deny\"\n\n  rule \"allow_financial_decision_with_dual_review\" {\n    effect = \"allow\"\n\n    target {\n      actions = [\"quote_premium\", \"approve_credit_limit\"]\n      resources = [\"financial_decision\"]\n    }\n\n    when = all(\n      gte(context.risk_level, \"high\"),\n      eq(data.classification, \"restricted\")\n    )\n\n    require = [approval(\"dual:risk_manager+compliance_officer\"), audit(\"full\")]\n    reason = \"High-impact financial AI decisions require dual-control and full auditability.\"\n    tags = [\"financial-decision\", \"dual-control\", \"high-impact\"]\n  }\n\n  rule \"deny_financial_decision_without_review\" {\n    effect = \"deny\"\n\n    target {\n      actions = [\"quote_premium\", \"approve_credit_limit\"]\n      resources = [\"financial_decision\"]\n    }\n\n    when = gte(context.risk_level, \"high\")\n    require = [audit(\"full\")]\n    reason = \"Financial decisions remain blocked unless the stricter reviewed path is satisfied.\"\n    tags = [\"financial-decision\", \"deny\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:credit_insurance_ai_accountability",
+        "name": "version",
+        "rawValue": "\"0.1.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 48,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 65,
+            "line": 2,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:credit_insurance_ai_accountability",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 68,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 84,
+            "line": 3,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_financial_decision_with_dual_review",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 143,
+            "line": 6,
+            "column": 5
+          },
+          "end": {
+            "offset": 159,
+            "line": 6,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"quote_premium\", \"approve_credit_limit\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 180,
+            "line": 9,
+            "column": 7
+          },
+          "end": {
+            "offset": 231,
+            "line": 9,
+            "column": 58
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"financial_decision\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 238,
+            "line": 10,
+            "column": 7
+          },
+          "end": {
+            "offset": 272,
+            "line": 10,
+            "column": 41
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_financial_decision_with_dual_review",
+        "name": "when",
+        "rawValue": "all(\n      gte(context.risk_level, \"high\"),\n      eq(data.classification, \"restricted\")\n    )",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 284,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 384,
+            "line": 16,
+            "column": 6
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_financial_decision_with_dual_review",
+        "name": "require",
+        "rawValue": "[approval(\"dual:risk_manager+compliance_officer\"), audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 390,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 465,
+            "line": 18,
+            "column": 80
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_financial_decision_with_dual_review",
+        "name": "reason",
+        "rawValue": "\"High-impact financial AI decisions require dual-control and full auditability.\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 470,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 559,
+            "line": 19,
+            "column": 94
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_financial_decision_with_dual_review",
+        "name": "tags",
+        "rawValue": "[\"financial-decision\", \"dual-control\", \"high-impact\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 564,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 624,
+            "line": 20,
+            "column": 65
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_financial_decision_without_review",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 684,
+            "line": 24,
+            "column": 5
+          },
+          "end": {
+            "offset": 699,
+            "line": 24,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"quote_premium\", \"approve_credit_limit\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 720,
+            "line": 27,
+            "column": 7
+          },
+          "end": {
+            "offset": 771,
+            "line": 27,
+            "column": 58
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"financial_decision\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 778,
+            "line": 28,
+            "column": 7
+          },
+          "end": {
+            "offset": 812,
+            "line": 28,
+            "column": 41
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_financial_decision_without_review",
+        "name": "when",
+        "rawValue": "gte(context.risk_level, \"high\")",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 824,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 862,
+            "line": 31,
+            "column": 43
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_financial_decision_without_review",
+        "name": "require",
+        "rawValue": "[audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 867,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 892,
+            "line": 32,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_financial_decision_without_review",
+        "name": "reason",
+        "rawValue": "\"Financial decisions remain blocked unless the stricter reviewed path is satisfied.\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 897,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 990,
+            "line": 33,
+            "column": 98
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_financial_decision_without_review",
+        "name": "tags",
+        "rawValue": "[\"financial-decision\", \"deny\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 995,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 1032,
+            "line": 34,
+            "column": 42
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "policy:credit_insurance_ai_accountability",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 1038,
+            "line": 36,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "policy:credit_insurance_ai_accountability/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 48,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 65,
+            "line": 2,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "policy:credit_insurance_ai_accountability/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 68,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 84,
+            "line": 3,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "rule:allow_financial_decision_with_dual_review/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 143,
+            "line": 6,
+            "column": 5
+          },
+          "end": {
+            "offset": 159,
+            "line": 6,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "rule:allow_financial_decision_with_dual_review/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 165,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 278,
+            "line": 11,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 180,
+            "line": 9,
+            "column": 7
+          },
+          "end": {
+            "offset": 231,
+            "line": 9,
+            "column": 58
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 238,
+            "line": 10,
+            "column": 7
+          },
+          "end": {
+            "offset": 272,
+            "line": 10,
+            "column": 41
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "rule:allow_financial_decision_with_dual_review/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 284,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 384,
+            "line": 16,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "rule:allow_financial_decision_with_dual_review/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 390,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 465,
+            "line": 18,
+            "column": 80
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "rule:allow_financial_decision_with_dual_review/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 470,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 559,
+            "line": 19,
+            "column": 94
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "rule:allow_financial_decision_with_dual_review/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 564,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 624,
+            "line": 20,
+            "column": 65
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "rule:deny_financial_decision_without_review/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 684,
+            "line": 24,
+            "column": 5
+          },
+          "end": {
+            "offset": 699,
+            "line": 24,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "rule:deny_financial_decision_without_review/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 705,
+            "line": 26,
+            "column": 5
+          },
+          "end": {
+            "offset": 818,
+            "line": 29,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 720,
+            "line": 27,
+            "column": 7
+          },
+          "end": {
+            "offset": 771,
+            "line": 27,
+            "column": 58
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 778,
+            "line": 28,
+            "column": 7
+          },
+          "end": {
+            "offset": 812,
+            "line": 28,
+            "column": 41
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "rule:deny_financial_decision_without_review/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 824,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 862,
+            "line": 31,
+            "column": 43
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "rule:deny_financial_decision_without_review/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 867,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 892,
+            "line": 32,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "rule:deny_financial_decision_without_review/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 897,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 990,
+            "line": 33,
+            "column": 98
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "rule:deny_financial_decision_without_review/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 995,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 1032,
+            "line": 34,
+            "column": 42
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "rule:allow_financial_decision_with_dual_review",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 88,
+            "line": 5,
+            "column": 3
+          },
+          "end": {
+            "offset": 628,
+            "line": 21,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/credit-insurance-ai.aipl",
+        "nodePath": "rule:deny_financial_decision_without_review",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/credit-insurance-ai.aipl",
+          "start": {
+            "offset": 632,
+            "line": 23,
+            "column": 3
+          },
+          "end": {
+            "offset": 1036,
+            "line": 35,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

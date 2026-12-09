@@ -1,0 +1,12 @@
+{
+    "implementationId":  "dummy-external",
+    "version":  "1.0.0",
+    "executable":  "G:\\AIPC v2\\AIPC\\target\\debug\\aipc-conformance-dummy.exe",
+    "arguments":  [
+
+                  ],
+    "protocolVersion":  "aipc.conformance.invocation.v2",
+    "declaredLimitations":  [
+                                "Purpose-built external dummy; no AIPC private code or product conformance claim."
+                            ]
+}

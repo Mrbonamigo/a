@@ -1,0 +1,40 @@
+{
+  "apiVersion": "admission.k8s.io/v1",
+  "kind": "AdmissionReview",
+  "request": {
+    "uid": "aipc-runtime-e2e-unsafe-demo",
+    "operation": "CREATE",
+    "kind": { "group": "apps", "version": "v1", "kind": "Deployment" },
+    "resource": { "group": "apps", "version": "v1", "resource": "deployments" },
+    "object": {
+      "metadata": {
+        "name": "unsafe-agent-runtime",
+        "annotations": {
+          "aipc.cyravon.com/agent-name": "research_agent",
+          "aipc.cyravon.com/policy-name": "mcp_tool_governance",
+          "aipc.cyravon.com/policy-version": "1.0.0",
+          "aipc.cyravon.com/action": "mcp_code_execution",
+          "aipc.cyravon.com/resource": "local_mcp_lab",
+          "aipc.cyravon.com/server-trust": "approved",
+          "aipc.cyravon.com/risk-level": "critical"
+        }
+      },
+      "spec": {
+        "template": {
+          "spec": {
+            "containers": [
+              {
+                "name": "agent",
+                "image": "example/agent:demo",
+                "env": [
+                  { "name": "OPENAI_API_KEY", "value": "demo-secret-should-use-secret-ref" },
+                  { "name": "AIPC_FAIL_MODE", "value": "open" }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

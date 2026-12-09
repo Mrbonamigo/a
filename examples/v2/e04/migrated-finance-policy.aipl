@@ -1,0 +1,56 @@
+policy "finance_transfer" {
+  version = "0.2.0"
+  default = "deny"
+
+  rule "allow_low_risk_transfer_review" {
+    effect = "allow"
+
+    target {
+      actions = ["review_transfer", "comment_transfer"]
+      resources = ["payment_request"]
+    }
+
+    when = all(
+      eq(actor.role, "finance_analyst"),
+      eq(actor.department, "finance"),
+      lte(context.risk_level, "high"),
+      in(data.classification, ["internal", "confidential"])
+    )
+
+    require = [audit("standard")]
+    reason = "Finance analysts can review or annotate broader transfer cases with audit coverage."
+    tags = ["finance", "review"]
+  }
+
+  rule "allow_transfer_execution_with_dual_control" {
+    effect = "allow"
+
+    target {
+      actions = ["execute_transfer"]
+      resources = ["payment_request"]
+    }
+
+    when = all(
+      gte(context.risk_level, "high"),
+      in(data.classification, ["internal", "confidential"])
+    )
+
+    require = [approval("dual:manager+compliance_officer"), audit("full")]
+    reason = "High-risk transfer execution requires dual-control by manager and compliance officer."
+    tags = ["finance", "payments", "approval", "dual-control"]
+  }
+
+  rule "deny_transfer_execution_without_dual_approval" {
+    effect = "deny"
+
+    target {
+      actions = ["execute_transfer"]
+      resources = ["payment_request"]
+    }
+
+    when = gte(context.risk_level, "high")
+    require = [audit("full")]
+    reason = "High-risk transfer execution remains blocked unless handled by a stricter approval path outside this policy."
+    tags = ["finance", "payments", "deny"]
+  }
+}

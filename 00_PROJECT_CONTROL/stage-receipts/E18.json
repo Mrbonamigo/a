@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E18",
+  "status": "green",
+  "closedAt": "2026-08-08T23:02:00Z",
+  "gate": "A reviewer navigates claim to source policy and observed outcome and back without losing source identity.",
+  "result": {
+    "decisionEffect": "permit", "obligations": 2, "acknowledgement": true, "observedOutcome": "applied",
+    "initialClaimState": "unproven", "initialProofGaps": 2, "finalClaimState": "verified", "proofBundleValid": true,
+    "negativeStatesNeverVerified": 3, "navigationSteps": 4, "sourceIdentityPreserved": true,
+    "bilingualPackets": 2, "packetSignaturesVerified": 2, "nativeUiAutomationRuns": 3, "screenCaptures": 3,
+    "dotnetWarnings": 0, "dotnetErrors": 0, "closureChecksPassed": 38,
+    "unrelatedGreenStagesReaudited": 0, "retainedDependencyDownloads": 0, "newInstallations": 0, "runtimeCachesRemoved": 1
+  },
+  "revalidatedDependencies": [
+    "E10 public decision/enforcement PostgreSQL records through a new read-only Node trace command",
+    "E11 public Claim Ledger/evidence/proof-bundle commands only",
+    "E12 public measure-report command only",
+    "E15 affected native Workbench host only"
+  ],
+  "evidence": [
+    "release/evidence/e18/E18_PROOF_SPINE_ASSURANCE_REPORT.md", "release/evidence/e18/e18-closure-audit.json",
+    "release/evidence/e18/targeted-tests.json", "release/evidence/e18/decision-to-claim-trace.json",
+    "release/evidence/e18/proof-gap-case.json", "release/evidence/e18/stale-evidence-case.json", "release/evidence/e18/outside-scope-case.json",
+    "release/evidence/e18/evidence-packet.pt-BR.json", "release/evidence/e18/evidence-packet.en-US.json",
+    "release/evidence/e18/render-regression.json", "release/evidence/e18/runtime-decisions-en-US.png",
+    "release/evidence/e18/proof-spine-pt-BR.png", "release/evidence/e18/assurance-en-US.png"
+  ],
+  "limitations": [
+    "Representative native captures cover 1440x900 rather than every display scaling configuration.",
+    "The E18 composite Node command is read-only; authority and proof semantics remain in their existing authoritative crates."
+  ]
+}

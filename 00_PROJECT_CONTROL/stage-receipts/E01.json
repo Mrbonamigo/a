@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E01",
+  "status": "green",
+  "closedAt": "2026-08-08T17:49:00Z",
+  "gate": "No semantic rule resides in UI; the vertical slice works in PT-BR and EN-US and includes a real bad case.",
+  "result": {
+    "semanticImplementationHitsInUi": 0,
+    "protocolSchemas": 2,
+    "protocolSchemaParseFailures": 0,
+    "rustTestsPassed": 6,
+    "dotnetBuildWarnings": 0,
+    "dotnetBuildErrors": 0,
+    "verticalSliceCasesPassed": 3,
+    "baselineScopesInvalidated": 0
+  },
+  "evidence": [
+    "release/evidence/e01/vertical-slice-report.json",
+    "release/evidence/e01/interaction-transcript.md",
+    "docs/architecture/v2/BOUNDARIES.md",
+    "docs/architecture/v2/dependency-graph.json",
+    "docs/architecture/v2/abi-api-version-manifest.json",
+    "protocols/compile/v1/compile-request.schema.json",
+    "protocols/compile/v1/compile-result.schema.json"
+  ],
+  "limitations": [
+    "Bitmap capture is unavailable through Windows.Graphics.Capture on this host; accessibility transcript is preserved instead.",
+    "Full AIPL 2 lossless syntax remains assigned to E04."
+  ]
+}
+

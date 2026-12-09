@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/protocols/authority/v2/charter.schema.json",
+  "title": "AIPC Charter Envelope v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "version", "principal", "ownerId", "sponsorId", "purpose", "capabilities", "prohibitions", "budgets", "issuedAtEpoch", "expiresAtEpoch", "status", "contentSha256", "attestation", "signatures"],
+  "properties": {
+    "schemaVersion": { "const": "aipc.authority.v2" },
+    "id": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "minLength": 1 },
+    "principal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "kind", "provider", "subject", "active"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["human", "workload", "service"] },
+        "provider": { "type": "string", "minLength": 1 },
+        "subject": { "type": "string", "minLength": 1 },
+        "active": { "type": "boolean" }
+      }
+    },
+    "ownerId": { "type": ["string", "null"], "minLength": 1 },
+    "sponsorId": { "type": ["string", "null"], "minLength": 1 },
+    "purpose": { "type": ["string", "null"], "minLength": 1 },
+    "capabilities": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "prohibitions": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "budgets": { "type": "array", "items": { "$ref": "#/$defs/budget" } },
+    "parentCharterId": { "type": ["string", "null"] },
+    "delegatedBy": { "type": ["string", "null"] },
+    "issuedAtEpoch": { "type": "integer" },
+    "expiresAtEpoch": { "type": "integer" },
+    "status": { "enum": ["draft", "active", "suspended", "revoked", "expired"] },
+    "contentSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "attestation": {
+      "description": "Integrity digest only. It does not prove who issued the Charter; authenticity comes from signatures.",
+      "type": "object", "additionalProperties": false,
+      "required": ["scheme", "issuerId", "payloadSha256", "issuedAtEpoch"],
+      "properties": {
+        "scheme": { "const": "sha256-attestation-v1" },
+        "issuerId": { "type": "string", "minLength": 1 },
+        "payloadSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "issuedAtEpoch": { "type": "integer" }
+      }
+    },
+    "signatures": {
+      "description": "Authority signatures over the aipc.charter-signature.v1 message (schemaVersion, issuerId, contentSha256, alg, keyId). Verifiers require every algorithm listed in the Constitution trust store.",
+      "type": "array", "minItems": 1,
+      "items": { "$ref": "#/$defs/signature" }
+    }
+  },
+  "$defs": {
+    "signature": {
+      "type": "object", "additionalProperties": false,
+      "required": ["alg", "keyId", "signature"],
+      "properties": {
+        "alg": { "enum": ["ecdsa-p384-sha384", "ml-dsa-65"] },
+        "keyId": { "type": "string", "minLength": 1 },
+        "signature": { "type": "string", "pattern": "^[0-9a-f]+$" }
+      }
+    },
+    "budget": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "limit", "windowSeconds"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "limit": { "type": "object", "required": ["unit", "value"] },
+        "windowSeconds": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

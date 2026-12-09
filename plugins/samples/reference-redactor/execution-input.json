@@ -1,0 +1,5 @@
+{
+    "secret":  "private",
+    "token":  "credential",
+    "public":  "visible"
+}

@@ -1,0 +1,81 @@
+# AIPC v3
+
+AIPC v3 starts from the AIPC v2 Reference Edition R001 source (first commit on this branch is
+the unmodified import, minus generated outputs) and targets the 2027-01-16 launch. This file
+records what the v2 audit found, what v3 changed, and what is still open. Every fix below has a
+regression test.
+
+## Thesis
+
+One language, one IR, one evaluator. In v2 the same policy could mean different things
+depending on which of four code paths read it: the TypeScript runtime, the Rust decision engine,
+the Rust semantic analyzer (which produced the "witnesses" and "counterexamples"), and a
+line-based AIPL 2 module parser. Verification artifacts described a model that was not the one
+deployed. v3 makes the Rust decision engine's evaluator the single source of truth: the Node,
+the CLI (`aipc-cli test`, `aipc-cli decide`) and in-language scenarios all call
+`aipc_decision::authorize`.
+
+## Audit of v2: findings
+
+Severity: **critical** lets an action run that the policy author meant to block;
+**high** breaks integrity or availability of the system of record; **medium** wrong or fragile
+behaviour; **debt** slows every future change.
+
+| # | Severity | Finding | Status |
+|---|---|---|---|
+| 1 | critical | AIPL 2 module syntax lowered `require approval` to an audit label: the action was **permitted with no approval**. | Fixed: approval makes the rule `defer`; a bare `require approval` (no approver) is a compile error. |
+| 2 | critical | Runtime lowered `max_risk(level)` to an audit label and never checked it: a critical-risk request passed a `max_risk("medium")` rule. The v2 test suite asserted this permit. | Fixed: precondition `context.risk_level <= level`; test corrected. |
+| 3 | critical | Constitutional `require X for A` created a standalone **permit** for A: a requirement granted the action it was meant to constrain. | Fixed: requirements only constrain permits that exist. |
+| 4 | high | Every other `require <word>` (e.g. `incident_id`, `independent_review`) was an unchecked audit label. | Fixed: evidence precondition on `context.evidence`. |
+| 5 | high | The decision runtime refused every rule with a `when` condition, so conditions parsed by the migrator could never be enforced, and actions/resources matched only by exact string. | Fixed: condition evaluator, glob patterns. |
+| 6 | high | Policy source fingerprint (unique key of the policy system of record) was FNV-1a/64, which is not collision resistant. | Fixed: `sha256:`; schema accepts both prefixes for stored v2 rows. |
+| 7 | high | `ReplayGuard` kept every nonce forever (unbounded memory in a long-running enforcer). | Fixed: retention bounded by envelope TTL + skew. |
+| 8 | medium | Enforcement accepted envelopes "issued" in the future or with a validity window beyond the protocol maximum (only exploitable with the key, but the check is free). | Fixed. |
+| 9 | medium | Trailing comments leaked into action names (`permit read # note` permitted `"read # note"`). | Fixed in AIPL 2; AIPL 3 has a real lexer. |
+| 10 | medium | Rule combining was "first forbid, else first match": obligations and approval roles of other matching rules were silently dropped. | Fixed: deny-overrides over all applicable rules, unioned obligations/roles. |
+| 11 | medium | The canonical AIPL 2 example (`examples/v2/e04/governance-core.aipl`) does not compile through the IR compiler: two incompatible "AIPL 2" syntaxes coexist. | Superseded by AIPL 3; AIPL 2 kept for compatibility. |
+| 12 | medium | TS runtime orders arbitrary strings with `localeCompare` (locale-dependent policy results). | Open (TS engine is legacy; Rust evaluator refuses unordered string comparisons). |
+| 13 | high | The Node talked to PostgreSQL by spawning a `psql` process per query (≈7 spawns per decision, ~30 ms each), parsing pipe-delimited text output; the nonce check ran outside the insert transaction; no TLS option. | **Fixed.** Native wire-protocol client with a bounded pool (`AIPC_DB_POOL_SIZE`), verified TLS by default off loopback (`AIPC_DB_SSLMODE`, `AIPC_DB_SSLROOTCERT`, hybrid post-quantum key exchange preferred when the server offers it), decision write in one parameterized transaction with races decided by the unique constraints. Integration tests run on a real PostgreSQL in CI. Remaining: other statements still go through the hex-literal script path (safe, not yet parameterized). Budget debit and decision insert are one transaction (a failed write costs no budget, a replay is not charged twice, concurrent decisions never exceed the limit). |
+| 14 | high | The Node HTTP server was hand-written HTTP/1.1 with a lenient header parser, thread per connection, no TLS. | **Mostly fixed.** TLS on the listener (rustls, TLS 1.2/1.3, `AIPC_NODE_TLS_CERT_FILE`/`AIPC_NODE_TLS_KEY_FILE`); plaintext is served only on loopback unless `AIPC_NODE_TLS=disable-insecure`. Request heads are parsed by `httparse`; ambiguous framing (space before colon, folding, conflicting/signed `Content-Length`, any `Transfer-Encoding`, non-origin targets) is refused, with tests. Still by design: one request per connection, thread per connection with a hard cap. An async stack (keep-alive, HTTP/2) is a throughput upgrade, not a security gap, and is deferred until measured need. |
+| 15 | debt | `package-lock.json` resolved every package from a private Artifactory mirror, so `npm ci` failed outside the original build machine. | Fixed: repointed to registry.npmjs.org. |
+| 16 | debt | `AIPC.slnx` referenced `workbench/dotnet/*` (the native Avalonia Workbench of stages E15–E19) but that source was not in the v2 zip. | Source imported from the owner (bin/obj excluded); all 15 projects in `AIPC.slnx`; CI builds it and runs its tests. |
+| 17 | debt | `DecisionCorrectnessProof` / `EnforcementCorrectnessProof` are boolean checklists computed by the code they "prove"; "100/100 release-ready" scores are produced by scripts that read committed JSON artifacts. | Open: rename/replace with traces and real verification (TLA+/Kani) post-launch. |
+| 18 | debt | Licensing was inconsistent: Cargo said Apache-2.0, `package.json` said UNLICENSED. | License fields removed from all manifests while the license is decided with legal counsel; the repository `LICENSE.md` (Apache-2.0) is untouched. |
+| 19 | debt | Some TS tests rewrite tracked files under `release/` on every run. | Open. |
+| 20 | high | Decision envelopes are authenticated with HMAC-SHA256 under one shared key (`AIPC_DECISION_SIGNING_KEY`, scheme `hmac-sha256-v1`), while Charters use hybrid ECDSA-P384 + ML-DSA-65 and attestations explicitly reject HMAC. Whoever can verify a decision can forge one, and a decision is not attributable to the Node by a third party (auditor, external gateway). | **Fixed.** New scheme `hybrid-ecdsa-p384-ml-dsa-65-v1`: the Node signs with a hybrid key bundle (`AIPC_DECISION_KEY_FILE`, same format as `aipc-authority-keys keygen`), enforcement verifies with public keys only, `/v2/decision-keys` publishes them for auditors. A verifier accepts exactly one scheme, so there is no downgrade to the MAC. `hmac-sha256-v1` remains as the fallback when no bundle is configured (startup warning) and stays byte-identical for v2. Remaining: key rotation story (several key ids are accepted by the trust store, but there is no rotation command yet). |
+| 21 | debt | The six `examples/language-cookbook/*-standard.aipl` files are one template with names swapped (same two rules, same metadata), and their `deny_untrusted_*` rule targets a resource called `untrusted_gateway`, so it never matches a real request; the behaviour comes from the default deny. They read as six standards and are one. | Open. v3 ships four distinct examples under `examples/v3/` (44 scenarios). The v1 files stay as legacy-dialect fixtures; decide before launch whether to keep publishing them. |
+| 22 | design | AIPL 3 has no inventory declarations (`ai_system`, `agent`, `tool`, `data_source`, `approval_workflow`, `regulatory_profile` of AIPL v1). v1 parsed them but the decision path never used them. | **Fixed** (owner decision 2026-12-09: checked declarations). `tool` and `data` declarations in AIPL 3: enabling rules and Charter capabilities outside the inventory do not compile, dangerous tools need approval and full audit, and the declared classification is authoritative at decision time. `agent`, `approval_workflow` and `regulatory_profile` of v1 are not ported: agents are Charters, approvals are requirements, and regulatory mapping belongs to the assurance layer. |
+
+## What v3 adds
+
+- **AIPL 3** (`docs/language/aipl-3.md`): pragma `aipl 3;`, glob targets, `when` conditions with
+  Kleene three-valued logic and fail-closed error handling, typed requirements with checkable
+  meaning, constitutional rules merged into every policy, charters as ceilings, positioned
+  diagnostics with recovery, bounded nesting.
+- **Scenarios in the policy file**, executed against the production evaluator:
+  `aipc-cli test examples/v3/finance-agent.aipl`. `aipc-cli decide <file> <request.json>`
+  explains a single verdict (matched rules, reason codes, obligations).
+- **Decision engine**: condition evaluation over `principal.*` (signed Charter attributes),
+  `resource.*`, `context.*`, `payload.*`; quarantine as a runtime outcome; envelopes bind the
+  asserted context (`contextSha256`) and list matched rules. New fields are omitted when empty,
+  so v2 envelopes, signatures and Charter digests stay byte-identical (wire compatible, protocol
+  string unchanged).
+- **CI** (`.github/workflows/ci.yml`): rustfmt, build, tests, AIPL 3 example scenarios, TS suite.
+
+## Plan to 2027-01-16
+
+1. ~~Replace the `psql` subprocess layer with a pooled native PostgreSQL client, decision write
+   path in one transaction (finding 13).~~ Done; `psql` is no longer needed at runtime
+   (`pg_dump`/`pg_restore` only for `backup-verify`).
+2. ~~Node API: TLS and a maintained request parser (finding 14).~~ Done; async stack deferred until measured need.
+3. AIPL 3 in the Node: done for compile and decision (`/v2/compile/persist` refuses a policy
+   whose scenarios fail, `/v2/compile/test` runs them on demand, `/v2/decisions` evaluates
+   conditions; covered by an HTTP end-to-end test on the finance example). Still open: MCP
+   gateway path, porting the shipped examples and
+   `release/governance/aipc-self-governance.aipl` to AIPL 3, Workbench UI for scenarios.
+3b. ~~Asymmetric hybrid signatures on decision envelopes (finding 20).~~ Done.
+4. Make the semantic analyzer (witnesses, counterexamples, diff) run on `DecisionPolicy` and the
+   shared evaluator instead of its own model.
+5. Decide the fate of the TypeScript engine (legacy wrapper over the Rust core via FFI/WASM,
+   or retirement) so there is one engine in the product.
+6. Owner items: Workbench source (16), final license (18).

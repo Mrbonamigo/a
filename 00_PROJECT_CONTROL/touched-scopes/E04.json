@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E04",
+  "createdAt": "2026-08-08T18:45:00Z",
+  "files": [
+    "core/rust/aipl-syntax/**",
+    "localization/resources/pt-BR/compiler.json",
+    "localization/resources/en-US/compiler.json",
+    "localization/resources/qps-ploc/compiler.json",
+    "localization/manifests/**",
+    "workbench/dotnet/Aipc.Localization/GeneratedResources.g.cs",
+    "tools/localization/generate_localization.py",
+    "docs/language/v2/**",
+    "examples/v2/e04/**",
+    "release/evidence/e04/**",
+    "Cargo.toml",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "publicContracts": ["AIPL 2 grammar", "lossless CST", "stable localized syntax diagnostics"],
+  "dependents": ["E05 typed AST", "E07 toolchain", "E15 Workbench editor"],
+  "baselineScopesInvalidated": [],
+  "greenV2ScopesInvalidated": ["e03-bilingual-foundation catalog parity only"],
+  "validation": ["aipl-syntax crate tests", "syntax conformance shard", "PT-BR and EN-US malformed cases"],
+  "prohibitedBuilds": ["aipc-node", "Avalonia projects"]
+}

@@ -1,0 +1,36 @@
+policy "credit_insurance_ai_accountability" {
+  version = "0.1.0"
+  default = "deny"
+
+  rule "allow_financial_decision_with_dual_review" {
+    effect = "allow"
+
+    target {
+      actions = ["quote_premium", "approve_credit_limit"]
+      resources = ["financial_decision"]
+    }
+
+    when = all(
+      gte(context.risk_level, "high"),
+      eq(data.classification, "restricted")
+    )
+
+    require = [approval("dual:risk_manager+compliance_officer"), audit("full")]
+    reason = "High-impact financial AI decisions require dual-control and full auditability."
+    tags = ["financial-decision", "dual-control", "high-impact"]
+  }
+
+  rule "deny_financial_decision_without_review" {
+    effect = "deny"
+
+    target {
+      actions = ["quote_premium", "approve_credit_limit"]
+      resources = ["financial_decision"]
+    }
+
+    when = gte(context.risk_level, "high")
+    require = [audit("full")]
+    reason = "Financial decisions remain blocked unless the stricter reviewed path is satisfied."
+    tags = ["financial-decision", "deny"]
+  }
+}

@@ -1,0 +1,116 @@
+aipl 3;
+// Finance agent governance: what the payments assistant may do, and when a human decides.
+module acme.finance.agents version "3.0.0";
+
+constitution finance_board {
+  authority "org:finance-board";
+  // Nothing moves money when the request touches unredacted personal data.
+  rule no_pii_in_payments {
+    forbid "payments.*" when context.contains_pii == true
+      because "payment flows must not carry unredacted personal data";
+  }
+  // Hard ceiling, regardless of any policy below.
+  rule board_limit {
+    forbid "payments.execute" when payload.amount > 1000000 because "above board limit";
+  }
+}
+
+charter payments_assistant {
+  principal "agent:payments-assistant";
+  purpose "Review and prepare payments; execute only small, matched ones.";
+  permit ["payments.read", "payments.prepare", "payments.execute"];
+  forbid "payments.cancel_all";
+  attribute department = "finance";
+  attribute region = "br";
+}
+
+policy payments version "3.0.0" {
+  default forbid;
+
+  rule read {
+    permit "payments.read" on "payment/*" when principal.department == "finance"
+      require audit("standard");
+  }
+
+  rule prepare {
+    permit "payments.prepare" on "payment/*" require audit("full"), max_risk("high");
+  }
+
+  rule execute_small {
+    permit "payments.execute" on "payment/*"
+      when payload.amount < 10000 and payload.currency in ["BRL", "USD"]
+      require audit("full"), evidence("invoice_matched"), max_risk("medium");
+  }
+
+  rule execute_large {
+    defer "payments.execute" on "payment/*" when payload.amount >= 10000
+      require approval("finance_manager", "controller");
+  }
+
+  rule new_counterparty {
+    quarantine "payments.execute" when resource.counterparty_age_days < 7
+      because "counterparty registered less than a week ago";
+  }
+}
+
+scenario small_matched_payment {
+  charter payments_assistant;
+  action "payments.execute";
+  resource "payment/881";
+  payload { amount = 2500, currency = "BRL" }
+  resource_attributes { counterparty_age_days = 400 }
+  context { contains_pii = false, risk_level = "low", evidence = ["invoice_matched"] }
+  expect permit;
+}
+
+scenario unmatched_invoice_is_refused {
+  charter payments_assistant;
+  action "payments.execute";
+  resource "payment/882";
+  payload { amount = 2500, currency = "BRL" }
+  resource_attributes { counterparty_age_days = 400 }
+  context { contains_pii = false, risk_level = "low", evidence = [] }
+  expect forbid;
+}
+
+scenario large_payment_needs_two_people {
+  charter payments_assistant;
+  action "payments.execute";
+  resource "payment/883";
+  payload { amount = 50000, currency = "USD" }
+  resource_attributes { counterparty_age_days = 400 }
+  context { contains_pii = false, risk_level = "medium" }
+  expect defer approval("finance_manager", "controller");
+}
+
+scenario fresh_counterparty_is_quarantined {
+  charter payments_assistant;
+  action "payments.execute";
+  resource "payment/884";
+  payload { amount = 50000, currency = "USD" }
+  resource_attributes { counterparty_age_days = 2 }
+  context { contains_pii = false, risk_level = "medium" }
+  expect quarantine;
+}
+
+scenario pii_overrides_everything {
+  charter payments_assistant;
+  action "payments.read";
+  resource "payment/885";
+  context { contains_pii = true }
+  expect forbid;
+}
+
+scenario unknown_pii_status_fails_closed {
+  charter payments_assistant;
+  action "payments.read";
+  resource "payment/886";
+  expect forbid;
+}
+
+scenario charter_prohibition_wins {
+  charter payments_assistant;
+  action "payments.cancel_all";
+  context { contains_pii = false }
+  expect forbid;
+}

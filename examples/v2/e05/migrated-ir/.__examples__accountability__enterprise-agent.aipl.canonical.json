@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.enterprise_agent_accountability",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "enterprise_agent_accountability",
+        "version": "0.1.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_low_risk_ticket_update",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "update_ticket"
+              ],
+              "resources": [
+                "enterprise_workflow"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "actor",
+                      "department"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "operations"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "lte",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "risk_level"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "medium"
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              }
+            ],
+            "reason": "Enterprise agents may update low-risk workflow records with standard audit coverage.",
+            "tags": [
+              "enterprise-agent",
+              "workflow"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          },
+          {
+            "id": "deny_autonomous_external_action",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "execute_vendor_change",
+                "send_external_email"
+              ],
+              "resources": [
+                "enterprise_workflow"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "gte",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "context",
+                  "risk_level"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "medium"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "human",
+                "roles": [
+                  "ops_lead"
+                ]
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Autonomous external actions require explicit human approval and full auditability.",
+            "tags": [
+              "enterprise-agent",
+              "external-action",
+              "incident-risk"
+            ],
+            "sourceMap": {
+              "sourceId": "",
+              "start": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              },
+              "end": {
+                "offset": 0,
+                "line": 0,
+                "column": 0
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "",
+          "start": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "offset": 0,
+            "line": 0,
+            "column": 0
+          }
+        }
+      }
+    }
+  ]
+}

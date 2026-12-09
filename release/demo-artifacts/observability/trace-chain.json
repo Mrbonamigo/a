@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "aipc.trace-chain.v1",
+  "generatedAt": "2026-05-31T00:41:45.822Z",
+  "policyName": "mcp_tool_governance",
+  "policyVersion": "1.0.0",
+  "policyHash": "sha256:d90c0dc8e9ce4199a16652178f2ce2894c8d9989e83bd00e9273a9dab1f6372c",
+  "rootTraceId": "1f5ad6a2c294bb2008dedd19f463e46e",
+  "events": [
+    {
+      "schemaVersion": "aipc.trace-event.v1",
+      "kind": "runtime.decision",
+      "timestamp": "2026-05-31T00:41:45.821Z",
+      "context": {
+        "schemaVersion": "aipc.trace-context.v1",
+        "requestId": "obs_runtime_allow_001",
+        "traceId": "1f5ad6a2c294bb2008dedd19f463e46e",
+        "spanId": "70f4f61675f73938",
+        "policyName": "mcp_tool_governance",
+        "policyVersion": "1.0.0",
+        "policyHash": "sha256:d90c0dc8e9ce4199a16652178f2ce2894c8d9989e83bd00e9273a9dab1f6372c",
+        "surface": "pdp",
+        "generatedAt": "2026-05-31T00:41:45.821Z",
+        "decisionId": "mcp_tool_governance-1.0.0-c078bd79"
+      },
+      "finalEffect": "allow",
+      "approvalStatus": "not_applicable",
+      "redactionProfile": "forensic-redacted",
+      "attributes": {
+        "aipc.final_effect": "allow",
+        "aipc.fail_mode": "closed",
+        "aipc.cached": false,
+        "aipc.rule.match_count": 1,
+        "aipc.winning_rule_count": 1,
+        "aipc.lifecycle.allowed": true
+      },
+      "evidence": {
+        "inputHash": "sha256:3f5b9fba97a4d9ebd7baf38f9a3cc2f54c4fbe9df8bd979c4775322fac60285e",
+        "traceHash": "sha256:22ddc34d04d298cf718c1e80438dd5837dce17701d6f201fbeae2201234ac794"
+      }
+    },
+    {
+      "schemaVersion": "aipc.trace-event.v1",
+      "kind": "runtime.decision",
+      "timestamp": "2026-05-31T00:41:45.821Z",
+      "context": {
+        "schemaVersion": "aipc.trace-context.v1",
+        "requestId": "obs_runtime_deny_001",
+        "traceId": "7a96dd0916ad69257e69c39ab458f161",
+        "spanId": "b5ffaca2061eb8f8",
+        "policyName": "mcp_tool_governance",
+        "policyVersion": "1.0.0",
+        "policyHash": "sha256:d90c0dc8e9ce4199a16652178f2ce2894c8d9989e83bd00e9273a9dab1f6372c",
+        "surface": "pdp",
+        "generatedAt": "2026-05-31T00:41:45.821Z",
+        "decisionId": "mcp_tool_governance-1.0.0-e362d1fc"
+      },
+      "finalEffect": "deny",
+      "approvalStatus": "not_applicable",
+      "redactionProfile": "forensic-redacted",
+      "attributes": {
+        "aipc.final_effect": "deny",
+        "aipc.fail_mode": "closed",
+        "aipc.cached": false,
+        "aipc.rule.match_count": 1,
+        "aipc.winning_rule_count": 1,
+        "aipc.lifecycle.allowed": true
+      },
+      "evidence": {
+        "inputHash": "sha256:d862a0a693564888e09a181ef5da156f47b2a4d6aa78f8eb7054b984f12bceb9",
+        "traceHash": "sha256:ad0d458d60189931db521b8f0e0b174bd0d2c1de34879a12283b27a83f30258e"
+      }
+    },
+    {
+      "schemaVersion": "aipc.trace-event.v1",
+      "kind": "evidence.export",
+      "timestamp": "2026-05-31T00:41:45.821Z",
+      "context": {
+        "schemaVersion": "aipc.trace-context.v1",
+        "requestId": "obs_runtime_allow_001",
+        "traceId": "1f5ad6a2c294bb2008dedd19f463e46e",
+        "spanId": "b1268f54845eb111",
+        "parentSpanId": "70f4f61675f73938",
+        "policyName": "mcp_tool_governance",
+        "policyVersion": "1.0.0",
+        "policyHash": "sha256:d90c0dc8e9ce4199a16652178f2ce2894c8d9989e83bd00e9273a9dab1f6372c",
+        "surface": "evidence-room",
+        "generatedAt": "2026-05-31T00:41:45.821Z",
+        "decisionId": "mcp_tool_governance-1.0.0-c078bd79"
+      },
+      "finalEffect": "allow",
+      "redactionProfile": "buyer-safe",
+      "attributes": {
+        "aipc.ledger.type": "PDP_DECISION_EVALUATED",
+        "aipc.ledger.has_decision": true,
+        "aipc.evidence.hash_present": true
+      },
+      "evidence": {
+        "ledgerHash": "sha256:9e6f6a03b48ea26f4a25f6a05bbb18b5d8a89e948b874adb326ffaa14daa76a7"
+      }
+    },
+    {
+      "schemaVersion": "aipc.trace-event.v1",
+      "kind": "evidence.export",
+      "timestamp": "2026-05-31T00:41:45.821Z",
+      "context": {
+        "schemaVersion": "aipc.trace-context.v1",
+        "requestId": "obs_runtime_deny_001",
+        "traceId": "7a96dd0916ad69257e69c39ab458f161",
+        "spanId": "2ce4eebaebbcb542",
+        "parentSpanId": "b5ffaca2061eb8f8",
+        "policyName": "mcp_tool_governance",
+        "policyVersion": "1.0.0",
+        "policyHash": "sha256:d90c0dc8e9ce4199a16652178f2ce2894c8d9989e83bd00e9273a9dab1f6372c",
+        "surface": "evidence-room",
+        "generatedAt": "2026-05-31T00:41:45.821Z",
+        "decisionId": "mcp_tool_governance-1.0.0-e362d1fc"
+      },
+      "finalEffect": "deny",
+      "redactionProfile": "buyer-safe",
+      "attributes": {
+        "aipc.ledger.type": "PDP_DECISION_DENIED",
+        "aipc.ledger.has_decision": true,
+        "aipc.evidence.hash_present": true
+      },
+      "evidence": {
+        "ledgerHash": "sha256:a08385c2883492c239eb0cdb96be68eeb17035f875168d2e3be18b8793852018"
+      }
+    }
+  ],
+  "propagationHeaders": {
+    "x-aipc-request-id": "obs_runtime_allow_001",
+    "x-aipc-trace-id": "1f5ad6a2c294bb2008dedd19f463e46e",
+    "x-aipc-policy-hash": "sha256:d90c0dc8e9ce4199a16652178f2ce2894c8d9989e83bd00e9273a9dab1f6372c",
+    "x-aipc-policy-version": "1.0.0"
+  },
+  "privacyMode": "raw-input-never-exported",
+  "buyerReviewNotes": [
+    "Trace events preserve hashes and policy identity instead of exporting raw prompts or raw runtime payloads.",
+    "Trace IDs connect API, PDP, MCP gateway, ledger, evidence export, and incident reconstruction outputs.",
+    "This is OpenTelemetry-compatible evidence structure, not a claim of deployed buyer SIEM integration."
+  ]
+}

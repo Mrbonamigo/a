@@ -1,0 +1,12 @@
+[package]
+name = "aipl-migrator"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aipl-syntax = { path = "../aipl-syntax" }
+aipl-types = { path = "../aipl-types" }
+aipl-ir = { path = "../aipl-ir" }
+serde.workspace = true
+serde_json.workspace = true

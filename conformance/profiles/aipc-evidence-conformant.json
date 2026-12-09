@@ -1,0 +1,16 @@
+{
+    "schemaVersion":  "aipc.conformance.profile.v2",
+    "profileId":  "aipc-evidence-conformant",
+    "title":  "AIPC Evidence Conformant",
+    "claimPermitted":  "Ledger, attestation and reconstruction.",
+    "includedPlanes":  [
+                           "evidence_and_ledger",
+                           "temporal_and_resilience"
+                       ],
+    "normativeRequirementIds":  [
+                                    "AIPC-CONFORMANCE-PUBLIC-PROFILE"
+                                ],
+    "corpusVersion":  "2.0.0-e13",
+    "expirySeconds":  2592000,
+    "limitations":  "Profile definition is public; a claim requires complete linked corpus coverage and an unexpired signed result."
+}

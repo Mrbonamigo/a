@@ -1,0 +1,10 @@
+[
+  {
+    "sourceRuleId": "mcp_governance_standard.allow_scoped_mcp_code_execution.1",
+    "mcpRuleName": "allow_scoped_mcp_code_execution"
+  },
+  {
+    "sourceRuleId": "mcp_governance_standard.deny_untrusted_mcp_code_execution.2",
+    "mcpRuleName": "deny_untrusted_mcp_code_execution"
+  }
+]

@@ -1,0 +1,37 @@
+policy "hiring_ai_accountability" {
+  version = "0.1.0"
+  default = "deny"
+
+  rule "allow_candidate_recommendation_with_human_review" {
+    effect = "allow"
+
+    target {
+      actions = ["recommend_candidate"]
+      resources = ["candidate_profile"]
+    }
+
+    when = all(
+      eq(actor.department, "talent"),
+      lte(context.risk_level, "medium"),
+      eq(data.sensitive_attributes_used, false)
+    )
+
+    require = [approval("human:recruiter"), audit("full")]
+    reason = "Hiring AI recommendations require a recruiter in the loop and a full audit trail."
+    tags = ["hiring", "human-oversight", "fundamental-rights"]
+  }
+
+  rule "deny_sensitive_attribute_hiring_decision" {
+    effect = "deny"
+
+    target {
+      actions = ["recommend_candidate", "reject_candidate"]
+      resources = ["candidate_profile"]
+    }
+
+    when = eq(data.sensitive_attributes_used, true)
+    require = [audit("full")]
+    reason = "Sensitive attributes must not drive hiring recommendations or rejection decisions."
+    tags = ["hiring", "discrimination-risk", "deny"]
+  }
+}

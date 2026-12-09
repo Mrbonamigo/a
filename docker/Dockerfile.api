@@ -1,0 +1,27 @@
+# AIPC API image for local demo and diligence review.
+FROM node:22-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json tsconfig.json global.d.ts ./
+RUN npm ci --omit=optional
+
+FROM deps AS build
+COPY apps ./apps
+COPY packages ./packages
+COPY examples ./examples
+RUN npm run build
+
+FROM node:22-alpine AS runtime
+WORKDIR /app
+ENV NODE_ENV=production \
+    AIPC_POLICY=examples/agentic/mcp-tool-governance-v1.aipl \
+    AIPC_STAGE=production \
+    AIPC_PORT=4010
+COPY --from=build /app/package.json /app/package-lock.json ./
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/examples ./examples
+COPY docker/healthcheck-api.sh ./docker/healthcheck-api.sh
+RUN chmod +x ./docker/healthcheck-api.sh
+EXPOSE 4010
+HEALTHCHECK --interval=15s --timeout=5s --retries=8 CMD ./docker/healthcheck-api.sh
+CMD ["node", "dist/apps/api/src/server.js"]

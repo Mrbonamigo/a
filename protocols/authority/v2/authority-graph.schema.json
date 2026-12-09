@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/protocols/authority/v2/authority-graph.schema.json",
+  "title": "AIPC Authority Graph v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "nodes", "edges"],
+  "properties": {
+    "schemaVersion": { "const": "aipc.authority-graph.v2" },
+    "nodes": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["from", "to", "kind", "capability"],
+        "properties": {
+          "from": { "type": "string" }, "to": { "type": "string" },
+          "kind": { "enum": ["owns", "sponsors", "delegates", "reaches_consequence"] },
+          "capability": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

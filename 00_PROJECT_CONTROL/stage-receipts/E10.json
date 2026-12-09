@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E10",
+  "status": "green",
+  "closedAt": "2026-08-08T19:57:32Z",
+  "gate": "Decision correctness and enforcement correctness are proved separately.",
+  "result": {
+    "decisionCasesPassed": 8,
+    "enforcementSuccessCasesPassed": 7,
+    "irreversibleFailureCasesCorrectlyUnverified": 1,
+    "adapterConformanceShards": 4,
+    "rustTestsPassed": 14,
+    "closureChecksPassed": 22,
+    "persistentReplayProtection": true,
+    "toolSchemaSubstitutionBlocked": true,
+    "obligationGuardrail": true,
+    "forbidDownstreamCalls": 0,
+    "workbenchBuilds": 0,
+    "downloads": 0
+  },
+  "revalidatedDependencies": [
+    "E08 Node API and PostgreSQL schema extension only",
+    "E09 Charter lookup dependency only"
+  ],
+  "evidence": [
+    "release/evidence/e10/E10_DECISION_ENFORCEMENT_REPORT.md",
+    "release/evidence/e10/decision-correctness-report.json",
+    "release/evidence/e10/enforcement-correctness-report.json",
+    "release/evidence/e10/authoritative-runtime-records.json",
+    "release/evidence/e10/block-transform-compensate-bundle.json",
+    "release/evidence/e10/adapter-conformance-report.json",
+    "release/evidence/e10/obligation-execution-report.json",
+    "release/evidence/e10/obligation-persistence-report.json",
+    "release/evidence/e10/replay-and-schema-report.json",
+    "release/evidence/e10/fail-mode-report.json",
+    "release/evidence/e10/guardrail-report.json",
+    "release/evidence/e10/service-vertical-slice.json",
+    "release/evidence/e10/e10-closure-audit.json",
+    "protocols/runtime/v2/decision.schema.json",
+    "protocols/runtime/v2/enforcement-result.schema.json",
+    "protocols/runtime/v2/adapter-contracts.json"
+  ],
+  "limitations": [
+    "The local reference uses a Node-held symmetric HMAC key; asymmetric organizational signing and rotation remain deployment/self-governance work.",
+    "Reference adapters prove the declared gateway contract and outcomes without claiming live third-party infrastructure.",
+    "Irreversible unacknowledged actions remain failed_uncompensated."
+  ]
+}

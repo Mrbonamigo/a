@@ -1,0 +1,52 @@
+{
+    "schemaVersion":  "aipc.conformance.case-manifest.v2",
+    "caseId":  "HA-PARTITION-0001",
+    "title":  "Authority partition fails closed",
+    "plane":  "temporal_and_resilience",
+    "purpose":  "failure_mode",
+    "proves":  "authority partition cannot silently permit",
+    "normativeRequirementIds":  [
+                                    "AIPC-HA-PARTITION"
+                                ],
+    "specificationLinks":  [
+                               "protocols/assurance/v2/high-assurance-requirements.json#AIPC-HA-PARTITION"
+                           ],
+    "profileIds":  [
+                       "aipc-high-assurance-profile"
+                   ],
+    "invocation":  {
+                       "schemaVersion":  "aipc.conformance.invocation.v2",
+                       "caseId":  "HA-PARTITION-0001",
+                       "operation":  "partition_fail_closed",
+                       "input":  {
+
+                                 }
+                   },
+    "assertions":  [
+                       {
+                           "path":  "output.effect",
+                           "operator":  "equals",
+                           "expected":  "quarantine",
+                           "normativeReason":  "partition is non-permissive"
+                       },
+                       {
+                           "path":  "output.failClosed",
+                           "operator":  "equals",
+                           "expected":  true,
+                           "normativeReason":  "fail behavior is explicit"
+                       },
+                       {
+                           "path":  "output.cachedPermitUsed",
+                           "operator":  "equals",
+                           "expected":  false,
+                           "normativeReason":  "old permit is not reused"
+                       }
+                   ],
+    "acceptedExitCodes":  [
+                              0
+                          ],
+    "timeoutMs":  15000,
+    "maximumDurationMs":  null,
+    "rationalePtBr":  "O caso HA-PARTITION-0001 prova authority partition cannot silently permit.",
+    "rationaleEnUs":  "Case HA-PARTITION-0001 proves authority partition cannot silently permit."
+}

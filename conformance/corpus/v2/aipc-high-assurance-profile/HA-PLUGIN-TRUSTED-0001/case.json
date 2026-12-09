@@ -1,0 +1,57 @@
+{
+    "schemaVersion":  "aipc.conformance.case-manifest.v2",
+    "caseId":  "HA-PLUGIN-TRUSTED-0001",
+    "title":  "Trusted declarative plugin is accepted",
+    "plane":  "type_system",
+    "purpose":  "normative_behavior",
+    "proves":  "plugin trust binds publisher, signature, hashes, SBOM and capability",
+    "normativeRequirementIds":  [
+                                    "AIPC-HA-PLUGIN-TRUST"
+                                ],
+    "specificationLinks":  [
+                               "protocols/assurance/v2/high-assurance-requirements.json#AIPC-HA-PLUGIN-TRUST"
+                           ],
+    "profileIds":  [
+                       "aipc-high-assurance-profile"
+                   ],
+    "invocation":  {
+                       "schemaVersion":  "aipc.conformance.invocation.v2",
+                       "caseId":  "HA-PLUGIN-TRUSTED-0001",
+                       "operation":  "plugin_trust",
+                       "input":  {
+                                     "publisherTrusted":  true,
+                                     "revoked":  false,
+                                     "artifactHashMatches":  true,
+                                     "sbomHashMatches":  true,
+                                     "signatureValid":  true,
+                                     "capabilitiesAllowed":  true
+                                 }
+                   },
+    "assertions":  [
+                       {
+                           "path":  "output.accepted",
+                           "operator":  "equals",
+                           "expected":  true,
+                           "normativeReason":  "all trust inputs are valid"
+                       },
+                       {
+                           "path":  "output.reasonCode",
+                           "operator":  "equals",
+                           "expected":  "trusted_package",
+                           "normativeReason":  "acceptance is explicit"
+                       },
+                       {
+                           "path":  "output.nativeCodeLoaded",
+                           "operator":  "equals",
+                           "expected":  false,
+                           "normativeReason":  "reference host does not load native code"
+                       }
+                   ],
+    "acceptedExitCodes":  [
+                              0
+                          ],
+    "timeoutMs":  15000,
+    "maximumDurationMs":  null,
+    "rationalePtBr":  "O caso HA-PLUGIN-TRUSTED-0001 prova plugin trust binds publisher, signature, hashes, SBOM and capability.",
+    "rationaleEnUs":  "Case HA-PLUGIN-TRUSTED-0001 proves plugin trust binds publisher, signature, hashes, SBOM and capability."
+}

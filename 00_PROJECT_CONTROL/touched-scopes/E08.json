@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E08",
+  "createdAt": "2026-08-08T21:45:00Z",
+  "files": [
+    "node/rust/aipc-node/**",
+    "node/rust/aipc-node-core/**",
+    "cli/rust/aipc-cli/**",
+    "core/rust/aipc-ffi/**",
+    "database/postgresql/**",
+    "protocols/node/v2/**",
+    "config/node/**",
+    "release/local-service/**",
+    "release/evidence/e08/**",
+    "workbench/dotnet/Aipc.Workbench.App/**",
+    "workbench/dotnet/Aipc.Workbench.Tests/**",
+    "tools/node/**",
+    "Cargo.toml",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "externalState": ["Existing PostgreSQL binaries at G:/postgres; isolated data directory, roles, database, artifacts, migrations, backup and restore under G:/AIPC v2/.runtime and the repository release evidence"],
+  "publicContracts": ["AIPC Node API v2", "Node IPC v2", "C ABI", "PostgreSQL schema", "artifact store contract"],
+  "dependents": ["E15 Workbench", "E18 runtime and Proof Spine", "E19 deployment", "E20 Observatory"],
+  "baselineScopesInvalidated": [],
+  "greenV2ScopesInvalidated": ["e01-rust-compile-boundary Node and FFI", "e01-workbench-node-vertical-slice persistence path", "e07 AIPC CLI Node command extension only"],
+  "validation": ["Node crate tests", "database migration tests", "API contract snapshots", "real PostgreSQL compile-and-persist slice", "health and backup/restore tests"]
+}

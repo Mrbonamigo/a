@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "aipc.r002.package-version-compatibility.v1",
+  "packageId": "P02",
+  "aipc": "v2 Reference Edition R001",
+  "aipl": "2",
+  "governanceIr": "v2",
+  "protocols": "v2 where included; exact files in PACKAGE_MANIFEST.json",
+  "conformance": "exact included profile/corpus only",
+  "generatedFromRevision": "R002"
+}

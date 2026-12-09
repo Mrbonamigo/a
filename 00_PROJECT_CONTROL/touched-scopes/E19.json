@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1", "stage": "E19", "createdAt": "2026-08-08T23:04:00Z",
+  "files": ["workbench/dotnet/Aipc.Operations/**", "workbench/dotnet/Aipc.OperationsCli/**", "workbench/dotnet/Aipc.Operations.Tests/**", "workbench/dotnet/Aipc.Workbench.App/**", "reference/casebook/e19/**", "release/evidence/e19/**", "00_PROJECT_CONTROL/**"],
+  "validation": ["six deterministic Casebook journeys", "Workbench and CLI canonical parity", "live Node health", "incident closure and redress", "revocation latency", "deployment rollback and kill switch", "plugin trust", "public conformance result registry"],
+  "baselineScopesInvalidated": [], "greenV2ScopesInvalidated": [],
+  "expectedDependencyEvolution": ["E15-E18 Workbench gains operational workspaces; E13-E14 conformance and plugin trust outputs are consumed unchanged"]
+}

@@ -1,0 +1,10 @@
+{
+  "fixtureKind": "valid",
+  "source": "examples/agentic/enterprise-agent-v1.aipl",
+  "expected": {
+    "schemaVersion": "aipc.schema-contracts.v1",
+    "compatibility": "v1_agent_native",
+    "minimumAgents": 1,
+    "minimumTools": 3
+  }
+}

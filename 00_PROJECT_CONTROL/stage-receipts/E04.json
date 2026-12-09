@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E04",
+  "status": "green",
+  "closedAt": "2026-08-08T19:20:00Z",
+  "gate": "Lossless parse/print preserves sources; malformed input produces stable localized diagnostics.",
+  "result": {
+    "roundTripFixtures": 6,
+    "roundTripFailures": 0,
+    "syntaxTestsPassed": 6,
+    "localizationDependencyTestsPassed": 2,
+    "localizedDiagnosticLocales": 2,
+    "v1SourcePreservationFailures": 0,
+    "nodeBuilds": 0,
+    "avaloniaBuilds": 0
+  },
+  "evidence": [
+    "release/evidence/e04/e04-syntax-report.json",
+    "release/evidence/e04/syntax-conformance-report.json",
+    "release/evidence/e04/v1-source-fixture-migration.json",
+    "release/evidence/e04/parity-report.json",
+    "docs/language/v2/AIPL-2-GRAMMAR.ebnf",
+    "docs/language/v2/LOSSLESS_CST_CONTRACT.md"
+  ],
+  "limitations": []
+}

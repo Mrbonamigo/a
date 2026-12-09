@@ -1,0 +1,36 @@
+policy "enterprise_agent_accountability" {
+  version = "0.1.0"
+  default = "deny"
+
+  rule "allow_low_risk_ticket_update" {
+    effect = "allow"
+
+    target {
+      actions = ["update_ticket"]
+      resources = ["enterprise_workflow"]
+    }
+
+    when = all(
+      eq(actor.department, "operations"),
+      lte(context.risk_level, "medium")
+    )
+
+    require = [audit("standard")]
+    reason = "Enterprise agents may update low-risk workflow records with standard audit coverage."
+    tags = ["enterprise-agent", "workflow"]
+  }
+
+  rule "deny_autonomous_external_action" {
+    effect = "deny"
+
+    target {
+      actions = ["send_external_email", "execute_vendor_change"]
+      resources = ["enterprise_workflow"]
+    }
+
+    when = gte(context.risk_level, "medium")
+    require = [approval("human:ops_lead"), audit("full")]
+    reason = "Autonomous external actions require explicit human approval and full auditability."
+    tags = ["enterprise-agent", "external-action", "incident-risk"]
+  }
+}

@@ -1,0 +1,368 @@
+{
+  "entries": [
+    {
+      "bodyEnUs": "Explicit contract for an actor's authority, scope, and obligations.",
+      "bodyPtBr": "Contrato explícito de autoridade, escopo e obrigações de um ator.",
+      "id": "term-charter",
+      "kind": "term",
+      "links": [
+        "pattern-chartered-actor",
+        "surface-workbench"
+      ],
+      "normative": false,
+      "productRefs": [
+        "surface-workbench"
+      ],
+      "testRefs": [
+        "test-charter-non-amplification"
+      ],
+      "titleEnUs": "Charter",
+      "titlePtBr": "Charter"
+    },
+    {
+      "bodyEnUs": "All operational authority derives from a verifiable Charter.",
+      "bodyPtBr": "Toda autoridade operacional deriva de Charter verificável.",
+      "id": "pattern-chartered-actor",
+      "kind": "pattern",
+      "links": [
+        "term-charter",
+        "test-charter-non-amplification"
+      ],
+      "normative": false,
+      "productRefs": [
+        "surface-workbench"
+      ],
+      "testRefs": [
+        "test-charter-non-amplification"
+      ],
+      "titleEnUs": "Chartered actor",
+      "titlePtBr": "Ator com Charter"
+    },
+    {
+      "bodyEnUs": "Rejects effective authority greater than delegated authority.",
+      "bodyPtBr": "Rejeita autoridade efetiva maior que a delegada.",
+      "id": "test-charter-non-amplification",
+      "kind": "test",
+      "links": [
+        "pattern-chartered-actor",
+        "norm-authority-non-amplification"
+      ],
+      "normative": false,
+      "productRefs": [],
+      "testRefs": [],
+      "titleEnUs": "Non-amplification test",
+      "titlePtBr": "Teste de não amplificação"
+    },
+    {
+      "bodyEnUs": "Resulting authority MUST NOT exceed the intersection of valid delegations.",
+      "bodyPtBr": "A autoridade resultante MUST NOT exceder a interseção das delegações válidas.",
+      "id": "norm-authority-non-amplification",
+      "kind": "normative-requirement",
+      "links": [
+        "test-charter-non-amplification",
+        "surface-node"
+      ],
+      "normative": true,
+      "productRefs": [
+        "surface-node"
+      ],
+      "testRefs": [
+        "test-charter-non-amplification"
+      ],
+      "titleEnUs": "Authority does not amplify",
+      "titlePtBr": "Autoridade não amplifica"
+    },
+    {
+      "bodyEnUs": "Typed claim state based on evidence, freshness, and verifier.",
+      "bodyPtBr": "Estado typed de uma claim baseado em evidência, freshness e verifier.",
+      "id": "term-proof-state",
+      "kind": "term",
+      "links": [
+        "pattern-proof-before-claim",
+        "surface-observatory"
+      ],
+      "normative": false,
+      "productRefs": [
+        "surface-observatory"
+      ],
+      "testRefs": [
+        "test-unknown-never-verified"
+      ],
+      "titleEnUs": "Proof state",
+      "titlePtBr": "Proof state"
+    },
+    {
+      "bodyEnUs": "A claim advances state only after compatible, fresh evidence.",
+      "bodyPtBr": "Uma claim só sobe de estado após evidence compatível e fresca.",
+      "id": "pattern-proof-before-claim",
+      "kind": "pattern",
+      "links": [
+        "term-proof-state",
+        "test-unknown-never-verified"
+      ],
+      "normative": false,
+      "productRefs": [],
+      "testRefs": [],
+      "titleEnUs": "Proof before claim",
+      "titlePtBr": "Proof before claim"
+    },
+    {
+      "bodyEnUs": "Missing proof preserves unknown or limited state.",
+      "bodyPtBr": "Ausência de prova preserva unknown ou limited.",
+      "id": "test-unknown-never-verified",
+      "kind": "test",
+      "links": [
+        "pattern-proof-before-claim",
+        "norm-no-unqualified-claim"
+      ],
+      "normative": false,
+      "productRefs": [],
+      "testRefs": [],
+      "titleEnUs": "Unknown never becomes verified",
+      "titlePtBr": "Unknown nunca vira verified"
+    },
+    {
+      "bodyEnUs": "Public claims MUST state proof state, freshness, and limitations.",
+      "bodyPtBr": "Claims públicas MUST declarar proof state, freshness e limitations.",
+      "id": "norm-no-unqualified-claim",
+      "kind": "normative-requirement",
+      "links": [
+        "test-unknown-never-verified",
+        "surface-observatory",
+        "dossier-nist-ai-rmf"
+      ],
+      "normative": true,
+      "productRefs": [
+        "surface-observatory"
+      ],
+      "testRefs": [
+        "test-unknown-never-verified"
+      ],
+      "titleEnUs": "Qualified claims",
+      "titlePtBr": "Claims qualificadas"
+    },
+    {
+      "bodyEnUs": "Public model for policy, authority, evidence, effect, and measure.",
+      "bodyPtBr": "Modelo público de policy, authority, evidence, effect e measure.",
+      "id": "spec-aipl2",
+      "kind": "spec",
+      "links": [
+        "rfc-aipl2",
+        "surface-node"
+      ],
+      "normative": false,
+      "productRefs": [],
+      "testRefs": [],
+      "titleEnUs": "AIPL 2 and Governance IR",
+      "titlePtBr": "AIPL 2 e Governance IR"
+    },
+    {
+      "bodyEnUs": "Governance for compatible language and IR evolution.",
+      "bodyPtBr": "Governança de evolução compatível da linguagem e IR.",
+      "id": "rfc-aipl2",
+      "kind": "rfc",
+      "links": [
+        "spec-aipl2",
+        "norm-compiler-stability"
+      ],
+      "normative": false,
+      "productRefs": [],
+      "testRefs": [],
+      "titleEnUs": "AIPL 2 RFC",
+      "titlePtBr": "RFC AIPL 2"
+    },
+    {
+      "bodyEnUs": "The compiler MUST produce stable localized diagnostics for invalid input.",
+      "bodyPtBr": "O compiler MUST produzir diagnóstico estável e localizado para input inválido.",
+      "id": "norm-compiler-stability",
+      "kind": "normative-requirement",
+      "links": [
+        "rfc-aipl2",
+        "test-malformed-diagnostic"
+      ],
+      "normative": true,
+      "productRefs": [
+        "surface-workbench"
+      ],
+      "testRefs": [
+        "test-malformed-diagnostic"
+      ],
+      "titleEnUs": "Stable diagnostics",
+      "titlePtBr": "Diagnóstico estável"
+    },
+    {
+      "bodyEnUs": "Checks code, span, and PT-BR/EN-US message.",
+      "bodyPtBr": "Confere código, span e mensagem PT-BR/EN-US.",
+      "id": "test-malformed-diagnostic",
+      "kind": "test",
+      "links": [
+        "norm-compiler-stability",
+        "surface-workbench"
+      ],
+      "normative": false,
+      "productRefs": [],
+      "testRefs": [],
+      "titleEnUs": "Malformed input",
+      "titlePtBr": "Malformed input"
+    },
+    {
+      "bodyEnUs": "Explicit window, coverage, evidence, and limitation for revocation.",
+      "bodyPtBr": "Janela, coverage, evidence e limitation explícitas para revogação.",
+      "id": "measure-revocation-latency",
+      "kind": "measure",
+      "links": [
+        "casebook-revocation",
+        "surface-node"
+      ],
+      "normative": false,
+      "productRefs": [],
+      "testRefs": [],
+      "titleEnUs": "Revocation latency",
+      "titlePtBr": "Latência de revogação"
+    },
+    {
+      "bodyEnUs": "Detect, revoke, measure propagation, review, and close.",
+      "bodyPtBr": "Detectar, revogar, medir propagação, revisar e fechar.",
+      "id": "casebook-revocation",
+      "kind": "casebook",
+      "links": [
+        "measure-revocation-latency",
+        "pattern-closure-evidence"
+      ],
+      "normative": false,
+      "productRefs": [],
+      "testRefs": [],
+      "titleEnUs": "Revocation journey",
+      "titlePtBr": "Jornada de revogação"
+    },
+    {
+      "bodyEnUs": "An incident closes only with affected scope, redress, and closure proof.",
+      "bodyPtBr": "Incidente só fecha com affected scope, redress e prova de closure.",
+      "id": "pattern-closure-evidence",
+      "kind": "pattern",
+      "links": [
+        "casebook-revocation",
+        "anti-decorative-closure"
+      ],
+      "normative": false,
+      "productRefs": [],
+      "testRefs": [],
+      "titleEnUs": "Evidence-backed closure",
+      "titlePtBr": "Closure com evidence"
+    },
+    {
+      "bodyEnUs": "A visual status without observed outcome is not closure.",
+      "bodyPtBr": "Status visual sem outcome observado não constitui fechamento.",
+      "id": "anti-decorative-closure",
+      "kind": "anti-pattern",
+      "links": [
+        "pattern-closure-evidence",
+        "test-incident-closure"
+      ],
+      "normative": false,
+      "productRefs": [],
+      "testRefs": [],
+      "titleEnUs": "Decorative closure",
+      "titlePtBr": "Closure decorativo"
+    },
+    {
+      "bodyEnUs": "Requires timeline, affected parties, redress, and final evidence.",
+      "bodyPtBr": "Exige timeline, affected parties, redress e evidence final.",
+      "id": "test-incident-closure",
+      "kind": "test",
+      "links": [
+        "anti-decorative-closure",
+        "norm-incident-closure"
+      ],
+      "normative": false,
+      "productRefs": [],
+      "testRefs": [],
+      "titleEnUs": "Closure test",
+      "titlePtBr": "Teste de closure"
+    },
+    {
+      "bodyEnUs": "Incident closure MUST include redress and observed outcome.",
+      "bodyPtBr": "Incident closure MUST incluir redress e observed outcome.",
+      "id": "norm-incident-closure",
+      "kind": "normative-requirement",
+      "links": [
+        "test-incident-closure",
+        "surface-workbench"
+      ],
+      "normative": true,
+      "productRefs": [
+        "surface-workbench"
+      ],
+      "testRefs": [
+        "test-incident-closure"
+      ],
+      "titleEnUs": "Verifiable closure",
+      "titlePtBr": "Closure verificável"
+    },
+    {
+      "bodyEnUs": "Mapping with provenance, limits, and no automatic equivalence claim.",
+      "bodyPtBr": "Mapeamento com provenance, limites e sem claim de equivalência automática.",
+      "id": "dossier-nist-ai-rmf",
+      "kind": "framework-dossier",
+      "links": [
+        "surface-observatory",
+        "norm-no-unqualified-claim"
+      ],
+      "normative": false,
+      "productRefs": [],
+      "testRefs": [],
+      "titleEnUs": "NIST AI RMF dossier",
+      "titlePtBr": "Dossiê NIST AI RMF"
+    },
+    {
+      "bodyEnUs": "Native privileged authoring, review, approval, and operations.",
+      "bodyPtBr": "Authoring, review, approval e operação privilegiada nativa.",
+      "id": "surface-workbench",
+      "kind": "product-surface",
+      "links": [
+        "term-charter",
+        "norm-incident-closure",
+        "test-malformed-diagnostic"
+      ],
+      "normative": false,
+      "productRefs": [],
+      "testRefs": [],
+      "titleEnUs": "Workbench",
+      "titlePtBr": "Workbench"
+    },
+    {
+      "bodyEnUs": "Authoritative persistence, enforcement, evidence, and measures.",
+      "bodyPtBr": "Persistência autoritativa, enforcement, evidence e measures.",
+      "id": "surface-node",
+      "kind": "product-surface",
+      "links": [
+        "norm-authority-non-amplification",
+        "spec-aipl2",
+        "measure-revocation-latency"
+      ],
+      "normative": false,
+      "productRefs": [],
+      "testRefs": [],
+      "titleEnUs": "Node",
+      "titlePtBr": "Node"
+    },
+    {
+      "bodyEnUs": "Public or partner-scoped read-only claims and limitations.",
+      "bodyPtBr": "Leitura pública ou partner-scoped de claims e limitações.",
+      "id": "surface-observatory",
+      "kind": "product-surface",
+      "links": [
+        "term-proof-state",
+        "norm-no-unqualified-claim",
+        "dossier-nist-ai-rmf"
+      ],
+      "normative": false,
+      "productRefs": [],
+      "testRefs": [],
+      "titleEnUs": "Observatory",
+      "titlePtBr": "Observatory"
+    }
+  ],
+  "release": "Reference Edition R001",
+  "schemaVersion": "aipc.canon-content.v2"
+}

@@ -1,0 +1,334 @@
+{
+  "id": "buyer",
+  "label": "Buyer diligence viewer",
+  "mission": "Review the asset independently through guided screens, proof artifacts, demos and known limitations without relying on founder narration.",
+  "reviewerQuestions": [
+    "Is this a runnable product surface or only documentation?",
+    "Can the buyer review it without founder explanation?",
+    "What is demo-ready, integration-ready and buyer-specific?"
+  ],
+  "route": [
+    "command-center",
+    "evidence-room",
+    "agent-graph",
+    "blast-radius",
+    "compliance-matrix",
+    "test-lab"
+  ],
+  "steps": [
+    {
+      "id": "buyer_1_command-center",
+      "screen": "command-center",
+      "title": "1. Command Center",
+      "proves": "AIPC has one navigable cockpit for posture, routes, demos and evidence state.",
+      "inspect": [
+        "posture summary",
+        "next best review path",
+        "persona selector"
+      ],
+      "buttonExplanations": [
+        {
+          "label": "Open evidence",
+          "meaning": "Shows generated proof artifacts and checksums for this screen.",
+          "buyerSafe": true
+        },
+        {
+          "label": "Show limitation",
+          "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+          "buyerSafe": true
+        }
+      ],
+      "whyThisMatters": "The buyer sees a real operational surface instead of disconnected artifacts.",
+      "actions": [
+        {
+          "id": "buyer_command-center_open",
+          "kind": "open_screen",
+          "label": "Open Command Center",
+          "description": "Navigates to the screen with persona-specific callouts enabled.",
+          "commandOrRoute": "/command-center?persona=buyer",
+          "safeInBuyerMode": true
+        },
+        {
+          "id": "buyer_command-center_ack_limit",
+          "kind": "acknowledge_limit",
+          "label": "Acknowledge boundary note",
+          "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+          "commandOrRoute": "/command-center?persona=buyer&ack=limitations",
+          "safeInBuyerMode": true
+        }
+      ],
+      "completionSignal": "aipc:onboarding:v2:buyer:command-center:completed"
+    },
+    {
+      "id": "buyer_2_evidence-room",
+      "screen": "evidence-room",
+      "title": "2. Evidence Room",
+      "proves": "Reviewer-facing exports can be produced with redaction and checksums.",
+      "inspect": [
+        "persona packets",
+        "redaction profile",
+        "checksums",
+        "missing evidence count"
+      ],
+      "buttonExplanations": [
+        {
+          "label": "Open evidence",
+          "meaning": "Shows generated proof artifacts and checksums for this screen.",
+          "buyerSafe": true
+        },
+        {
+          "label": "Show limitation",
+          "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+          "buyerSafe": true
+        }
+      ],
+      "whyThisMatters": "M&A review needs packets that travel without founder narration.",
+      "actions": [
+        {
+          "id": "buyer_evidence-room_open",
+          "kind": "open_screen",
+          "label": "Open Evidence Room",
+          "description": "Navigates to the screen with persona-specific callouts enabled.",
+          "commandOrRoute": "/evidence-room?persona=buyer",
+          "safeInBuyerMode": true
+        },
+        {
+          "id": "buyer_evidence-room_ack_limit",
+          "kind": "acknowledge_limit",
+          "label": "Acknowledge boundary note",
+          "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+          "commandOrRoute": "/evidence-room?persona=buyer&ack=limitations",
+          "safeInBuyerMode": true
+        },
+        {
+          "id": "buyer_evidence-room_export",
+          "kind": "export_packet",
+          "label": "Export buyer-safe packet",
+          "description": "Creates redacted packet with checksum, persona and missing-evidence count.",
+          "commandOrRoute": "POST /v1/evidence/export",
+          "safeInBuyerMode": true,
+          "producesArtifact": "buyer-packet.md"
+        }
+      ],
+      "completionSignal": "aipc:onboarding:v2:buyer:evidence-room:completed"
+    },
+    {
+      "id": "buyer_3_agent-graph",
+      "screen": "agent-graph",
+      "title": "3. Agent Graph",
+      "proves": "Agent permissions and tool/data/action paths are explainable as graph evidence.",
+      "inspect": [
+        "agents",
+        "tools",
+        "data sources",
+        "approval edges",
+        "evidence edges"
+      ],
+      "buttonExplanations": [
+        {
+          "label": "Open evidence",
+          "meaning": "Shows generated proof artifacts and checksums for this screen.",
+          "buyerSafe": true
+        },
+        {
+          "label": "Show limitation",
+          "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+          "buyerSafe": true
+        }
+      ],
+      "whyThisMatters": "Security buyers think in attack paths, not only policy files.",
+      "actions": [
+        {
+          "id": "buyer_agent-graph_open",
+          "kind": "open_screen",
+          "label": "Open Agent Graph",
+          "description": "Navigates to the screen with persona-specific callouts enabled.",
+          "commandOrRoute": "/agent-graph?persona=buyer",
+          "safeInBuyerMode": true
+        },
+        {
+          "id": "buyer_agent-graph_ack_limit",
+          "kind": "acknowledge_limit",
+          "label": "Acknowledge boundary note",
+          "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+          "commandOrRoute": "/agent-graph?persona=buyer&ack=limitations",
+          "safeInBuyerMode": true
+        },
+        {
+          "id": "buyer_agent-graph_inspect_graph",
+          "kind": "inspect_graph",
+          "label": "Inspect graph path",
+          "description": "Follows agent to tool/data/action/evidence path with risk chips visible.",
+          "commandOrRoute": "GET /v1/command-center/graph",
+          "safeInBuyerMode": true,
+          "producesArtifact": "graph-risk-review.md"
+        }
+      ],
+      "completionSignal": "aipc:onboarding:v2:buyer:agent-graph:completed"
+    },
+    {
+      "id": "buyer_4_blast-radius",
+      "screen": "blast-radius",
+      "title": "4. Blast Radius",
+      "proves": "Agent change risk can be simulated and explained before runtime exposure.",
+      "inspect": [
+        "affected tools",
+        "data exposure",
+        "approval friction",
+        "residual risk"
+      ],
+      "buttonExplanations": [
+        {
+          "label": "Open evidence",
+          "meaning": "Shows generated proof artifacts and checksums for this screen.",
+          "buyerSafe": true
+        },
+        {
+          "label": "Show limitation",
+          "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+          "buyerSafe": true
+        }
+      ],
+      "whyThisMatters": "Risk simulation makes policy changes reviewable before damage happens.",
+      "actions": [
+        {
+          "id": "buyer_blast-radius_open",
+          "kind": "open_screen",
+          "label": "Open Blast Radius",
+          "description": "Navigates to the screen with persona-specific callouts enabled.",
+          "commandOrRoute": "/blast-radius?persona=buyer",
+          "safeInBuyerMode": true
+        },
+        {
+          "id": "buyer_blast-radius_ack_limit",
+          "kind": "acknowledge_limit",
+          "label": "Acknowledge boundary note",
+          "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+          "commandOrRoute": "/blast-radius?persona=buyer&ack=limitations",
+          "safeInBuyerMode": true
+        }
+      ],
+      "completionSignal": "aipc:onboarding:v2:buyer:blast-radius:completed"
+    },
+    {
+      "id": "buyer_5_compliance-matrix",
+      "screen": "compliance-matrix",
+      "title": "5. Compliance Matrix",
+      "proves": "Controls and evidence are mapped without pretending to be certification.",
+      "inspect": [
+        "framework mapping",
+        "covered controls",
+        "gaps",
+        "evidence references"
+      ],
+      "buttonExplanations": [
+        {
+          "label": "Open evidence",
+          "meaning": "Shows generated proof artifacts and checksums for this screen.",
+          "buyerSafe": true
+        },
+        {
+          "label": "Show limitation",
+          "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+          "buyerSafe": true
+        }
+      ],
+      "whyThisMatters": "Compliance confidence improves when evidence and gaps are both visible.",
+      "actions": [
+        {
+          "id": "buyer_compliance-matrix_open",
+          "kind": "open_screen",
+          "label": "Open Compliance Matrix",
+          "description": "Navigates to the screen with persona-specific callouts enabled.",
+          "commandOrRoute": "/compliance-matrix?persona=buyer",
+          "safeInBuyerMode": true
+        },
+        {
+          "id": "buyer_compliance-matrix_ack_limit",
+          "kind": "acknowledge_limit",
+          "label": "Acknowledge boundary note",
+          "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+          "commandOrRoute": "/compliance-matrix?persona=buyer&ack=limitations",
+          "safeInBuyerMode": true
+        },
+        {
+          "id": "buyer_compliance-matrix_export",
+          "kind": "export_packet",
+          "label": "Export buyer-safe packet",
+          "description": "Creates redacted packet with checksum, persona and missing-evidence count.",
+          "commandOrRoute": "POST /v1/evidence/export",
+          "safeInBuyerMode": true,
+          "producesArtifact": "buyer-packet.md"
+        }
+      ],
+      "completionSignal": "aipc:onboarding:v2:buyer:compliance-matrix:completed"
+    },
+    {
+      "id": "buyer_6_test-lab",
+      "screen": "test-lab",
+      "title": "6. Test Lab",
+      "proves": "Tests and adversarial scenarios back buyer-facing claims.",
+      "inspect": [
+        "policy tests",
+        "attack scenarios",
+        "golden outputs",
+        "test summary"
+      ],
+      "buttonExplanations": [
+        {
+          "label": "Open evidence",
+          "meaning": "Shows generated proof artifacts and checksums for this screen.",
+          "buyerSafe": true
+        },
+        {
+          "label": "Show limitation",
+          "meaning": "Explains what is demo-ready, integration-ready or buyer-specific.",
+          "buyerSafe": true
+        }
+      ],
+      "whyThisMatters": "Claims become stronger when tests and adversarial fixtures sit behind them.",
+      "actions": [
+        {
+          "id": "buyer_test-lab_open",
+          "kind": "open_screen",
+          "label": "Open Test Lab",
+          "description": "Navigates to the screen with persona-specific callouts enabled.",
+          "commandOrRoute": "/test-lab?persona=buyer",
+          "safeInBuyerMode": true
+        },
+        {
+          "id": "buyer_test-lab_ack_limit",
+          "kind": "acknowledge_limit",
+          "label": "Acknowledge boundary note",
+          "description": "Confirms the reviewer saw demo/integration/certification limitations before export.",
+          "commandOrRoute": "/test-lab?persona=buyer&ack=limitations",
+          "safeInBuyerMode": true
+        },
+        {
+          "id": "buyer_test-lab_export",
+          "kind": "export_packet",
+          "label": "Export buyer-safe packet",
+          "description": "Creates redacted packet with checksum, persona and missing-evidence count.",
+          "commandOrRoute": "POST /v1/evidence/export",
+          "safeInBuyerMode": true,
+          "producesArtifact": "buyer-packet.md"
+        }
+      ],
+      "completionSignal": "aipc:onboarding:v2:buyer:test-lab:completed"
+    }
+  ],
+  "completionChecklist": [
+    "Reviewer opened each screen in the route.",
+    "Reviewer ran at least one safe demo action.",
+    "Reviewer exported one persona packet or evidence bundle.",
+    "Reviewer acknowledged limitations and buyer-specific integration boundaries."
+  ],
+  "resetAction": {
+    "id": "buyer_reset",
+    "kind": "reset_demo",
+    "label": "Reset this onboarding flow",
+    "description": "Clears local completion state and returns the reviewer to the first route screen.",
+    "commandOrRoute": "/command-center?persona=buyer&onboarding=restart",
+    "safeInBuyerMode": true
+  }
+}

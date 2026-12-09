@@ -1,0 +1,11 @@
+[package]
+name = "aipl-ir"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aipc-crypto = { path = "../aipc-crypto" }
+aipl-types = { path = "../aipl-types" }
+serde.workspace = true
+serde_json.workspace = true

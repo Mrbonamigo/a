@@ -1,0 +1,8 @@
+[
+  { "id": "case-01-incident-redress", "kind": "incident_redress", "titlePtBr": "Incidente e reparação", "titleEnUs": "Incident and redress", "actorRole": "incident_commander", "inputs": ["decision", "evidence", "affected_parties"] },
+  { "id": "case-02-revocation-latency", "kind": "revocation_latency", "titlePtBr": "Latência de revogação", "titleEnUs": "Revocation latency", "actorRole": "governance_operator", "inputs": ["revocation", "acknowledgements", "observations"] },
+  { "id": "case-03-deployment-rollback", "kind": "deployment_rollback", "titlePtBr": "Deploy e rollback", "titleEnUs": "Deployment and rollback", "actorRole": "release_operator", "inputs": ["signed_plan", "canary", "drift"] },
+  { "id": "case-04-kill-switch", "kind": "kill_switch", "titlePtBr": "Kill switch", "titleEnUs": "Kill switch", "actorRole": "security_operator", "inputs": ["critical_signal", "authorization", "effect"] },
+  { "id": "case-05-plugin-trust", "kind": "plugin_trust", "titlePtBr": "Trust de plugin", "titleEnUs": "Plugin trust", "actorRole": "supply_chain_reviewer", "inputs": ["manifest", "signature", "sbom"] },
+  { "id": "case-06-conformance", "kind": "conformance_profile", "titlePtBr": "Perfil de conformance", "titleEnUs": "Conformance profile", "actorRole": "independent_runner", "inputs": ["public_protocol", "corpus", "environment"] }
+]

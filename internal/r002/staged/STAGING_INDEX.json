@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "aipc.r002.staging-index.v1",
+  "packages": [
+    {
+      "id": "P01",
+      "directory": "staged/P01-public-intellectual-pack",
+      "title": "Public Intellectual Pack",
+      "releaseState": "STAGED",
+      "fileCount": 14,
+      "payloadBytes": 22763
+    },
+    {
+      "id": "P02",
+      "directory": "staged/P02-founding-reviewer-pack",
+      "title": "Founding Reviewer Pack",
+      "releaseState": "STAGED",
+      "fileCount": 14,
+      "payloadBytes": 12926
+    },
+    {
+      "id": "P03",
+      "directory": "staged/P03-independent-implementer-builder-kit",
+      "title": "Independent Implementer / Builder Kit",
+      "releaseState": "STAGED",
+      "fileCount": 37,
+      "payloadBytes": 59594
+    },
+    {
+      "id": "P04",
+      "directory": "staged/P04-selected-adopter-design-partner-pack",
+      "title": "Selected Adopter / Design Partner Pack",
+      "releaseState": "STAGED",
+      "fileCount": 15,
+      "payloadBytes": 665104
+    },
+    {
+      "id": "P05",
+      "directory": "staged/P05-security-assurance-evaluation-pack",
+      "title": "Security & Assurance Evaluation Pack",
+      "releaseState": "STAGED",
+      "fileCount": 15,
+      "payloadBytes": 15905
+    },
+    {
+      "id": "P06",
+      "directory": "staged/P06-standards-community-pack",
+      "title": "Standards / Community Pack",
+      "releaseState": "STAGED",
+      "fileCount": 34,
+      "payloadBytes": 59845
+    },
+    {
+      "id": "P07",
+      "directory": "staged/P07-enterprise-buyer-pack",
+      "title": "Enterprise Buyer Pack",
+      "releaseState": "STAGED",
+      "fileCount": 16,
+      "payloadBytes": 26016
+    },
+    {
+      "id": "P08",
+      "directory": "staged/P08-strategic-acquisition-diligence-pack",
+      "title": "Strategic Acquisition / Diligence Pack",
+      "releaseState": "STAGED",
+      "fileCount": 19,
+      "payloadBytes": 160538
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+[package]
+name = "aipl-compiler"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aipl-analyzer = { path = "../aipl-analyzer" }
+aipl-ir = { path = "../aipl-ir" }
+aipl-migrator = { path = "../aipl-migrator" }
+aipl-types = { path = "../aipl-types" }
+aipc-localization = { path = "../aipc-localization" }
+aipc-protocol = { path = "../aipc-protocol" }
+serde.workspace = true
+serde_json.workspace = true

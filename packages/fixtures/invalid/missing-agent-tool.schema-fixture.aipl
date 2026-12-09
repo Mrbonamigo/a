@@ -1,0 +1,21 @@
+policy "invalid_missing_tool" {
+  schema_version = "aipl.v1"
+  version = "1.0.0"
+  default = "deny"
+
+  agent "bad_agent" {
+    owner = "security"
+    autonomy = "supervised"
+    tools = ["ghost.tool"]
+  }
+
+  rule "deny_everything" {
+    effect = "deny"
+    target {
+      actions = ["anything"]
+      resources = ["anything"]
+    }
+    reason = "Invalid fixture for missing tool reference."
+    tags = ["fixture"]
+  }
+}

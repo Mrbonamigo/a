@@ -1,0 +1,11 @@
+{
+  "schemaVersion":"aipc.release-node-integration.v2",
+  "node":"release-node",
+  "charter":"aipc-reference-release",
+  "policy":"aipc-self-governance.aipl",
+  "commands":["evaluate-change","record-decision","sign-build","promote-ring","open-break-glass","close-break-glass"],
+  "inputs":["change-request","semantic-diff","review","approval","provenance","attestation"],
+  "outputs":["decision","obligations","append-only-receipt","signed-build-chain"],
+  "storage":{"authority":"PostgreSQL Node","appendOnlyEvidence":true,"mutableDecisionHistory":false},
+  "privilegedBypass":false
+}

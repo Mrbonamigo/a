@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E00",
+  "status": "green",
+  "closedAt": "2026-08-08T17:33:00Z",
+  "gate": "100% of relevant files are inventoried and classified as frozen, migrate, private-isolated, compatibility, or quarantine.",
+  "result": {
+    "baselineFiles": 939,
+    "matrixRows": 939,
+    "classificationCounts": {
+      "frozen": 511,
+      "migrate": 328,
+      "private-isolated": 79,
+      "compatibility": 19,
+      "quarantine": 2
+    },
+    "zipIntegrityIssues": 0,
+    "historicalTestsCarriedForward": 145,
+    "historicalSuitesCarriedForward": 19,
+    "testsExecuted": 0,
+    "buildsExecuted": 0
+  },
+  "evidence": [
+    "baseline-manifest.json",
+    "GREEN_EVIDENCE_REGISTRY.json",
+    "SOURCE_DESTINATION_MATRIX.csv",
+    "AUTHORITY_ORDER.md",
+    "dependency-graph.json",
+    "package-map.json",
+    "private-public-boundary.json",
+    "e00-integrity-report.json"
+  ],
+  "limitations": [
+    "The received ZIP filename differs from the roadmap filename and is pinned by checksum.",
+    "Two preserved ast-schema.json copies fail strict JSON parsing and remain quarantined for E05."
+  ]
+}

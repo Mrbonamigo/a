@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/protocols/measurement/v2/measurement-request.schema.json",
+  "title": "AIPC Measurement Request v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requestId", "measureId", "window", "expectedObservations", "minimumCoverageOverride", "notApplicableReason", "events"],
+  "properties": {
+    "requestId": { "type": "string", "minLength": 1 },
+    "measureId": { "$ref": "#/$defs/measureId" },
+    "window": { "type": "object", "additionalProperties": false, "required": ["startEpoch", "endEpoch"], "properties": { "startEpoch": { "type": "integer" }, "endEpoch": { "type": "integer" } } },
+    "expectedObservations": { "type": "integer", "minimum": 0 },
+    "minimumCoverageOverride": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "notApplicableReason": { "type": ["string", "null"] },
+    "events": { "type": "array", "items": { "$ref": "governance-telemetry.schema.json" } }
+  },
+  "$defs": {
+    "measureId": { "enum": ["authority_gap", "delegation_amplification", "purpose_drift", "bypass_surface", "control_orphan", "proof_gap", "evidence_orphan", "exception_debt", "governance_drift", "revocation_latency", "authority_blast_radius", "redress_gap", "assurance_freshness"] }
+  }
+}

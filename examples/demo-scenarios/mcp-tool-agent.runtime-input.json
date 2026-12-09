@@ -1,0 +1,15 @@
+{
+  "action": "mcp_code_execution",
+  "resource": "mcp_server.local",
+  "context": {
+    "approval_status": "missing",
+    "risk_level": "high"
+  },
+  "audit": {
+    "level": "full"
+  },
+  "actor": {
+    "id": "demo_agent",
+    "role": "agent"
+  }
+}

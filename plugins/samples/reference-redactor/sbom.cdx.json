@@ -1,0 +1,20 @@
+{
+    "bomFormat":  "CycloneDX",
+    "specVersion":  "1.6",
+    "serialNumber":  "urn:uuid:aipc-e14-reference-redactor",
+    "version":  1,
+    "components":  [
+                       {
+                           "type":  "application",
+                           "name":  "aipc-reference-redactor",
+                           "version":  "1.0.0",
+                           "licenses":  [
+                                            {
+                                                "license":  {
+                                                                "id":  "Apache-2.0"
+                                                            }
+                                            }
+                                        ]
+                       }
+                   ]
+}

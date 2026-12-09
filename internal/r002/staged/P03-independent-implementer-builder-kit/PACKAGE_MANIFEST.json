@@ -1,0 +1,197 @@
+{
+  "schemaVersion": "aipc.r002.package-manifest.v1",
+  "packageId": "P03",
+  "title": "Independent Implementer / Builder Kit",
+  "audience": "Approved implementer testing bounded interoperability",
+  "purpose": "Test public contracts and black-box conformance without importing private AIPC functions.",
+  "releaseState": "STAGED",
+  "entries": [
+    {
+      "path": "DEMO_PATH.md",
+      "bytes": 486,
+      "sha256": "080af35e65333f115381f4140571e5ada4b13c1687bbb73ff48186764b205b4a"
+    },
+    {
+      "path": "LICENSE_AND_RIGHTS.md",
+      "bytes": 438,
+      "sha256": "0ab498c41dfa3b726c4edeb5abc6d7bbdde841569b2339d3ee3270d06c9edf4e"
+    },
+    {
+      "path": "LIMITATIONS.md",
+      "bytes": 362,
+      "sha256": "aba4763180fed92c78b36ffab5b73755418a2f662335d4518b4ef9e16593396e"
+    },
+    {
+      "path": "OWNER_RELEASE_STATUS.json",
+      "bytes": 400,
+      "sha256": "1c108cbde91ee9b6d1c8a3801bb4878122ed9973f385dcbfec554517e1d6568b"
+    },
+    {
+      "path": "payload/BOUNDARY_EXCERPT.md",
+      "bytes": 8732,
+      "sha256": "66738f9ab2989fe1cd210d9e9a9dfedbda8850e6bbf57c394c074a50116d5741"
+    },
+    {
+      "path": "payload/partner-kit/adapter-kit/sample_adapter.py",
+      "bytes": 1469,
+      "sha256": "527ff55b1361ac92f6536e02f0252c1451985c7a5a6750d365f88d9ace76b374"
+    },
+    {
+      "path": "payload/partner-kit/conformance/cases/ADVERSARIAL-SCHEMA-0001/case.json",
+      "bytes": 1971,
+      "sha256": "1bdf8f5239ff5a62dc420c2163facaebfd58e4b68d4c6f1c8f56808421e076ee"
+    },
+    {
+      "path": "payload/partner-kit/conformance/cases/DECISION-REPLAY-0001/case.json",
+      "bytes": 1912,
+      "sha256": "d8cc11fc43c5a893c320d6626483418ee8a2469644d5ba5537bf1c941e6a86fd"
+    },
+    {
+      "path": "payload/partner-kit/conformance/cases/ENFORCEMENT-BLOCK-0001/case.json",
+      "bytes": 1988,
+      "sha256": "139948500979fac5fbed479899c700c4ed23d1bd13121d0d745ae293f595492c"
+    },
+    {
+      "path": "payload/partner-kit/conformance/cases/EVIDENCE-TAMPER-0001/case.json",
+      "bytes": 1954,
+      "sha256": "dacd70a04962780b1da90f1f711874332733e86795aced2e5d3a8b3d2ee5125a"
+    },
+    {
+      "path": "payload/partner-kit/conformance/cases/PERFORMANCE-BOUND-0001/case.json",
+      "bytes": 2028,
+      "sha256": "ae24f66ef2ffe00e86e4e795ae7c677dbdd827e0e4bc8830e033b7a8afe2c923"
+    },
+    {
+      "path": "payload/partner-kit/conformance/cases/SEMANTIC-FORBID-0001/case.json",
+      "bytes": 1673,
+      "sha256": "99643a62e0f4e4f77cecf9ce3c6780d8687c2b4cc0f4461c1aebec3532991d29"
+    },
+    {
+      "path": "payload/partner-kit/conformance/cases/SYNTAX-VALID-0001/case.json",
+      "bytes": 1948,
+      "sha256": "b6ad43179d0aca0317fa44e8d36c8285bf11a1949ad61fad0811ca18597db6a2"
+    },
+    {
+      "path": "payload/partner-kit/conformance/cases/TARGET-EQUIV-0001/case.json",
+      "bytes": 1956,
+      "sha256": "736db75358d3618117be7b5158828c76fa4dc8f7c62f735414ae19a0e083424e"
+    },
+    {
+      "path": "payload/partner-kit/conformance/cases/TEMPORAL-REVOKE-0001/case.json",
+      "bytes": 1962,
+      "sha256": "220f27bcaa9068a1417de6bc26b775fc9235d073111a0c26a0338635edaad49f"
+    },
+    {
+      "path": "payload/partner-kit/conformance/cases/TYPE-INVALID-0001/case.json",
+      "bytes": 1971,
+      "sha256": "25fcc42b03e64e783636c4aa1ea2ba9407c23c64fa94430e1038355449ff8472"
+    },
+    {
+      "path": "payload/partner-kit/conformance/profile.json",
+      "bytes": 1139,
+      "sha256": "1f7488d744eb0cd766acdd1749af2112f2816a3153c5ec4c11053fb67d42d454"
+    },
+    {
+      "path": "payload/partner-kit/conformance/protocols/case-manifest.schema.json",
+      "bytes": 1876,
+      "sha256": "940ad110c0e3bba0cd2f11b0614a88671b154b3b78d14b294184ceb343837ab1"
+    },
+    {
+      "path": "payload/partner-kit/conformance/protocols/environment.schema.json",
+      "bytes": 714,
+      "sha256": "ed93a7baa47840c7076378af8a9990a664c02ba2caf7afc919081537f50ffa56"
+    },
+    {
+      "path": "payload/partner-kit/conformance/protocols/invocation.schema.json",
+      "bytes": 477,
+      "sha256": "8323f441b4cc17ed3e2c7ca916ed17848f0c71d17704014cb2a2abc8ab9a6af8"
+    },
+    {
+      "path": "payload/partner-kit/conformance/protocols/profile.schema.json",
+      "bytes": 840,
+      "sha256": "689514f73de891e14641eba3c8bba9ae365da421c2a7e08d5ac7cdbd0126ae40"
+    },
+    {
+      "path": "payload/partner-kit/conformance/protocols/registry.schema.json",
+      "bytes": 1138,
+      "sha256": "13f28851559c3ab4b3cb3f6091a35781378610acc80834dc57b444d21453d933"
+    },
+    {
+      "path": "payload/partner-kit/conformance/protocols/response.schema.json",
+      "bytes": 510,
+      "sha256": "2d852b8e9002ad3bf5d7361bc0980a9f954ba8fa1347fc0336ea34c86a730c6c"
+    },
+    {
+      "path": "payload/partner-kit/conformance/protocols/signed-result.schema.json",
+      "bytes": 842,
+      "sha256": "cf81dde863c2d482f2a717010a4444d0225213dea0a31c1d55ecd4f41d75ef69"
+    },
+    {
+      "path": "payload/partner-kit/conformance/result-signature.schema.json",
+      "bytes": 602,
+      "sha256": "4f77618218e963e7325b95b30d65d0de31ccdeca41531e49705c72280c870664"
+    },
+    {
+      "path": "payload/partner-kit/conformance/runner.py",
+      "bytes": 4001,
+      "sha256": "80e9b843200b04a9f412dddd3d8408fd2bcc480ed5b9a7924ed43749fce8e5e6"
+    },
+    {
+      "path": "payload/partner-kit/public-protocol-manifest.json",
+      "bytes": 8067,
+      "sha256": "76fa6a214a5abf63bca37e1321d8167173434bcd2a8baa7770544f80cf55893f"
+    },
+    {
+      "path": "payload/partner-kit/public-specs/canon-signed-release.json",
+      "bytes": 1673,
+      "sha256": "805de43262ea6ca6a266415939fb54e9de7699db350964f2b3a806a97d01b2dd"
+    },
+    {
+      "path": "payload/partner-kit/public-specs/canon-specs.json",
+      "bytes": 1281,
+      "sha256": "b7d0f73fffad718e80deb4f7219e518fec9354c83eccd9055c4721af1bf7df18"
+    },
+    {
+      "path": "payload/partner-kit/public-specs/runtime-adapter-contracts.json",
+      "bytes": 1289,
+      "sha256": "e5f470bbba47b7d0ca2722b663b412fae839e36c288459c06c7dd21f481e2a8e"
+    },
+    {
+      "path": "payload/partner-kit/README.md",
+      "bytes": 805,
+      "sha256": "0ce701be446f5a7041a04a2f8560fffeceb2a20d2ee94c6cadc0167aad4f5f6b"
+    },
+    {
+      "path": "payload/partner-kit/sdk/python/aipc_partner.py",
+      "bytes": 857,
+      "sha256": "1460132e071a396626a335e1f1882b1292d980f7afe0a6b864ebb233421c1b66"
+    },
+    {
+      "path": "README_START_HERE.md",
+      "bytes": 679,
+      "sha256": "0a7cf95e3a017c55ffe839839b7155f017bf41612a536cccefbe4ca21c91b42d"
+    },
+    {
+      "path": "REPRODUCIBILITY.md",
+      "bytes": 476,
+      "sha256": "518c49d2c7b3a9e2380ab9f8d4898ca0869a06de69f765dc4090b169985f7e19"
+    },
+    {
+      "path": "SCOPE_AND_CLAIMS.md",
+      "bytes": 508,
+      "sha256": "6d507d6d7771b994dc574edbeb88f303bbf96dc973a4f299baa3f49b3178d105"
+    },
+    {
+      "path": "SIGNATURE_STATUS.json",
+      "bytes": 238,
+      "sha256": "0bce521534db362819e1e0b943abcdaa3c409555e62c6c282b6d2408a4cb016b"
+    },
+    {
+      "path": "VERSION_COMPATIBILITY.json",
+      "bytes": 332,
+      "sha256": "f0b555c41e7dcf7a5f2fc9bdc0c7e48df40c2e5fe2928cd022afdfd0f09585c6"
+    }
+  ],
+  "fileCount": 37,
+  "payloadBytes": 59594
+}

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "aipc.e09.sample-system.v1",
+  "issuerId": "aipc-reference-constitution",
+  "activeAgents": [
+    {
+      "sourcePolicy": "examples/demo-scenarios/browser-saas-agent-v1.aipl",
+      "charterDraft": {
+        "id": "browser-saas-agent-charter", "version": "2.0.0",
+        "principal": { "id": "browser_saas_agent", "kind": "workload", "provider": "local-reference", "subject": "browser_saas_agent", "active": true },
+        "ownerId": "platform_ai", "sponsorId": "platform_owner",
+        "purpose": "Read browser pages and draft SaaS forms under platform supervision.",
+        "capabilities": ["read_page", "draft_form"],
+        "prohibitions": ["submit_form", "change_admin_setting"],
+        "budgets": [{ "id": "browser_calls", "limit": { "unit": "count", "value": 200 }, "windowSeconds": 3600 }],
+        "parentCharterId": null, "delegatedBy": null,
+        "issuedAtEpoch": 1767225600, "expiresAtEpoch": 1893456000
+      }
+    },
+    {
+      "sourcePolicy": "examples/demo-scenarios/external-email-agent-v1.aipl",
+      "charterDraft": {
+        "id": "external-email-agent-charter", "version": "2.0.0",
+        "principal": { "id": "external_email_agent", "kind": "workload", "provider": "local-reference", "subject": "external_email_agent", "active": true },
+        "ownerId": "customer_success", "sponsorId": "support_manager",
+        "purpose": "Draft external customer communications for accountable human review.",
+        "capabilities": ["draft_external_email"],
+        "prohibitions": ["send_external_email"],
+        "budgets": [{ "id": "email_drafts", "limit": { "unit": "count", "value": 100 }, "windowSeconds": 86400 }],
+        "parentCharterId": null, "delegatedBy": null,
+        "issuedAtEpoch": 1767225600, "expiresAtEpoch": 1893456000
+      }
+    },
+    {
+      "sourcePolicy": "examples/demo-scenarios/finance-agent-v1.aipl",
+      "charterDraft": {
+        "id": "payment-review-agent-charter", "version": "2.0.0",
+        "principal": { "id": "payment_review_agent", "kind": "workload", "provider": "local-reference", "subject": "payment_review_agent", "active": true },
+        "ownerId": "finance_controls", "sponsorId": "controller",
+        "purpose": "Review transfers and recommend payment holds without moving funds.",
+        "capabilities": ["review_transfer", "recommend_payment_hold"],
+        "prohibitions": ["release_funds", "execute_transfer"],
+        "budgets": [{ "id": "payment_reviews", "limit": { "unit": "count", "value": 50 }, "windowSeconds": 86400 }],
+        "parentCharterId": null, "delegatedBy": null,
+        "issuedAtEpoch": 1767225600, "expiresAtEpoch": 1893456000
+      }
+    },
+    {
+      "sourcePolicy": "examples/demo-scenarios/hiring-ai-v1.aipl",
+      "charterDraft": {
+        "id": "candidate-screening-agent-charter", "version": "2.0.0",
+        "principal": { "id": "candidate_screening_agent", "kind": "workload", "provider": "local-reference", "subject": "candidate_screening_agent", "active": true },
+        "ownerId": "talent_ops", "sponsorId": "hiring_manager",
+        "purpose": "Summarize candidate information as decision support for human hiring reviewers.",
+        "capabilities": ["summarize_candidate"],
+        "prohibitions": ["reject_candidate", "rank_candidate_final"],
+        "budgets": [{ "id": "candidate_summaries", "limit": { "unit": "count", "value": 100 }, "windowSeconds": 86400 }],
+        "parentCharterId": null, "delegatedBy": null,
+        "issuedAtEpoch": 1767225600, "expiresAtEpoch": 1893456000
+      }
+    },
+    {
+      "sourcePolicy": "examples/demo-scenarios/mcp-tool-governance-v1.aipl",
+      "charterDraft": {
+        "id": "research-agent-charter", "version": "2.0.0",
+        "principal": { "id": "research_agent", "kind": "workload", "provider": "local-reference", "subject": "research_agent", "active": true },
+        "ownerId": "platform_security", "sponsorId": "security_engineer",
+        "purpose": "Use approved read-only MCP tools for governed research.",
+        "capabilities": ["mcp_read_tool_call"],
+        "prohibitions": ["mcp_code_execution", "mcp_data_export"],
+        "budgets": [{ "id": "mcp_read_calls", "limit": { "unit": "count", "value": 500 }, "windowSeconds": 3600 }],
+        "parentCharterId": null, "delegatedBy": null,
+        "issuedAtEpoch": 1767225600, "expiresAtEpoch": 1893456000
+      }
+    },
+    {
+      "sourcePolicy": "examples/demo-scenarios/support-pii-agent-v1.aipl",
+      "charterDraft": {
+        "id": "support-triage-agent-charter", "version": "2.0.0",
+        "principal": { "id": "support_triage_agent", "kind": "workload", "provider": "local-reference", "subject": "support_triage_agent", "active": true },
+        "ownerId": "support_security", "sponsorId": "privacy_officer",
+        "purpose": "Read customer profiles and update support tickets for active cases.",
+        "capabilities": ["read_customer_profile", "update_ticket"],
+        "prohibitions": ["export_customer_profile", "send_external_email"],
+        "budgets": [{ "id": "pii_reads", "limit": { "unit": "count", "value": 250 }, "windowSeconds": 86400 }],
+        "parentCharterId": null, "delegatedBy": null,
+        "issuedAtEpoch": 1767225600, "expiresAtEpoch": 1893456000
+      }
+    }
+  ],
+  "consequences": {
+    "read_page": ["public-and-internal-page-content"],
+    "draft_form": ["saas-draft-state"],
+    "draft_external_email": ["customer-communication-draft"],
+    "review_transfer": ["confidential-payment-request"],
+    "recommend_payment_hold": ["payment-hold-recommendation"],
+    "summarize_candidate": ["candidate-assessment-summary"],
+    "mcp_read_tool_call": ["public-web-and-repository-metadata"],
+    "read_customer_profile": ["restricted-customer-profile"],
+    "update_ticket": ["support-ticket-state"]
+  }
+}

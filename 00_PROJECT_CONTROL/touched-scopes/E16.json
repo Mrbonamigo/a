@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E16",
+  "createdAt": "2026-08-08T22:25:00Z",
+  "files": [
+    "workbench/dotnet/Aipc.Authoring/**",
+    "workbench/dotnet/Aipc.Authoring.Tests/**",
+    "workbench/dotnet/Aipc.Workbench.App/**",
+    "examples/v2/e16/**",
+    "scripts/e16/**",
+    "localization/resources/*/workbench.json",
+    "workbench/dotnet/Aipc.Localization/GeneratedResources.g.cs",
+    "release/evidence/e16/**",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "validation": [
+    "typed Constitution and Charter domain validation",
+    "independent author, reviewer, and approver workflow",
+    "existing public CLI and LSP process boundaries for lenses and diagnostics",
+    "existing public Node process boundary for Charter registration and trace",
+    "native Workbench scenarios and bilingual renders",
+    "exported canonical policy and proof bundles"
+  ],
+  "baselineScopesInvalidated": [],
+  "greenV2ScopesInvalidated": [],
+  "expectedDependencyEvolution": [
+    "E15 native shell is extended by E16; E07 CLI/LSP and E09 Node contracts are consumed unchanged"
+  ]
+}

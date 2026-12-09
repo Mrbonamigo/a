@@ -1,0 +1,12 @@
+{
+  "pluginId": "aipc-reference-redactor",
+  "version": "1.0.0",
+  "publisherId": "aipc-reference",
+  "keyId": "local-plugin-key",
+  "requestedCapabilities": [
+    "evidence.redact"
+  ],
+  "artifactSha256": "47aae95d0c62d5d348bb783ac2f22790ce0bcc0cf5832057245ad8bdce173528",
+  "sbomSha256": "d8e39fd269e8bef79503eaebbbe48254fe8b00db37cbf015ba0ced9f8fb79d6e",
+  "signature": "3ff60ddf1c2d4ae91d2c87a6037965f475567653bd6fb2753ee91695cd0c2a9b"
+}

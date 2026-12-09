@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+members = [
+  "core/rust/aipc-crypto",
+  "core/rust/aipc-localization",
+  "core/rust/aipl-syntax",
+  "core/rust/aipl-types",
+  "core/rust/aipl-ir",
+  "core/rust/aipl-analyzer",
+  "core/rust/aipl-migrator",
+  "core/rust/aipc-protocol",
+  "core/rust/aipl-compiler",
+  "core/rust/aipc-ffi",
+  "authority/rust/aipc-authority",
+  "runtime/rust/aipc-decision",
+  "runtime/rust/aipc-enforcement",
+  "evidence/rust/aipc-evidence",
+  "measurement/rust/aipc-measurement",
+  "conformance/rust/aipc-conformance",
+  "conformance/rust/aipc-assurance",
+  "authoring/rust/aipc-authoring",
+  "node/rust/aipc-node",
+  "node/rust/aipc-node-core",
+  "cli/rust/aipc-cli",
+  "lsp/rust/aipl-lsp",
+  "canon/rust/aipc-canon-builder",
+  "release/rust/aipc-self-governance",
+]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.96"
+
+[workspace.dependencies]
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.150"
+thiserror = "=2.0.18"
+p384 = { version = "0.14.0", default-features = false, features = ["ecdsa"] }
+ml-dsa = { version = "0.1.2", default-features = false, features = ["alloc", "zeroize"] }
+getrandom = "0.3.3"

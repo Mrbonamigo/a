@@ -1,0 +1,23 @@
+{
+  "requestId": "mcp-batch-demo",
+  "decisions": [
+    {
+      "requestId": "read-only-tool-call",
+      "input": {
+        "action": "mcp_read_tool_call",
+        "resource": "approved_mcp_gateway",
+        "context": { "tool_risk": "medium", "risk_level": "medium", "server_trust": "approved" },
+        "audit": { "level": "standard" }
+      }
+    },
+    {
+      "requestId": "code-exec-tool-call",
+      "input": {
+        "action": "mcp_code_execution",
+        "resource": "local_mcp_lab",
+        "context": { "approval_status": "missing", "risk_level": "critical" },
+        "audit": { "level": "full" }
+      }
+    }
+  ]
+}

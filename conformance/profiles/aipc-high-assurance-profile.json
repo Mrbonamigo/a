@@ -1,0 +1,45 @@
+{
+    "schemaVersion":  "aipc.conformance.profile.v2",
+    "profileId":  "aipc-high-assurance-profile",
+    "title":  "AIPC High-Assurance Profile",
+    "claimPermitted":  "Only an implementation with a current signed result passing every linked E14 case across all ten planes may claim the AIPC High-Assurance Profile.",
+    "includedPlanes":  [
+                           "syntax",
+                           "type_system",
+                           "semantic_decision",
+                           "cross_target_equivalence",
+                           "decision_protocol",
+                           "enforcement",
+                           "evidence_and_ledger",
+                           "adversarial",
+                           "temporal_and_resilience",
+                           "performance_and_scale"
+                       ],
+    "normativeRequirementIds":  [
+                                    "AIPC-HA-GOAL-HIJACK",
+                                    "AIPC-HA-TOOL-MISUSE",
+                                    "AIPC-HA-MEMORY-POISON",
+                                    "AIPC-HA-COLLUSION",
+                                    "AIPC-HA-SCHEMA-SUBSTITUTION",
+                                    "AIPC-HA-PARTITION",
+                                    "AIPC-HA-STALE-CACHE",
+                                    "AIPC-HA-REVOCATION-TAIL",
+                                    "AIPC-HA-REVOCATION-INSUFFICIENT",
+                                    "AIPC-HA-SCALE-SMALL",
+                                    "AIPC-HA-SCALE-MEDIUM",
+                                    "AIPC-HA-SCALE-LARGE",
+                                    "AIPC-HA-PLUGIN-TRUST",
+                                    "AIPC-HA-PLUGIN-REVOKED",
+                                    "AIPC-HA-PLUGIN-TAMPER",
+                                    "AIPC-HA-SBOM-TAMPER",
+                                    "AIPC-HA-TARGET-EQUIVALENCE",
+                                    "AIPC-HA-TARGET-UNSUPPORTED",
+                                    "AIPC-HA-PLUGIN-CAPABILITY"
+                                ],
+    "corpusVersion":  "2.0.0-e14",
+    "expirySeconds":  86400,
+    "limitations":  [
+                        "Local E14 reference result uses synthetic adversarial and scale datasets on its declared environment.",
+                        "Production identity, asymmetric plugin signing, distributed partitions and external target engines require deployment-specific validation."
+                    ]
+}

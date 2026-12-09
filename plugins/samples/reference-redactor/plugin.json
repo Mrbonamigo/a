@@ -1,0 +1,8 @@
+{
+    "schemaVersion":  "aipc.declarative-plugin.v2",
+    "operation":  "redact_fields",
+    "fields":  [
+                   "secret",
+                   "token"
+               ]
+}

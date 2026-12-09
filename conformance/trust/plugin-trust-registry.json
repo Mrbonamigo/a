@@ -1,0 +1,13 @@
+{
+    "schemaVersion":  "aipc.plugin-trust-registry.v2",
+    "publishers":  [
+                       {
+                           "publisherId":  "aipc-reference",
+                           "keyId":  "local-plugin-key",
+                           "allowedCapabilities":  [
+                                                       "evidence.redact"
+                                                   ],
+                           "revoked":  false
+                       }
+                   ]
+}

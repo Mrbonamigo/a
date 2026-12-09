@@ -1,0 +1,379 @@
+{
+  "schemaVersion": "aipc.manifest.v0.5",
+  "sourceSchemaVersion": "aipl.v1",
+  "policyName": "enterprise_agent_governance",
+  "version": "1.0.0",
+  "defaultEffect": "deny",
+  "semantics": {
+    "orderedEnums": [
+      {
+        "path": "context.risk_level",
+        "name": "risk_level",
+        "values": [
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ]
+      },
+      {
+        "path": "data.classification",
+        "name": "data_classification",
+        "values": [
+          "public",
+          "internal",
+          "confidential",
+          "restricted"
+        ]
+      },
+      {
+        "path": "audit.level",
+        "name": "audit_level",
+        "values": [
+          "none",
+          "standard",
+          "full"
+        ]
+      }
+    ]
+  },
+  "approvalModel": {
+    "modes": [],
+    "rulesRequiringApproval": []
+  },
+  "lifecycle": {
+    "currentStage": "production",
+    "allowedDecisionStages": [
+      "production"
+    ],
+    "promotionRequiredForProduction": true
+  },
+  "precedenceModel": {
+    "strategy": "most_specific_wins_deny_tiebreak",
+    "description": "The most specific matched rule wins. Specificity increases with tighter conditions and stronger requirements. Deny wins ties."
+  },
+  "agentic": {
+    "schemaVersion": "aipc.agentic-model.v0.1",
+    "declaredBlockCount": 10,
+    "systems": [
+      {
+        "kind": "ai_system",
+        "name": "enterprise_ai_ops",
+        "fields": {
+          "owner": "platform_ai",
+          "department": "security",
+          "stage": "production",
+          "risk_class": "high",
+          "regulatory_profile": "enterprise_ai_governance"
+        },
+        "sourceLocation": {
+          "line": 6,
+          "column": 3,
+          "offset": 110
+        }
+      }
+    ],
+    "agents": [
+      {
+        "kind": "agent",
+        "name": "enterprise_ops_agent",
+        "fields": {
+          "owner": "platform_ai",
+          "autonomy": "supervised_action",
+          "tools": [
+            "ticket.create",
+            "email.draft",
+            "knowledge.search"
+          ],
+          "allowed_actions": [
+            "create_ticket",
+            "draft_external_email",
+            "search_internal_knowledge"
+          ],
+          "forbidden_actions": [
+            "send_external_email",
+            "modify_identity",
+            "execute_code"
+          ],
+          "approvals": [
+            "external_comms_dual"
+          ],
+          "evidence": "agent_decision_evidence",
+          "memory": "limited_session_memory",
+          "blast_radius": "enterprise_ops_radius"
+        },
+        "sourceLocation": {
+          "line": 21,
+          "column": 3,
+          "offset": 514
+        }
+      }
+    ],
+    "tools": [
+      {
+        "kind": "tool",
+        "name": "ticket.create",
+        "fields": {
+          "kind": "saas_action",
+          "server": "internal_service_desk",
+          "risk": "medium",
+          "actions": [
+            "create_ticket"
+          ],
+          "data_access": [
+            "ticket_context.internal"
+          ],
+          "requires_approval": false
+        },
+        "sourceLocation": {
+          "line": 33,
+          "column": 3,
+          "offset": 1016
+        }
+      },
+      {
+        "kind": "tool",
+        "name": "email.draft",
+        "fields": {
+          "kind": "saas_action",
+          "server": "enterprise_mail",
+          "risk": "medium",
+          "actions": [
+            "draft_external_email"
+          ],
+          "data_access": [
+            "customer_contact.internal"
+          ],
+          "requires_approval": false
+        },
+        "sourceLocation": {
+          "line": 42,
+          "column": 3,
+          "offset": 1236
+        }
+      },
+      {
+        "kind": "tool",
+        "name": "knowledge.search",
+        "fields": {
+          "kind": "retrieval",
+          "server": "enterprise_knowledge_base",
+          "risk": "low",
+          "actions": [
+            "search_internal_knowledge"
+          ],
+          "data_access": [
+            "knowledge_base.internal"
+          ],
+          "requires_approval": false
+        },
+        "sourceLocation": {
+          "line": 52,
+          "column": 3,
+          "offset": 1458
+        }
+      }
+    ],
+    "dataSources": [],
+    "actions": [],
+    "approvalWorkflows": [
+      {
+        "kind": "approval_workflow",
+        "name": "external_comms_dual",
+        "fields": {
+          "mode": "dual",
+          "roles": [
+            "manager",
+            "compliance_officer"
+          ],
+          "timeout_minutes": 60,
+          "expiry_minutes": 120,
+          "evidence_required": [
+            "reason",
+            "approver_identity",
+            "policy_hash",
+            "decision_trace"
+          ]
+        },
+        "sourceLocation": {
+          "line": 61,
+          "column": 3,
+          "offset": 1692
+        }
+      }
+    ],
+    "evidencePolicies": [
+      {
+        "kind": "evidence_policy",
+        "name": "agent_decision_evidence",
+        "fields": {
+          "log_prompts": true,
+          "log_tool_calls": true,
+          "hash_inputs": true,
+          "retention_days": 365,
+          "redaction_profile": "buyer_safe"
+        },
+        "sourceLocation": {
+          "line": 69,
+          "column": 3,
+          "offset": 1944
+        }
+      }
+    ],
+    "memoryPolicies": [
+      {
+        "kind": "memory_policy",
+        "name": "limited_session_memory",
+        "fields": {
+          "scope": "session",
+          "allowed_fields": [
+            "case_id",
+            "ticket_id"
+          ],
+          "forbidden_fields": [
+            "payment_card",
+            "government_id"
+          ],
+          "ttl_minutes": 120,
+          "poisoning_checks": true
+        },
+        "sourceLocation": {
+          "line": 77,
+          "column": 3,
+          "offset": 2129
+        }
+      }
+    ],
+    "incidentPolicies": [],
+    "deployments": [
+      {
+        "kind": "deployment",
+        "name": "enterprise_agent_prod",
+        "fields": {
+          "stage": "production",
+          "allowed_decision_stages": [
+            "production"
+          ],
+          "fail_mode": "fail_closed_for_critical",
+          "rollout": "manual_approval",
+          "rollback": "previous_version"
+        },
+        "sourceLocation": {
+          "line": 85,
+          "column": 3,
+          "offset": 2352
+        }
+      }
+    ],
+    "regulatoryProfiles": [
+      {
+        "kind": "regulatory_profile",
+        "name": "enterprise_ai_governance",
+        "fields": {
+          "jurisdictions": [
+            "EU",
+            "US"
+          ],
+          "frameworks": [
+            "EU_AI_ACT",
+            "NIST_AI_RMF",
+            "ISO_42001"
+          ],
+          "risk_type": "enterprise_agent",
+          "evidence_level": "full"
+        },
+        "sourceLocation": {
+          "line": 14,
+          "column": 3,
+          "offset": 304
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1",
+      "name": "allow_internal_ticket_creation_with_audit",
+      "effect": "allow",
+      "target": {
+        "actions": [
+          "create_ticket"
+        ],
+        "resources": [
+          "service_desk_ticket"
+        ]
+      },
+      "when": {
+        "kind": "comparison",
+        "operator": "eq",
+        "left": {
+          "kind": "reference",
+          "path": [
+            "actor",
+            "department"
+          ]
+        },
+        "right": {
+          "kind": "string",
+          "value": "support"
+        }
+      },
+      "require": [
+        {
+          "kind": "audit",
+          "level": "standard"
+        },
+        {
+          "kind": "max_risk",
+          "level": "medium"
+        }
+      ],
+      "reason": "Internal ticket creation is allowed for support actors with standard audit.",
+      "tags": [
+        "agent",
+        "runtime",
+        "ticketing"
+      ]
+    },
+    {
+      "id": "enterprise_agent_governance.deny_external_send_without_approval.2",
+      "name": "deny_external_send_without_approval",
+      "effect": "deny",
+      "target": {
+        "actions": [
+          "send_external_email"
+        ],
+        "resources": [
+          "external_email"
+        ]
+      },
+      "when": {
+        "kind": "comparison",
+        "operator": "eq",
+        "left": {
+          "kind": "reference",
+          "path": [
+            "context",
+            "approval_status"
+          ]
+        },
+        "right": {
+          "kind": "string",
+          "value": "missing"
+        }
+      },
+      "require": [
+        {
+          "kind": "audit",
+          "level": "full"
+        }
+      ],
+      "reason": "External agent communication requires dual human approval before send.",
+      "tags": [
+        "agent",
+        "approval",
+        "external-action"
+      ]
+    }
+  ]
+}

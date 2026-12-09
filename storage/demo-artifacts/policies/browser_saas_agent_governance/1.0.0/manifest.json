@@ -1,0 +1,284 @@
+{
+  "schemaVersion": "aipc.manifest.v0.5",
+  "sourceSchemaVersion": "aipl.v1",
+  "policyName": "browser_saas_agent_governance",
+  "version": "1.0.0",
+  "defaultEffect": "deny",
+  "semantics": {
+    "orderedEnums": [
+      {
+        "path": "context.risk_level",
+        "name": "risk_level",
+        "values": [
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ]
+      },
+      {
+        "path": "data.classification",
+        "name": "data_classification",
+        "values": [
+          "public",
+          "internal",
+          "confidential",
+          "restricted"
+        ]
+      },
+      {
+        "path": "audit.level",
+        "name": "audit_level",
+        "values": [
+          "none",
+          "standard",
+          "full"
+        ]
+      }
+    ]
+  },
+  "approvalModel": {
+    "modes": [
+      "manager"
+    ],
+    "rulesRequiringApproval": [
+      {
+        "ruleId": "browser_saas_agent_governance.deny_saas_write_without_approval.2",
+        "ruleName": "deny_saas_write_without_approval",
+        "modes": [
+          "manager"
+        ],
+        "minimumAuditLevel": "full",
+        "workflows": [
+          {
+            "raw": "manager:platform_owner",
+            "kind": "single",
+            "canonicalMode": "manager",
+            "roles": [
+              "platform_owner"
+            ],
+            "label": "manager(platform_owner)"
+          }
+        ]
+      }
+    ]
+  },
+  "lifecycle": {
+    "currentStage": "production",
+    "allowedDecisionStages": [
+      "production"
+    ],
+    "promotionRequiredForProduction": true
+  },
+  "precedenceModel": {
+    "strategy": "most_specific_wins_deny_tiebreak",
+    "description": "The most specific matched rule wins. Specificity increases with tighter conditions and stronger requirements. Deny wins ties."
+  },
+  "agentic": {
+    "schemaVersion": "aipc.agentic-model.v0.1",
+    "declaredBlockCount": 6,
+    "systems": [
+      {
+        "kind": "ai_system",
+        "name": "browser_ops_ai",
+        "fields": {
+          "owner": "platform_ai",
+          "department": "platform",
+          "stage": "staging",
+          "risk_class": "high",
+          "regulatory_profile": "browser_saas_profile"
+        },
+        "sourceLocation": {
+          "line": 6,
+          "column": 3,
+          "offset": 112
+        }
+      }
+    ],
+    "agents": [
+      {
+        "kind": "agent",
+        "name": "browser_saas_agent",
+        "fields": {
+          "owner": "platform_ai",
+          "autonomy": "supervised",
+          "tools": [
+            "browser.read",
+            "saas.form_submit"
+          ],
+          "allowed_actions": [
+            "read_page",
+            "draft_form"
+          ],
+          "forbidden_actions": [
+            "submit_form",
+            "change_admin_setting"
+          ],
+          "approvals": [
+            "saas_action_approval"
+          ],
+          "evidence": "browser_saas_evidence"
+        },
+        "sourceLocation": {
+          "line": 8,
+          "column": 3,
+          "offset": 274
+        }
+      }
+    ],
+    "tools": [
+      {
+        "kind": "tool",
+        "name": "browser.read",
+        "fields": {
+          "kind": "browser_read",
+          "server": "approved_browser_runtime",
+          "risk": "medium",
+          "actions": [
+            "read_page"
+          ],
+          "data_access": [
+            "public_page",
+            "internal_app"
+          ],
+          "requires_approval": false
+        },
+        "sourceLocation": {
+          "line": 18,
+          "column": 3,
+          "offset": 607
+        }
+      },
+      {
+        "kind": "tool",
+        "name": "saas.form_submit",
+        "fields": {
+          "kind": "saas_write",
+          "server": "approved_browser_runtime",
+          "risk": "high",
+          "actions": [
+            "submit_form",
+            "change_admin_setting"
+          ],
+          "data_access": [
+            "internal_app"
+          ],
+          "requires_approval": "saas_action_approval"
+        },
+        "sourceLocation": {
+          "line": 19,
+          "column": 3,
+          "offset": 803
+        }
+      }
+    ],
+    "dataSources": [],
+    "actions": [],
+    "approvalWorkflows": [
+      {
+        "kind": "approval_workflow",
+        "name": "saas_action_approval",
+        "fields": {
+          "mode": "manager",
+          "roles": [
+            "platform_owner"
+          ],
+          "timeout_minutes": 45,
+          "evidence_required": [
+            "target_url",
+            "diff_preview",
+            "policy_hash",
+            "decision_trace"
+          ]
+        },
+        "sourceLocation": {
+          "line": 21,
+          "column": 3,
+          "offset": 1028
+        }
+      }
+    ],
+    "evidencePolicies": [
+      {
+        "kind": "evidence_policy",
+        "name": "browser_saas_evidence",
+        "fields": {
+          "log_prompts": true,
+          "log_tool_calls": true,
+          "hash_inputs": true,
+          "retention_days": 365,
+          "redaction_profile": "buyer_safe"
+        },
+        "sourceLocation": {
+          "line": 22,
+          "column": 3,
+          "offset": 1224
+        }
+      }
+    ],
+    "memoryPolicies": [],
+    "incidentPolicies": [],
+    "deployments": [],
+    "regulatoryProfiles": []
+  },
+  "rules": [
+    {
+      "id": "browser_saas_agent_governance.allow_browser_read.1",
+      "name": "allow_browser_read",
+      "effect": "allow",
+      "target": {
+        "actions": [
+          "read_page"
+        ],
+        "resources": [
+          "browser_page"
+        ]
+      },
+      "require": [
+        {
+          "kind": "audit",
+          "level": "standard"
+        },
+        {
+          "kind": "max_risk",
+          "level": "medium"
+        }
+      ],
+      "reason": "Browser read is allowed with audit.",
+      "tags": [
+        "browser",
+        "read"
+      ]
+    },
+    {
+      "id": "browser_saas_agent_governance.deny_saas_write_without_approval.2",
+      "name": "deny_saas_write_without_approval",
+      "effect": "deny",
+      "target": {
+        "actions": [
+          "change_admin_setting",
+          "submit_form"
+        ],
+        "resources": [
+          "saas_admin"
+        ]
+      },
+      "require": [
+        {
+          "kind": "approval",
+          "mode": "manager:platform_owner"
+        },
+        {
+          "kind": "audit",
+          "level": "full"
+        }
+      ],
+      "reason": "SaaS writes require platform owner approval.",
+      "tags": [
+        "approval",
+        "browser",
+        "saas"
+      ]
+    }
+  ]
+}

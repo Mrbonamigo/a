@@ -1,0 +1,17 @@
+{
+    "schemaVersion":  "aipc.conformance.profile.v2",
+    "profileId":  "aipc-decision-runtime-conformant",
+    "title":  "AIPC Decision Runtime Conformant",
+    "claimPermitted":  "Decision protocol, obligations and temporal behavior.",
+    "includedPlanes":  [
+                           "semantic_decision",
+                           "decision_protocol",
+                           "temporal_and_resilience"
+                       ],
+    "normativeRequirementIds":  [
+                                    "AIPC-CONFORMANCE-PUBLIC-PROFILE"
+                                ],
+    "corpusVersion":  "2.0.0-e13",
+    "expirySeconds":  2592000,
+    "limitations":  "Profile definition is public; a claim requires complete linked corpus coverage and an unexpired signed result."
+}

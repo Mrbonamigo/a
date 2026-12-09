@@ -1,0 +1,8 @@
+{
+  "schemaVersion":"aipc.project-control.stage-receipt.v1","stage":"E20","status":"green","closedAt":"2026-08-09T02:20:00Z",
+  "gate":"No privileged connector or secret runs in the browser; all surfaces have PT-BR/EN-US parity.",
+  "result":{"targetedPassed":29,"targetedFailed":0,"routes":8,"locales":2,"partnerMode":true,"responsiveViewports":2,"browserCaptures":3,"runtimeSnapshotSignatureVerified":true,"snapshotTamperRejected":true,"snapshotExpiryEnforced":true,"browserSecrets":0,"privilegedBrowserOperations":0,"pageErrors":0,"unchangedGreenScopesRevalidated":0,"newDependencyDownloads":0},
+  "hashes":{"browserAssemblySha256":"f45313e67032a199dbfdba08d942cadd98d258af5a5789706dded82f55ba2674","desktopCaptureSha256":"9c9e1d8c8a71ea3e4d15f66c3edbaaa6309ed146cffc6d6f9a4666318e8f7f6c","responsiveCaptureSha256":"94c0e3c42f37ffe8bb893d041af8da4b33bb0a1cc6ed0184ffd6b50d36c29acf","partnerSnapshotCaptureSha256":"dc6a021c7c04c64fe37dcc36945b23cc2c636f1f611c9cbd9f335967dfe3e0fa"},
+  "evidence":["release/evidence/e20/E20_OBSERVATORY_CLOSURE_REPORT.md","release/evidence/e20/targeted-tests.json","release/evidence/e20/route-matrix.json","release/evidence/e20/redaction-report.json","release/evidence/e20/partner-mode-test.json","release/evidence/e20/security-session-report.json","release/evidence/e20/snapshot-verification.json","release/evidence/e20/browser-runtime-result.json","release/evidence/e20/observatory-desktop-1440x900.png","release/evidence/e20/observatory-responsive-768x900.png","release/evidence/e20/observatory-partner-en-snapshot-1440x900.png"],
+  "limitations":["Observatory is intentionally read-only and does not duplicate privileged Workbench operations."]
+}

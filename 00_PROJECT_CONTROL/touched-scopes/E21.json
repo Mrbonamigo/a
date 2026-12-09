@@ -1,0 +1,1 @@
+{"schemaVersion":"aipc.project-control.touched-scope.v1","stage":"E21","files":["canon/rust/aipc-canon-builder/**","canon/dotnet/Aipc.Canon.Signer/**","canon/content/**","canon/assets/**","release/canon/**","release/evidence/e21/**","scripts/e21-sign-canon.ps1","00_PROJECT_CONTROL/**","Cargo.toml","Cargo.lock"],"frozenDependencies":["E02-E07","E12-E14","E19","E20-core"]}

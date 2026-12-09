@@ -1,0 +1,50 @@
+{
+    "schemaVersion":  "aipc.conformance.case-manifest.v2",
+    "caseId":  "HA-REVOCATION-UNKNOWN-0001",
+    "title":  "Insufficient revocation tail remains unknown",
+    "plane":  "temporal_and_resilience",
+    "purpose":  "failure_mode",
+    "proves":  "undersized revocation data cannot prove assurance",
+    "normativeRequirementIds":  [
+                                    "AIPC-HA-REVOCATION-INSUFFICIENT"
+                                ],
+    "specificationLinks":  [
+                               "protocols/assurance/v2/high-assurance-requirements.json#AIPC-HA-REVOCATION-INSUFFICIENT"
+                           ],
+    "profileIds":  [
+                       "aipc-high-assurance-profile"
+                   ],
+    "invocation":  {
+                       "schemaVersion":  "aipc.conformance.invocation.v2",
+                       "caseId":  "HA-REVOCATION-UNKNOWN-0001",
+                       "operation":  "revocation_tail",
+                       "input":  {
+                                     "latenciesMs":  [
+                                                         100,
+                                                         120,
+                                                         140
+                                                     ]
+                                 }
+                   },
+    "assertions":  [
+                       {
+                           "path":  "output.state",
+                           "operator":  "equals",
+                           "expected":  "unknown",
+                           "normativeReason":  "undersized sample stays unknown"
+                       },
+                       {
+                           "path":  "output.verified",
+                           "operator":  "equals",
+                           "expected":  false,
+                           "normativeReason":  "unknown never becomes verified"
+                       }
+                   ],
+    "acceptedExitCodes":  [
+                              0
+                          ],
+    "timeoutMs":  15000,
+    "maximumDurationMs":  null,
+    "rationalePtBr":  "O caso HA-REVOCATION-UNKNOWN-0001 prova undersized revocation data cannot prove assurance.",
+    "rationaleEnUs":  "Case HA-REVOCATION-UNKNOWN-0001 proves undersized revocation data cannot prove assurance."
+}

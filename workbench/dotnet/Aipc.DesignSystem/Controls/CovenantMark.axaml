@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Aipc.DesignSystem.Controls.CovenantMark"
+             Width="128" Height="128">
+  <Viewbox Stretch="Uniform">
+    <Canvas Width="256" Height="256">
+      <Path Data="M72 48H48V208H72 M184 48H208V208H184"
+            Stroke="{DynamicResource Aipc.Brush.CovenantTeal}" StrokeThickness="14" />
+      <Path Data="M104 48H88V208H104 M152 48H168V208H152"
+            Stroke="{DynamicResource Aipc.Brush.TraceBlue}" StrokeThickness="12" />
+      <Path Data="M128 56V200" Stroke="{DynamicResource Aipc.Brush.JurisdictionViolet}" StrokeThickness="8" />
+      <Ellipse Canvas.Left="116" Canvas.Top="64" Width="24" Height="24" Fill="{DynamicResource Aipc.Brush.Mist}" Stroke="{DynamicResource Aipc.Brush.Obsidian}" StrokeThickness="5" />
+      <Ellipse Canvas.Left="116" Canvas.Top="100" Width="24" Height="24" Fill="{DynamicResource Aipc.Brush.Mist}" Stroke="{DynamicResource Aipc.Brush.Obsidian}" StrokeThickness="5" />
+      <Ellipse Canvas.Left="116" Canvas.Top="136" Width="24" Height="24" Fill="{DynamicResource Aipc.Brush.Mist}" Stroke="{DynamicResource Aipc.Brush.Obsidian}" StrokeThickness="5" />
+      <Ellipse Canvas.Left="116" Canvas.Top="172" Width="24" Height="24" Fill="{DynamicResource Aipc.Brush.Mist}" Stroke="{DynamicResource Aipc.Brush.Obsidian}" StrokeThickness="5" />
+    </Canvas>
+  </Viewbox>
+</UserControl>
+

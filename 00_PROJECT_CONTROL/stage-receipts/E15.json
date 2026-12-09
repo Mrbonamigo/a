@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "aipc.project-control.stage-receipt.v1",
+  "stage": "E15",
+  "status": "green",
+  "closedAt": "2026-08-08T21:54:00Z",
+  "gate": "No WebView; a real AIPL file opens, compiles, reports diagnostics, and persists through Node.",
+  "result": {
+    "nativeAvalonia": true,
+    "webViewDependencies": 0,
+    "namedLayouts": 3,
+    "dockRegions": 4,
+    "localesWithParity": 3,
+    "realFileOpened": "examples/v2/e15/workbench-foundation.aipl",
+    "invalidDiagnostic": "AIPL-E1004",
+    "validSourcePersisted": true,
+    "postgresSourceIdentityMatched": true,
+    "nativeUiAutomationRuns": 2,
+    "screenCaptures": 2,
+    "dotnetWarnings": 0,
+    "dotnetErrors": 0,
+    "closureChecksPassed": 35,
+    "rustCratesRecompiled": 0,
+    "unrelatedGreenStagesRecompiled": 0,
+    "unrelatedGreenStagesReaudited": 0,
+    "downloads": 0,
+    "runtimeCachesRemoved": 3
+  },
+  "revalidatedDependencies": [
+    "E02 DesignSystem theme styles used by the new shell only",
+    "E03 Workbench localization catalog parity only",
+    "E08 public Node compile-persist IPC and PostgreSQL persistence boundary only"
+  ],
+  "evidence": [
+    "release/evidence/e15/E15_WORKBENCH_FOUNDATION_REPORT.md",
+    "release/evidence/e15/workbench-pt-BR.png",
+    "release/evidence/e15/workbench-en-US.png",
+    "release/evidence/e15/ui-automation-pt-BR.json",
+    "release/evidence/e15/ui-automation-en-US.json",
+    "release/evidence/e15/foundation-test-result.json",
+    "release/evidence/e15/database-persistence-evidence.json",
+    "release/evidence/e15/interaction-transcript.json",
+    "release/evidence/e15/focus-accessibility-report.json",
+    "release/evidence/e15/crash-recovery-case.json",
+    "release/evidence/e15/native-architecture-audit.json",
+    "release/evidence/e15/render-regression.json",
+    "release/evidence/e15/targeted-validation-receipt.json",
+    "release/evidence/e15/e15-closure-audit.json"
+  ],
+  "limitations": [
+    "E15 is the workstation foundation; E16-E19 add the specialized authoring and operational workspaces.",
+    "The persistence journey uses public process IPC; the typed C ABI health client is compiled but not the persistence transport.",
+    "Accessibility evidence is representative and does not claim certification with every external assistive technology."
+  ]
+}

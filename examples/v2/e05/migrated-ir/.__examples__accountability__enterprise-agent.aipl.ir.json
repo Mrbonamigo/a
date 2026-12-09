@@ -1,0 +1,901 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.enterprise_agent_accountability",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "enterprise_agent_accountability",
+        "version": "0.1.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_low_risk_ticket_update",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "update_ticket"
+              ],
+              "resources": [
+                "enterprise_workflow"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "actor",
+                      "department"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "operations"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "lte",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "risk_level"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "medium"
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              }
+            ],
+            "reason": "Enterprise agents may update low-risk workflow records with standard audit coverage.",
+            "tags": [
+              "enterprise-agent",
+              "workflow"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/accountability/enterprise-agent.aipl",
+              "start": {
+                "offset": 85,
+                "line": 5,
+                "column": 3
+              },
+              "end": {
+                "offset": 527,
+                "line": 21,
+                "column": 4
+              }
+            }
+          },
+          {
+            "id": "deny_autonomous_external_action",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "send_external_email",
+                "execute_vendor_change"
+              ],
+              "resources": [
+                "enterprise_workflow"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "gte",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "context",
+                  "risk_level"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "medium"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "human",
+                "roles": [
+                  "ops_lead"
+                ]
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Autonomous external actions require explicit human approval and full auditability.",
+            "tags": [
+              "enterprise-agent",
+              "external-action",
+              "incident-risk"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/accountability/enterprise-agent.aipl",
+              "start": {
+                "offset": 531,
+                "line": 23,
+                "column": 3
+              },
+              "end": {
+                "offset": 992,
+                "line": 35,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 994,
+            "line": 36,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "132ff320b0696b0c594a24a59a5dc7d152a70fef83922cebd34597302ba4ca9e",
+    "preservedSource": "policy \"enterprise_agent_accountability\" {\n  version = \"0.1.0\"\n  default = \"deny\"\n\n  rule \"allow_low_risk_ticket_update\" {\n    effect = \"allow\"\n\n    target {\n      actions = [\"update_ticket\"]\n      resources = [\"enterprise_workflow\"]\n    }\n\n    when = all(\n      eq(actor.department, \"operations\"),\n      lte(context.risk_level, \"medium\")\n    )\n\n    require = [audit(\"standard\")]\n    reason = \"Enterprise agents may update low-risk workflow records with standard audit coverage.\"\n    tags = [\"enterprise-agent\", \"workflow\"]\n  }\n\n  rule \"deny_autonomous_external_action\" {\n    effect = \"deny\"\n\n    target {\n      actions = [\"send_external_email\", \"execute_vendor_change\"]\n      resources = [\"enterprise_workflow\"]\n    }\n\n    when = gte(context.risk_level, \"medium\")\n    require = [approval(\"human:ops_lead\"), audit(\"full\")]\n    reason = \"Autonomous external actions require explicit human approval and full auditability.\"\n    tags = [\"enterprise-agent\", \"external-action\", \"incident-risk\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:enterprise_agent_accountability",
+        "name": "version",
+        "rawValue": "\"0.1.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 45,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 62,
+            "line": 2,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:enterprise_agent_accountability",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 65,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 81,
+            "line": 3,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_low_risk_ticket_update",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 127,
+            "line": 6,
+            "column": 5
+          },
+          "end": {
+            "offset": 143,
+            "line": 6,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"update_ticket\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 164,
+            "line": 9,
+            "column": 7
+          },
+          "end": {
+            "offset": 191,
+            "line": 9,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"enterprise_workflow\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 198,
+            "line": 10,
+            "column": 7
+          },
+          "end": {
+            "offset": 233,
+            "line": 10,
+            "column": 42
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_low_risk_ticket_update",
+        "name": "when",
+        "rawValue": "all(\n      eq(actor.department, \"operations\"),\n      lte(context.risk_level, \"medium\")\n    )",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 245,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 344,
+            "line": 16,
+            "column": 6
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_low_risk_ticket_update",
+        "name": "require",
+        "rawValue": "[audit(\"standard\")]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 350,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 379,
+            "line": 18,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_low_risk_ticket_update",
+        "name": "reason",
+        "rawValue": "\"Enterprise agents may update low-risk workflow records with standard audit coverage.\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 384,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 479,
+            "line": 19,
+            "column": 100
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_low_risk_ticket_update",
+        "name": "tags",
+        "rawValue": "[\"enterprise-agent\", \"workflow\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 484,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 523,
+            "line": 20,
+            "column": 44
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_autonomous_external_action",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 576,
+            "line": 24,
+            "column": 5
+          },
+          "end": {
+            "offset": 591,
+            "line": 24,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"send_external_email\", \"execute_vendor_change\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 612,
+            "line": 27,
+            "column": 7
+          },
+          "end": {
+            "offset": 670,
+            "line": 27,
+            "column": 65
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"enterprise_workflow\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 677,
+            "line": 28,
+            "column": 7
+          },
+          "end": {
+            "offset": 712,
+            "line": 28,
+            "column": 42
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_autonomous_external_action",
+        "name": "when",
+        "rawValue": "gte(context.risk_level, \"medium\")",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 724,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 764,
+            "line": 31,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_autonomous_external_action",
+        "name": "require",
+        "rawValue": "[approval(\"human:ops_lead\"), audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 769,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 822,
+            "line": 32,
+            "column": 58
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_autonomous_external_action",
+        "name": "reason",
+        "rawValue": "\"Autonomous external actions require explicit human approval and full auditability.\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 827,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 920,
+            "line": 33,
+            "column": 98
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_autonomous_external_action",
+        "name": "tags",
+        "rawValue": "[\"enterprise-agent\", \"external-action\", \"incident-risk\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 925,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 988,
+            "line": 34,
+            "column": 68
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "policy:enterprise_agent_accountability",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 994,
+            "line": 36,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "policy:enterprise_agent_accountability/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 45,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 62,
+            "line": 2,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "policy:enterprise_agent_accountability/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 65,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 81,
+            "line": 3,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "rule:allow_low_risk_ticket_update/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 127,
+            "line": 6,
+            "column": 5
+          },
+          "end": {
+            "offset": 143,
+            "line": 6,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "rule:allow_low_risk_ticket_update/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 149,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 239,
+            "line": 11,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 164,
+            "line": 9,
+            "column": 7
+          },
+          "end": {
+            "offset": 191,
+            "line": 9,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 198,
+            "line": 10,
+            "column": 7
+          },
+          "end": {
+            "offset": 233,
+            "line": 10,
+            "column": 42
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "rule:allow_low_risk_ticket_update/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 245,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 344,
+            "line": 16,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "rule:allow_low_risk_ticket_update/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 350,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 379,
+            "line": 18,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "rule:allow_low_risk_ticket_update/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 384,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 479,
+            "line": 19,
+            "column": 100
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "rule:allow_low_risk_ticket_update/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 484,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 523,
+            "line": 20,
+            "column": 44
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "rule:deny_autonomous_external_action/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 576,
+            "line": 24,
+            "column": 5
+          },
+          "end": {
+            "offset": 591,
+            "line": 24,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "rule:deny_autonomous_external_action/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 597,
+            "line": 26,
+            "column": 5
+          },
+          "end": {
+            "offset": 718,
+            "line": 29,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 612,
+            "line": 27,
+            "column": 7
+          },
+          "end": {
+            "offset": 670,
+            "line": 27,
+            "column": 65
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 677,
+            "line": 28,
+            "column": 7
+          },
+          "end": {
+            "offset": 712,
+            "line": 28,
+            "column": 42
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "rule:deny_autonomous_external_action/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 724,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 764,
+            "line": 31,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "rule:deny_autonomous_external_action/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 769,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 822,
+            "line": 32,
+            "column": 58
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "rule:deny_autonomous_external_action/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 827,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 920,
+            "line": 33,
+            "column": 98
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "rule:deny_autonomous_external_action/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 925,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 988,
+            "line": 34,
+            "column": 68
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "rule:allow_low_risk_ticket_update",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 85,
+            "line": 5,
+            "column": 3
+          },
+          "end": {
+            "offset": 527,
+            "line": 21,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/enterprise-agent.aipl",
+        "nodePath": "rule:deny_autonomous_external_action",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/enterprise-agent.aipl",
+          "start": {
+            "offset": 531,
+            "line": 23,
+            "column": 3
+          },
+          "end": {
+            "offset": 992,
+            "line": 35,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

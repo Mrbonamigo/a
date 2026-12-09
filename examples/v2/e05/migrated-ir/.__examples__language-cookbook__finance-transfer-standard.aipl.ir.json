@@ -1,0 +1,3569 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.finance_transfer_standard",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "finance_transfer_standard",
+        "version": "1.0.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_scoped_execute_transfer",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "execute_transfer"
+              ],
+              "resources": [
+                "payments.wire_transfer"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "server_trust"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "approved"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "lte",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "risk_level"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "medium"
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "dual",
+                "roles": []
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              },
+              {
+                "kind": "maximum_risk",
+                "level": "medium"
+              }
+            ],
+            "reason": "Allow only scoped finance transfer actions under approved runtime, approval, audit, and risk limits.",
+            "tags": [
+              "finance",
+              "standard-candidate",
+              "evidence"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+              "start": {
+                "offset": 2837,
+                "line": 98,
+                "column": 3
+              },
+              "end": {
+                "offset": 3330,
+                "line": 108,
+                "column": 4
+              }
+            }
+          },
+          {
+            "id": "deny_untrusted_execute_transfer",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "execute_transfer"
+              ],
+              "resources": [
+                "untrusted_gateway"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "neq",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "context",
+                  "server_trust"
+                ]
+              },
+              "right": {
+                "kind": "string",
+                "value": "approved"
+              }
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Deny the action when the runtime or tool server trust status is not approved.",
+            "tags": [
+              "finance",
+              "fail-closed"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+              "start": {
+                "offset": 3334,
+                "line": 110,
+                "column": 3
+              },
+              "end": {
+                "offset": 3704,
+                "line": 120,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 3706,
+            "line": 121,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "b99fe80733f1ac271827c586fc59508758f67723de527bbc86c09f8c3082304d",
+    "preservedSource": "policy \"finance_transfer_standard\" {\n  schema_version = \"aipl.v1\"\n  version = \"1.0.0\"\n  default = \"deny\"\n\n  ai_system \"finance_ai_system\" {\n    owner = \"platform_security\"\n    accountable_team = \"ai_governance\"\n    department = \"security\"\n    stage = \"production\"\n    risk_class = \"high\"\n    regulatory_profile = \"finance_governance_profile\"\n  }\n\n  agent \"treasury_agent\" {\n    owner = \"platform_security\"\n    runtime = \"agent_runtime\"\n    autonomy = \"supervised_tool_use\"\n    risk_class = \"high\"\n    tools = [\"payments.wire_transfer\"]\n    allowed_actions = [\"execute_transfer\"]\n    approvals = [\"dual_payment_approval\"]\n    evidence = \"finance_transfer_evidence\"\n  }\n\n  tool \"payments.wire_transfer\" {\n    owner = \"platform_security\"\n    kind = \"runtime_tool\"\n    trust_tier = \"approved\"\n    trust_status = \"approved\"\n    risk = \"critical\"\n    risk_class = \"critical\"\n    actions = [\"execute_transfer\"]\n    allowed_operations = [\"execute_transfer\"]\n    server = \"approved_gateway\"\n  }\n\n  data_source \"finance.account_records\" {\n    owner = \"data_governance\"\n    fields = [\"id\", \"status\", \"risk_signal\"]\n    classification = \"restricted\"\n    retention_days = 365\n    allowed_agents = [\"treasury_agent\"]\n    allowed_uses = [\"governed_agent_action\"]\n  }\n\n  action \"execute_transfer\" {\n    owner = \"platform_security\"\n    kind = \"runtime_action\"\n    risk = \"critical\"\n    risk_class = \"critical\"\n    related_tool = \"payments.wire_transfer\"\n  }\n\n  approval_workflow \"dual_payment_approval\" {\n    owner = \"platform_security\"\n    mode = \"dual\"\n    roles = [\"security_engineer\", \"business_owner\"]\n    approver_roles = [\"security_engineer\", \"business_owner\"]\n    escalation_sla = \"PT30M\"\n    evidence_required = [\"policy_hash\", \"decision_trace\", \"approval_record\"]\n  }\n\n  evidence_policy \"finance_transfer_evidence\" {\n    owner = \"compliance\"\n    retention_days = 365\n    redaction_profile = \"buyer_safe\"\n    required_artifacts = [\"policy_hash\", \"decision_trace\", \"approval_record\"]\n  }\n\n  memory_policy \"finance_memory_policy\" {\n    owner = \"platform_security\"\n    scope = \"session\"\n    retention = \"ephemeral\"\n    allowed_fields = [\"case_id\", \"decision_id\"]\n    forbidden_fields = [\"raw_prompt\", \"secret\", \"token\"]\n    pii_allowed = false\n    purge_trigger = \"session_end\"\n  }\n\n  deployment \"finance_runtime_deployment\" {\n    owner = \"platform_engineering\"\n    stage = \"production\"\n    environment = \"production\"\n    fail_mode = \"closed\"\n    allowed_decision_stages = [\"production\"]\n    runtime_targets = [\"pdp\", \"mcp_gateway\", \"k8s_admission\"]\n  }\n\n  regulatory_profile \"finance_governance_profile\" {\n    owner = \"compliance\"\n    frameworks = [\"NIST_AI_RMF\", \"ISO_42001\", \"SOC2\"]\n    jurisdictions = [\"US\", \"EU\"]\n    evidence_level = \"proof_grade\"\n    evidence_expectations = [\"decision_trace\", \"redaction_profile\", \"approval_record\"]\n  }\n\n  rule \"allow_scoped_execute_transfer\" {\n    effect = \"allow\"\n    target {\n      actions = [\"execute_transfer\"]\n      resources = [\"payments.wire_transfer\"]\n    }\n    when = all(eq(context.server_trust, \"approved\"), lte(context.risk_level, \"medium\"))\n    require = [approval(\"dual\"), audit(\"full\"), max_risk(\"medium\")]\n    reason = \"Allow only scoped finance transfer actions under approved runtime, approval, audit, and risk limits.\"\n    tags = [\"finance\", \"standard-candidate\", \"evidence\"]\n  }\n\n  rule \"deny_untrusted_execute_transfer\" {\n    effect = \"deny\"\n    target {\n      actions = [\"execute_transfer\"]\n      resources = [\"untrusted_gateway\"]\n    }\n    when = neq(context.server_trust, \"approved\")\n    require = [audit(\"full\")]\n    reason = \"Deny the action when the runtime or tool server trust status is not approved.\"\n    tags = [\"finance\", \"fail-closed\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:finance_transfer_standard",
+        "name": "schema_version",
+        "rawValue": "\"aipl.v1\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 39,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 65,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "policy:finance_transfer_standard",
+        "name": "version",
+        "rawValue": "\"1.0.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 68,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 85,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:finance_transfer_standard",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 88,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 104,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:finance_ai_system",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 144,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 171,
+            "line": 7,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:finance_ai_system",
+        "name": "accountable_team",
+        "rawValue": "\"ai_governance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 176,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 210,
+            "line": 8,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:finance_ai_system",
+        "name": "department",
+        "rawValue": "\"security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 215,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 238,
+            "line": 9,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:finance_ai_system",
+        "name": "stage",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 243,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 263,
+            "line": 10,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:finance_ai_system",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 268,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 287,
+            "line": 11,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "ai_system:finance_ai_system",
+        "name": "regulatory_profile",
+        "rawValue": "\"finance_governance_profile\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 292,
+            "line": 12,
+            "column": 5
+          },
+          "end": {
+            "offset": 341,
+            "line": 12,
+            "column": 54
+          }
+        }
+      },
+      {
+        "nodePath": "agent:treasury_agent",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 378,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 405,
+            "line": 16,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "agent:treasury_agent",
+        "name": "runtime",
+        "rawValue": "\"agent_runtime\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 410,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 435,
+            "line": 17,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "agent:treasury_agent",
+        "name": "autonomy",
+        "rawValue": "\"supervised_tool_use\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 440,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 472,
+            "line": 18,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "agent:treasury_agent",
+        "name": "risk_class",
+        "rawValue": "\"high\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 477,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 496,
+            "line": 19,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "agent:treasury_agent",
+        "name": "tools",
+        "rawValue": "[\"payments.wire_transfer\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 501,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 535,
+            "line": 20,
+            "column": 39
+          }
+        }
+      },
+      {
+        "nodePath": "agent:treasury_agent",
+        "name": "allowed_actions",
+        "rawValue": "[\"execute_transfer\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 540,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 578,
+            "line": 21,
+            "column": 43
+          }
+        }
+      },
+      {
+        "nodePath": "agent:treasury_agent",
+        "name": "approvals",
+        "rawValue": "[\"dual_payment_approval\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 583,
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "offset": 620,
+            "line": 22,
+            "column": 42
+          }
+        }
+      },
+      {
+        "nodePath": "agent:treasury_agent",
+        "name": "evidence",
+        "rawValue": "\"finance_transfer_evidence\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 625,
+            "line": 23,
+            "column": 5
+          },
+          "end": {
+            "offset": 663,
+            "line": 23,
+            "column": 43
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payments.wire_transfer",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 707,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 734,
+            "line": 27,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payments.wire_transfer",
+        "name": "kind",
+        "rawValue": "\"runtime_tool\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 739,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 760,
+            "line": 28,
+            "column": 26
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payments.wire_transfer",
+        "name": "trust_tier",
+        "rawValue": "\"approved\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 765,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 788,
+            "line": 29,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payments.wire_transfer",
+        "name": "trust_status",
+        "rawValue": "\"approved\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 793,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 818,
+            "line": 30,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payments.wire_transfer",
+        "name": "risk",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 823,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 840,
+            "line": 31,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payments.wire_transfer",
+        "name": "risk_class",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 845,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 868,
+            "line": 32,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payments.wire_transfer",
+        "name": "actions",
+        "rawValue": "[\"execute_transfer\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 873,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 903,
+            "line": 33,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payments.wire_transfer",
+        "name": "allowed_operations",
+        "rawValue": "[\"execute_transfer\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 908,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 949,
+            "line": 34,
+            "column": 46
+          }
+        }
+      },
+      {
+        "nodePath": "tool:payments.wire_transfer",
+        "name": "server",
+        "rawValue": "\"approved_gateway\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 954,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 981,
+            "line": 35,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:finance.account_records",
+        "name": "owner",
+        "rawValue": "\"data_governance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1033,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 1058,
+            "line": 39,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:finance.account_records",
+        "name": "fields",
+        "rawValue": "[\"id\", \"status\", \"risk_signal\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1063,
+            "line": 40,
+            "column": 5
+          },
+          "end": {
+            "offset": 1103,
+            "line": 40,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:finance.account_records",
+        "name": "classification",
+        "rawValue": "\"restricted\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1108,
+            "line": 41,
+            "column": 5
+          },
+          "end": {
+            "offset": 1137,
+            "line": 41,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:finance.account_records",
+        "name": "retention_days",
+        "rawValue": "365",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1142,
+            "line": 42,
+            "column": 5
+          },
+          "end": {
+            "offset": 1162,
+            "line": 42,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:finance.account_records",
+        "name": "allowed_agents",
+        "rawValue": "[\"treasury_agent\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1167,
+            "line": 43,
+            "column": 5
+          },
+          "end": {
+            "offset": 1202,
+            "line": 43,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "data_source:finance.account_records",
+        "name": "allowed_uses",
+        "rawValue": "[\"governed_agent_action\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1207,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1247,
+            "line": 44,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "action:execute_transfer",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1287,
+            "line": 48,
+            "column": 5
+          },
+          "end": {
+            "offset": 1314,
+            "line": 48,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "action:execute_transfer",
+        "name": "kind",
+        "rawValue": "\"runtime_action\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1319,
+            "line": 49,
+            "column": 5
+          },
+          "end": {
+            "offset": 1342,
+            "line": 49,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "action:execute_transfer",
+        "name": "risk",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1347,
+            "line": 50,
+            "column": 5
+          },
+          "end": {
+            "offset": 1364,
+            "line": 50,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "action:execute_transfer",
+        "name": "risk_class",
+        "rawValue": "\"critical\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1369,
+            "line": 51,
+            "column": 5
+          },
+          "end": {
+            "offset": 1392,
+            "line": 51,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "action:execute_transfer",
+        "name": "related_tool",
+        "rawValue": "\"payments.wire_transfer\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1397,
+            "line": 52,
+            "column": 5
+          },
+          "end": {
+            "offset": 1436,
+            "line": 52,
+            "column": 44
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:dual_payment_approval",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1492,
+            "line": 56,
+            "column": 5
+          },
+          "end": {
+            "offset": 1519,
+            "line": 56,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:dual_payment_approval",
+        "name": "mode",
+        "rawValue": "\"dual\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1524,
+            "line": 57,
+            "column": 5
+          },
+          "end": {
+            "offset": 1537,
+            "line": 57,
+            "column": 18
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:dual_payment_approval",
+        "name": "roles",
+        "rawValue": "[\"security_engineer\", \"business_owner\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1542,
+            "line": 58,
+            "column": 5
+          },
+          "end": {
+            "offset": 1589,
+            "line": 58,
+            "column": 52
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:dual_payment_approval",
+        "name": "approver_roles",
+        "rawValue": "[\"security_engineer\", \"business_owner\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1594,
+            "line": 59,
+            "column": 5
+          },
+          "end": {
+            "offset": 1650,
+            "line": 59,
+            "column": 61
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:dual_payment_approval",
+        "name": "escalation_sla",
+        "rawValue": "\"PT30M\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1655,
+            "line": 60,
+            "column": 5
+          },
+          "end": {
+            "offset": 1679,
+            "line": 60,
+            "column": 29
+          }
+        }
+      },
+      {
+        "nodePath": "approval_workflow:dual_payment_approval",
+        "name": "evidence_required",
+        "rawValue": "[\"policy_hash\", \"decision_trace\", \"approval_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1684,
+            "line": 61,
+            "column": 5
+          },
+          "end": {
+            "offset": 1756,
+            "line": 61,
+            "column": 77
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:finance_transfer_evidence",
+        "name": "owner",
+        "rawValue": "\"compliance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1814,
+            "line": 65,
+            "column": 5
+          },
+          "end": {
+            "offset": 1834,
+            "line": 65,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:finance_transfer_evidence",
+        "name": "retention_days",
+        "rawValue": "365",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1839,
+            "line": 66,
+            "column": 5
+          },
+          "end": {
+            "offset": 1859,
+            "line": 66,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:finance_transfer_evidence",
+        "name": "redaction_profile",
+        "rawValue": "\"buyer_safe\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1864,
+            "line": 67,
+            "column": 5
+          },
+          "end": {
+            "offset": 1896,
+            "line": 67,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "evidence_policy:finance_transfer_evidence",
+        "name": "required_artifacts",
+        "rawValue": "[\"policy_hash\", \"decision_trace\", \"approval_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1901,
+            "line": 68,
+            "column": 5
+          },
+          "end": {
+            "offset": 1974,
+            "line": 68,
+            "column": 78
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:finance_memory_policy",
+        "name": "owner",
+        "rawValue": "\"platform_security\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2026,
+            "line": 72,
+            "column": 5
+          },
+          "end": {
+            "offset": 2053,
+            "line": 72,
+            "column": 32
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:finance_memory_policy",
+        "name": "scope",
+        "rawValue": "\"session\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2058,
+            "line": 73,
+            "column": 5
+          },
+          "end": {
+            "offset": 2075,
+            "line": 73,
+            "column": 22
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:finance_memory_policy",
+        "name": "retention",
+        "rawValue": "\"ephemeral\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2080,
+            "line": 74,
+            "column": 5
+          },
+          "end": {
+            "offset": 2103,
+            "line": 74,
+            "column": 28
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:finance_memory_policy",
+        "name": "allowed_fields",
+        "rawValue": "[\"case_id\", \"decision_id\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2108,
+            "line": 75,
+            "column": 5
+          },
+          "end": {
+            "offset": 2151,
+            "line": 75,
+            "column": 48
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:finance_memory_policy",
+        "name": "forbidden_fields",
+        "rawValue": "[\"raw_prompt\", \"secret\", \"token\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2156,
+            "line": 76,
+            "column": 5
+          },
+          "end": {
+            "offset": 2208,
+            "line": 76,
+            "column": 57
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:finance_memory_policy",
+        "name": "pii_allowed",
+        "rawValue": "false",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2213,
+            "line": 77,
+            "column": 5
+          },
+          "end": {
+            "offset": 2232,
+            "line": 77,
+            "column": 24
+          }
+        }
+      },
+      {
+        "nodePath": "memory_policy:finance_memory_policy",
+        "name": "purge_trigger",
+        "rawValue": "\"session_end\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2237,
+            "line": 78,
+            "column": 5
+          },
+          "end": {
+            "offset": 2266,
+            "line": 78,
+            "column": 34
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:finance_runtime_deployment",
+        "name": "owner",
+        "rawValue": "\"platform_engineering\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2320,
+            "line": 82,
+            "column": 5
+          },
+          "end": {
+            "offset": 2350,
+            "line": 82,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:finance_runtime_deployment",
+        "name": "stage",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2355,
+            "line": 83,
+            "column": 5
+          },
+          "end": {
+            "offset": 2375,
+            "line": 83,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:finance_runtime_deployment",
+        "name": "environment",
+        "rawValue": "\"production\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2380,
+            "line": 84,
+            "column": 5
+          },
+          "end": {
+            "offset": 2406,
+            "line": 84,
+            "column": 31
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:finance_runtime_deployment",
+        "name": "fail_mode",
+        "rawValue": "\"closed\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2411,
+            "line": 85,
+            "column": 5
+          },
+          "end": {
+            "offset": 2431,
+            "line": 85,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:finance_runtime_deployment",
+        "name": "allowed_decision_stages",
+        "rawValue": "[\"production\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2436,
+            "line": 86,
+            "column": 5
+          },
+          "end": {
+            "offset": 2476,
+            "line": 86,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "deployment:finance_runtime_deployment",
+        "name": "runtime_targets",
+        "rawValue": "[\"pdp\", \"mcp_gateway\", \"k8s_admission\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2481,
+            "line": 87,
+            "column": 5
+          },
+          "end": {
+            "offset": 2538,
+            "line": 87,
+            "column": 62
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:finance_governance_profile",
+        "name": "owner",
+        "rawValue": "\"compliance\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2600,
+            "line": 91,
+            "column": 5
+          },
+          "end": {
+            "offset": 2620,
+            "line": 91,
+            "column": 25
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:finance_governance_profile",
+        "name": "frameworks",
+        "rawValue": "[\"NIST_AI_RMF\", \"ISO_42001\", \"SOC2\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2625,
+            "line": 92,
+            "column": 5
+          },
+          "end": {
+            "offset": 2674,
+            "line": 92,
+            "column": 54
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:finance_governance_profile",
+        "name": "jurisdictions",
+        "rawValue": "[\"US\", \"EU\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2679,
+            "line": 93,
+            "column": 5
+          },
+          "end": {
+            "offset": 2707,
+            "line": 93,
+            "column": 33
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:finance_governance_profile",
+        "name": "evidence_level",
+        "rawValue": "\"proof_grade\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2712,
+            "line": 94,
+            "column": 5
+          },
+          "end": {
+            "offset": 2742,
+            "line": 94,
+            "column": 35
+          }
+        }
+      },
+      {
+        "nodePath": "regulatory_profile:finance_governance_profile",
+        "name": "evidence_expectations",
+        "rawValue": "[\"decision_trace\", \"redaction_profile\", \"approval_record\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2747,
+            "line": 95,
+            "column": 5
+          },
+          "end": {
+            "offset": 2829,
+            "line": 95,
+            "column": 87
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_execute_transfer",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2880,
+            "line": 99,
+            "column": 5
+          },
+          "end": {
+            "offset": 2896,
+            "line": 99,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"execute_transfer\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2916,
+            "line": 101,
+            "column": 7
+          },
+          "end": {
+            "offset": 2946,
+            "line": 101,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"payments.wire_transfer\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2953,
+            "line": 102,
+            "column": 7
+          },
+          "end": {
+            "offset": 2991,
+            "line": 102,
+            "column": 45
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_execute_transfer",
+        "name": "when",
+        "rawValue": "all(eq(context.server_trust, \"approved\"), lte(context.risk_level, \"medium\"))",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3002,
+            "line": 104,
+            "column": 5
+          },
+          "end": {
+            "offset": 3085,
+            "line": 104,
+            "column": 88
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_execute_transfer",
+        "name": "require",
+        "rawValue": "[approval(\"dual\"), audit(\"full\"), max_risk(\"medium\")]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3090,
+            "line": 105,
+            "column": 5
+          },
+          "end": {
+            "offset": 3153,
+            "line": 105,
+            "column": 68
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_execute_transfer",
+        "name": "reason",
+        "rawValue": "\"Allow only scoped finance transfer actions under approved runtime, approval, audit, and risk limits.\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3158,
+            "line": 106,
+            "column": 5
+          },
+          "end": {
+            "offset": 3269,
+            "line": 106,
+            "column": 116
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_scoped_execute_transfer",
+        "name": "tags",
+        "rawValue": "[\"finance\", \"standard-candidate\", \"evidence\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3274,
+            "line": 107,
+            "column": 5
+          },
+          "end": {
+            "offset": 3326,
+            "line": 107,
+            "column": 57
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_execute_transfer",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3379,
+            "line": 111,
+            "column": 5
+          },
+          "end": {
+            "offset": 3394,
+            "line": 111,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"execute_transfer\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3414,
+            "line": 113,
+            "column": 7
+          },
+          "end": {
+            "offset": 3444,
+            "line": 113,
+            "column": 37
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"untrusted_gateway\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3451,
+            "line": 114,
+            "column": 7
+          },
+          "end": {
+            "offset": 3484,
+            "line": 114,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_execute_transfer",
+        "name": "when",
+        "rawValue": "neq(context.server_trust, \"approved\")",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3495,
+            "line": 116,
+            "column": 5
+          },
+          "end": {
+            "offset": 3539,
+            "line": 116,
+            "column": 49
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_execute_transfer",
+        "name": "require",
+        "rawValue": "[audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3544,
+            "line": 117,
+            "column": 5
+          },
+          "end": {
+            "offset": 3569,
+            "line": 117,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_execute_transfer",
+        "name": "reason",
+        "rawValue": "\"Deny the action when the runtime or tool server trust status is not approved.\"",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3574,
+            "line": 118,
+            "column": 5
+          },
+          "end": {
+            "offset": 3662,
+            "line": 118,
+            "column": 93
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_untrusted_execute_transfer",
+        "name": "tags",
+        "rawValue": "[\"finance\", \"fail-closed\"]",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3667,
+            "line": 119,
+            "column": 5
+          },
+          "end": {
+            "offset": 3700,
+            "line": 119,
+            "column": 38
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "policy:finance_transfer_standard",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 3706,
+            "line": 121,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "policy:finance_transfer_standard/field:schema_version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 39,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 65,
+            "line": 2,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "policy:finance_transfer_standard/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 68,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 85,
+            "line": 3,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "policy:finance_transfer_standard/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 88,
+            "line": 4,
+            "column": 3
+          },
+          "end": {
+            "offset": 104,
+            "line": 4,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "policy:finance_transfer_standard/ai_system:finance_ai_system",
+        "sourceKind": "ai_system",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 108,
+            "line": 6,
+            "column": 3
+          },
+          "end": {
+            "offset": 345,
+            "line": 13,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "ai_system:finance_ai_system/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 144,
+            "line": 7,
+            "column": 5
+          },
+          "end": {
+            "offset": 171,
+            "line": 7,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "ai_system:finance_ai_system/field:accountable_team",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 176,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 210,
+            "line": 8,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "ai_system:finance_ai_system/field:department",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 215,
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "offset": 238,
+            "line": 9,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "ai_system:finance_ai_system/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 243,
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "offset": 263,
+            "line": 10,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "ai_system:finance_ai_system/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 268,
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "offset": 287,
+            "line": 11,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "ai_system:finance_ai_system/field:regulatory_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 292,
+            "line": 12,
+            "column": 5
+          },
+          "end": {
+            "offset": 341,
+            "line": 12,
+            "column": 54
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "policy:finance_transfer_standard/agent:treasury_agent",
+        "sourceKind": "agent",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 349,
+            "line": 15,
+            "column": 3
+          },
+          "end": {
+            "offset": 667,
+            "line": 24,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "agent:treasury_agent/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 378,
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "offset": 405,
+            "line": 16,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "agent:treasury_agent/field:runtime",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 410,
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "offset": 435,
+            "line": 17,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "agent:treasury_agent/field:autonomy",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 440,
+            "line": 18,
+            "column": 5
+          },
+          "end": {
+            "offset": 472,
+            "line": 18,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "agent:treasury_agent/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 477,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 496,
+            "line": 19,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "agent:treasury_agent/field:tools",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 501,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 535,
+            "line": 20,
+            "column": 39
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "agent:treasury_agent/field:allowed_actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 540,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 578,
+            "line": 21,
+            "column": 43
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "agent:treasury_agent/field:approvals",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 583,
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "offset": 620,
+            "line": 22,
+            "column": 42
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "agent:treasury_agent/field:evidence",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 625,
+            "line": 23,
+            "column": 5
+          },
+          "end": {
+            "offset": 663,
+            "line": 23,
+            "column": 43
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "policy:finance_transfer_standard/tool:payments.wire_transfer",
+        "sourceKind": "tool",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 671,
+            "line": 26,
+            "column": 3
+          },
+          "end": {
+            "offset": 985,
+            "line": 36,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "tool:payments.wire_transfer/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 707,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 734,
+            "line": 27,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "tool:payments.wire_transfer/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 739,
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "offset": 760,
+            "line": 28,
+            "column": 26
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "tool:payments.wire_transfer/field:trust_tier",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 765,
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "offset": 788,
+            "line": 29,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "tool:payments.wire_transfer/field:trust_status",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 793,
+            "line": 30,
+            "column": 5
+          },
+          "end": {
+            "offset": 818,
+            "line": 30,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "tool:payments.wire_transfer/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 823,
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "offset": 840,
+            "line": 31,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "tool:payments.wire_transfer/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 845,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 868,
+            "line": 32,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "tool:payments.wire_transfer/field:actions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 873,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 903,
+            "line": 33,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "tool:payments.wire_transfer/field:allowed_operations",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 908,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 949,
+            "line": 34,
+            "column": 46
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "tool:payments.wire_transfer/field:server",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 954,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 981,
+            "line": 35,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "policy:finance_transfer_standard/data_source:finance.account_records",
+        "sourceKind": "data_source",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 989,
+            "line": 38,
+            "column": 3
+          },
+          "end": {
+            "offset": 1251,
+            "line": 45,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "data_source:finance.account_records/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1033,
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "offset": 1058,
+            "line": 39,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "data_source:finance.account_records/field:fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1063,
+            "line": 40,
+            "column": 5
+          },
+          "end": {
+            "offset": 1103,
+            "line": 40,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "data_source:finance.account_records/field:classification",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1108,
+            "line": 41,
+            "column": 5
+          },
+          "end": {
+            "offset": 1137,
+            "line": 41,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "data_source:finance.account_records/field:retention_days",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1142,
+            "line": 42,
+            "column": 5
+          },
+          "end": {
+            "offset": 1162,
+            "line": 42,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "data_source:finance.account_records/field:allowed_agents",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1167,
+            "line": 43,
+            "column": 5
+          },
+          "end": {
+            "offset": 1202,
+            "line": 43,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "data_source:finance.account_records/field:allowed_uses",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1207,
+            "line": 44,
+            "column": 5
+          },
+          "end": {
+            "offset": 1247,
+            "line": 44,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "policy:finance_transfer_standard/action:execute_transfer",
+        "sourceKind": "action",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1255,
+            "line": 47,
+            "column": 3
+          },
+          "end": {
+            "offset": 1440,
+            "line": 53,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "action:execute_transfer/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1287,
+            "line": 48,
+            "column": 5
+          },
+          "end": {
+            "offset": 1314,
+            "line": 48,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "action:execute_transfer/field:kind",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1319,
+            "line": 49,
+            "column": 5
+          },
+          "end": {
+            "offset": 1342,
+            "line": 49,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "action:execute_transfer/field:risk",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1347,
+            "line": 50,
+            "column": 5
+          },
+          "end": {
+            "offset": 1364,
+            "line": 50,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "action:execute_transfer/field:risk_class",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1369,
+            "line": 51,
+            "column": 5
+          },
+          "end": {
+            "offset": 1392,
+            "line": 51,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "action:execute_transfer/field:related_tool",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1397,
+            "line": 52,
+            "column": 5
+          },
+          "end": {
+            "offset": 1436,
+            "line": 52,
+            "column": 44
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "policy:finance_transfer_standard/approval_workflow:dual_payment_approval",
+        "sourceKind": "approval_workflow",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1444,
+            "line": 55,
+            "column": 3
+          },
+          "end": {
+            "offset": 1760,
+            "line": 62,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "approval_workflow:dual_payment_approval/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1492,
+            "line": 56,
+            "column": 5
+          },
+          "end": {
+            "offset": 1519,
+            "line": 56,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "approval_workflow:dual_payment_approval/field:mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1524,
+            "line": 57,
+            "column": 5
+          },
+          "end": {
+            "offset": 1537,
+            "line": 57,
+            "column": 18
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "approval_workflow:dual_payment_approval/field:roles",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1542,
+            "line": 58,
+            "column": 5
+          },
+          "end": {
+            "offset": 1589,
+            "line": 58,
+            "column": 52
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "approval_workflow:dual_payment_approval/field:approver_roles",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1594,
+            "line": 59,
+            "column": 5
+          },
+          "end": {
+            "offset": 1650,
+            "line": 59,
+            "column": 61
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "approval_workflow:dual_payment_approval/field:escalation_sla",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1655,
+            "line": 60,
+            "column": 5
+          },
+          "end": {
+            "offset": 1679,
+            "line": 60,
+            "column": 29
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "approval_workflow:dual_payment_approval/field:evidence_required",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1684,
+            "line": 61,
+            "column": 5
+          },
+          "end": {
+            "offset": 1756,
+            "line": 61,
+            "column": 77
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "policy:finance_transfer_standard/evidence_policy:finance_transfer_evidence",
+        "sourceKind": "evidence_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1764,
+            "line": 64,
+            "column": 3
+          },
+          "end": {
+            "offset": 1978,
+            "line": 69,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "evidence_policy:finance_transfer_evidence/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1814,
+            "line": 65,
+            "column": 5
+          },
+          "end": {
+            "offset": 1834,
+            "line": 65,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "evidence_policy:finance_transfer_evidence/field:retention_days",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1839,
+            "line": 66,
+            "column": 5
+          },
+          "end": {
+            "offset": 1859,
+            "line": 66,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "evidence_policy:finance_transfer_evidence/field:redaction_profile",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1864,
+            "line": 67,
+            "column": 5
+          },
+          "end": {
+            "offset": 1896,
+            "line": 67,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "evidence_policy:finance_transfer_evidence/field:required_artifacts",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1901,
+            "line": 68,
+            "column": 5
+          },
+          "end": {
+            "offset": 1974,
+            "line": 68,
+            "column": 78
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "policy:finance_transfer_standard/memory_policy:finance_memory_policy",
+        "sourceKind": "memory_policy",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 1982,
+            "line": 71,
+            "column": 3
+          },
+          "end": {
+            "offset": 2270,
+            "line": 79,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "memory_policy:finance_memory_policy/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2026,
+            "line": 72,
+            "column": 5
+          },
+          "end": {
+            "offset": 2053,
+            "line": 72,
+            "column": 32
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "memory_policy:finance_memory_policy/field:scope",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2058,
+            "line": 73,
+            "column": 5
+          },
+          "end": {
+            "offset": 2075,
+            "line": 73,
+            "column": 22
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "memory_policy:finance_memory_policy/field:retention",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2080,
+            "line": 74,
+            "column": 5
+          },
+          "end": {
+            "offset": 2103,
+            "line": 74,
+            "column": 28
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "memory_policy:finance_memory_policy/field:allowed_fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2108,
+            "line": 75,
+            "column": 5
+          },
+          "end": {
+            "offset": 2151,
+            "line": 75,
+            "column": 48
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "memory_policy:finance_memory_policy/field:forbidden_fields",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2156,
+            "line": 76,
+            "column": 5
+          },
+          "end": {
+            "offset": 2208,
+            "line": 76,
+            "column": 57
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "memory_policy:finance_memory_policy/field:pii_allowed",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2213,
+            "line": 77,
+            "column": 5
+          },
+          "end": {
+            "offset": 2232,
+            "line": 77,
+            "column": 24
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "memory_policy:finance_memory_policy/field:purge_trigger",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2237,
+            "line": 78,
+            "column": 5
+          },
+          "end": {
+            "offset": 2266,
+            "line": 78,
+            "column": 34
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "policy:finance_transfer_standard/deployment:finance_runtime_deployment",
+        "sourceKind": "deployment",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2274,
+            "line": 81,
+            "column": 3
+          },
+          "end": {
+            "offset": 2542,
+            "line": 88,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "deployment:finance_runtime_deployment/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2320,
+            "line": 82,
+            "column": 5
+          },
+          "end": {
+            "offset": 2350,
+            "line": 82,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "deployment:finance_runtime_deployment/field:stage",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2355,
+            "line": 83,
+            "column": 5
+          },
+          "end": {
+            "offset": 2375,
+            "line": 83,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "deployment:finance_runtime_deployment/field:environment",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2380,
+            "line": 84,
+            "column": 5
+          },
+          "end": {
+            "offset": 2406,
+            "line": 84,
+            "column": 31
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "deployment:finance_runtime_deployment/field:fail_mode",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2411,
+            "line": 85,
+            "column": 5
+          },
+          "end": {
+            "offset": 2431,
+            "line": 85,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "deployment:finance_runtime_deployment/field:allowed_decision_stages",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2436,
+            "line": 86,
+            "column": 5
+          },
+          "end": {
+            "offset": 2476,
+            "line": 86,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "deployment:finance_runtime_deployment/field:runtime_targets",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2481,
+            "line": 87,
+            "column": 5
+          },
+          "end": {
+            "offset": 2538,
+            "line": 87,
+            "column": 62
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "policy:finance_transfer_standard/regulatory_profile:finance_governance_profile",
+        "sourceKind": "regulatory_profile",
+        "destination": "compatibility.aipl.v1.blocks",
+        "status": "compatibility_destination",
+        "reasonCode": "AIPL-MIGRATE-COMPAT-001",
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2546,
+            "line": 90,
+            "column": 3
+          },
+          "end": {
+            "offset": 2833,
+            "line": 96,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "regulatory_profile:finance_governance_profile/field:owner",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2600,
+            "line": 91,
+            "column": 5
+          },
+          "end": {
+            "offset": 2620,
+            "line": 91,
+            "column": 25
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "regulatory_profile:finance_governance_profile/field:frameworks",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2625,
+            "line": 92,
+            "column": 5
+          },
+          "end": {
+            "offset": 2674,
+            "line": 92,
+            "column": 54
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "regulatory_profile:finance_governance_profile/field:jurisdictions",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2679,
+            "line": 93,
+            "column": 5
+          },
+          "end": {
+            "offset": 2707,
+            "line": 93,
+            "column": 33
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "regulatory_profile:finance_governance_profile/field:evidence_level",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2712,
+            "line": 94,
+            "column": 5
+          },
+          "end": {
+            "offset": 2742,
+            "line": 94,
+            "column": 35
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "regulatory_profile:finance_governance_profile/field:evidence_expectations",
+        "sourceKind": "field",
+        "destination": "compatibility.aipl.v1.legacyFields",
+        "status": "compatibility_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2747,
+            "line": 95,
+            "column": 5
+          },
+          "end": {
+            "offset": 2829,
+            "line": 95,
+            "column": 87
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "rule:allow_scoped_execute_transfer/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2880,
+            "line": 99,
+            "column": 5
+          },
+          "end": {
+            "offset": 2896,
+            "line": 99,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "rule:allow_scoped_execute_transfer/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2901,
+            "line": 100,
+            "column": 5
+          },
+          "end": {
+            "offset": 2997,
+            "line": 103,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2916,
+            "line": 101,
+            "column": 7
+          },
+          "end": {
+            "offset": 2946,
+            "line": 101,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2953,
+            "line": 102,
+            "column": 7
+          },
+          "end": {
+            "offset": 2991,
+            "line": 102,
+            "column": 45
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "rule:allow_scoped_execute_transfer/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3002,
+            "line": 104,
+            "column": 5
+          },
+          "end": {
+            "offset": 3085,
+            "line": 104,
+            "column": 88
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "rule:allow_scoped_execute_transfer/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3090,
+            "line": 105,
+            "column": 5
+          },
+          "end": {
+            "offset": 3153,
+            "line": 105,
+            "column": 68
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "rule:allow_scoped_execute_transfer/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3158,
+            "line": 106,
+            "column": 5
+          },
+          "end": {
+            "offset": 3269,
+            "line": 106,
+            "column": 116
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "rule:allow_scoped_execute_transfer/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3274,
+            "line": 107,
+            "column": 5
+          },
+          "end": {
+            "offset": 3326,
+            "line": 107,
+            "column": 57
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "rule:deny_untrusted_execute_transfer/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3379,
+            "line": 111,
+            "column": 5
+          },
+          "end": {
+            "offset": 3394,
+            "line": 111,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "rule:deny_untrusted_execute_transfer/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3399,
+            "line": 112,
+            "column": 5
+          },
+          "end": {
+            "offset": 3490,
+            "line": 115,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3414,
+            "line": 113,
+            "column": 7
+          },
+          "end": {
+            "offset": 3444,
+            "line": 113,
+            "column": 37
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3451,
+            "line": 114,
+            "column": 7
+          },
+          "end": {
+            "offset": 3484,
+            "line": 114,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "rule:deny_untrusted_execute_transfer/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3495,
+            "line": 116,
+            "column": 5
+          },
+          "end": {
+            "offset": 3539,
+            "line": 116,
+            "column": 49
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "rule:deny_untrusted_execute_transfer/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3544,
+            "line": 117,
+            "column": 5
+          },
+          "end": {
+            "offset": 3569,
+            "line": 117,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "rule:deny_untrusted_execute_transfer/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3574,
+            "line": 118,
+            "column": 5
+          },
+          "end": {
+            "offset": 3662,
+            "line": 118,
+            "column": 93
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "rule:deny_untrusted_execute_transfer/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3667,
+            "line": 119,
+            "column": 5
+          },
+          "end": {
+            "offset": 3700,
+            "line": 119,
+            "column": 38
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "rule:allow_scoped_execute_transfer",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 2837,
+            "line": 98,
+            "column": 3
+          },
+          "end": {
+            "offset": 3330,
+            "line": 108,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/language-cookbook/finance-transfer-standard.aipl",
+        "nodePath": "rule:deny_untrusted_execute_transfer",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/language-cookbook/finance-transfer-standard.aipl",
+          "start": {
+            "offset": 3334,
+            "line": 110,
+            "column": 3
+          },
+          "end": {
+            "offset": 3704,
+            "line": 120,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

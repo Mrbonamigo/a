@@ -1,0 +1,917 @@
+{
+  "schemaVersion": "aipc.governance-ir.v2",
+  "module": "compat.aipl.v1.hiring_ai_accountability",
+  "declarations": [
+    {
+      "kind": "policy",
+      "value": {
+        "id": "hiring_ai_accountability",
+        "version": "0.1.0",
+        "defaultEffect": "forbid",
+        "authority": null,
+        "rules": [
+          {
+            "id": "allow_candidate_recommendation_with_human_review",
+            "effect": "permit",
+            "target": {
+              "actions": [
+                "recommend_candidate"
+              ],
+              "resources": [
+                "candidate_profile"
+              ]
+            },
+            "condition": {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "actor",
+                      "department"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "talent"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "lte",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "context",
+                      "risk_level"
+                    ]
+                  },
+                  "right": {
+                    "kind": "string",
+                    "value": "medium"
+                  }
+                },
+                {
+                  "kind": "comparison",
+                  "operator": "eq",
+                  "left": {
+                    "kind": "reference",
+                    "path": [
+                      "data",
+                      "sensitive_attributes_used"
+                    ]
+                  },
+                  "right": {
+                    "kind": "boolean",
+                    "value": false
+                  }
+                }
+              ]
+            },
+            "requirements": [
+              {
+                "kind": "approval",
+                "mode": "human",
+                "roles": [
+                  "recruiter"
+                ]
+              },
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Hiring AI recommendations require a recruiter in the loop and a full audit trail.",
+            "tags": [
+              "hiring",
+              "human-oversight",
+              "fundamental-rights"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/accountability/hiring-ai.aipl",
+              "start": {
+                "offset": 78,
+                "line": 5,
+                "column": 3
+              },
+              "end": {
+                "offset": 630,
+                "line": 22,
+                "column": 4
+              }
+            }
+          },
+          {
+            "id": "deny_sensitive_attribute_hiring_decision",
+            "effect": "forbid",
+            "target": {
+              "actions": [
+                "recommend_candidate",
+                "reject_candidate"
+              ],
+              "resources": [
+                "candidate_profile"
+              ]
+            },
+            "condition": {
+              "kind": "comparison",
+              "operator": "eq",
+              "left": {
+                "kind": "reference",
+                "path": [
+                  "data",
+                  "sensitive_attributes_used"
+                ]
+              },
+              "right": {
+                "kind": "boolean",
+                "value": true
+              }
+            },
+            "requirements": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "reason": "Sensitive attributes must not drive hiring recommendations or rejection decisions.",
+            "tags": [
+              "hiring",
+              "discrimination-risk",
+              "deny"
+            ],
+            "sourceMap": {
+              "sourceId": "./examples/accountability/hiring-ai.aipl",
+              "start": {
+                "offset": 634,
+                "line": 24,
+                "column": 3
+              },
+              "end": {
+                "offset": 1061,
+                "line": 36,
+                "column": 4
+              }
+            }
+          }
+        ],
+        "evidence": [],
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 1063,
+            "line": 37,
+            "column": 2
+          }
+        }
+      }
+    }
+  ],
+  "compatibility": {
+    "namespace": "aipl.v1",
+    "sourceSha256": "693311158c893d369660708503fb43bd3c532b5ada7fe565fe15227a83911302",
+    "preservedSource": "policy \"hiring_ai_accountability\" {\n  version = \"0.1.0\"\n  default = \"deny\"\n\n  rule \"allow_candidate_recommendation_with_human_review\" {\n    effect = \"allow\"\n\n    target {\n      actions = [\"recommend_candidate\"]\n      resources = [\"candidate_profile\"]\n    }\n\n    when = all(\n      eq(actor.department, \"talent\"),\n      lte(context.risk_level, \"medium\"),\n      eq(data.sensitive_attributes_used, false)\n    )\n\n    require = [approval(\"human:recruiter\"), audit(\"full\")]\n    reason = \"Hiring AI recommendations require a recruiter in the loop and a full audit trail.\"\n    tags = [\"hiring\", \"human-oversight\", \"fundamental-rights\"]\n  }\n\n  rule \"deny_sensitive_attribute_hiring_decision\" {\n    effect = \"deny\"\n\n    target {\n      actions = [\"recommend_candidate\", \"reject_candidate\"]\n      resources = [\"candidate_profile\"]\n    }\n\n    when = eq(data.sensitive_attributes_used, true)\n    require = [audit(\"full\")]\n    reason = \"Sensitive attributes must not drive hiring recommendations or rejection decisions.\"\n    tags = [\"hiring\", \"discrimination-risk\", \"deny\"]\n  }\n}\n",
+    "legacyFields": [
+      {
+        "nodePath": "policy:hiring_ai_accountability",
+        "name": "version",
+        "rawValue": "\"0.1.0\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 38,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 55,
+            "line": 2,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "policy:hiring_ai_accountability",
+        "name": "default",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 58,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 74,
+            "line": 3,
+            "column": 19
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_candidate_recommendation_with_human_review",
+        "name": "effect",
+        "rawValue": "\"allow\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 140,
+            "line": 6,
+            "column": 5
+          },
+          "end": {
+            "offset": 156,
+            "line": 6,
+            "column": 21
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"recommend_candidate\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 177,
+            "line": 9,
+            "column": 7
+          },
+          "end": {
+            "offset": 210,
+            "line": 9,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"candidate_profile\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 217,
+            "line": 10,
+            "column": 7
+          },
+          "end": {
+            "offset": 250,
+            "line": 10,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_candidate_recommendation_with_human_review",
+        "name": "when",
+        "rawValue": "all(\n      eq(actor.department, \"talent\"),\n      lte(context.risk_level, \"medium\"),\n      eq(data.sensitive_attributes_used, false)\n    )",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 262,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 406,
+            "line": 17,
+            "column": 6
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_candidate_recommendation_with_human_review",
+        "name": "require",
+        "rawValue": "[approval(\"human:recruiter\"), audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 412,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 466,
+            "line": 19,
+            "column": 59
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_candidate_recommendation_with_human_review",
+        "name": "reason",
+        "rawValue": "\"Hiring AI recommendations require a recruiter in the loop and a full audit trail.\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 471,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 563,
+            "line": 20,
+            "column": 97
+          }
+        }
+      },
+      {
+        "nodePath": "rule:allow_candidate_recommendation_with_human_review",
+        "name": "tags",
+        "rawValue": "[\"hiring\", \"human-oversight\", \"fundamental-rights\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 568,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 626,
+            "line": 21,
+            "column": 63
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_sensitive_attribute_hiring_decision",
+        "name": "effect",
+        "rawValue": "\"deny\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 688,
+            "line": 25,
+            "column": 5
+          },
+          "end": {
+            "offset": 703,
+            "line": 25,
+            "column": 20
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "actions",
+        "rawValue": "[\"recommend_candidate\", \"reject_candidate\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 724,
+            "line": 28,
+            "column": 7
+          },
+          "end": {
+            "offset": 777,
+            "line": 28,
+            "column": 60
+          }
+        }
+      },
+      {
+        "nodePath": "target:target",
+        "name": "resources",
+        "rawValue": "[\"candidate_profile\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 784,
+            "line": 29,
+            "column": 7
+          },
+          "end": {
+            "offset": 817,
+            "line": 29,
+            "column": 40
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_sensitive_attribute_hiring_decision",
+        "name": "when",
+        "rawValue": "eq(data.sensitive_attributes_used, true)",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 829,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 876,
+            "line": 32,
+            "column": 52
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_sensitive_attribute_hiring_decision",
+        "name": "require",
+        "rawValue": "[audit(\"full\")]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 881,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 906,
+            "line": 33,
+            "column": 30
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_sensitive_attribute_hiring_decision",
+        "name": "reason",
+        "rawValue": "\"Sensitive attributes must not drive hiring recommendations or rejection decisions.\"",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 911,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 1004,
+            "line": 34,
+            "column": 98
+          }
+        }
+      },
+      {
+        "nodePath": "rule:deny_sensitive_attribute_hiring_decision",
+        "name": "tags",
+        "rawValue": "[\"hiring\", \"discrimination-risk\", \"deny\"]",
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 1009,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 1057,
+            "line": 35,
+            "column": 53
+          }
+        }
+      }
+    ],
+    "dispositions": [
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "policy:hiring_ai_accountability",
+        "sourceKind": "policy",
+        "destination": "governanceIr.declarations.policy",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 1063,
+            "line": 37,
+            "column": 2
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "policy:hiring_ai_accountability/field:version",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 38,
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "offset": 55,
+            "line": 2,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "policy:hiring_ai_accountability/field:default",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 58,
+            "line": 3,
+            "column": 3
+          },
+          "end": {
+            "offset": 74,
+            "line": 3,
+            "column": 19
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "rule:allow_candidate_recommendation_with_human_review/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 140,
+            "line": 6,
+            "column": 5
+          },
+          "end": {
+            "offset": 156,
+            "line": 6,
+            "column": 21
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "rule:allow_candidate_recommendation_with_human_review/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 162,
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "offset": 256,
+            "line": 11,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 177,
+            "line": 9,
+            "column": 7
+          },
+          "end": {
+            "offset": 210,
+            "line": 9,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 217,
+            "line": 10,
+            "column": 7
+          },
+          "end": {
+            "offset": 250,
+            "line": 10,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "rule:allow_candidate_recommendation_with_human_review/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 262,
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "offset": 406,
+            "line": 17,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "rule:allow_candidate_recommendation_with_human_review/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 412,
+            "line": 19,
+            "column": 5
+          },
+          "end": {
+            "offset": 466,
+            "line": 19,
+            "column": 59
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "rule:allow_candidate_recommendation_with_human_review/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 471,
+            "line": 20,
+            "column": 5
+          },
+          "end": {
+            "offset": 563,
+            "line": 20,
+            "column": 97
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "rule:allow_candidate_recommendation_with_human_review/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 568,
+            "line": 21,
+            "column": 5
+          },
+          "end": {
+            "offset": 626,
+            "line": 21,
+            "column": 63
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "rule:deny_sensitive_attribute_hiring_decision/field:effect",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 688,
+            "line": 25,
+            "column": 5
+          },
+          "end": {
+            "offset": 703,
+            "line": 25,
+            "column": 20
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "rule:deny_sensitive_attribute_hiring_decision/target",
+        "sourceKind": "target",
+        "destination": "governanceIr.policy.rules.target",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 709,
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "offset": 823,
+            "line": 30,
+            "column": 6
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "target:target/field:actions",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 724,
+            "line": 28,
+            "column": 7
+          },
+          "end": {
+            "offset": 777,
+            "line": 28,
+            "column": 60
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "target:target/field:resources",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 784,
+            "line": 29,
+            "column": 7
+          },
+          "end": {
+            "offset": 817,
+            "line": 29,
+            "column": 40
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "rule:deny_sensitive_attribute_hiring_decision/field:when",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 829,
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "offset": 876,
+            "line": 32,
+            "column": 52
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "rule:deny_sensitive_attribute_hiring_decision/field:require",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 881,
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "offset": 906,
+            "line": 33,
+            "column": 30
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "rule:deny_sensitive_attribute_hiring_decision/field:reason",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 911,
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "offset": 1004,
+            "line": 34,
+            "column": 98
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "rule:deny_sensitive_attribute_hiring_decision/field:tags",
+        "sourceKind": "field",
+        "destination": "typed-field",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 1009,
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "offset": 1057,
+            "line": 35,
+            "column": 53
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "rule:allow_candidate_recommendation_with_human_review",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 78,
+            "line": 5,
+            "column": 3
+          },
+          "end": {
+            "offset": 630,
+            "line": 22,
+            "column": 4
+          }
+        }
+      },
+      {
+        "sourcePath": "./examples/accountability/hiring-ai.aipl",
+        "nodePath": "rule:deny_sensitive_attribute_hiring_decision",
+        "sourceKind": "rule",
+        "destination": "governanceIr.policy.rules",
+        "status": "typed_destination",
+        "reasonCode": null,
+        "sourceMap": {
+          "sourceId": "./examples/accountability/hiring-ai.aipl",
+          "start": {
+            "offset": 634,
+            "line": 24,
+            "column": 3
+          },
+          "end": {
+            "offset": 1061,
+            "line": 36,
+            "column": 4
+          }
+        }
+      }
+    ],
+    "ambiguities": []
+  }
+}

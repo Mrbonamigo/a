@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "stage": "E17",
+  "createdAt": "2026-08-08T22:38:00Z",
+  "files": [
+    "workbench/dotnet/Aipc.AuthorityCanvas/**",
+    "workbench/dotnet/Aipc.AuthorityCanvas.Tests/**",
+    "workbench/dotnet/Aipc.ScenarioCli/**",
+    "workbench/dotnet/Aipc.Workbench.App/**",
+    "examples/v2/e17/**",
+    "scripts/e17/**",
+    "release/evidence/e17/**",
+    "00_PROJECT_CONTROL/**"
+  ],
+  "validation": [
+    "Node-derived Authority Canvas and deterministic large-graph dataset",
+    "semantic zoom, time travel, consequence/delegation/bypass path modes, and blast radius",
+    "approved-plan-only apply plus rollback, drift, power gained/lost, and historical replay",
+    "normal, boundary, bad, adversarial, and cascade deterministic scenarios",
+    "byte-equivalent Scenario CLI and UI result hashes",
+    "signed graph and scenario exports",
+    "native Skia-backed render and frame-time evidence"
+  ],
+  "baselineScopesInvalidated": [],
+  "greenV2ScopesInvalidated": [],
+  "expectedDependencyEvolution": [
+    "E15-E16 native Workbench gains E17 workspaces; E09 Node graph and E10 decision contracts are consumed unchanged"
+  ]
+}

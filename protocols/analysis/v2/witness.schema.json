@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aipc.local/schemas/witness-v2.json",
+  "type": "object",
+  "required": ["kind", "ruleId", "request", "expectedEffect", "observedEffect", "reasonCodes"],
+  "properties": {
+    "kind": { "enum": ["positive", "negative", "boundary"] },
+    "ruleId": { "type": "string" },
+    "request": { "type": "object" },
+    "expectedEffect": { "enum": ["permit", "forbid", "defer", "quarantine"] },
+    "observedEffect": { "enum": ["permit", "forbid", "defer", "quarantine"] },
+    "reasonCodes": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

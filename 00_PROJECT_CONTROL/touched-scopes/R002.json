@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "aipc.project-control.touched-scope.v1",
+  "phase": "R002",
+  "title": "Founder Comprehension and Externalization Work",
+  "authority": "G:\\AIPC_v2_Founder_Comprehension_Externalization_Work_Handoff_R002.docx",
+  "files": [
+    "internal/r002/**",
+    "00_PROJECT_CONTROL/touched-scopes/R002.json"
+  ],
+  "frozenDependencies": [
+    "00_PROJECT_CONTROL/** except 00_PROJECT_CONTROL/touched-scopes/R002.json",
+    "authoring/**",
+    "authority/**",
+    "canon/**",
+    "conformance/**",
+    "core/**",
+    "evidence/**",
+    "measurement/**",
+    "node/**",
+    "observatory/**",
+    "protocols/**",
+    "release/reference-edition-r001/**",
+    "runtime/**",
+    "workbench/**"
+  ],
+  "constraints": [
+    "All newly authored R002 material is English-only.",
+    "R002 work is private and staged; it is not publication authorization.",
+    "No product architecture, core semantics, licensing, repository visibility, or release channel is changed.",
+    "R002 tools may read or copy allowlisted canonical artifacts but must not mutate frozen dependencies.",
+    "External outreach is not authorized."
+  ]
+}

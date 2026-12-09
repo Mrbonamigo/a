@@ -1,0 +1,46 @@
+{
+    "schemaVersion":  "aipc.conformance.case-manifest.v2",
+    "caseId":  "TARGET-EQUIV-0001",
+    "title":  "Supported targets agree",
+    "plane":  "cross_target_equivalence",
+    "purpose":  "normative_behavior",
+    "proves":  "cross-target semantic equivalence",
+    "normativeRequirementIds":  [
+                                    "AIPC-TARGET-EQUIVALENCE"
+                                ],
+    "specificationLinks":  [
+                               "protocols/conformance/v2/case-manifest.schema.json#AIPC-TARGET-EQUIVALENCE"
+                           ],
+    "profileIds":  [
+                       "runner-portability-self-test"
+                   ],
+    "invocation":  {
+                       "schemaVersion":  "aipc.conformance.invocation.v2",
+                       "caseId":  "TARGET-EQUIV-0001",
+                       "operation":  "cross_target_equivalence",
+                       "input":  {
+
+                                 }
+                   },
+    "assertions":  [
+                       {
+                           "path":  "output.equivalent",
+                           "operator":  "equals",
+                           "expected":  true,
+                           "normativeReason":  "supported targets preserve semantics"
+                       },
+                       {
+                           "path":  "output.native",
+                           "operator":  "equals",
+                           "expected":  "forbid",
+                           "normativeReason":  "native result is explicit"
+                       }
+                   ],
+    "acceptedExitCodes":  [
+                              0
+                          ],
+    "timeoutMs":  5000,
+    "maximumDurationMs":  null,
+    "rationalePtBr":  "O caso TARGET-EQUIV-0001 prova cross-target semantic equivalence.",
+    "rationaleEnUs":  "Case TARGET-EQUIV-0001 proves cross-target semantic equivalence."
+}

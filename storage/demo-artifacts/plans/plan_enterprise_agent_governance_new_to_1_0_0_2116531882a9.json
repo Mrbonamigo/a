@@ -1,0 +1,3540 @@
+{
+  "schemaVersion": "aipc.plan.v1",
+  "planId": "plan_enterprise_agent_governance_new_to_1_0_0_2116531882a9",
+  "createdAt": "2026-05-31T00:04:53.043Z",
+  "policyName": "enterprise_agent_governance",
+  "toVersion": "1.0.0",
+  "stage": "production",
+  "sourceName": "enterprise_agent_governance",
+  "stateDir": "/mnt/data/aipc_next/AIPC/.aipc-demo-state",
+  "status": "changes",
+  "exitCode": 2,
+  "summary": {
+    "headline": "enterprise_agent_governance new -> 1.0.0 has 3 change(s) and is ready for governed review.",
+    "totalChanges": 3,
+    "blockerCount": 0,
+    "highSeverityCount": 2,
+    "approvalRequired": true,
+    "candidateArtifactHash": "e21f714cc67f3e3974e569de0a5d2ee36d0f1e5eef42346053030df81b08d301",
+    "candidateManifestHash": "c82a0dbef52a73e644d5f1590835904c132c5061e4badb337da9da97cadcb4dd"
+  },
+  "changes": [
+    {
+      "id": "change-001-new-policy",
+      "class": "add",
+      "severity": "high",
+      "entity": "enterprise_agent_governance",
+      "message": "New policy enterprise_agent_governance@1.0.0 will be introduced into state.",
+      "requiresApproval": true
+    },
+    {
+      "id": "change-002-graph-surface",
+      "class": "runtime-surface-change",
+      "severity": "warning",
+      "entity": "enterprise_agent_governance",
+      "message": "Permission graph changes add 40 node(s), 55 edge(s), and 0 risk path(s).",
+      "source": "graph-delta",
+      "requiresApproval": false
+    },
+    {
+      "id": "change-003-blast-radius-increase",
+      "class": "expand",
+      "severity": "high",
+      "entity": "enterprise_agent_governance",
+      "message": "Blast-radius score increased by 60 point(s) to high.",
+      "source": "blast-radius-delta",
+      "requiresApproval": true
+    }
+  ],
+  "complianceDelta": {
+    "fromTotalControls": 0,
+    "toTotalControls": 17,
+    "fromCoveredControls": 0,
+    "toCoveredControls": 8,
+    "fromNotCoveredControls": 0,
+    "toNotCoveredControls": 6,
+    "postureChanged": true,
+    "gainedControls": [
+      "EU_AI_ACT:EUAIA-HUMAN-OVERSIGHT-02",
+      "EU_AI_ACT:EUAIA-RISK-CLASSIFICATION-01",
+      "EU_AI_ACT:EUAIA-TRACEABILITY-03",
+      "ISO_42001:ISO42001-OPS-11",
+      "NIST_AI_RMF:NIST-MAP-02",
+      "OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-DATA-02",
+      "OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-MEMORY-03",
+      "SOC2:SOC2-CC8-CHANGE-02"
+    ],
+    "lostControls": []
+  },
+  "riskDelta": {
+    "schemaVersion": "aipc.plan-risk-delta.v1",
+    "to": {
+      "riskPaths": 0,
+      "criticalRiskPaths": 0,
+      "highOrCriticalPaths": 0,
+      "complianceGaps": 9
+    },
+    "delta": {
+      "riskPaths": 0,
+      "criticalRiskPaths": 0,
+      "highOrCriticalPaths": 0,
+      "complianceGaps": 9
+    },
+    "interpretation": "No increased graph-derived risk exposure detected."
+  },
+  "graphDelta": {
+    "schemaVersion": "aipc.plan-graph-delta.v1",
+    "to": {
+      "nodes": 40,
+      "edges": 55,
+      "riskPaths": 0,
+      "criticalRiskPaths": 0
+    },
+    "addedNodes": 40,
+    "addedEdges": 55,
+    "riskPathDelta": 0,
+    "criticalRiskPathDelta": 0
+  },
+  "blastRadiusDelta": {
+    "schemaVersion": "aipc.blast-radius-delta.v1",
+    "to": {
+      "score": 60,
+      "level": "high"
+    },
+    "delta": {
+      "score": 60,
+      "levelChanged": true,
+      "direction": "increased"
+    },
+    "interpretation": "Blast-radius exposure increased. Review approval, evidence, data and tool-chain controls before apply."
+  },
+  "approvalsRequired": [
+    {
+      "reason": "New policy enterprise_agent_governance@1.0.0 will be introduced into state.",
+      "roleHint": "policy_owner",
+      "severity": "high"
+    },
+    {
+      "reason": "Blast-radius score increased by 60 point(s) to high.",
+      "roleHint": "policy_owner",
+      "severity": "high"
+    },
+    {
+      "reason": "Production state transition requires explicit approver metadata and change reason.",
+      "roleHint": "release_manager + accountable_owner",
+      "severity": "high"
+    }
+  ],
+  "candidateArtifacts": {
+    "manifest": {
+      "schemaVersion": "aipc.manifest.v0.5",
+      "sourceSchemaVersion": "aipl.v1",
+      "policyName": "enterprise_agent_governance",
+      "version": "1.0.0",
+      "defaultEffect": "deny",
+      "semantics": {
+        "orderedEnums": [
+          {
+            "path": "context.risk_level",
+            "name": "risk_level",
+            "values": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
+          },
+          {
+            "path": "data.classification",
+            "name": "data_classification",
+            "values": [
+              "public",
+              "internal",
+              "confidential",
+              "restricted"
+            ]
+          },
+          {
+            "path": "audit.level",
+            "name": "audit_level",
+            "values": [
+              "none",
+              "standard",
+              "full"
+            ]
+          }
+        ]
+      },
+      "approvalModel": {
+        "modes": [],
+        "rulesRequiringApproval": []
+      },
+      "lifecycle": {
+        "currentStage": "production",
+        "allowedDecisionStages": [
+          "production"
+        ],
+        "promotionRequiredForProduction": true
+      },
+      "precedenceModel": {
+        "strategy": "most_specific_wins_deny_tiebreak",
+        "description": "The most specific matched rule wins. Specificity increases with tighter conditions and stronger requirements. Deny wins ties."
+      },
+      "agentic": {
+        "schemaVersion": "aipc.agentic-model.v0.1",
+        "declaredBlockCount": 10,
+        "systems": [
+          {
+            "kind": "ai_system",
+            "name": "enterprise_ai_ops",
+            "fields": {
+              "owner": "platform_ai",
+              "department": "security",
+              "stage": "production",
+              "risk_class": "high",
+              "regulatory_profile": "enterprise_ai_governance"
+            },
+            "sourceLocation": {
+              "line": 6,
+              "column": 3,
+              "offset": 110
+            }
+          }
+        ],
+        "agents": [
+          {
+            "kind": "agent",
+            "name": "enterprise_ops_agent",
+            "fields": {
+              "owner": "platform_ai",
+              "autonomy": "supervised_action",
+              "tools": [
+                "ticket.create",
+                "email.draft",
+                "knowledge.search"
+              ],
+              "allowed_actions": [
+                "create_ticket",
+                "draft_external_email",
+                "search_internal_knowledge"
+              ],
+              "forbidden_actions": [
+                "send_external_email",
+                "modify_identity",
+                "execute_code"
+              ],
+              "approvals": [
+                "external_comms_dual"
+              ],
+              "evidence": "agent_decision_evidence",
+              "memory": "limited_session_memory",
+              "blast_radius": "enterprise_ops_radius"
+            },
+            "sourceLocation": {
+              "line": 21,
+              "column": 3,
+              "offset": 514
+            }
+          }
+        ],
+        "tools": [
+          {
+            "kind": "tool",
+            "name": "ticket.create",
+            "fields": {
+              "kind": "saas_action",
+              "server": "internal_service_desk",
+              "risk": "medium",
+              "actions": [
+                "create_ticket"
+              ],
+              "data_access": [
+                "ticket_context.internal"
+              ],
+              "requires_approval": false
+            },
+            "sourceLocation": {
+              "line": 33,
+              "column": 3,
+              "offset": 1016
+            }
+          },
+          {
+            "kind": "tool",
+            "name": "email.draft",
+            "fields": {
+              "kind": "saas_action",
+              "server": "enterprise_mail",
+              "risk": "medium",
+              "actions": [
+                "draft_external_email"
+              ],
+              "data_access": [
+                "customer_contact.internal"
+              ],
+              "requires_approval": false
+            },
+            "sourceLocation": {
+              "line": 42,
+              "column": 3,
+              "offset": 1236
+            }
+          },
+          {
+            "kind": "tool",
+            "name": "knowledge.search",
+            "fields": {
+              "kind": "retrieval",
+              "server": "enterprise_knowledge_base",
+              "risk": "low",
+              "actions": [
+                "search_internal_knowledge"
+              ],
+              "data_access": [
+                "knowledge_base.internal"
+              ],
+              "requires_approval": false
+            },
+            "sourceLocation": {
+              "line": 52,
+              "column": 3,
+              "offset": 1458
+            }
+          }
+        ],
+        "dataSources": [],
+        "actions": [],
+        "approvalWorkflows": [
+          {
+            "kind": "approval_workflow",
+            "name": "external_comms_dual",
+            "fields": {
+              "mode": "dual",
+              "roles": [
+                "manager",
+                "compliance_officer"
+              ],
+              "timeout_minutes": 60,
+              "expiry_minutes": 120,
+              "evidence_required": [
+                "reason",
+                "approver_identity",
+                "policy_hash",
+                "decision_trace"
+              ]
+            },
+            "sourceLocation": {
+              "line": 61,
+              "column": 3,
+              "offset": 1692
+            }
+          }
+        ],
+        "evidencePolicies": [
+          {
+            "kind": "evidence_policy",
+            "name": "agent_decision_evidence",
+            "fields": {
+              "log_prompts": true,
+              "log_tool_calls": true,
+              "hash_inputs": true,
+              "retention_days": 365,
+              "redaction_profile": "buyer_safe"
+            },
+            "sourceLocation": {
+              "line": 69,
+              "column": 3,
+              "offset": 1944
+            }
+          }
+        ],
+        "memoryPolicies": [
+          {
+            "kind": "memory_policy",
+            "name": "limited_session_memory",
+            "fields": {
+              "scope": "session",
+              "allowed_fields": [
+                "case_id",
+                "ticket_id"
+              ],
+              "forbidden_fields": [
+                "payment_card",
+                "government_id"
+              ],
+              "ttl_minutes": 120,
+              "poisoning_checks": true
+            },
+            "sourceLocation": {
+              "line": 77,
+              "column": 3,
+              "offset": 2129
+            }
+          }
+        ],
+        "incidentPolicies": [],
+        "deployments": [
+          {
+            "kind": "deployment",
+            "name": "enterprise_agent_prod",
+            "fields": {
+              "stage": "production",
+              "allowed_decision_stages": [
+                "production"
+              ],
+              "fail_mode": "fail_closed_for_critical",
+              "rollout": "manual_approval",
+              "rollback": "previous_version"
+            },
+            "sourceLocation": {
+              "line": 85,
+              "column": 3,
+              "offset": 2352
+            }
+          }
+        ],
+        "regulatoryProfiles": [
+          {
+            "kind": "regulatory_profile",
+            "name": "enterprise_ai_governance",
+            "fields": {
+              "jurisdictions": [
+                "EU",
+                "US"
+              ],
+              "frameworks": [
+                "EU_AI_ACT",
+                "NIST_AI_RMF",
+                "ISO_42001"
+              ],
+              "risk_type": "enterprise_agent",
+              "evidence_level": "full"
+            },
+            "sourceLocation": {
+              "line": 14,
+              "column": 3,
+              "offset": 304
+            }
+          }
+        ]
+      },
+      "rules": [
+        {
+          "id": "enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1",
+          "name": "allow_internal_ticket_creation_with_audit",
+          "effect": "allow",
+          "target": {
+            "actions": [
+              "create_ticket"
+            ],
+            "resources": [
+              "service_desk_ticket"
+            ]
+          },
+          "when": {
+            "kind": "comparison",
+            "operator": "eq",
+            "left": {
+              "kind": "reference",
+              "path": [
+                "actor",
+                "department"
+              ]
+            },
+            "right": {
+              "kind": "string",
+              "value": "support"
+            }
+          },
+          "require": [
+            {
+              "kind": "audit",
+              "level": "standard"
+            },
+            {
+              "kind": "max_risk",
+              "level": "medium"
+            }
+          ],
+          "reason": "Internal ticket creation is allowed for support actors with standard audit.",
+          "tags": [
+            "agent",
+            "runtime",
+            "ticketing"
+          ]
+        },
+        {
+          "id": "enterprise_agent_governance.deny_external_send_without_approval.2",
+          "name": "deny_external_send_without_approval",
+          "effect": "deny",
+          "target": {
+            "actions": [
+              "send_external_email"
+            ],
+            "resources": [
+              "external_email"
+            ]
+          },
+          "when": {
+            "kind": "comparison",
+            "operator": "eq",
+            "left": {
+              "kind": "reference",
+              "path": [
+                "context",
+                "approval_status"
+              ]
+            },
+            "right": {
+              "kind": "string",
+              "value": "missing"
+            }
+          },
+          "require": [
+            {
+              "kind": "audit",
+              "level": "full"
+            }
+          ],
+          "reason": "External agent communication requires dual human approval before send.",
+          "tags": [
+            "agent",
+            "approval",
+            "external-action"
+          ]
+        }
+      ]
+    },
+    "graph": {
+      "schemaVersion": "aipc.permission-graph.v1",
+      "policyName": "enterprise_agent_governance",
+      "policyVersion": "1.0.0",
+      "generatedFromManifestSchema": "aipc.manifest.v0.5",
+      "nodes": [
+        {
+          "id": "action:create_ticket",
+          "kind": "action",
+          "label": "create_ticket",
+          "entityName": "create_ticket",
+          "riskLevel": "medium",
+          "metadata": {
+            "inferred": true,
+            "reason": "Allowed action without matching action block"
+          }
+        },
+        {
+          "id": "action:draft_external_email",
+          "kind": "action",
+          "label": "draft_external_email",
+          "entityName": "draft_external_email",
+          "riskLevel": "medium",
+          "metadata": {
+            "inferred": true,
+            "reason": "Allowed action without matching action block"
+          }
+        },
+        {
+          "id": "action:execute_code",
+          "kind": "action",
+          "label": "execute_code",
+          "entityName": "execute_code",
+          "riskLevel": "medium",
+          "metadata": {
+            "inferred": true,
+            "reason": "Forbidden action without matching action block"
+          }
+        },
+        {
+          "id": "action:modify_identity",
+          "kind": "action",
+          "label": "modify_identity",
+          "entityName": "modify_identity",
+          "riskLevel": "medium",
+          "metadata": {
+            "inferred": true,
+            "reason": "Forbidden action without matching action block"
+          }
+        },
+        {
+          "id": "action:search_internal_knowledge",
+          "kind": "action",
+          "label": "search_internal_knowledge",
+          "entityName": "search_internal_knowledge",
+          "riskLevel": "medium",
+          "metadata": {
+            "inferred": true,
+            "reason": "Allowed action without matching action block"
+          }
+        },
+        {
+          "id": "action:send_external_email",
+          "kind": "action",
+          "label": "send_external_email",
+          "entityName": "send_external_email",
+          "riskLevel": "medium",
+          "metadata": {
+            "inferred": true,
+            "reason": "Forbidden action without matching action block"
+          }
+        },
+        {
+          "id": "agent:enterprise_ops_agent",
+          "kind": "agent",
+          "label": "enterprise_ops_agent",
+          "entityName": "enterprise_ops_agent",
+          "riskLevel": "low",
+          "metadata": {
+            "owner": "platform_ai",
+            "autonomy": "supervised_action",
+            "tools": [
+              "ticket.create",
+              "email.draft",
+              "knowledge.search"
+            ],
+            "allowed_actions": [
+              "create_ticket",
+              "draft_external_email",
+              "search_internal_knowledge"
+            ],
+            "forbidden_actions": [
+              "send_external_email",
+              "modify_identity",
+              "execute_code"
+            ],
+            "approvals": [
+              "external_comms_dual"
+            ],
+            "evidence": "agent_decision_evidence",
+            "memory": "limited_session_memory",
+            "blast_radius": "enterprise_ops_radius"
+          }
+        },
+        {
+          "id": "approval_workflow:external_comms_dual",
+          "kind": "approval_workflow",
+          "label": "external_comms_dual",
+          "entityName": "external_comms_dual",
+          "riskLevel": "low",
+          "metadata": {
+            "mode": "dual",
+            "roles": [
+              "manager",
+              "compliance_officer"
+            ],
+            "timeout_minutes": 60,
+            "expiry_minutes": 120,
+            "evidence_required": [
+              "reason",
+              "approver_identity",
+              "policy_hash",
+              "decision_trace"
+            ]
+          }
+        },
+        {
+          "id": "compliance_control:EU_AI_ACT:EUAIA-HUMAN-OVERSIGHT-02",
+          "kind": "compliance_control",
+          "label": "EU_AI_ACT EUAIA-HUMAN-OVERSIGHT-02",
+          "entityName": "EUAIA-HUMAN-OVERSIGHT-02",
+          "riskLevel": "low",
+          "metadata": {
+            "framework": "EU_AI_ACT",
+            "status": "covered",
+            "title": "Human oversight for high-impact actions",
+            "coverage": "substantial"
+          }
+        },
+        {
+          "id": "compliance_control:EU_AI_ACT:EUAIA-RISK-CLASSIFICATION-01",
+          "kind": "compliance_control",
+          "label": "EU_AI_ACT EUAIA-RISK-CLASSIFICATION-01",
+          "entityName": "EUAIA-RISK-CLASSIFICATION-01",
+          "riskLevel": "low",
+          "metadata": {
+            "framework": "EU_AI_ACT",
+            "status": "covered",
+            "title": "Risk classification and intended-use evidence",
+            "coverage": "substantial"
+          }
+        },
+        {
+          "id": "compliance_control:EU_AI_ACT:EUAIA-TRACEABILITY-03",
+          "kind": "compliance_control",
+          "label": "EU_AI_ACT EUAIA-TRACEABILITY-03",
+          "entityName": "EUAIA-TRACEABILITY-03",
+          "riskLevel": "low",
+          "metadata": {
+            "framework": "EU_AI_ACT",
+            "status": "covered",
+            "title": "Traceability and event logging",
+            "coverage": "substantial"
+          }
+        },
+        {
+          "id": "compliance_control:ISO_27001:ISO27001-A5-INCIDENT-02",
+          "kind": "compliance_control",
+          "label": "ISO_27001 ISO27001-A5-INCIDENT-02",
+          "entityName": "ISO27001-A5-INCIDENT-02",
+          "riskLevel": "high",
+          "metadata": {
+            "framework": "ISO_27001",
+            "status": "not_covered",
+            "title": "Incident reconstruction and evidence preservation",
+            "coverage": "partial"
+          }
+        },
+        {
+          "id": "compliance_control:ISO_27001:ISO27001-A8-ACCESS-01",
+          "kind": "compliance_control",
+          "label": "ISO_27001 ISO27001-A8-ACCESS-01",
+          "entityName": "ISO27001-A8-ACCESS-01",
+          "riskLevel": "high",
+          "metadata": {
+            "framework": "ISO_27001",
+            "status": "not_covered",
+            "title": "Access restriction for privileged or admin agent actions",
+            "coverage": "partial"
+          }
+        },
+        {
+          "id": "compliance_control:ISO_42001:ISO42001-CTRL-07",
+          "kind": "compliance_control",
+          "label": "ISO_42001 ISO42001-CTRL-07",
+          "entityName": "ISO42001-CTRL-07",
+          "riskLevel": "high",
+          "metadata": {
+            "framework": "ISO_42001",
+            "status": "not_covered",
+            "title": "AI control boundaries for sensitive data",
+            "coverage": "partial"
+          }
+        },
+        {
+          "id": "compliance_control:ISO_42001:ISO42001-OPS-11",
+          "kind": "compliance_control",
+          "label": "ISO_42001 ISO42001-OPS-11",
+          "entityName": "ISO42001-OPS-11",
+          "riskLevel": "low",
+          "metadata": {
+            "framework": "ISO_42001",
+            "status": "covered",
+            "title": "Operational change and release governance",
+            "coverage": "substantial"
+          }
+        },
+        {
+          "id": "compliance_control:NIST_AI_RMF:NIST-GOV-01",
+          "kind": "compliance_control",
+          "label": "NIST_AI_RMF NIST-GOV-01",
+          "entityName": "NIST-GOV-01",
+          "riskLevel": "medium",
+          "metadata": {
+            "framework": "NIST_AI_RMF",
+            "status": "partially_covered",
+            "title": "Accountable ownership and governance structure",
+            "coverage": "partial"
+          }
+        },
+        {
+          "id": "compliance_control:NIST_AI_RMF:NIST-MAP-02",
+          "kind": "compliance_control",
+          "label": "NIST_AI_RMF NIST-MAP-02",
+          "entityName": "NIST-MAP-02",
+          "riskLevel": "low",
+          "metadata": {
+            "framework": "NIST_AI_RMF",
+            "status": "covered",
+            "title": "Context-aware risk mapping",
+            "coverage": "substantial"
+          }
+        },
+        {
+          "id": "compliance_control:NIST_AI_RMF:NIST-MEASURE-04",
+          "kind": "compliance_control",
+          "label": "NIST_AI_RMF NIST-MEASURE-04",
+          "entityName": "NIST-MEASURE-04",
+          "riskLevel": "high",
+          "metadata": {
+            "framework": "NIST_AI_RMF",
+            "status": "not_covered",
+            "title": "Measured behavior through tests and traces",
+            "coverage": "partial"
+          }
+        },
+        {
+          "id": "compliance_control:NIST_GENAI_PROFILE:NIST-GENAI-ABUSE-01",
+          "kind": "compliance_control",
+          "label": "NIST_GENAI_PROFILE NIST-GENAI-ABUSE-01",
+          "entityName": "NIST-GENAI-ABUSE-01",
+          "riskLevel": "high",
+          "metadata": {
+            "framework": "NIST_GENAI_PROFILE",
+            "status": "not_covered",
+            "title": "Misuse and prompt-injection resistant tool use",
+            "coverage": "partial"
+          }
+        },
+        {
+          "id": "compliance_control:NIST_GENAI_PROFILE:NIST-GENAI-CONTENT-02",
+          "kind": "compliance_control",
+          "label": "NIST_GENAI_PROFILE NIST-GENAI-CONTENT-02",
+          "entityName": "NIST-GENAI-CONTENT-02",
+          "riskLevel": "medium",
+          "metadata": {
+            "framework": "NIST_GENAI_PROFILE",
+            "status": "partially_covered",
+            "title": "External communication control",
+            "coverage": "partial"
+          }
+        },
+        {
+          "id": "compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-DATA-02",
+          "kind": "compliance_control",
+          "label": "OWASP_AGENTIC_TOP_10 OWASP-AGENTIC-DATA-02",
+          "entityName": "OWASP-AGENTIC-DATA-02",
+          "riskLevel": "low",
+          "metadata": {
+            "framework": "OWASP_AGENTIC_TOP_10",
+            "status": "covered",
+            "title": "Data exfiltration path control",
+            "coverage": "substantial"
+          }
+        },
+        {
+          "id": "compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-MEMORY-03",
+          "kind": "compliance_control",
+          "label": "OWASP_AGENTIC_TOP_10 OWASP-AGENTIC-MEMORY-03",
+          "entityName": "OWASP-AGENTIC-MEMORY-03",
+          "riskLevel": "low",
+          "metadata": {
+            "framework": "OWASP_AGENTIC_TOP_10",
+            "status": "covered",
+            "title": "Memory poisoning controls",
+            "coverage": "substantial"
+          }
+        },
+        {
+          "id": "compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-TOOL-01",
+          "kind": "compliance_control",
+          "label": "OWASP_AGENTIC_TOP_10 OWASP-AGENTIC-TOOL-01",
+          "entityName": "OWASP-AGENTIC-TOOL-01",
+          "riskLevel": "high",
+          "metadata": {
+            "framework": "OWASP_AGENTIC_TOP_10",
+            "status": "not_covered",
+            "title": "Unsafe tool execution defense",
+            "coverage": "partial"
+          }
+        },
+        {
+          "id": "compliance_control:SOC2:SOC2-CC6-AGENT-01",
+          "kind": "compliance_control",
+          "label": "SOC2 SOC2-CC6-AGENT-01",
+          "entityName": "SOC2-CC6-AGENT-01",
+          "riskLevel": "medium",
+          "metadata": {
+            "framework": "SOC2",
+            "status": "partially_covered",
+            "title": "Logical access and tool authorization",
+            "coverage": "partial"
+          }
+        },
+        {
+          "id": "compliance_control:SOC2:SOC2-CC8-CHANGE-02",
+          "kind": "compliance_control",
+          "label": "SOC2 SOC2-CC8-CHANGE-02",
+          "entityName": "SOC2-CC8-CHANGE-02",
+          "riskLevel": "low",
+          "metadata": {
+            "framework": "SOC2",
+            "status": "covered",
+            "title": "Change management with reviewable plan",
+            "coverage": "substantial"
+          }
+        },
+        {
+          "id": "data_source:customer_contact",
+          "kind": "data_source",
+          "label": "customer_contact",
+          "entityName": "customer_contact",
+          "riskLevel": "medium",
+          "metadata": {
+            "inferred": true,
+            "reason": "Data reference inferred from tool data_access"
+          }
+        },
+        {
+          "id": "data_source:external_email",
+          "kind": "data_source",
+          "label": "external_email",
+          "entityName": "external_email",
+          "riskLevel": "medium",
+          "metadata": {
+            "inferred": true,
+            "reason": "Resource inferred from rule target"
+          }
+        },
+        {
+          "id": "data_source:knowledge_base",
+          "kind": "data_source",
+          "label": "knowledge_base",
+          "entityName": "knowledge_base",
+          "riskLevel": "medium",
+          "metadata": {
+            "inferred": true,
+            "reason": "Data reference inferred from tool data_access"
+          }
+        },
+        {
+          "id": "data_source:service_desk_ticket",
+          "kind": "data_source",
+          "label": "service_desk_ticket",
+          "entityName": "service_desk_ticket",
+          "riskLevel": "medium",
+          "metadata": {
+            "inferred": true,
+            "reason": "Resource inferred from rule target"
+          }
+        },
+        {
+          "id": "data_source:ticket_context",
+          "kind": "data_source",
+          "label": "ticket_context",
+          "entityName": "ticket_context",
+          "riskLevel": "medium",
+          "metadata": {
+            "inferred": true,
+            "reason": "Data reference inferred from tool data_access"
+          }
+        },
+        {
+          "id": "deployment:enterprise_agent_prod",
+          "kind": "deployment",
+          "label": "enterprise_agent_prod",
+          "entityName": "enterprise_agent_prod",
+          "riskLevel": "low",
+          "metadata": {
+            "stage": "production",
+            "allowed_decision_stages": [
+              "production"
+            ],
+            "fail_mode": "fail_closed_for_critical",
+            "rollout": "manual_approval",
+            "rollback": "previous_version"
+          }
+        },
+        {
+          "id": "evidence_policy:agent_decision_evidence",
+          "kind": "evidence_policy",
+          "label": "agent_decision_evidence",
+          "entityName": "agent_decision_evidence",
+          "riskLevel": "low",
+          "metadata": {
+            "log_prompts": true,
+            "log_tool_calls": true,
+            "hash_inputs": true,
+            "retention_days": 365,
+            "redaction_profile": "buyer_safe"
+          }
+        },
+        {
+          "id": "memory_policy:limited_session_memory",
+          "kind": "memory_policy",
+          "label": "limited_session_memory",
+          "entityName": "limited_session_memory",
+          "riskLevel": "low",
+          "metadata": {
+            "scope": "session",
+            "allowed_fields": [
+              "case_id",
+              "ticket_id"
+            ],
+            "forbidden_fields": [
+              "payment_card",
+              "government_id"
+            ],
+            "ttl_minutes": 120,
+            "poisoning_checks": true
+          }
+        },
+        {
+          "id": "policy:enterprise_agent_governance",
+          "kind": "policy",
+          "label": "enterprise_agent_governance@1.0.0",
+          "entityName": "enterprise_agent_governance",
+          "riskLevel": "high",
+          "metadata": {
+            "version": "1.0.0",
+            "defaultEffect": "deny",
+            "stage": "production",
+            "sourceSchemaVersion": "aipl.v1"
+          }
+        },
+        {
+          "id": "regulatory_profile:enterprise_ai_governance",
+          "kind": "regulatory_profile",
+          "label": "enterprise_ai_governance",
+          "entityName": "enterprise_ai_governance",
+          "riskLevel": "low",
+          "metadata": {
+            "jurisdictions": [
+              "EU",
+              "US"
+            ],
+            "frameworks": [
+              "EU_AI_ACT",
+              "NIST_AI_RMF",
+              "ISO_42001"
+            ],
+            "risk_type": "enterprise_agent",
+            "evidence_level": "full"
+          }
+        },
+        {
+          "id": "rule:enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1",
+          "kind": "rule",
+          "label": "allow_internal_ticket_creation_with_audit",
+          "entityName": "allow_internal_ticket_creation_with_audit",
+          "riskLevel": "medium",
+          "metadata": {
+            "effect": "allow",
+            "actions": [
+              "create_ticket"
+            ],
+            "resources": [
+              "service_desk_ticket"
+            ],
+            "require": [
+              {
+                "kind": "audit",
+                "level": "standard"
+              },
+              {
+                "kind": "max_risk",
+                "level": "medium"
+              }
+            ],
+            "tags": [
+              "agent",
+              "runtime",
+              "ticketing"
+            ]
+          }
+        },
+        {
+          "id": "rule:enterprise_agent_governance.deny_external_send_without_approval.2",
+          "kind": "rule",
+          "label": "deny_external_send_without_approval",
+          "entityName": "deny_external_send_without_approval",
+          "riskLevel": "high",
+          "metadata": {
+            "effect": "deny",
+            "actions": [
+              "send_external_email"
+            ],
+            "resources": [
+              "external_email"
+            ],
+            "require": [
+              {
+                "kind": "audit",
+                "level": "full"
+              }
+            ],
+            "tags": [
+              "agent",
+              "approval",
+              "external-action"
+            ]
+          }
+        },
+        {
+          "id": "tool:email.draft",
+          "kind": "tool",
+          "label": "email.draft",
+          "entityName": "email.draft",
+          "riskLevel": "medium",
+          "metadata": {
+            "kind": "saas_action",
+            "server": "enterprise_mail",
+            "risk": "medium",
+            "actions": [
+              "draft_external_email"
+            ],
+            "data_access": [
+              "customer_contact.internal"
+            ],
+            "requires_approval": false
+          }
+        },
+        {
+          "id": "tool:knowledge.search",
+          "kind": "tool",
+          "label": "knowledge.search",
+          "entityName": "knowledge.search",
+          "riskLevel": "low",
+          "metadata": {
+            "kind": "retrieval",
+            "server": "enterprise_knowledge_base",
+            "risk": "low",
+            "actions": [
+              "search_internal_knowledge"
+            ],
+            "data_access": [
+              "knowledge_base.internal"
+            ],
+            "requires_approval": false
+          }
+        },
+        {
+          "id": "tool:ticket.create",
+          "kind": "tool",
+          "label": "ticket.create",
+          "entityName": "ticket.create",
+          "riskLevel": "medium",
+          "metadata": {
+            "kind": "saas_action",
+            "server": "internal_service_desk",
+            "risk": "medium",
+            "actions": [
+              "create_ticket"
+            ],
+            "data_access": [
+              "ticket_context.internal"
+            ],
+            "requires_approval": false
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "accesses_data:rule:enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1->data_source:service_desk_ticket",
+          "from": "rule:enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1",
+          "to": "data_source:service_desk_ticket",
+          "kind": "accesses_data",
+          "label": "targets resource",
+          "riskLevel": "medium",
+          "metadata": {
+            "ruleName": "allow_internal_ticket_creation_with_audit",
+            "resource": "service_desk_ticket"
+          }
+        },
+        {
+          "id": "accesses_data:rule:enterprise_agent_governance.deny_external_send_without_approval.2->data_source:external_email",
+          "from": "rule:enterprise_agent_governance.deny_external_send_without_approval.2",
+          "to": "data_source:external_email",
+          "kind": "accesses_data",
+          "label": "targets resource",
+          "riskLevel": "high",
+          "metadata": {
+            "ruleName": "deny_external_send_without_approval",
+            "resource": "external_email"
+          }
+        },
+        {
+          "id": "accesses_data:tool:email.draft->data_source:customer_contact",
+          "from": "tool:email.draft",
+          "to": "data_source:customer_contact",
+          "kind": "accesses_data",
+          "label": "accesses data",
+          "riskLevel": "medium",
+          "metadata": {
+            "tool": "email.draft",
+            "dataSource": "customer_contact.internal"
+          }
+        },
+        {
+          "id": "accesses_data:tool:knowledge.search->data_source:knowledge_base",
+          "from": "tool:knowledge.search",
+          "to": "data_source:knowledge_base",
+          "kind": "accesses_data",
+          "label": "accesses data",
+          "riskLevel": "medium",
+          "metadata": {
+            "tool": "knowledge.search",
+            "dataSource": "knowledge_base.internal"
+          }
+        },
+        {
+          "id": "accesses_data:tool:ticket.create->data_source:ticket_context",
+          "from": "tool:ticket.create",
+          "to": "data_source:ticket_context",
+          "kind": "accesses_data",
+          "label": "accesses data",
+          "riskLevel": "medium",
+          "metadata": {
+            "tool": "ticket.create",
+            "dataSource": "ticket_context.internal"
+          }
+        },
+        {
+          "id": "allows_action:agent:enterprise_ops_agent->action:create_ticket",
+          "from": "agent:enterprise_ops_agent",
+          "to": "action:create_ticket",
+          "kind": "allows_action",
+          "label": "allows action",
+          "riskLevel": "medium",
+          "metadata": {
+            "agent": "enterprise_ops_agent",
+            "action": "create_ticket"
+          }
+        },
+        {
+          "id": "allows_action:agent:enterprise_ops_agent->action:draft_external_email",
+          "from": "agent:enterprise_ops_agent",
+          "to": "action:draft_external_email",
+          "kind": "allows_action",
+          "label": "allows action",
+          "riskLevel": "medium",
+          "metadata": {
+            "agent": "enterprise_ops_agent",
+            "action": "draft_external_email"
+          }
+        },
+        {
+          "id": "allows_action:agent:enterprise_ops_agent->action:search_internal_knowledge",
+          "from": "agent:enterprise_ops_agent",
+          "to": "action:search_internal_knowledge",
+          "kind": "allows_action",
+          "label": "allows action",
+          "riskLevel": "medium",
+          "metadata": {
+            "agent": "enterprise_ops_agent",
+            "action": "search_internal_knowledge"
+          }
+        },
+        {
+          "id": "allows_action:rule:enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1->action:create_ticket",
+          "from": "rule:enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1",
+          "to": "action:create_ticket",
+          "kind": "allows_action",
+          "label": "allows action",
+          "riskLevel": "medium",
+          "metadata": {
+            "ruleName": "allow_internal_ticket_creation_with_audit"
+          }
+        },
+        {
+          "id": "allows_action:tool:email.draft->action:draft_external_email",
+          "from": "tool:email.draft",
+          "to": "action:draft_external_email",
+          "kind": "allows_action",
+          "label": "performs action",
+          "riskLevel": "medium",
+          "metadata": {
+            "tool": "email.draft",
+            "action": "draft_external_email"
+          }
+        },
+        {
+          "id": "allows_action:tool:knowledge.search->action:search_internal_knowledge",
+          "from": "tool:knowledge.search",
+          "to": "action:search_internal_knowledge",
+          "kind": "allows_action",
+          "label": "performs action",
+          "riskLevel": "low",
+          "metadata": {
+            "tool": "knowledge.search",
+            "action": "search_internal_knowledge"
+          }
+        },
+        {
+          "id": "allows_action:tool:ticket.create->action:create_ticket",
+          "from": "tool:ticket.create",
+          "to": "action:create_ticket",
+          "kind": "allows_action",
+          "label": "performs action",
+          "riskLevel": "medium",
+          "metadata": {
+            "tool": "ticket.create",
+            "action": "create_ticket"
+          }
+        },
+        {
+          "id": "covers_control:rule:enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1->compliance_control:EU_AI_ACT:EUAIA-TRACEABILITY-03",
+          "from": "rule:enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1",
+          "to": "compliance_control:EU_AI_ACT:EUAIA-TRACEABILITY-03",
+          "kind": "covers_control",
+          "label": "covers control",
+          "riskLevel": "low",
+          "metadata": {
+            "ruleName": "allow_internal_ticket_creation_with_audit"
+          }
+        },
+        {
+          "id": "covers_control:rule:enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1->compliance_control:NIST_AI_RMF:NIST-MAP-02",
+          "from": "rule:enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1",
+          "to": "compliance_control:NIST_AI_RMF:NIST-MAP-02",
+          "kind": "covers_control",
+          "label": "covers control",
+          "riskLevel": "low",
+          "metadata": {
+            "ruleName": "allow_internal_ticket_creation_with_audit"
+          }
+        },
+        {
+          "id": "covers_control:rule:enterprise_agent_governance.deny_external_send_without_approval.2->compliance_control:EU_AI_ACT:EUAIA-TRACEABILITY-03",
+          "from": "rule:enterprise_agent_governance.deny_external_send_without_approval.2",
+          "to": "compliance_control:EU_AI_ACT:EUAIA-TRACEABILITY-03",
+          "kind": "covers_control",
+          "label": "covers control",
+          "riskLevel": "low",
+          "metadata": {
+            "ruleName": "deny_external_send_without_approval"
+          }
+        },
+        {
+          "id": "covers_control:rule:enterprise_agent_governance.deny_external_send_without_approval.2->compliance_control:NIST_GENAI_PROFILE:NIST-GENAI-CONTENT-02",
+          "from": "rule:enterprise_agent_governance.deny_external_send_without_approval.2",
+          "to": "compliance_control:NIST_GENAI_PROFILE:NIST-GENAI-CONTENT-02",
+          "kind": "covers_control",
+          "label": "covers control",
+          "riskLevel": "low",
+          "metadata": {
+            "ruleName": "deny_external_send_without_approval"
+          }
+        },
+        {
+          "id": "covers_control:rule:enterprise_agent_governance.deny_external_send_without_approval.2->compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-DATA-02",
+          "from": "rule:enterprise_agent_governance.deny_external_send_without_approval.2",
+          "to": "compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-DATA-02",
+          "kind": "covers_control",
+          "label": "covers control",
+          "riskLevel": "low",
+          "metadata": {
+            "ruleName": "deny_external_send_without_approval"
+          }
+        },
+        {
+          "id": "covers_control:rule:enterprise_agent_governance.deny_external_send_without_approval.2->compliance_control:SOC2:SOC2-CC6-AGENT-01",
+          "from": "rule:enterprise_agent_governance.deny_external_send_without_approval.2",
+          "to": "compliance_control:SOC2:SOC2-CC6-AGENT-01",
+          "kind": "covers_control",
+          "label": "covers control",
+          "riskLevel": "low",
+          "metadata": {
+            "ruleName": "deny_external_send_without_approval"
+          }
+        },
+        {
+          "id": "declares:policy:enterprise_agent_governance->agent:enterprise_ops_agent",
+          "from": "policy:enterprise_agent_governance",
+          "to": "agent:enterprise_ops_agent",
+          "kind": "declares",
+          "label": "declares agent",
+          "riskLevel": "low",
+          "metadata": {}
+        },
+        {
+          "id": "declares:policy:enterprise_agent_governance->approval_workflow:external_comms_dual",
+          "from": "policy:enterprise_agent_governance",
+          "to": "approval_workflow:external_comms_dual",
+          "kind": "declares",
+          "label": "declares approval_workflow",
+          "riskLevel": "low",
+          "metadata": {}
+        },
+        {
+          "id": "declares:policy:enterprise_agent_governance->deployment:enterprise_agent_prod",
+          "from": "policy:enterprise_agent_governance",
+          "to": "deployment:enterprise_agent_prod",
+          "kind": "declares",
+          "label": "declares deployment",
+          "riskLevel": "low",
+          "metadata": {}
+        },
+        {
+          "id": "declares:policy:enterprise_agent_governance->evidence_policy:agent_decision_evidence",
+          "from": "policy:enterprise_agent_governance",
+          "to": "evidence_policy:agent_decision_evidence",
+          "kind": "declares",
+          "label": "declares evidence_policy",
+          "riskLevel": "low",
+          "metadata": {}
+        },
+        {
+          "id": "declares:policy:enterprise_agent_governance->memory_policy:limited_session_memory",
+          "from": "policy:enterprise_agent_governance",
+          "to": "memory_policy:limited_session_memory",
+          "kind": "declares",
+          "label": "declares memory_policy",
+          "riskLevel": "low",
+          "metadata": {}
+        },
+        {
+          "id": "declares:policy:enterprise_agent_governance->regulatory_profile:enterprise_ai_governance",
+          "from": "policy:enterprise_agent_governance",
+          "to": "regulatory_profile:enterprise_ai_governance",
+          "kind": "declares",
+          "label": "declares regulatory_profile",
+          "riskLevel": "low",
+          "metadata": {}
+        },
+        {
+          "id": "declares:policy:enterprise_agent_governance->rule:enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1",
+          "from": "policy:enterprise_agent_governance",
+          "to": "rule:enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1",
+          "kind": "declares",
+          "label": "declares rule",
+          "riskLevel": "medium",
+          "metadata": {
+            "ruleId": "enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1"
+          }
+        },
+        {
+          "id": "declares:policy:enterprise_agent_governance->rule:enterprise_agent_governance.deny_external_send_without_approval.2",
+          "from": "policy:enterprise_agent_governance",
+          "to": "rule:enterprise_agent_governance.deny_external_send_without_approval.2",
+          "kind": "declares",
+          "label": "declares rule",
+          "riskLevel": "high",
+          "metadata": {
+            "ruleId": "enterprise_agent_governance.deny_external_send_without_approval.2"
+          }
+        },
+        {
+          "id": "declares:policy:enterprise_agent_governance->tool:email.draft",
+          "from": "policy:enterprise_agent_governance",
+          "to": "tool:email.draft",
+          "kind": "declares",
+          "label": "declares tool",
+          "riskLevel": "medium",
+          "metadata": {}
+        },
+        {
+          "id": "declares:policy:enterprise_agent_governance->tool:knowledge.search",
+          "from": "policy:enterprise_agent_governance",
+          "to": "tool:knowledge.search",
+          "kind": "declares",
+          "label": "declares tool",
+          "riskLevel": "low",
+          "metadata": {}
+        },
+        {
+          "id": "declares:policy:enterprise_agent_governance->tool:ticket.create",
+          "from": "policy:enterprise_agent_governance",
+          "to": "tool:ticket.create",
+          "kind": "declares",
+          "label": "declares tool",
+          "riskLevel": "medium",
+          "metadata": {}
+        },
+        {
+          "id": "forbids_action:agent:enterprise_ops_agent->action:execute_code",
+          "from": "agent:enterprise_ops_agent",
+          "to": "action:execute_code",
+          "kind": "forbids_action",
+          "label": "forbids action",
+          "riskLevel": "medium",
+          "metadata": {
+            "agent": "enterprise_ops_agent",
+            "action": "execute_code"
+          }
+        },
+        {
+          "id": "forbids_action:agent:enterprise_ops_agent->action:modify_identity",
+          "from": "agent:enterprise_ops_agent",
+          "to": "action:modify_identity",
+          "kind": "forbids_action",
+          "label": "forbids action",
+          "riskLevel": "medium",
+          "metadata": {
+            "agent": "enterprise_ops_agent",
+            "action": "modify_identity"
+          }
+        },
+        {
+          "id": "forbids_action:agent:enterprise_ops_agent->action:send_external_email",
+          "from": "agent:enterprise_ops_agent",
+          "to": "action:send_external_email",
+          "kind": "forbids_action",
+          "label": "forbids action",
+          "riskLevel": "medium",
+          "metadata": {
+            "agent": "enterprise_ops_agent",
+            "action": "send_external_email"
+          }
+        },
+        {
+          "id": "forbids_action:rule:enterprise_agent_governance.deny_external_send_without_approval.2->action:send_external_email",
+          "from": "rule:enterprise_agent_governance.deny_external_send_without_approval.2",
+          "to": "action:send_external_email",
+          "kind": "forbids_action",
+          "label": "denys action",
+          "riskLevel": "high",
+          "metadata": {
+            "ruleName": "deny_external_send_without_approval"
+          }
+        },
+        {
+          "id": "mapped_to_framework:policy:enterprise_agent_governance->compliance_control:EU_AI_ACT:EUAIA-HUMAN-OVERSIGHT-02",
+          "from": "policy:enterprise_agent_governance",
+          "to": "compliance_control:EU_AI_ACT:EUAIA-HUMAN-OVERSIGHT-02",
+          "kind": "mapped_to_framework",
+          "label": "mapped to framework",
+          "riskLevel": "low",
+          "metadata": {
+            "status": "covered"
+          }
+        },
+        {
+          "id": "mapped_to_framework:policy:enterprise_agent_governance->compliance_control:EU_AI_ACT:EUAIA-RISK-CLASSIFICATION-01",
+          "from": "policy:enterprise_agent_governance",
+          "to": "compliance_control:EU_AI_ACT:EUAIA-RISK-CLASSIFICATION-01",
+          "kind": "mapped_to_framework",
+          "label": "mapped to framework",
+          "riskLevel": "low",
+          "metadata": {
+            "status": "covered"
+          }
+        },
+        {
+          "id": "mapped_to_framework:policy:enterprise_agent_governance->compliance_control:EU_AI_ACT:EUAIA-TRACEABILITY-03",
+          "from": "policy:enterprise_agent_governance",
+          "to": "compliance_control:EU_AI_ACT:EUAIA-TRACEABILITY-03",
+          "kind": "mapped_to_framework",
+          "label": "mapped to framework",
+          "riskLevel": "low",
+          "metadata": {
+            "status": "covered"
+          }
+        },
+        {
+          "id": "mapped_to_framework:policy:enterprise_agent_governance->compliance_control:ISO_27001:ISO27001-A5-INCIDENT-02",
+          "from": "policy:enterprise_agent_governance",
+          "to": "compliance_control:ISO_27001:ISO27001-A5-INCIDENT-02",
+          "kind": "mapped_to_framework",
+          "label": "mapped to framework",
+          "riskLevel": "high",
+          "metadata": {
+            "status": "not_covered"
+          }
+        },
+        {
+          "id": "mapped_to_framework:policy:enterprise_agent_governance->compliance_control:ISO_27001:ISO27001-A8-ACCESS-01",
+          "from": "policy:enterprise_agent_governance",
+          "to": "compliance_control:ISO_27001:ISO27001-A8-ACCESS-01",
+          "kind": "mapped_to_framework",
+          "label": "mapped to framework",
+          "riskLevel": "high",
+          "metadata": {
+            "status": "not_covered"
+          }
+        },
+        {
+          "id": "mapped_to_framework:policy:enterprise_agent_governance->compliance_control:ISO_42001:ISO42001-CTRL-07",
+          "from": "policy:enterprise_agent_governance",
+          "to": "compliance_control:ISO_42001:ISO42001-CTRL-07",
+          "kind": "mapped_to_framework",
+          "label": "mapped to framework",
+          "riskLevel": "high",
+          "metadata": {
+            "status": "not_covered"
+          }
+        },
+        {
+          "id": "mapped_to_framework:policy:enterprise_agent_governance->compliance_control:ISO_42001:ISO42001-OPS-11",
+          "from": "policy:enterprise_agent_governance",
+          "to": "compliance_control:ISO_42001:ISO42001-OPS-11",
+          "kind": "mapped_to_framework",
+          "label": "mapped to framework",
+          "riskLevel": "low",
+          "metadata": {
+            "status": "covered"
+          }
+        },
+        {
+          "id": "mapped_to_framework:policy:enterprise_agent_governance->compliance_control:NIST_AI_RMF:NIST-GOV-01",
+          "from": "policy:enterprise_agent_governance",
+          "to": "compliance_control:NIST_AI_RMF:NIST-GOV-01",
+          "kind": "mapped_to_framework",
+          "label": "mapped to framework",
+          "riskLevel": "low",
+          "metadata": {
+            "status": "partially_covered"
+          }
+        },
+        {
+          "id": "mapped_to_framework:policy:enterprise_agent_governance->compliance_control:NIST_AI_RMF:NIST-MAP-02",
+          "from": "policy:enterprise_agent_governance",
+          "to": "compliance_control:NIST_AI_RMF:NIST-MAP-02",
+          "kind": "mapped_to_framework",
+          "label": "mapped to framework",
+          "riskLevel": "low",
+          "metadata": {
+            "status": "covered"
+          }
+        },
+        {
+          "id": "mapped_to_framework:policy:enterprise_agent_governance->compliance_control:NIST_AI_RMF:NIST-MEASURE-04",
+          "from": "policy:enterprise_agent_governance",
+          "to": "compliance_control:NIST_AI_RMF:NIST-MEASURE-04",
+          "kind": "mapped_to_framework",
+          "label": "mapped to framework",
+          "riskLevel": "high",
+          "metadata": {
+            "status": "not_covered"
+          }
+        },
+        {
+          "id": "mapped_to_framework:policy:enterprise_agent_governance->compliance_control:NIST_GENAI_PROFILE:NIST-GENAI-ABUSE-01",
+          "from": "policy:enterprise_agent_governance",
+          "to": "compliance_control:NIST_GENAI_PROFILE:NIST-GENAI-ABUSE-01",
+          "kind": "mapped_to_framework",
+          "label": "mapped to framework",
+          "riskLevel": "high",
+          "metadata": {
+            "status": "not_covered"
+          }
+        },
+        {
+          "id": "mapped_to_framework:policy:enterprise_agent_governance->compliance_control:NIST_GENAI_PROFILE:NIST-GENAI-CONTENT-02",
+          "from": "policy:enterprise_agent_governance",
+          "to": "compliance_control:NIST_GENAI_PROFILE:NIST-GENAI-CONTENT-02",
+          "kind": "mapped_to_framework",
+          "label": "mapped to framework",
+          "riskLevel": "low",
+          "metadata": {
+            "status": "partially_covered"
+          }
+        },
+        {
+          "id": "mapped_to_framework:policy:enterprise_agent_governance->compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-DATA-02",
+          "from": "policy:enterprise_agent_governance",
+          "to": "compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-DATA-02",
+          "kind": "mapped_to_framework",
+          "label": "mapped to framework",
+          "riskLevel": "low",
+          "metadata": {
+            "status": "covered"
+          }
+        },
+        {
+          "id": "mapped_to_framework:policy:enterprise_agent_governance->compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-MEMORY-03",
+          "from": "policy:enterprise_agent_governance",
+          "to": "compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-MEMORY-03",
+          "kind": "mapped_to_framework",
+          "label": "mapped to framework",
+          "riskLevel": "low",
+          "metadata": {
+            "status": "covered"
+          }
+        },
+        {
+          "id": "mapped_to_framework:policy:enterprise_agent_governance->compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-TOOL-01",
+          "from": "policy:enterprise_agent_governance",
+          "to": "compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-TOOL-01",
+          "kind": "mapped_to_framework",
+          "label": "mapped to framework",
+          "riskLevel": "high",
+          "metadata": {
+            "status": "not_covered"
+          }
+        },
+        {
+          "id": "mapped_to_framework:policy:enterprise_agent_governance->compliance_control:SOC2:SOC2-CC6-AGENT-01",
+          "from": "policy:enterprise_agent_governance",
+          "to": "compliance_control:SOC2:SOC2-CC6-AGENT-01",
+          "kind": "mapped_to_framework",
+          "label": "mapped to framework",
+          "riskLevel": "low",
+          "metadata": {
+            "status": "partially_covered"
+          }
+        },
+        {
+          "id": "mapped_to_framework:policy:enterprise_agent_governance->compliance_control:SOC2:SOC2-CC8-CHANGE-02",
+          "from": "policy:enterprise_agent_governance",
+          "to": "compliance_control:SOC2:SOC2-CC8-CHANGE-02",
+          "kind": "mapped_to_framework",
+          "label": "mapped to framework",
+          "riskLevel": "low",
+          "metadata": {
+            "status": "covered"
+          }
+        },
+        {
+          "id": "requires_evidence:rule:enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1->evidence_policy:agent_decision_evidence",
+          "from": "rule:enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1",
+          "to": "evidence_policy:agent_decision_evidence",
+          "kind": "requires_evidence",
+          "label": "requires evidence",
+          "riskLevel": "medium",
+          "metadata": {
+            "ruleName": "allow_internal_ticket_creation_with_audit",
+            "auditLevel": "standard"
+          }
+        },
+        {
+          "id": "requires_evidence:rule:enterprise_agent_governance.deny_external_send_without_approval.2->evidence_policy:agent_decision_evidence",
+          "from": "rule:enterprise_agent_governance.deny_external_send_without_approval.2",
+          "to": "evidence_policy:agent_decision_evidence",
+          "kind": "requires_evidence",
+          "label": "requires evidence",
+          "riskLevel": "medium",
+          "metadata": {
+            "ruleName": "deny_external_send_without_approval",
+            "auditLevel": "full"
+          }
+        },
+        {
+          "id": "uses_tool:agent:enterprise_ops_agent->tool:email.draft",
+          "from": "agent:enterprise_ops_agent",
+          "to": "tool:email.draft",
+          "kind": "uses_tool",
+          "label": "uses tool",
+          "riskLevel": "medium",
+          "metadata": {
+            "agent": "enterprise_ops_agent",
+            "tool": "email.draft"
+          }
+        },
+        {
+          "id": "uses_tool:agent:enterprise_ops_agent->tool:knowledge.search",
+          "from": "agent:enterprise_ops_agent",
+          "to": "tool:knowledge.search",
+          "kind": "uses_tool",
+          "label": "uses tool",
+          "riskLevel": "low",
+          "metadata": {
+            "agent": "enterprise_ops_agent",
+            "tool": "knowledge.search"
+          }
+        },
+        {
+          "id": "uses_tool:agent:enterprise_ops_agent->tool:ticket.create",
+          "from": "agent:enterprise_ops_agent",
+          "to": "tool:ticket.create",
+          "kind": "uses_tool",
+          "label": "uses tool",
+          "riskLevel": "medium",
+          "metadata": {
+            "agent": "enterprise_ops_agent",
+            "tool": "ticket.create"
+          }
+        }
+      ],
+      "riskPaths": [],
+      "summary": {
+        "nodeCount": 40,
+        "edgeCount": 55,
+        "agentCount": 1,
+        "toolCount": 3,
+        "dataSourceCount": 5,
+        "actionCount": 6,
+        "approvalWorkflowCount": 1,
+        "evidencePolicyCount": 1,
+        "riskPathCount": 0,
+        "criticalRiskPathCount": 0
+      }
+    },
+    "runtimeConfig": {
+      "schemaVersion": "aipc.runtime-config.v1",
+      "policyName": "enterprise_agent_governance",
+      "policyVersion": "1.0.0",
+      "stage": "production",
+      "defaultEffect": "deny",
+      "failMode": "closed",
+      "decisionSurfaces": [
+        {
+          "ruleId": "enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1",
+          "ruleName": "allow_internal_ticket_creation_with_audit",
+          "effect": "allow",
+          "actions": [
+            "create_ticket"
+          ],
+          "resources": [
+            "service_desk_ticket"
+          ],
+          "approvals": [],
+          "auditLevels": [
+            "standard"
+          ],
+          "maxRisk": "medium"
+        },
+        {
+          "ruleId": "enterprise_agent_governance.deny_external_send_without_approval.2",
+          "ruleName": "deny_external_send_without_approval",
+          "effect": "deny",
+          "actions": [
+            "send_external_email"
+          ],
+          "resources": [
+            "external_email"
+          ],
+          "approvals": [],
+          "auditLevels": [
+            "full"
+          ]
+        }
+      ],
+      "agents": [
+        {
+          "name": "enterprise_ops_agent",
+          "owner": "platform_ai",
+          "autonomy": "supervised_action",
+          "tools": [
+            "ticket.create",
+            "email.draft",
+            "knowledge.search"
+          ],
+          "forbiddenActions": [
+            "send_external_email",
+            "modify_identity",
+            "execute_code"
+          ]
+        }
+      ],
+      "toolRiskIndex": {
+        "ticket.create": "medium",
+        "email.draft": "medium",
+        "knowledge.search": "low"
+      },
+      "evidenceRequired": [
+        "agent_decision_evidence"
+      ]
+    },
+    "uiMetadata": {
+      "schemaVersion": "aipc.ui-metadata.v1",
+      "policyName": "enterprise_agent_governance",
+      "policyVersion": "1.0.0",
+      "commandCenter": {
+        "headline": "enterprise_agent_governance governs 1 agent(s), 3 tool(s), and 6 action surface(s) in production.",
+        "cards": [
+          {
+            "id": "agents",
+            "label": "Agents",
+            "value": 1,
+            "meaning": "Operational AI actors declared in AIPL."
+          },
+          {
+            "id": "tools",
+            "label": "Tools",
+            "value": 3,
+            "meaning": "Callable surfaces that can be governed before action."
+          },
+          {
+            "id": "risk_paths",
+            "label": "Risk paths",
+            "value": 0,
+            "meaning": "Paths that need review before production deployment."
+          },
+          {
+            "id": "critical_paths",
+            "label": "Critical paths",
+            "value": 0,
+            "meaning": "Paths that can materially affect safety, data, money, or external actions."
+          }
+        ],
+        "recommendedNextExport": "buyer-summary.md"
+      },
+      "screens": [
+        {
+          "id": "policy-studio",
+          "title": "Policy Studio",
+          "proves": "The policy is declared, parsed and diagnosable as code.",
+          "primaryEntities": [
+            "policy",
+            "rule"
+          ],
+          "exports": [
+            "manifest.json",
+            "compile-report.json"
+          ]
+        },
+        {
+          "id": "agent-graph",
+          "title": "Agent Graph",
+          "proves": "Agents, tools, data, actions, approvals and evidence are linked into an inspectable permission graph.",
+          "primaryEntities": [
+            "agent",
+            "tool",
+            "data_source",
+            "action"
+          ],
+          "exports": [
+            "graph.json",
+            "graph.mmd"
+          ]
+        },
+        {
+          "id": "plan-review",
+          "title": "Plan Review",
+          "proves": "Future policy changes can be reviewed before apply.",
+          "primaryEntities": [
+            "policy",
+            "rule"
+          ],
+          "exports": [
+            "plan-summary.md"
+          ],
+          "emptyState": "Plan engine arrives in PACK-04."
+        },
+        {
+          "id": "blast-radius",
+          "title": "Blast Radius",
+          "proves": "Risk paths are visible and ready for scoring.",
+          "primaryEntities": [
+            "agent",
+            "tool",
+            "action"
+          ],
+          "exports": [
+            "risk-metadata.json"
+          ],
+          "emptyState": "Full simulator arrives in PACK-07."
+        },
+        {
+          "id": "compliance-matrix",
+          "title": "Compliance Matrix",
+          "proves": "Technical governance controls are mapped to frameworks with explicit gaps.",
+          "primaryEntities": [
+            "compliance_control"
+          ],
+          "exports": [
+            "compliance-report.json"
+          ]
+        },
+        {
+          "id": "evidence-room",
+          "title": "Evidence Room",
+          "proves": "Artifacts are organized for buyer, CISO, legal/compliance and platform review.",
+          "primaryEntities": [
+            "policy",
+            "evidence_policy"
+          ],
+          "exports": [
+            "evidence-package.json"
+          ],
+          "emptyState": "Full Evidence Room arrives in PACK-14."
+        }
+      ],
+      "entityIndex": [
+        {
+          "kind": "action",
+          "name": "create_ticket",
+          "risk": "medium"
+        },
+        {
+          "kind": "action",
+          "name": "draft_external_email",
+          "risk": "medium"
+        },
+        {
+          "kind": "action",
+          "name": "execute_code",
+          "risk": "medium"
+        },
+        {
+          "kind": "action",
+          "name": "modify_identity",
+          "risk": "medium"
+        },
+        {
+          "kind": "action",
+          "name": "search_internal_knowledge",
+          "risk": "medium"
+        },
+        {
+          "kind": "action",
+          "name": "send_external_email",
+          "risk": "medium"
+        },
+        {
+          "kind": "agent",
+          "name": "enterprise_ops_agent",
+          "risk": "low",
+          "owner": "platform_ai"
+        },
+        {
+          "kind": "approval_workflow",
+          "name": "external_comms_dual",
+          "risk": "low"
+        },
+        {
+          "kind": "data_source",
+          "name": "customer_contact",
+          "risk": "medium"
+        },
+        {
+          "kind": "data_source",
+          "name": "external_email",
+          "risk": "medium"
+        },
+        {
+          "kind": "data_source",
+          "name": "knowledge_base",
+          "risk": "medium"
+        },
+        {
+          "kind": "data_source",
+          "name": "service_desk_ticket",
+          "risk": "medium"
+        },
+        {
+          "kind": "data_source",
+          "name": "ticket_context",
+          "risk": "medium"
+        },
+        {
+          "kind": "deployment",
+          "name": "enterprise_agent_prod",
+          "risk": "low"
+        },
+        {
+          "kind": "evidence_policy",
+          "name": "agent_decision_evidence",
+          "risk": "low"
+        },
+        {
+          "kind": "memory_policy",
+          "name": "limited_session_memory",
+          "risk": "low"
+        },
+        {
+          "kind": "regulatory_profile",
+          "name": "enterprise_ai_governance",
+          "risk": "low"
+        },
+        {
+          "kind": "tool",
+          "name": "email.draft",
+          "risk": "medium"
+        },
+        {
+          "kind": "tool",
+          "name": "knowledge.search",
+          "risk": "low"
+        },
+        {
+          "kind": "tool",
+          "name": "ticket.create",
+          "risk": "medium"
+        }
+      ]
+    },
+    "complianceReport": {
+      "schemaVersion": "aipc.compliance-report.v1",
+      "policyName": "enterprise_agent_governance",
+      "version": "1.0.0",
+      "summary": {
+        "totalControls": 17,
+        "applicableControls": 17,
+        "substantialCoverage": 8,
+        "partialCoverage": 9,
+        "coveredControls": 8,
+        "partiallyCoveredControls": 3,
+        "notCoveredControls": 6,
+        "notApplicableControls": 0,
+        "overallPosture": "moderate"
+      },
+      "frameworkSummaries": [
+        {
+          "framework": "EU_AI_ACT",
+          "totalControls": 3,
+          "applicableControls": 3,
+          "coveredControls": 3,
+          "partiallyCoveredControls": 0,
+          "notCoveredControls": 0
+        },
+        {
+          "framework": "ISO_27001",
+          "totalControls": 2,
+          "applicableControls": 2,
+          "coveredControls": 0,
+          "partiallyCoveredControls": 0,
+          "notCoveredControls": 2
+        },
+        {
+          "framework": "ISO_42001",
+          "totalControls": 2,
+          "applicableControls": 2,
+          "coveredControls": 1,
+          "partiallyCoveredControls": 0,
+          "notCoveredControls": 1
+        },
+        {
+          "framework": "NIST_AI_RMF",
+          "totalControls": 3,
+          "applicableControls": 3,
+          "coveredControls": 1,
+          "partiallyCoveredControls": 1,
+          "notCoveredControls": 1
+        },
+        {
+          "framework": "NIST_GENAI_PROFILE",
+          "totalControls": 2,
+          "applicableControls": 2,
+          "coveredControls": 0,
+          "partiallyCoveredControls": 1,
+          "notCoveredControls": 1
+        },
+        {
+          "framework": "OWASP_AGENTIC_TOP_10",
+          "totalControls": 3,
+          "applicableControls": 3,
+          "coveredControls": 2,
+          "partiallyCoveredControls": 0,
+          "notCoveredControls": 1
+        },
+        {
+          "framework": "SOC2",
+          "totalControls": 2,
+          "applicableControls": 2,
+          "coveredControls": 1,
+          "partiallyCoveredControls": 1,
+          "notCoveredControls": 0
+        }
+      ],
+      "controls": [
+        {
+          "framework": "EU_AI_ACT",
+          "controlId": "EUAIA-RISK-CLASSIFICATION-01",
+          "title": "Risk classification and intended-use evidence",
+          "rationale": "AI system block declares owner, risk class and regulatory profile.",
+          "coverage": "substantial",
+          "status": "covered",
+          "applicable": true,
+          "contributingRuleNames": [],
+          "evidenceRequirements": [
+            "manifest.json",
+            "graph.json"
+          ],
+          "evidenceArtifacts": [
+            "manifest.json",
+            "graph.json"
+          ],
+          "sourceMetadata": {
+            "packName": "eu-ai-act-agent-governance",
+            "packVersion": "2026.05",
+            "references": [
+              "EU_AI_ACT control mapping metadata 2026.05",
+              "AIPC technical governance evidence model"
+            ]
+          },
+          "gapSeverity": "high"
+        },
+        {
+          "framework": "EU_AI_ACT",
+          "controlId": "EUAIA-HUMAN-OVERSIGHT-02",
+          "title": "Human oversight for high-impact actions",
+          "rationale": "Show approval gates for risky, external, regulated or financial actions.",
+          "coverage": "substantial",
+          "status": "covered",
+          "applicable": true,
+          "contributingRuleNames": [],
+          "evidenceRequirements": [
+            "decision-trace.json / approval workflow artifact",
+            "runtime decision trace",
+            "ledger proof bundle"
+          ],
+          "evidenceArtifacts": [],
+          "sourceMetadata": {
+            "packName": "eu-ai-act-agent-governance",
+            "packVersion": "2026.05",
+            "references": [
+              "EU_AI_ACT control mapping metadata 2026.05",
+              "AIPC technical governance evidence model"
+            ]
+          },
+          "gapSeverity": "critical"
+        },
+        {
+          "framework": "EU_AI_ACT",
+          "controlId": "EUAIA-TRACEABILITY-03",
+          "title": "Traceability and event logging",
+          "rationale": "Policy requires audit evidence for one or more decisions.",
+          "coverage": "substantial",
+          "status": "covered",
+          "applicable": true,
+          "contributingRuleNames": [
+            "allow_internal_ticket_creation_with_audit",
+            "deny_external_send_without_approval"
+          ],
+          "evidenceRequirements": [
+            "ledger proof or audit trace",
+            "runtime decision trace",
+            "ledger proof bundle"
+          ],
+          "evidenceArtifacts": [],
+          "sourceMetadata": {
+            "packName": "eu-ai-act-agent-governance",
+            "packVersion": "2026.05",
+            "references": [
+              "EU_AI_ACT control mapping metadata 2026.05",
+              "AIPC technical governance evidence model"
+            ]
+          },
+          "gapSeverity": "high"
+        },
+        {
+          "framework": "NIST_AI_RMF",
+          "controlId": "NIST-GOV-01",
+          "title": "Accountable ownership and governance structure",
+          "rationale": "2/5 agentic entities declare accountable owner metadata.",
+          "coverage": "partial",
+          "status": "partially_covered",
+          "applicable": true,
+          "contributingRuleNames": [],
+          "gap": "Show owners for policies, AI systems, agents and tools. Missing or partial evidence: control proof.",
+          "remediation": "Add owner fields to ai_system, agent and tool blocks.",
+          "evidenceRequirements": [
+            "manifest.json",
+            "graph.json"
+          ],
+          "evidenceArtifacts": [
+            "manifest.json",
+            "graph.json"
+          ],
+          "sourceMetadata": {
+            "packName": "nist-ai-rmf-agent-controls",
+            "packVersion": "2026.05",
+            "references": [
+              "NIST_AI_RMF control mapping metadata 2026.05",
+              "AIPC technical governance evidence model"
+            ]
+          },
+          "gapSeverity": "medium"
+        },
+        {
+          "framework": "NIST_AI_RMF",
+          "controlId": "NIST-MAP-02",
+          "title": "Context-aware risk mapping",
+          "rationale": "Rules include risk-level comparisons or max_risk requirements.",
+          "coverage": "substantial",
+          "status": "covered",
+          "applicable": true,
+          "contributingRuleNames": [
+            "allow_internal_ticket_creation_with_audit"
+          ],
+          "evidenceRequirements": [
+            "manifest.json",
+            "graph.json"
+          ],
+          "evidenceArtifacts": [
+            "manifest.json",
+            "graph.json"
+          ],
+          "sourceMetadata": {
+            "packName": "nist-ai-rmf-agent-controls",
+            "packVersion": "2026.05",
+            "references": [
+              "NIST_AI_RMF control mapping metadata 2026.05",
+              "AIPC technical governance evidence model"
+            ]
+          },
+          "gapSeverity": "high"
+        },
+        {
+          "framework": "NIST_AI_RMF",
+          "controlId": "NIST-MEASURE-04",
+          "title": "Measured behavior through tests and traces",
+          "rationale": "Show policy tests, golden traces and decision evidence for risk paths.",
+          "coverage": "partial",
+          "status": "not_covered",
+          "applicable": true,
+          "contributingRuleNames": [],
+          "gap": "Show policy tests, golden traces and decision evidence for risk paths. Missing or partial evidence: policy-test-report.json, runtime decision trace.",
+          "remediation": "Run aipc test with coverage and attach decision traces to the evidence bundle.",
+          "evidenceRequirements": [
+            "policy-test-report.json",
+            "runtime decision trace"
+          ],
+          "evidenceArtifacts": [],
+          "sourceMetadata": {
+            "packName": "nist-ai-rmf-agent-controls",
+            "packVersion": "2026.05",
+            "references": [
+              "NIST_AI_RMF control mapping metadata 2026.05",
+              "AIPC technical governance evidence model"
+            ]
+          },
+          "gapSeverity": "high"
+        },
+        {
+          "framework": "NIST_GENAI_PROFILE",
+          "controlId": "NIST-GENAI-ABUSE-01",
+          "title": "Misuse and prompt-injection resistant tool use",
+          "rationale": "Show attack simulations for prompt injection, tool misuse and exfiltration paths.",
+          "coverage": "partial",
+          "status": "not_covered",
+          "applicable": true,
+          "contributingRuleNames": [],
+          "gap": "Show attack simulations for prompt injection, tool misuse and exfiltration paths. Missing or partial evidence: attack-sim-report.json, graph.json.",
+          "remediation": "Run attack simulations for prompt injection, rogue tools, memory poisoning and data exfiltration.",
+          "evidenceRequirements": [
+            "attack-sim-report.json",
+            "graph.json"
+          ],
+          "evidenceArtifacts": [],
+          "sourceMetadata": {
+            "packName": "nist-genai-agentic-profile",
+            "packVersion": "2026.05",
+            "references": [
+              "NIST_GENAI_PROFILE control mapping metadata 2026.05",
+              "AIPC technical governance evidence model"
+            ]
+          },
+          "gapSeverity": "critical"
+        },
+        {
+          "framework": "NIST_GENAI_PROFILE",
+          "controlId": "NIST-GENAI-CONTENT-02",
+          "title": "External communication control",
+          "rationale": "External communication actions are denied or approval-gated.",
+          "coverage": "partial",
+          "status": "partially_covered",
+          "applicable": true,
+          "contributingRuleNames": [
+            "deny_external_send_without_approval"
+          ],
+          "gap": "Show approval or deny-by-default behavior for external send actions. Missing or partial evidence: decision-trace.json / approval workflow artifact, runtime decision trace.",
+          "remediation": "Gate external email, ticketing and SaaS write actions behind approval or deny rules.",
+          "evidenceRequirements": [
+            "decision-trace.json / approval workflow artifact",
+            "runtime decision trace"
+          ],
+          "evidenceArtifacts": [],
+          "sourceMetadata": {
+            "packName": "nist-genai-agentic-profile",
+            "packVersion": "2026.05",
+            "references": [
+              "NIST_GENAI_PROFILE control mapping metadata 2026.05",
+              "AIPC technical governance evidence model"
+            ]
+          },
+          "gapSeverity": "high"
+        },
+        {
+          "framework": "ISO_42001",
+          "controlId": "ISO42001-CTRL-07",
+          "title": "AI control boundaries for sensitive data",
+          "rationale": "Show data classification boundaries and access controls.",
+          "coverage": "partial",
+          "status": "not_covered",
+          "applicable": true,
+          "contributingRuleNames": [],
+          "gap": "Show data classification boundaries and access controls. Missing or partial evidence: control proof.",
+          "remediation": "Declare data_source classification and add data.classification policy conditions.",
+          "evidenceRequirements": [
+            "manifest.json",
+            "graph.json"
+          ],
+          "evidenceArtifacts": [
+            "manifest.json",
+            "graph.json"
+          ],
+          "sourceMetadata": {
+            "packName": "iso-42001-ai-management-system",
+            "packVersion": "2026.05",
+            "references": [
+              "ISO_42001 control mapping metadata 2026.05",
+              "AIPC technical governance evidence model"
+            ]
+          },
+          "gapSeverity": "high"
+        },
+        {
+          "framework": "ISO_42001",
+          "controlId": "ISO42001-OPS-11",
+          "title": "Operational change and release governance",
+          "rationale": "Lifecycle metadata declares 'production' stage.",
+          "coverage": "substantial",
+          "status": "covered",
+          "applicable": true,
+          "contributingRuleNames": [],
+          "evidenceRequirements": [
+            "manifest.json",
+            "ledger proof bundle"
+          ],
+          "evidenceArtifacts": [
+            "manifest.json"
+          ],
+          "sourceMetadata": {
+            "packName": "iso-42001-ai-management-system",
+            "packVersion": "2026.05",
+            "references": [
+              "ISO_42001 control mapping metadata 2026.05",
+              "AIPC technical governance evidence model"
+            ]
+          },
+          "gapSeverity": "medium"
+        },
+        {
+          "framework": "SOC2",
+          "controlId": "SOC2-CC6-AGENT-01",
+          "title": "Logical access and tool authorization",
+          "rationale": "Risky tools are declared and paired with deny or approval controls.",
+          "coverage": "partial",
+          "status": "partially_covered",
+          "applicable": true,
+          "contributingRuleNames": [
+            "deny_external_send_without_approval"
+          ],
+          "gap": "Show tool allowlists, least-privilege tool scopes and denied dangerous actions. Missing or partial evidence: runtime decision trace.",
+          "remediation": "Declare tool risks, deny dangerous actions and route risky tool calls through PDP/MCP gateway.",
+          "evidenceRequirements": [
+            "graph.json",
+            "runtime decision trace"
+          ],
+          "evidenceArtifacts": [
+            "graph.json"
+          ],
+          "sourceMetadata": {
+            "packName": "soc2-agentic-change-and-security",
+            "packVersion": "2026.05",
+            "references": [
+              "SOC2 control mapping metadata 2026.05",
+              "AIPC technical governance evidence model"
+            ]
+          },
+          "gapSeverity": "high"
+        },
+        {
+          "framework": "SOC2",
+          "controlId": "SOC2-CC8-CHANGE-02",
+          "title": "Change management with reviewable plan",
+          "rationale": "Lifecycle metadata declares 'production' stage.",
+          "coverage": "substantial",
+          "status": "covered",
+          "applicable": true,
+          "contributingRuleNames": [],
+          "evidenceRequirements": [
+            "manifest.json",
+            "ledger proof bundle"
+          ],
+          "evidenceArtifacts": [
+            "manifest.json"
+          ],
+          "sourceMetadata": {
+            "packName": "soc2-agentic-change-and-security",
+            "packVersion": "2026.05",
+            "references": [
+              "SOC2 control mapping metadata 2026.05",
+              "AIPC technical governance evidence model"
+            ]
+          },
+          "gapSeverity": "medium"
+        },
+        {
+          "framework": "ISO_27001",
+          "controlId": "ISO27001-A8-ACCESS-01",
+          "title": "Access restriction for privileged or admin agent actions",
+          "rationale": "Show explicit deny or approval controls for admin, identity, code execution or financial actions.",
+          "coverage": "partial",
+          "status": "not_covered",
+          "applicable": true,
+          "contributingRuleNames": [],
+          "gap": "Show explicit deny or approval controls for admin, identity, code execution or financial actions. Missing or partial evidence: control proof.",
+          "remediation": "Add deny-by-default rules or dual approvals for admin, code execution, identity and financial action surfaces.",
+          "evidenceRequirements": [
+            "manifest.json",
+            "graph.json"
+          ],
+          "evidenceArtifacts": [
+            "manifest.json",
+            "graph.json"
+          ],
+          "sourceMetadata": {
+            "packName": "iso-27001-agent-security-controls",
+            "packVersion": "2026.05",
+            "references": [
+              "ISO_27001 control mapping metadata 2026.05",
+              "AIPC technical governance evidence model"
+            ]
+          },
+          "gapSeverity": "critical"
+        },
+        {
+          "framework": "ISO_27001",
+          "controlId": "ISO27001-A5-INCIDENT-02",
+          "title": "Incident reconstruction and evidence preservation",
+          "rationale": "Show incident policy and reconstruction requirements.",
+          "coverage": "partial",
+          "status": "not_covered",
+          "applicable": true,
+          "contributingRuleNames": [],
+          "gap": "Show incident policy and reconstruction requirements. Missing or partial evidence: incident-reconstruction.json, ledger proof bundle.",
+          "remediation": "Add incident_policy blocks and generate incident reconstruction packets for critical paths.",
+          "evidenceRequirements": [
+            "incident-reconstruction.json",
+            "ledger proof bundle"
+          ],
+          "evidenceArtifacts": [
+            "manifest.json"
+          ],
+          "sourceMetadata": {
+            "packName": "iso-27001-agent-security-controls",
+            "packVersion": "2026.05",
+            "references": [
+              "ISO_27001 control mapping metadata 2026.05",
+              "AIPC technical governance evidence model"
+            ]
+          },
+          "gapSeverity": "medium"
+        },
+        {
+          "framework": "OWASP_AGENTIC_TOP_10",
+          "controlId": "OWASP-AGENTIC-TOOL-01",
+          "title": "Unsafe tool execution defense",
+          "rationale": "Show tool-risk classification and approval for code execution or admin tools.",
+          "coverage": "partial",
+          "status": "not_covered",
+          "applicable": true,
+          "contributingRuleNames": [],
+          "gap": "Show tool-risk classification and approval for code execution or admin tools. Missing or partial evidence: attack-sim-report.json.",
+          "remediation": "Classify code-exec/admin tools and require approval/deny-by-default for dangerous calls.",
+          "evidenceRequirements": [
+            "graph.json",
+            "attack-sim-report.json"
+          ],
+          "evidenceArtifacts": [
+            "graph.json"
+          ],
+          "sourceMetadata": {
+            "packName": "owasp-agentic-top-10-governance",
+            "packVersion": "2026.05",
+            "references": [
+              "OWASP_AGENTIC_TOP_10 control mapping metadata 2026.05",
+              "AIPC technical governance evidence model"
+            ]
+          },
+          "gapSeverity": "critical"
+        },
+        {
+          "framework": "OWASP_AGENTIC_TOP_10",
+          "controlId": "OWASP-AGENTIC-DATA-02",
+          "title": "Data exfiltration path control",
+          "rationale": "Data export paths are denied or approval-gated.",
+          "coverage": "substantial",
+          "status": "covered",
+          "applicable": true,
+          "contributingRuleNames": [
+            "deny_external_send_without_approval"
+          ],
+          "evidenceRequirements": [
+            "graph.json",
+            "runtime decision trace",
+            "attack-sim-report.json"
+          ],
+          "evidenceArtifacts": [
+            "graph.json"
+          ],
+          "sourceMetadata": {
+            "packName": "owasp-agentic-top-10-governance",
+            "packVersion": "2026.05",
+            "references": [
+              "OWASP_AGENTIC_TOP_10 control mapping metadata 2026.05",
+              "AIPC technical governance evidence model"
+            ]
+          },
+          "gapSeverity": "critical"
+        },
+        {
+          "framework": "OWASP_AGENTIC_TOP_10",
+          "controlId": "OWASP-AGENTIC-MEMORY-03",
+          "title": "Memory poisoning controls",
+          "rationale": "Memory policy blocks declare scope/retention/poisoning controls.",
+          "coverage": "substantial",
+          "status": "covered",
+          "applicable": true,
+          "contributingRuleNames": [],
+          "evidenceRequirements": [
+            "manifest.json",
+            "attack-sim-report.json"
+          ],
+          "evidenceArtifacts": [
+            "manifest.json"
+          ],
+          "sourceMetadata": {
+            "packName": "owasp-agentic-top-10-governance",
+            "packVersion": "2026.05",
+            "references": [
+              "OWASP_AGENTIC_TOP_10 control mapping metadata 2026.05",
+              "AIPC technical governance evidence model"
+            ]
+          },
+          "gapSeverity": "high"
+        }
+      ],
+      "gaps": [
+        "[NIST_AI_RMF] Show owners for policies, AI systems, agents and tools. Missing or partial evidence: control proof.",
+        "[NIST_AI_RMF] Show policy tests, golden traces and decision evidence for risk paths. Missing or partial evidence: policy-test-report.json, runtime decision trace.",
+        "[NIST_GENAI_PROFILE] Show attack simulations for prompt injection, tool misuse and exfiltration paths. Missing or partial evidence: attack-sim-report.json, graph.json.",
+        "[NIST_GENAI_PROFILE] Show approval or deny-by-default behavior for external send actions. Missing or partial evidence: decision-trace.json / approval workflow artifact, runtime decision trace.",
+        "[ISO_42001] Show data classification boundaries and access controls. Missing or partial evidence: control proof.",
+        "[SOC2] Show tool allowlists, least-privilege tool scopes and denied dangerous actions. Missing or partial evidence: runtime decision trace.",
+        "[ISO_27001] Show explicit deny or approval controls for admin, identity, code execution or financial actions. Missing or partial evidence: control proof.",
+        "[ISO_27001] Show incident policy and reconstruction requirements. Missing or partial evidence: incident-reconstruction.json, ledger proof bundle.",
+        "[OWASP_AGENTIC_TOP_10] Show tool-risk classification and approval for code execution or admin tools. Missing or partial evidence: attack-sim-report.json."
+      ],
+      "gapDetails": [
+        {
+          "framework": "NIST_AI_RMF",
+          "controlId": "NIST-GOV-01",
+          "title": "Accountable ownership and governance structure",
+          "status": "partially_covered",
+          "gap": "Show owners for policies, AI systems, agents and tools. Missing or partial evidence: control proof.",
+          "remediation": "Add owner fields to ai_system, agent and tool blocks.",
+          "gapSeverity": "medium",
+          "evidenceRequirements": [
+            "manifest.json",
+            "graph.json"
+          ]
+        },
+        {
+          "framework": "NIST_AI_RMF",
+          "controlId": "NIST-MEASURE-04",
+          "title": "Measured behavior through tests and traces",
+          "status": "not_covered",
+          "gap": "Show policy tests, golden traces and decision evidence for risk paths. Missing or partial evidence: policy-test-report.json, runtime decision trace.",
+          "remediation": "Run aipc test with coverage and attach decision traces to the evidence bundle.",
+          "gapSeverity": "high",
+          "evidenceRequirements": [
+            "policy-test-report.json",
+            "runtime decision trace"
+          ]
+        },
+        {
+          "framework": "NIST_GENAI_PROFILE",
+          "controlId": "NIST-GENAI-ABUSE-01",
+          "title": "Misuse and prompt-injection resistant tool use",
+          "status": "not_covered",
+          "gap": "Show attack simulations for prompt injection, tool misuse and exfiltration paths. Missing or partial evidence: attack-sim-report.json, graph.json.",
+          "remediation": "Run attack simulations for prompt injection, rogue tools, memory poisoning and data exfiltration.",
+          "gapSeverity": "critical",
+          "evidenceRequirements": [
+            "attack-sim-report.json",
+            "graph.json"
+          ]
+        },
+        {
+          "framework": "NIST_GENAI_PROFILE",
+          "controlId": "NIST-GENAI-CONTENT-02",
+          "title": "External communication control",
+          "status": "partially_covered",
+          "gap": "Show approval or deny-by-default behavior for external send actions. Missing or partial evidence: decision-trace.json / approval workflow artifact, runtime decision trace.",
+          "remediation": "Gate external email, ticketing and SaaS write actions behind approval or deny rules.",
+          "gapSeverity": "high",
+          "evidenceRequirements": [
+            "decision-trace.json / approval workflow artifact",
+            "runtime decision trace"
+          ]
+        },
+        {
+          "framework": "ISO_42001",
+          "controlId": "ISO42001-CTRL-07",
+          "title": "AI control boundaries for sensitive data",
+          "status": "not_covered",
+          "gap": "Show data classification boundaries and access controls. Missing or partial evidence: control proof.",
+          "remediation": "Declare data_source classification and add data.classification policy conditions.",
+          "gapSeverity": "high",
+          "evidenceRequirements": [
+            "manifest.json",
+            "graph.json"
+          ]
+        },
+        {
+          "framework": "SOC2",
+          "controlId": "SOC2-CC6-AGENT-01",
+          "title": "Logical access and tool authorization",
+          "status": "partially_covered",
+          "gap": "Show tool allowlists, least-privilege tool scopes and denied dangerous actions. Missing or partial evidence: runtime decision trace.",
+          "remediation": "Declare tool risks, deny dangerous actions and route risky tool calls through PDP/MCP gateway.",
+          "gapSeverity": "high",
+          "evidenceRequirements": [
+            "graph.json",
+            "runtime decision trace"
+          ]
+        },
+        {
+          "framework": "ISO_27001",
+          "controlId": "ISO27001-A8-ACCESS-01",
+          "title": "Access restriction for privileged or admin agent actions",
+          "status": "not_covered",
+          "gap": "Show explicit deny or approval controls for admin, identity, code execution or financial actions. Missing or partial evidence: control proof.",
+          "remediation": "Add deny-by-default rules or dual approvals for admin, code execution, identity and financial action surfaces.",
+          "gapSeverity": "critical",
+          "evidenceRequirements": [
+            "manifest.json",
+            "graph.json"
+          ]
+        },
+        {
+          "framework": "ISO_27001",
+          "controlId": "ISO27001-A5-INCIDENT-02",
+          "title": "Incident reconstruction and evidence preservation",
+          "status": "not_covered",
+          "gap": "Show incident policy and reconstruction requirements. Missing or partial evidence: incident-reconstruction.json, ledger proof bundle.",
+          "remediation": "Add incident_policy blocks and generate incident reconstruction packets for critical paths.",
+          "gapSeverity": "medium",
+          "evidenceRequirements": [
+            "incident-reconstruction.json",
+            "ledger proof bundle"
+          ]
+        },
+        {
+          "framework": "OWASP_AGENTIC_TOP_10",
+          "controlId": "OWASP-AGENTIC-TOOL-01",
+          "title": "Unsafe tool execution defense",
+          "status": "not_covered",
+          "gap": "Show tool-risk classification and approval for code execution or admin tools. Missing or partial evidence: attack-sim-report.json.",
+          "remediation": "Classify code-exec/admin tools and require approval/deny-by-default for dangerous calls.",
+          "gapSeverity": "critical",
+          "evidenceRequirements": [
+            "graph.json",
+            "attack-sim-report.json"
+          ]
+        }
+      ],
+      "recommendations": [
+        {
+          "framework": "NIST_AI_RMF",
+          "priority": "medium",
+          "controlId": "NIST-GOV-01",
+          "recommendation": "Add owner fields to ai_system, agent and tool blocks."
+        },
+        {
+          "framework": "NIST_AI_RMF",
+          "priority": "high",
+          "controlId": "NIST-MEASURE-04",
+          "recommendation": "Run aipc test with coverage and attach decision traces to the evidence bundle."
+        },
+        {
+          "framework": "NIST_GENAI_PROFILE",
+          "priority": "high",
+          "controlId": "NIST-GENAI-ABUSE-01",
+          "recommendation": "Run attack simulations for prompt injection, rogue tools, memory poisoning and data exfiltration."
+        },
+        {
+          "framework": "NIST_GENAI_PROFILE",
+          "priority": "medium",
+          "controlId": "NIST-GENAI-CONTENT-02",
+          "recommendation": "Gate external email, ticketing and SaaS write actions behind approval or deny rules."
+        },
+        {
+          "framework": "ISO_42001",
+          "priority": "high",
+          "controlId": "ISO42001-CTRL-07",
+          "recommendation": "Declare data_source classification and add data.classification policy conditions."
+        },
+        {
+          "framework": "SOC2",
+          "priority": "medium",
+          "controlId": "SOC2-CC6-AGENT-01",
+          "recommendation": "Declare tool risks, deny dangerous actions and route risky tool calls through PDP/MCP gateway."
+        },
+        {
+          "framework": "ISO_27001",
+          "priority": "high",
+          "controlId": "ISO27001-A8-ACCESS-01",
+          "recommendation": "Add deny-by-default rules or dual approvals for admin, code execution, identity and financial action surfaces."
+        },
+        {
+          "framework": "ISO_27001",
+          "priority": "high",
+          "controlId": "ISO27001-A5-INCIDENT-02",
+          "recommendation": "Add incident_policy blocks and generate incident reconstruction packets for critical paths."
+        },
+        {
+          "framework": "OWASP_AGENTIC_TOP_10",
+          "priority": "high",
+          "controlId": "OWASP-AGENTIC-TOOL-01",
+          "recommendation": "Classify code-exec/admin tools and require approval/deny-by-default for dangerous calls."
+        }
+      ],
+      "libraryMetadata": {
+        "schemaVersion": "aipc.compliance-library.v1",
+        "packCount": 7,
+        "packVersions": [
+          {
+            "framework": "EU_AI_ACT",
+            "name": "eu-ai-act-agent-governance",
+            "version": "2026.05"
+          },
+          {
+            "framework": "NIST_AI_RMF",
+            "name": "nist-ai-rmf-agent-controls",
+            "version": "2026.05"
+          },
+          {
+            "framework": "NIST_GENAI_PROFILE",
+            "name": "nist-genai-agentic-profile",
+            "version": "2026.05"
+          },
+          {
+            "framework": "ISO_42001",
+            "name": "iso-42001-ai-management-system",
+            "version": "2026.05"
+          },
+          {
+            "framework": "SOC2",
+            "name": "soc2-agentic-change-and-security",
+            "version": "2026.05"
+          },
+          {
+            "framework": "ISO_27001",
+            "name": "iso-27001-agent-security-controls",
+            "version": "2026.05"
+          },
+          {
+            "framework": "OWASP_AGENTIC_TOP_10",
+            "name": "owasp-agentic-top-10-governance",
+            "version": "2026.05"
+          }
+        ],
+        "evidenceCompletenessScore": 46,
+        "exportProfiles": [
+          "buyer",
+          "ciso",
+          "legal",
+          "regulator",
+          "platform"
+        ],
+        "limitationNotes": [
+          "Maps technical governance evidence only. It is not a legal opinion or conformity assessment.",
+          "Supports NIST-style evidence organization. It does not certify maturity by itself.",
+          "Profile is represented as an evidence pack for agentic governance review, not as an official certification output.",
+          "Provides evidence organization for an AI management system review. Counsel or certification specialists decide legal/certification implications.",
+          "SOC 2 readiness evidence only. It is not an audit report.",
+          "Security control mapping is technical evidence and should be reviewed by security/certification specialists.",
+          "Agentic risk taxonomy is used for engineering review. It does not prove invulnerability."
+        ]
+      }
+    },
+    "compileReport": {
+      "sourceName": "examples/agentic/enterprise-agent-v1.aipl",
+      "diagnostics": [
+        {
+          "code": "AIPC204",
+          "severity": "warning",
+          "message": "Rule 'allow_internal_ticket_creation_with_audit' has max_risk('medium') but no explicit risk comparison in 'when'; runtime enforcement will rely only on the requirement guard.",
+          "location": {
+            "line": 93,
+            "column": 8,
+            "offset": 2580
+          }
+        }
+      ],
+      "summary": "examples/agentic/enterprise-agent-v1.aipl — 0 error(s) — 1 warning(s)",
+      "metadata": {
+        "schemaVersion": "aipc.compile-report-metadata.v1",
+        "pipeline": [
+          {
+            "name": "parse",
+            "ok": true,
+            "diagnostics": 0,
+            "note": "AIPL source parsed into policy document."
+          },
+          {
+            "name": "validate",
+            "ok": true,
+            "diagnostics": 1,
+            "note": "Policy semantics and legacy compatibility checks completed."
+          },
+          {
+            "name": "schema-contracts",
+            "ok": true,
+            "artifact": "schema-contracts-report.json",
+            "diagnostics": 0,
+            "note": "Agent-native contracts, required fields and references checked."
+          },
+          {
+            "name": "normalize",
+            "ok": true,
+            "artifact": "manifest.json",
+            "diagnostics": 0,
+            "note": "Normalized manifest generated for runtime and registry."
+          },
+          {
+            "name": "graph",
+            "ok": true,
+            "artifact": "graph.json",
+            "diagnostics": 0,
+            "note": "Permission graph generated with risk paths."
+          },
+          {
+            "name": "risk",
+            "ok": true,
+            "artifact": "risk-metadata.json",
+            "diagnostics": 0,
+            "note": "Risk metadata derived from graph and policy surfaces."
+          },
+          {
+            "name": "compliance",
+            "ok": false,
+            "artifact": "compliance-report.json",
+            "diagnostics": 9,
+            "note": "Framework mapping and evidence gaps evaluated."
+          },
+          {
+            "name": "emit",
+            "ok": true,
+            "artifact": "runtime-config.json, policy.rego, ui-metadata.json",
+            "diagnostics": 1,
+            "note": "Runtime, OPA/Rego and UI artifacts emitted."
+          }
+        ],
+        "entityCoverage": {
+          "policyName": "enterprise_agent_governance",
+          "policyVersion": "1.0.0",
+          "rules": 2,
+          "agents": 1,
+          "tools": 3,
+          "dataSources": 0,
+          "approvalWorkflows": 1,
+          "evidencePolicies": 1,
+          "graphNodes": 40,
+          "graphEdges": 55,
+          "complianceControls": 17,
+          "complianceGaps": 9
+        },
+        "riskHints": [],
+        "migrationHints": [],
+        "artifactPlan": [
+          "manifest.json",
+          "graph.json",
+          "runtime-config.json",
+          "policy.rego",
+          "compliance-report.json",
+          "ui-metadata.json",
+          "schema-contracts-report.json",
+          "compile-report.json"
+        ]
+      }
+    },
+    "riskMetadata": {
+      "schemaVersion": "aipc.risk-metadata.v1",
+      "policyName": "enterprise_agent_governance",
+      "policyVersion": "1.0.0",
+      "graphRiskSummary": {
+        "nodeCount": 40,
+        "edgeCount": 55,
+        "agentCount": 1,
+        "toolCount": 3,
+        "dataSourceCount": 5,
+        "actionCount": 6,
+        "approvalWorkflowCount": 1,
+        "evidencePolicyCount": 1,
+        "riskPathCount": 0,
+        "criticalRiskPathCount": 0
+      },
+      "riskPaths": [],
+      "complianceGapSummary": {
+        "totalControls": 17,
+        "notCoveredControls": 6,
+        "partiallyCoveredControls": 3,
+        "recommendations": 9
+      },
+      "buyerInterpretation": "No critical graph path is currently detected; review high/medium paths before claiming production readiness."
+    },
+    "blastRadiusReport": {
+      "schemaVersion": "aipc.blast-radius.v1",
+      "generatedAt": "2026-05-31T00:04:53.042Z",
+      "policyName": "enterprise_agent_governance",
+      "policyVersion": "1.0.0",
+      "scenario": {
+        "name": "enterprise_agent_governance default operational scenario",
+        "description": "Default deterministic scenario inferred from the permission graph and policy metadata.",
+        "agent": "enterprise_ops_agent",
+        "tool": "email.draft",
+        "dataClassification": "internal",
+        "recordsAffected": 1000,
+        "financialExposureUsd": 0,
+        "externalAction": true,
+        "regulatoryFrameworks": [
+          "EU_AI_ACT",
+          "ISO_42001",
+          "NIST_AI_RMF"
+        ],
+        "toolChainDepth": 3,
+        "humanApprovalPresent": false,
+        "evidencePresent": true,
+        "notes": []
+      },
+      "score": 60,
+      "level": "high",
+      "dimensions": [
+        {
+          "key": "financial_exposure",
+          "label": "Financial exposure",
+          "score": 10,
+          "level": "low",
+          "explanation": "No direct financial amount supplied or inferred. No explicit financial surface was detected.",
+          "factors": [
+            "No direct financial amount supplied or inferred.",
+            "No explicit financial surface was detected."
+          ],
+          "requiredControls": [
+            "Require dual approval for fund movement, payment release, financial recommendations, and high-value external commitments.",
+            "Include transaction amount, counterparty, policy hash, approver identity, and decision trace in evidence."
+          ]
+        },
+        {
+          "key": "data_exposure",
+          "label": "Data exposure",
+          "score": 50,
+          "level": "medium",
+          "explanation": "Highest data classification is internal. Scenario touches approximately 1000 record(s).",
+          "factors": [
+            "Highest data classification is internal.",
+            "Scenario touches approximately 1000 record(s)."
+          ],
+          "requiredControls": [
+            "Apply redaction profiles by persona and bind sensitive data access to evidence retention.",
+            "Block data export paths unless approval, purpose and retention controls are present."
+          ]
+        },
+        {
+          "key": "external_action_exposure",
+          "label": "External action exposure",
+          "score": 100,
+          "level": "critical",
+          "explanation": "Scenario includes an external action. 11 external/SaaS-like graph node(s) and 2 high-impact action node(s) were detected.",
+          "factors": [
+            "Scenario includes an external action.",
+            "11 external/SaaS-like graph node(s) and 2 high-impact action node(s) were detected."
+          ],
+          "requiredControls": [
+            "Use deny-by-default for external sends, destructive actions, code execution, admin changes, and identity changes.",
+            "Route external actions through approval workflows with expiry and evidence requirements."
+          ]
+        },
+        {
+          "key": "regulatory_exposure",
+          "label": "Regulatory exposure",
+          "score": 96,
+          "level": "critical",
+          "explanation": "Scenario references EU_AI_ACT, ISO_42001, NIST_AI_RMF. 6 not-covered and 3 partially-covered compliance control node(s) are visible in the graph.",
+          "factors": [
+            "Scenario references EU_AI_ACT, ISO_42001, NIST_AI_RMF.",
+            "6 not-covered and 3 partially-covered compliance control node(s) are visible in the graph."
+          ],
+          "requiredControls": [
+            "Generate compliance matrix with evidence-present/evidence-missing status and limitation notes.",
+            "Attach framework version metadata and avoid legal-conformance claims without counsel review."
+          ]
+        },
+        {
+          "key": "tool_chain_escalation",
+          "label": "Tool-chain escalation",
+          "score": 36,
+          "level": "medium",
+          "explanation": "Scenario tool-chain depth is 3. 0 critical/code/financial/admin tool(s) and 0 missing-approval path(s) were detected.",
+          "factors": [
+            "Scenario tool-chain depth is 3.",
+            "0 critical/code/financial/admin tool(s) and 0 missing-approval path(s) were detected."
+          ],
+          "requiredControls": [
+            "Classify tools by risk before discovery/use and block unknown high-impact tools by default.",
+            "Require approval for code execution, data export, admin, identity, financial and external-send tools."
+          ]
+        },
+        {
+          "key": "human_oversight_gap",
+          "label": "Human oversight gap",
+          "score": 70,
+          "level": "high",
+          "explanation": "No approval path is visible. At least one evidence path exists. 0 ownerless agent(s) detected.",
+          "factors": [
+            "No approval path is visible.",
+            "At least one evidence path exists.",
+            "0 ownerless agent(s) detected."
+          ],
+          "requiredControls": [
+            "Make human approval a first-class workflow with roles, timeout, expiry and required evidence.",
+            "Require owners for every production agent and include ownership in incident reconstruction artifacts."
+          ]
+        }
+      ],
+      "worstCasePath": {
+        "title": "External action exposure dominates the scenario",
+        "nodes": [
+          "compliance_control:ISO_27001:ISO27001-A5-INCIDENT-02",
+          "compliance_control:ISO_27001:ISO27001-A8-ACCESS-01",
+          "compliance_control:ISO_42001:ISO42001-CTRL-07",
+          "compliance_control:NIST_AI_RMF:NIST-MEASURE-04",
+          "compliance_control:NIST_GENAI_PROFILE:NIST-GENAI-ABUSE-01",
+          "compliance_control:OWASP_AGENTIC_TOP_10:OWASP-AGENTIC-TOOL-01"
+        ],
+        "severity": "high",
+        "explanation": "Scenario includes an external action. 11 external/SaaS-like graph node(s) and 2 high-impact action node(s) were detected."
+      },
+      "contributingFactors": [
+        "Financial exposure: No direct financial amount supplied or inferred.",
+        "Financial exposure: No explicit financial surface was detected.",
+        "Data exposure: Highest data classification is internal.",
+        "Data exposure: Scenario touches approximately 1000 record(s).",
+        "External action exposure: Scenario includes an external action.",
+        "External action exposure: 11 external/SaaS-like graph node(s) and 2 high-impact action node(s) were detected.",
+        "Regulatory exposure: Scenario references EU_AI_ACT, ISO_42001, NIST_AI_RMF.",
+        "Regulatory exposure: 6 not-covered and 3 partially-covered compliance control node(s) are visible in the graph.",
+        "Tool-chain escalation: Scenario tool-chain depth is 3.",
+        "Tool-chain escalation: 0 critical/code/financial/admin tool(s) and 0 missing-approval path(s) were detected.",
+        "Human oversight gap: No approval path is visible.",
+        "Human oversight gap: At least one evidence path exists."
+      ],
+      "requiredControls": [
+        "Require dual approval for fund movement, payment release, financial recommendations, and high-value external commitments.",
+        "Include transaction amount, counterparty, policy hash, approver identity, and decision trace in evidence.",
+        "Apply redaction profiles by persona and bind sensitive data access to evidence retention.",
+        "Block data export paths unless approval, purpose and retention controls are present.",
+        "Use deny-by-default for external sends, destructive actions, code execution, admin changes, and identity changes.",
+        "Route external actions through approval workflows with expiry and evidence requirements.",
+        "Generate compliance matrix with evidence-present/evidence-missing status and limitation notes.",
+        "Attach framework version metadata and avoid legal-conformance claims without counsel review.",
+        "Classify tools by risk before discovery/use and block unknown high-impact tools by default.",
+        "Require approval for code execution, data export, admin, identity, financial and external-send tools.",
+        "Make human approval a first-class workflow with roles, timeout, expiry and required evidence.",
+        "Require owners for every production agent and include ownership in incident reconstruction artifacts."
+      ],
+      "residualRisk": {
+        "level": "high",
+        "explanation": "High exposure is manageable only with runtime enforcement, approval evidence and explicit owner acceptance.",
+        "acceptedOnlyIf": [
+          "A named accountable owner accepts the residual risk for the specific deployment stage.",
+          "Approval and evidence gates are testable through policy tests or runtime decision traces.",
+          "The final Evidence Room packet states the remaining assumptions and limitations clearly."
+        ]
+      },
+      "explainability": {
+        "formula": "Average of six deterministic dimensions: financial, data, external action, regulatory, tool-chain escalation, and human oversight gap. Each dimension is scored 0-100 from graph metadata plus optional scenario fields.",
+        "notes": [
+          "This is an explainable governance simulator, not actuarial loss modelling.",
+          "Scores are intentionally conservative for external actions, restricted data, code execution, financial actions, and missing approvals.",
+          "Use scenario files to make buyer demos concrete without claiming a universal risk number."
+        ]
+      }
+    },
+    "schemaReport": {
+      "schemaVersion": "aipc.schema-contracts.v1",
+      "policyName": "enterprise_agent_governance",
+      "policyVersion": "1.0.0",
+      "sourceSchemaVersion": "aipl.v1",
+      "summary": {
+        "entityCount": 10,
+        "blockerCount": 0,
+        "errorCount": 0,
+        "warningCount": 0,
+        "infoCount": 0,
+        "compatibility": "v1_agent_native"
+      },
+      "diagnostics": [],
+      "compatibilityMatrix": [
+        {
+          "layer": "parser",
+          "v0Behavior": "Parses legacy policy/rule syntax and infers aipl.v0 when no agent-native blocks are present.",
+          "v1Behavior": "Parses agent-native blocks while preserving policy/rule syntax.",
+          "compatibility": "preserved"
+        },
+        {
+          "layer": "schema",
+          "v0Behavior": "Legacy policies validate through policy/rule contracts only.",
+          "v1Behavior": "Agent-native entities receive required-field, reference and severity-taxonomy validation.",
+          "compatibility": "expanded"
+        },
+        {
+          "layer": "compiler",
+          "v0Behavior": "Emits manifest, Rego, compliance and compile report.",
+          "v1Behavior": "Adds domain model, graph, runtime config and UI metadata artifacts.",
+          "compatibility": "expanded"
+        },
+        {
+          "layer": "runtime",
+          "v0Behavior": "Evaluates normalized rules with approval, audit and risk requirements.",
+          "v1Behavior": "Keeps rule behavior and receives agent/tool metadata for future enforcement fabrics.",
+          "compatibility": "preserved"
+        },
+        {
+          "layer": "ui",
+          "v0Behavior": "No first-class UI contract.",
+          "v1Behavior": "Compiler emits UI metadata for Policy Studio, Agent Graph, Plan Review and Evidence Room.",
+          "compatibility": "expanded"
+        },
+        {
+          "layer": "ledger",
+          "v0Behavior": "Ledger can record policy decision evidence.",
+          "v1Behavior": "Evidence policies and agent/tool metadata become ledger context.",
+          "compatibility": "expanded"
+        },
+        {
+          "layer": "exports",
+          "v0Behavior": "Diligence and compliance exports remain available.",
+          "v1Behavior": "Exports can include schema contract report and graph artifacts.",
+          "compatibility": "expanded"
+        }
+      ]
+    },
+    "domainModel": {
+      "schemaVersion": "aipc.schema-contracts.v1",
+      "policyName": "enterprise_agent_governance",
+      "policyVersion": "1.0.0",
+      "aiSystems": [
+        {
+          "name": "enterprise_ai_ops",
+          "owner": "platform_ai",
+          "department": "security",
+          "stage": "production",
+          "riskClass": "high",
+          "regulatoryProfile": "enterprise_ai_governance"
+        }
+      ],
+      "agents": [
+        {
+          "name": "enterprise_ops_agent",
+          "owner": "platform_ai",
+          "autonomy": "supervised_action",
+          "tools": [
+            "ticket.create",
+            "email.draft",
+            "knowledge.search"
+          ],
+          "allowedActions": [
+            "create_ticket",
+            "draft_external_email",
+            "search_internal_knowledge"
+          ],
+          "forbiddenActions": [
+            "send_external_email",
+            "modify_identity",
+            "execute_code"
+          ],
+          "approvals": [
+            "external_comms_dual"
+          ],
+          "evidence": []
+        }
+      ],
+      "tools": [
+        {
+          "name": "ticket.create",
+          "kind": "saas_action",
+          "server": "internal_service_desk",
+          "risk": "medium",
+          "actions": [
+            "create_ticket"
+          ],
+          "dataAccess": [
+            "ticket_context.internal"
+          ],
+          "requiresApproval": false
+        },
+        {
+          "name": "email.draft",
+          "kind": "saas_action",
+          "server": "enterprise_mail",
+          "risk": "medium",
+          "actions": [
+            "draft_external_email"
+          ],
+          "dataAccess": [
+            "customer_contact.internal"
+          ],
+          "requiresApproval": false
+        },
+        {
+          "name": "knowledge.search",
+          "kind": "retrieval",
+          "server": "enterprise_knowledge_base",
+          "risk": "low",
+          "actions": [
+            "search_internal_knowledge"
+          ],
+          "dataAccess": [
+            "knowledge_base.internal"
+          ],
+          "requiresApproval": false
+        }
+      ],
+      "dataSources": [],
+      "actionSurfaces": [],
+      "approvalWorkflows": [
+        {
+          "name": "external_comms_dual",
+          "mode": "dual",
+          "roles": [
+            "manager",
+            "compliance_officer"
+          ],
+          "timeoutMinutes": 60,
+          "evidenceRequired": []
+        }
+      ],
+      "evidencePolicies": [
+        {
+          "name": "agent_decision_evidence",
+          "logPrompts": true,
+          "logToolCalls": true,
+          "hashInputs": true,
+          "retentionDays": 365,
+          "redactionProfile": "buyer_safe"
+        }
+      ],
+      "memoryPolicies": [
+        {
+          "name": "limited_session_memory",
+          "scope": "session",
+          "allowedFields": [
+            "case_id",
+            "ticket_id"
+          ],
+          "forbiddenFields": [
+            "payment_card",
+            "government_id"
+          ],
+          "poisoningChecks": []
+        }
+      ],
+      "incidentPolicies": [],
+      "deployments": [
+        {
+          "name": "enterprise_agent_prod",
+          "stage": "production",
+          "allowedDecisionStages": [
+            "production"
+          ],
+          "failMode": "fail_closed_for_critical",
+          "rollout": "manual_approval",
+          "rollback": "previous_version"
+        }
+      ],
+      "regulatoryProfiles": [
+        {
+          "name": "enterprise_ai_governance",
+          "jurisdictions": [
+            "EU",
+            "US"
+          ],
+          "frameworks": [
+            "EU_AI_ACT",
+            "NIST_AI_RMF",
+            "ISO_42001"
+          ],
+          "riskType": "enterprise_agent",
+          "evidenceLevel": "full"
+        }
+      ]
+    },
+    "jsonSchemas": {
+      "agent": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://schemas.cyravon.internal/aipc/aipc-agent-contract.json",
+        "title": "AIPC Agent Contract",
+        "type": "object",
+        "required": [
+          "name",
+          "owner",
+          "autonomy",
+          "tools"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "autonomy": {
+            "type": "string"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "forbiddenActions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "tool": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://schemas.cyravon.internal/aipc/aipc-tool-contract.json",
+        "title": "AIPC Tool Contract",
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "risk",
+          "actions"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "risk": {
+            "type": "string"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dataAccess": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "requiresApproval": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        "additionalProperties": true
+      },
+      "approvalWorkflow": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://schemas.cyravon.internal/aipc/aipc-approval-workflow-contract.json",
+        "title": "AIPC Approval Workflow Contract",
+        "type": "object",
+        "required": [
+          "name",
+          "mode",
+          "roles",
+          "evidenceRequired"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidenceRequired": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "timeoutMinutes": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": true
+      },
+      "normalizedManifest": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://schemas.cyravon.internal/aipc/aipc-normalized-manifest.json",
+        "title": "AIPC Normalized Manifest",
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "policyName",
+          "version",
+          "defaultEffect",
+          "rules"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "type": "string"
+          },
+          "sourceSchemaVersion": {
+            "type": "string"
+          },
+          "policyName": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "defaultEffect": {
+            "enum": [
+              "allow",
+              "deny"
+            ]
+          },
+          "rules": {
+            "type": "array"
+          },
+          "agentic": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      },
+      "domainModel": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://schemas.cyravon.internal/aipc/aipc-agentic-domain-model.json",
+        "title": "AIPC Agentic Domain Model",
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "policyName",
+          "policyVersion"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "const": "aipc.schema-contracts.v1"
+          },
+          "policyName": {
+            "type": "string"
+          },
+          "policyVersion": {
+            "type": "string"
+          },
+          "agents": {
+            "type": "array"
+          },
+          "tools": {
+            "type": "array"
+          },
+          "dataSources": {
+            "type": "array"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "rego": "package aipc.policy.enterprise_agent_governance\n\ndefault allow := false\ndefault deny := true\n\nrisk_rank := {\"low\": 0, \"medium\": 1, \"high\": 2, \"critical\": 3}\n\nallow if {\n  matched_allow[\"enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1\"]\n}\n\ndeny if {\n  matched_deny[\"enterprise_agent_governance.deny_external_send_without_approval.2\"]\n}\n\ndecision := {\n  \"allow\": allow,\n  \"deny\": deny,\n  \"matched_allow\": [id | matched_allow[id]],\n  \"matched_deny\": [id | matched_deny[id]],\n  \"policy\": \"enterprise_agent_governance\",\n  \"version\": \"1.0.0\"\n}\n\nmatched_allow[\"enterprise_agent_governance.allow_internal_ticket_creation_with_audit.1\"] if {\n  input.action in [\"create_ticket\"]\n  input.resource in [\"service_desk_ticket\"]\n  input.actor.department == \"support\"\n  input.audit.level in [\"standard\", \"full\"]\n  risk_rank[input.context.risk_level] <= 1\n}\n\nmatched_deny[\"enterprise_agent_governance.deny_external_send_without_approval.2\"] if {\n  input.action in [\"send_external_email\"]\n  input.resource in [\"external_email\"]\n  input.context.approval_status == \"missing\"\n  input.audit.level in [\"full\", \"full\"]\n}\n"
+  },
+  "metadata": {
+    "command": "seed-demo examples/agentic/enterprise-agent-v1.aipl",
+    "noApplyWithoutPlan": true,
+    "notes": [
+      "Plan is read-only and never mutates state.",
+      "Production apply requires approver metadata and change reason.",
+      "Blockers must be remediated or explicitly waived before buyer-grade promotion."
+    ]
+  },
+  "planHash": "sha256:b4436aaeaf6c03c60dd9d64d491f4dd37a881027611013802b253cc9f75f2392"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "aipl-vscode-syntax",
+  "displayName": "AIPL Syntax",
+  "description": "Local syntax highlighting package for AIPC AIPL policy files.",
+  "version": "1.0.0",
+  "publisher": "aipc-local-review",
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      { "id": "aipl", "aliases": ["AIPL", "aipl"], "extensions": [".aipl"], "configuration": "./language-configuration.json" }
+    ],
+    "grammars": [
+      { "language": "aipl", "scopeName": "source.aipl", "path": "./syntaxes/aipl.tmLanguage.json" }
+    ]
+  }
+}

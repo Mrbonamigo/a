@@ -1,0 +1,269 @@
+[
+  {
+    "id": "command_center",
+    "title": "Command Center",
+    "route": "/",
+    "proves": "Shows the control tower: policies, agents, tools, risk posture, drift, incidents and evidence readiness.",
+    "howToInterpret": "Use it as the 90-second buyer orientation. Red/amber metrics decide which deep screen to open next.",
+    "primaryActions": [
+      "Open guided demo",
+      "Generate buyer packet",
+      "Review critical paths"
+    ],
+    "exportArtifacts": [
+      "command-center-model.json",
+      "buyer-summary-packet.md"
+    ],
+    "dataRequirements": [
+      "policy summaries",
+      "risk posture",
+      "evidence readiness"
+    ],
+    "emptyState": "Import a policy or load demo seed data to populate the control tower.",
+    "buyerModeSafe": true
+  },
+  {
+    "id": "policy_studio",
+    "title": "Policy Studio",
+    "route": "/policy-studio",
+    "proves": "Shows that AIPL source compiles into diagnostics, manifest, graph, runtime config and compliance metadata.",
+    "howToInterpret": "Start with diagnostics, then preview manifest/graph/Rego outputs before plan/apply.",
+    "primaryActions": [
+      "Compile source",
+      "Run migration",
+      "Open plan preview"
+    ],
+    "exportArtifacts": [
+      "manifest.json",
+      "compile-report.json",
+      "policy.rego"
+    ],
+    "dataRequirements": [
+      "policy source",
+      "compiler diagnostics"
+    ],
+    "emptyState": "Load an AIPL file to begin editing.",
+    "buyerModeSafe": false
+  },
+  {
+    "id": "agent_graph",
+    "title": "Agent Graph",
+    "route": "/agent-graph",
+    "proves": "Proves agent \u2192 tool \u2192 data/action \u2192 approval/evidence relationships visually.",
+    "howToInterpret": "Follow critical risk paths first, then inspect missing approval/no evidence paths.",
+    "primaryActions": [
+      "Filter critical paths",
+      "Export graph",
+      "Open blast radius"
+    ],
+    "exportArtifacts": [
+      "graph.json",
+      "graph.mmd",
+      "graph-risk-review.md"
+    ],
+    "dataRequirements": [
+      "permission graph"
+    ],
+    "emptyState": "Compile a policy with agentic blocks to render graph nodes.",
+    "buyerModeSafe": true
+  },
+  {
+    "id": "plan_review",
+    "title": "Plan Review",
+    "route": "/plan-review",
+    "proves": "Proves changes are reviewed before apply with semantic, compliance, graph and blast deltas.",
+    "howToInterpret": "Blockers matter more than raw change count. Expansion of scope and approval removal should be treated as high-risk.",
+    "primaryActions": [
+      "Approve plan",
+      "Reject plan",
+      "Export summary"
+    ],
+    "exportArtifacts": [
+      "plan.json",
+      "plan-summary.md",
+      "plan-risk-delta.json"
+    ],
+    "dataRequirements": [
+      "plan artifact",
+      "current state"
+    ],
+    "emptyState": "Create a plan against local state to review changes.",
+    "buyerModeSafe": false
+  },
+  {
+    "id": "blast_radius",
+    "title": "Blast Radius",
+    "route": "/blast-radius",
+    "proves": "Turns agent permissions into explainable operational exposure.",
+    "howToInterpret": "Review the score, worst-case path and contributing factors before deciding whether controls are sufficient.",
+    "primaryActions": [
+      "Run scenario",
+      "Compare delta",
+      "Export report"
+    ],
+    "exportArtifacts": [
+      "blast-radius-report.json",
+      "blast-radius-report.md"
+    ],
+    "dataRequirements": [
+      "manifest",
+      "graph",
+      "scenario"
+    ],
+    "emptyState": "Select a scenario fixture or create one manually.",
+    "buyerModeSafe": true
+  },
+  {
+    "id": "compliance_matrix",
+    "title": "Compliance Matrix",
+    "route": "/compliance",
+    "proves": "Maps technical controls, gaps, evidence requirements and remediation across frameworks.",
+    "howToInterpret": "Treat this as technical governance evidence, not a legal conclusion.",
+    "primaryActions": [
+      "Filter gaps",
+      "Export legal packet",
+      "Open evidence room"
+    ],
+    "exportArtifacts": [
+      "compliance-matrix.json",
+      "compliance-library-report.md"
+    ],
+    "dataRequirements": [
+      "compliance report",
+      "framework packs"
+    ],
+    "emptyState": "Generate compliance library artifacts first.",
+    "buyerModeSafe": true
+  },
+  {
+    "id": "decision_explorer",
+    "title": "Decision Explorer",
+    "route": "/decisions",
+    "proves": "Shows runtime decisions, final effects, traces, approvals, policy hashes and ledger links.",
+    "howToInterpret": "A denied action with a strong explanation is positive evidence, not a product failure.",
+    "primaryActions": [
+      "Replay trace",
+      "Export decision",
+      "Record ledger event"
+    ],
+    "exportArtifacts": [
+      "decision-trace.json",
+      "ledger-event.json"
+    ],
+    "dataRequirements": [
+      "runtime input",
+      "manifest"
+    ],
+    "emptyState": "Run a decision sample to populate traces.",
+    "buyerModeSafe": false
+  },
+  {
+    "id": "incident_reconstruction",
+    "title": "Incident Reconstruction",
+    "route": "/incidents",
+    "proves": "Rebuilds timeline, accountability map, control failure matrix and evidence packet.",
+    "howToInterpret": "Look for control failure reason and whether remediation is accepted.",
+    "primaryActions": [
+      "Open incident",
+      "Reconstruct",
+      "Export legal packet"
+    ],
+    "exportArtifacts": [
+      "incident-reconstruction.json",
+      "buyer-legal-review-packet.md"
+    ],
+    "dataRequirements": [
+      "ledger events",
+      "incident id"
+    ],
+    "emptyState": "Record and open an incident to reconstruct it.",
+    "buyerModeSafe": false
+  },
+  {
+    "id": "evidence_room",
+    "title": "Evidence Room",
+    "route": "/evidence-room",
+    "proves": "Packages buyer, CISO, legal, platform and regulator packets from generated artifacts.",
+    "howToInterpret": "The completeness score tells whether the room is buyer-facing or still internal preview.",
+    "primaryActions": [
+      "Generate packets",
+      "Open offline HTML",
+      "Export persona packet"
+    ],
+    "exportArtifacts": [
+      "evidence-room-manifest.json",
+      "offline-review.html"
+    ],
+    "dataRequirements": [
+      "compiled artifacts",
+      "optional tests/ledger/attacks"
+    ],
+    "emptyState": "Generate an evidence-room bundle.",
+    "buyerModeSafe": true
+  },
+  {
+    "id": "registry",
+    "title": "Registry",
+    "route": "/registry",
+    "proves": "Shows versions, stages, promotions, rollbacks, drift and suspension records.",
+    "howToInterpret": "Review current version, previous version and promotion metadata before trusting runtime state.",
+    "primaryActions": [
+      "Inspect version",
+      "Promote",
+      "Rollback"
+    ],
+    "exportArtifacts": [
+      "registry-index.json",
+      "governance-report.json"
+    ],
+    "dataRequirements": [
+      "registry state"
+    ],
+    "emptyState": "Register or apply a policy to populate registry state.",
+    "buyerModeSafe": false
+  },
+  {
+    "id": "test_lab",
+    "title": "Test Lab",
+    "route": "/test-lab",
+    "proves": "Proves policies have tests, coverage, regression and attack simulation outputs.",
+    "howToInterpret": "Coverage should include deny, approval, risky path and evidence cases, not only happy paths.",
+    "primaryActions": [
+      "Run tests",
+      "Run attack sim",
+      "Export evidence"
+    ],
+    "exportArtifacts": [
+      "policy-test-report.md",
+      "attack-simulation-report.md"
+    ],
+    "dataRequirements": [
+      "test suite",
+      "attack profile"
+    ],
+    "emptyState": "Attach a policy test suite or attack scenario file.",
+    "buyerModeSafe": true
+  },
+  {
+    "id": "mcp_tools",
+    "title": "MCP Tools",
+    "route": "/mcp-tools",
+    "proves": "Govern tool discovery and tool calls before agent execution.",
+    "howToInterpret": "Unknown servers and code/data-export tools should require explicit trust or approval.",
+    "primaryActions": [
+      "Classify tools",
+      "Govern call",
+      "Open ledger events"
+    ],
+    "exportArtifacts": [
+      "mcp-tool-catalog.json",
+      "mcp-tool-governance-result.json"
+    ],
+    "dataRequirements": [
+      "MCP tool call request",
+      "trust config"
+    ],
+    "emptyState": "Load an MCP tool call sample to evaluate gateway behavior.",
+    "buyerModeSafe": true
+  }
+]

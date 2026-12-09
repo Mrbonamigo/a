@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Aipc.Localization\Aipc.Localization.csproj" />
+    <ProjectReference Include="..\Aipc.Workbench.App\Aipc.Workbench.App.csproj" />
+  </ItemGroup>
+</Project>
