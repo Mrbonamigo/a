@@ -35,7 +35,7 @@ behaviour; **debt** slows every future change.
 | 10 | medium | Rule combining was "first forbid, else first match": obligations and approval roles of other matching rules were silently dropped. | Fixed: deny-overrides over all applicable rules, unioned obligations/roles. |
 | 11 | medium | The canonical AIPL 2 example (`examples/v2/e04/governance-core.aipl`) does not compile through the IR compiler: two incompatible "AIPL 2" syntaxes coexist. | Superseded by AIPL 3; AIPL 2 kept for compatibility. |
 | 12 | medium | TS runtime orders arbitrary strings with `localeCompare` (locale-dependent policy results). | Open (TS engine is legacy; Rust evaluator refuses unordered string comparisons). |
-| 13 | high | The Node talks to PostgreSQL by spawning a `psql` process per query (≈7 spawns per decision), parsing pipe-delimited text output. Hex-encoded literals prevent injection, but latency, robustness and connection reuse are poor; the nonce check runs outside the insert transaction. | **Open, next priority.** |
+| 13 | high | The Node talked to PostgreSQL by spawning a `psql` process per query (≈7 spawns per decision, ~30 ms each), parsing pipe-delimited text output; the nonce check ran outside the insert transaction; no TLS option. | **Fixed.** Native wire-protocol client with a bounded pool (`AIPC_DB_POOL_SIZE`), verified TLS by default off loopback (`AIPC_DB_SSLMODE`, `AIPC_DB_SSLROOTCERT`, hybrid post-quantum key exchange preferred when the server offers it), decision write in one parameterized transaction with races decided by the unique constraints. Integration tests run on a real PostgreSQL in CI. Remaining: other statements still go through the hex-literal script path (safe, not yet parameterized); budget consumption and decision insert are two transactions. |
 | 14 | high | The Node HTTP server is hand-written HTTP/1.1, thread per connection, no TLS. | Open. |
 | 15 | debt | `package-lock.json` resolved every package from a private Artifactory mirror, so `npm ci` failed outside the original build machine. | Fixed: repointed to registry.npmjs.org. |
 | 16 | debt | `AIPC.slnx` referenced `workbench/dotnet/*` (the native Avalonia Workbench of stages E15–E19) but that source was not in the v2 zip. | Source imported from the owner (bin/obj excluded); all 15 projects in `AIPC.slnx`; CI builds it and runs its tests. |
@@ -61,8 +61,9 @@ behaviour; **debt** slows every future change.
 
 ## Plan to 2027-01-16
 
-1. Replace the `psql` subprocess layer with a pooled native PostgreSQL client, decision write
-   path in one transaction (finding 13).
+1. ~~Replace the `psql` subprocess layer with a pooled native PostgreSQL client, decision write
+   path in one transaction (finding 13).~~ Done; `psql` is no longer needed at runtime
+   (`pg_dump`/`pg_restore` only for `backup-verify`).
 2. Move the Node API to a maintained HTTP stack with TLS (finding 14).
 3. Expose AIPL 3 in the Node compile/decision API and the MCP gateway path; port the shipped
    examples and `release/governance/aipc-self-governance.aipl` to AIPL 3.

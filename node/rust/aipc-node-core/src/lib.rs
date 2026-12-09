@@ -1,10 +1,13 @@
 use std::{
     collections::BTreeSet,
     env, fmt, fs,
-    io::Write,
     path::{Path, PathBuf},
-    process::{Command, Stdio},
+    process::Command,
+    sync::Arc,
 };
+
+mod pg;
+pub use pg::DbTlsMode;
 
 use aipc_authority::{
     AuthorityGraph, AuthorityTrustStore, CharterEnvelope, ConstitutionAuthorityPolicy,
@@ -32,6 +35,13 @@ pub struct NodeConfig {
     pub db_password: String,
     pub db_admin_user: Option<String>,
     pub db_admin_password: Option<String>,
+    /// Transport protection for the database connection (`AIPC_DB_SSLMODE`).
+    pub db_tls: DbTlsMode,
+    /// PEM bundle of trusted roots for `verify-full` (`AIPC_DB_SSLROOTCERT`); WebPKI roots otherwise.
+    pub db_root_cert: Option<PathBuf>,
+    /// Maximum runtime connections held by the node (`AIPC_DB_POOL_SIZE`, default 8).
+    pub db_pool_size: usize,
+    /// Directory of `pg_dump`/`pg_restore`, needed only by `backup-verify`.
     pub pg_bin: Option<PathBuf>,
     pub artifact_root: PathBuf,
     pub bind: String,
@@ -52,8 +62,20 @@ pub fn resolve_data_dir() -> PathBuf {
 
 impl NodeConfig {
     pub fn from_env() -> Result<Self, NodeError> {
+        let db_host = required("AIPC_DB_HOST")?;
+        let db_tls = DbTlsMode::resolve(optional("AIPC_DB_SSLMODE").as_deref(), &db_host)?;
+        let db_pool_size = match optional("AIPC_DB_POOL_SIZE") {
+            Some(value) => value
+                .parse::<usize>()
+                .ok()
+                .filter(|size| (1..=256).contains(size))
+                .ok_or_else(|| {
+                    NodeError::Config("AIPC_DB_POOL_SIZE must be an integer in 1..=256".into())
+                })?,
+            None => 8,
+        };
         Ok(Self {
-            db_host: required("AIPC_DB_HOST")?,
+            db_host,
             db_port: required("AIPC_DB_PORT")?
                 .parse()
                 .map_err(|_| NodeError::Config("AIPC_DB_PORT must be an integer".into()))?,
@@ -62,6 +84,9 @@ impl NodeConfig {
             db_password: required("AIPC_DB_PASSWORD")?,
             db_admin_user: optional("AIPC_DB_ADMIN_USER"),
             db_admin_password: optional("AIPC_DB_ADMIN_PASSWORD"),
+            db_tls,
+            db_root_cert: optional("AIPC_DB_SSLROOTCERT").map(PathBuf::from),
+            db_pool_size,
             pg_bin: optional("AIPC_PG_BIN").map(PathBuf::from),
             artifact_root: optional("AIPC_ARTIFACT_ROOT")
                 .map(PathBuf::from)
@@ -190,12 +215,6 @@ fn optional(name: &str) -> Option<String> {
     env::var(name).ok().filter(|value| !value.trim().is_empty())
 }
 
-fn psql_on_path() -> bool {
-    let binary = if cfg!(windows) { "psql.exe" } else { "psql" };
-    env::var_os("PATH")
-        .is_some_and(|paths| env::split_paths(&paths).any(|dir| dir.join(binary).is_file()))
-}
-
 #[derive(Debug)]
 pub enum NodeError {
     Config(String),
@@ -293,32 +312,40 @@ pub struct BackupRestoreReport {
     pub gate_satisfied: bool,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct PostgresStore {
     config: NodeConfig,
+    pool: Arc<pg::Pool>,
+}
+
+impl fmt::Debug for PostgresStore {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("PostgresStore")
+            .field("host", &self.config.db_host)
+            .field("database", &self.config.db_name)
+            .field("tls", &self.config.db_tls)
+            .finish_non_exhaustive()
+    }
 }
 
 impl PostgresStore {
+    /// Opens the store. Connections are established lazily by the pool, so a node can
+    /// start before its database is reachable; `health` reports the actual state.
     pub fn new(config: NodeConfig) -> Result<Self, NodeError> {
-        if config.pg_bin.is_some() {
-            let psql_path = config.pg_executable("psql");
-            if !psql_path.is_file() {
-                return Err(NodeError::Config(format!(
-                    "psql is missing from AIPC_PG_BIN ({})",
-                    psql_path.display()
-                )));
-            }
-        } else if !psql_on_path() {
-            return Err(NodeError::Config(
-                "psql was not found on PATH and AIPC_PG_BIN is not set".into(),
-            ));
+        if config.db_tls == DbTlsMode::DisableInsecure {
+            eprintln!(
+                "warning: AIPC_DB_SSLMODE=disable-insecure sends database credentials to {} in plaintext",
+                config.db_host
+            );
         }
         fs::create_dir_all(&config.artifact_root)?;
-        Ok(Self { config })
+        let pool = Arc::new(pg::Pool::new(&config));
+        Ok(Self { config, pool })
     }
 
     pub fn migrate(&self, directory: &Path) -> Result<MigrationReport, NodeError> {
-        let (admin_user, admin_password) = self.config.admin_credentials()?;
+        let mut admin = self.admin_client(&self.config.db_name)?;
         let mut files: Vec<PathBuf> = fs::read_dir(directory)?
             .filter_map(Result::ok)
             .map(|entry| entry.path())
@@ -338,19 +365,13 @@ impl PostgresStore {
                 .ok_or_else(|| NodeError::Contract("migration filename must be UTF-8".into()))?;
             let sql = fs::read_to_string(&path)?;
             let checksum = sha256_digest(sql.as_bytes());
-            let table_exists = run_psql(
-                &self.config,
-                admin_user,
-                admin_password,
-                &self.config.db_name,
+            let table_exists = admin_script(
+                &mut admin,
                 "SELECT to_regclass('aipc.schema_migrations') IS NOT NULL;",
             )? == "t";
             if table_exists {
-                let existing = run_psql(
-                    &self.config,
-                    admin_user,
-                    admin_password,
-                    &self.config.db_name,
+                let existing = admin_script(
+                    &mut admin,
                     &format!(
                         "SELECT checksum_sha256 FROM aipc.schema_migrations WHERE version={};",
                         sql_text(version)
@@ -370,13 +391,7 @@ impl PostgresStore {
                 sql_text(version),
                 sql_text(&checksum)
             );
-            run_psql(
-                &self.config,
-                admin_user,
-                admin_password,
-                &self.config.db_name,
-                &transaction,
-            )?;
+            admin_script(&mut admin, &transaction)?;
             report.applied.push(version.into());
         }
         report.gate_satisfied = report.checksum_failures.is_empty();
@@ -732,78 +747,131 @@ impl PostgresStore {
         }
     }
 
+    /// Records an issued decision, its audit event and its obligations in a single
+    /// transaction with parameterized statements. Replays of the same request (same
+    /// idempotency key, decision, signature and request fingerprint) are accepted as
+    /// no-ops; any other reuse of the idempotency key is a conflict and any reuse of
+    /// the nonce is a replay. The unique constraints decide races between concurrent
+    /// writers, so the outcome does not depend on check-then-insert timing.
     pub fn persist_decision(
         &self,
         decision: &DecisionEnvelope,
         proof: &DecisionCorrectnessProof,
         request_fingerprint: &str,
     ) -> Result<(), NodeError> {
-        if let Some((existing, existing_fp)) =
-            self.decision_by_idempotency_key(&decision.idempotency_key)?
-        {
-            if existing.decision_id == decision.decision_id
-                && existing.signature == decision.signature
-                && existing_fp.as_deref() == Some(request_fingerprint)
-            {
-                return Ok(());
-            }
-            return Err(NodeError::Conflict(
-                "idempotency key already binds a different decision request".into(),
-            ));
-        }
-        let nonce_exists = self.psql(&format!(
-            "SELECT EXISTS(SELECT 1 FROM aipc.decisions WHERE nonce={});",
-            sql_text(&decision.nonce)
-        ))?;
-        if nonce_exists == "t" {
-            return Err(NodeError::Contract("decision nonce replay detected".into()));
-        }
         let envelope = serde_json::to_string(decision)
             .map_err(|error| NodeError::Contract(error.to_string()))?;
         let proof_json =
             serde_json::to_string(proof).map_err(|error| NodeError::Contract(error.to_string()))?;
         let effect = enum_json(&decision.effect)?;
-        let mut sql = format!(
-            "BEGIN; INSERT INTO aipc.decisions(decision_id,request_id,principal_id,charter_id,effect,nonce,idempotency_key,policy_hash,tool_schema_hash,request_fingerprint,expires_at,envelope,correctness_proof) VALUES ({},{},{},{},{},{},{},{},{},{},to_timestamp({}),{}::jsonb,{}::jsonb); INSERT INTO aipc.audit_events(event_type,actor_id,subject_id,payload) VALUES ('decision.issued',{},{},jsonb_build_object('effect',{},'signature',{}));",
-            sql_text(&decision.decision_id),
-            sql_text(&decision.request_id),
-            sql_text(&decision.principal_id),
-            sql_text(&decision.charter_id),
-            sql_text(&effect),
-            sql_text(&decision.nonce),
-            sql_text(&decision.idempotency_key),
-            sql_text(&decision.policy_hash),
-            sql_text(&decision.tool_schema_hash),
-            sql_text(request_fingerprint),
-            decision.expires_at_epoch,
-            sql_text(&envelope),
-            sql_text(&proof_json),
-            sql_text(&decision.signer_id),
-            sql_text(&decision.decision_id),
-            sql_text(&effect),
-            sql_text(&decision.signature)
-        );
-        for obligation in &decision.obligations {
-            match obligation {
-                Obligation::Approval { roles } => {
-                    for role in roles {
-                        let id = format!("{}:{}", decision.decision_id, role);
-                        let record = serde_json::json!({"decisionId":decision.decision_id,"role":role,"status":"pending"}).to_string();
-                        sql.push_str(&format!(" INSERT INTO aipc.approvals(id,decision_id,role,status,expires_at,record) VALUES ({},{},{},'pending',to_timestamp({}),{}::jsonb) ON CONFLICT (id) DO NOTHING;", sql_text(&id), sql_text(&decision.decision_id), sql_text(role), decision.expires_at_epoch, sql_text(&record)));
-                    }
-                }
-                Obligation::RateLimit {
-                    limit,
-                    window_seconds,
-                } => {
-                    sql.push_str(&format!(" INSERT INTO aipc.rate_limit_counters(principal_id,action,window_started_at,window_seconds,current_count,limit_count) VALUES ({},{},to_timestamp({}),{},{},{}) ON CONFLICT (principal_id,action,window_started_at) DO UPDATE SET current_count=GREATEST(aipc.rate_limit_counters.current_count,EXCLUDED.current_count),limit_count=EXCLUDED.limit_count;", sql_text(&decision.principal_id), sql_text(&decision.action), decision.issued_at_epoch, window_seconds, limit, limit));
-                }
-                _ => {}
+        let audit =
+            serde_json::json!({"effect": effect, "signature": decision.signature}).to_string();
+        let expires_at = decision.expires_at_epoch as f64;
+        let issued_at = decision.issued_at_epoch as f64;
+        let replay_of = |existing: &DecisionEnvelope, existing_fp: Option<&str>| {
+            existing.decision_id == decision.decision_id
+                && existing.signature == decision.signature
+                && existing_fp == Some(request_fingerprint)
+        };
+        let outcome = self.transaction(|tx| {
+            let db = |error: postgres::Error| NodeError::Database(pg::describe(&error));
+            if let Some(row) = tx
+                .query_opt(
+                    "SELECT envelope::text, request_fingerprint FROM aipc.decisions WHERE idempotency_key=$1",
+                    &[&decision.idempotency_key],
+                )
+                .map_err(db)?
+            {
+                let existing: DecisionEnvelope = serde_json::from_str(row.get::<_, &str>(0))
+                    .map_err(|error| NodeError::Contract(error.to_string()))?;
+                let existing_fp: Option<&str> = row.get(1);
+                return Ok(replay_of(&existing, existing_fp));
             }
+            tx.execute(
+                "INSERT INTO aipc.decisions(decision_id,request_id,principal_id,charter_id,effect,nonce,idempotency_key,policy_hash,tool_schema_hash,request_fingerprint,expires_at,envelope,correctness_proof) \
+                 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12::text::jsonb,$13::text::jsonb)",
+                &[
+                    &decision.decision_id,
+                    &decision.request_id,
+                    &decision.principal_id,
+                    &decision.charter_id,
+                    &effect,
+                    &decision.nonce,
+                    &decision.idempotency_key,
+                    &decision.policy_hash,
+                    &decision.tool_schema_hash,
+                    &request_fingerprint,
+                    &expires_at,
+                    &envelope,
+                    &proof_json,
+                ],
+            )
+            .map_err(|error| match pg::constraint(&error) {
+                Some(name) if name.contains("nonce") => {
+                    NodeError::Contract("decision nonce replay detected".into())
+                }
+                Some(name) if name.contains("idempotency") => NodeError::Conflict(
+                    "idempotency key already binds a different decision request".into(),
+                ),
+                _ => db(error),
+            })?;
+            tx.execute(
+                "INSERT INTO aipc.audit_events(event_type,actor_id,subject_id,payload) VALUES ('decision.issued',$1,$2,$3::text::jsonb)",
+                &[&decision.signer_id, &decision.decision_id, &audit],
+            )
+            .map_err(db)?;
+            for obligation in &decision.obligations {
+                match obligation {
+                    Obligation::Approval { roles } => {
+                        for role in roles {
+                            let id = format!("{}:{}", decision.decision_id, role);
+                            let record = serde_json::json!({"decisionId": decision.decision_id, "role": role, "status": "pending"}).to_string();
+                            tx.execute(
+                                "INSERT INTO aipc.approvals(id,decision_id,role,status,expires_at,record) VALUES ($1,$2,$3,'pending',to_timestamp($4),$5::text::jsonb) ON CONFLICT (id) DO NOTHING",
+                                &[&id, &decision.decision_id, role, &expires_at, &record],
+                            )
+                            .map_err(db)?;
+                        }
+                    }
+                    Obligation::RateLimit {
+                        limit,
+                        window_seconds,
+                    } => {
+                        let limit = i64::try_from(*limit).map_err(|_| {
+                            NodeError::Contract("rate limit exceeds i64".into())
+                        })?;
+                        let window = i64::try_from(*window_seconds).map_err(|_| {
+                            NodeError::Contract("rate limit window exceeds i64".into())
+                        })?;
+                        tx.execute(
+                            "INSERT INTO aipc.rate_limit_counters(principal_id,action,window_started_at,window_seconds,current_count,limit_count) VALUES ($1,$2,to_timestamp($3),$4,$5,$5) \
+                             ON CONFLICT (principal_id,action,window_started_at) DO UPDATE SET current_count=GREATEST(aipc.rate_limit_counters.current_count,EXCLUDED.current_count),limit_count=EXCLUDED.limit_count",
+                            &[&decision.principal_id, &decision.action, &issued_at, &window, &limit],
+                        )
+                        .map_err(db)?;
+                    }
+                    _ => {}
+                }
+            }
+            Ok(true)
+        });
+        match outcome {
+            Ok(true) => Ok(()),
+            Ok(false) => Err(NodeError::Conflict(
+                "idempotency key already binds a different decision request".into(),
+            )),
+            // A concurrent writer won the race for this idempotency key: accept it if it
+            // recorded this very decision, otherwise report the conflict.
+            Err(NodeError::Conflict(detail)) => match self
+                .decision_by_idempotency_key(&decision.idempotency_key)?
+            {
+                Some((existing, existing_fp)) if replay_of(&existing, existing_fp.as_deref()) => {
+                    Ok(())
+                }
+                _ => Err(NodeError::Conflict(detail)),
+            },
+            Err(other) => Err(other),
         }
-        sql.push_str(" COMMIT;");
-        self.psql(&sql)?;
-        Ok(())
     }
 
     pub fn fetch_decision(&self, decision_id: &str) -> Result<Option<DecisionEnvelope>, NodeError> {
@@ -1317,13 +1385,10 @@ impl PostgresStore {
             admin_password,
             restore_database,
         )?;
-        let restored = run_psql(
-            &self.config,
-            admin_user,
-            admin_password,
-            restore_database,
-            "SELECT count(*) FROM aipc.policies;",
-        )?;
+        let restored = {
+            let mut restored_client = self.admin_client(restore_database)?;
+            admin_script(&mut restored_client, "SELECT count(*) FROM aipc.policies;")?
+        };
         let restored_count = parse_i64(&restored)?;
         self.admin_sql(&format!(
             "DROP DATABASE {} WITH (FORCE);",
@@ -1344,19 +1409,53 @@ impl PostgresStore {
         &self.config
     }
 
+    /// Runs a SQL script on a pooled runtime connection (see `pg::simple_script`).
     fn psql(&self, sql: &str) -> Result<String, NodeError> {
-        run_psql(
-            &self.config,
-            &self.config.db_user,
-            &self.config.db_password,
-            &self.config.db_name,
-            sql,
-        )
+        let mut pooled = self.pool.get()?;
+        match pg::simple_script(pooled.client(), sql) {
+            Ok(output) => Ok(output),
+            Err(error) => {
+                if !error.healthy {
+                    pooled.discard();
+                }
+                Err(NodeError::Database(error.detail))
+            }
+        }
+    }
+
+    /// Runs `body` inside one transaction on a pooled runtime connection. The
+    /// transaction commits only if `body` returns `Ok`.
+    fn transaction<T>(
+        &self,
+        body: impl FnOnce(&mut postgres::Transaction<'_>) -> Result<T, NodeError>,
+    ) -> Result<T, NodeError> {
+        let mut pooled = self.pool.get()?;
+        let outcome = (|| {
+            let mut transaction = pooled
+                .client()
+                .transaction()
+                .map_err(|error| NodeError::Database(pg::describe(&error)))?;
+            let value = body(&mut transaction)?;
+            transaction
+                .commit()
+                .map_err(|error| NodeError::Database(pg::describe(&error)))?;
+            Ok(value)
+        })();
+        if outcome.is_err() && pooled.client().is_closed() {
+            pooled.discard();
+        }
+        outcome
+    }
+
+    /// Opens a dedicated administrative connection (never pooled).
+    fn admin_client(&self, database: &str) -> Result<postgres::Client, NodeError> {
+        let (admin_user, admin_password) = self.config.admin_credentials()?;
+        pg::Connector::from_config(&self.config).connect(admin_user, admin_password, database)
     }
 
     fn admin_sql(&self, sql: &str) -> Result<String, NodeError> {
-        let (admin_user, admin_password) = self.config.admin_credentials()?;
-        run_psql(&self.config, admin_user, admin_password, "postgres", sql)
+        let mut client = self.admin_client("postgres")?;
+        admin_script(&mut client, sql)
     }
 
     fn run_pg(
@@ -1394,47 +1493,8 @@ impl PostgresStore {
     }
 }
 
-fn run_psql(
-    config: &NodeConfig,
-    user: &str,
-    password: &str,
-    database: &str,
-    sql: &str,
-) -> Result<String, NodeError> {
-    let mut child = Command::new(config.pg_executable("psql"))
-        .args([
-            "-X",
-            "-q",
-            "-t",
-            "-A",
-            "-v",
-            "ON_ERROR_STOP=1",
-            "-h",
-            &config.db_host,
-            "-p",
-            &config.db_port.to_string(),
-            "-U",
-            user,
-            "-d",
-            database,
-        ])
-        .env("PGPASSWORD", password)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()?;
-    child
-        .stdin
-        .as_mut()
-        .ok_or_else(|| NodeError::Io("psql stdin unavailable".into()))?
-        .write_all(sql.as_bytes())?;
-    let output = child.wait_with_output()?;
-    if !output.status.success() {
-        return Err(NodeError::Database(
-            String::from_utf8_lossy(&output.stderr).trim().to_owned(),
-        ));
-    }
-    Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
+fn admin_script(client: &mut postgres::Client, sql: &str) -> Result<String, NodeError> {
+    pg::simple_script(client, sql).map_err(|error| NodeError::Database(error.detail))
 }
 
 fn sql_text(value: &str) -> String {
