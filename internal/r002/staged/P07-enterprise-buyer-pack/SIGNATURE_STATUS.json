@@ -1,7 +1,0 @@
-{
-  "schemaVersion": "aipc.r002.signature-status.v1",
-  "packageId": "P07",
-  "status": "NOT_SIGNED",
-  "reason": "R002 staging signature authority is intentionally unset pending owner decision OD-15.",
-  "externalReleaseBlocked": true
-}

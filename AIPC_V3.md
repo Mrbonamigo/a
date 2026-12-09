@@ -97,7 +97,13 @@ behaviour; **debt** slows every future change.
    all in git history before this change). What TypeScript is now: `packages/node-client`
    (typed client, https required off loopback) and `apps/mcp-gateway/src/node-gateway.ts`
    (forwards a tool call only on the Node's `forward`, fails closed otherwise).
-   Follow-up debt: `docs/` and `release/` still contain documents and generated reports that
-   describe the removed TypeScript surfaces; they need a pruning pass. A container image and
-   compose file for the Rust Node replace the removed Docker files (not done yet).
+   Documentation and generated reports that described those surfaces were removed too
+   (feature guides, manuals, PACK status files, sample exports, final-gate and hygiene
+   reports). Kept: `docs/language`, `docs/architecture`, `docs/release-r001`, `release/canon`,
+   `release/installer`, `release/governance`. Business material that came in the v2
+   archive (buyer room, valuation, competitive analysis, `internal/`) was removed from the
+   tree on the owner's decision; it does not belong in the product repository. It is still
+   reachable in the git history, which has not been rewritten.
+   Still to do: a container image and compose file
+   for the Rust Node.
 6. Owner items: final license (18), re-signing the release governance artifacts for v3 (23).

@@ -1,7 +1,0 @@
-{
-  "$schema":"https://json-schema.org/draft/2020-12/schema",
-  "$id":"https://aipc.local/protocols/conformance/v2/environment.schema.json",
-  "title":"AIPC Conformance Environment Manifest v2","type":"object","additionalProperties":false,
-  "required":["schemaVersion","os","architecture","runnerVersion","protocolVersion","workingDirectory","capturedAtEpoch","implementationExecutable"],
-  "properties":{"schemaVersion":{"const":"aipc.conformance.environment.v2"},"os":{"type":"string"},"architecture":{"type":"string"},"runnerVersion":{"type":"string"},"protocolVersion":{"type":"string"},"workingDirectory":{"type":"string"},"capturedAtEpoch":{"type":"integer"},"implementationExecutable":{"type":"string"}}
-}
