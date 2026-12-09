@@ -74,8 +74,16 @@ behaviour; **debt** slows every future change.
    gateway path, porting the shipped examples and
    `release/governance/aipc-self-governance.aipl` to AIPL 3, Workbench UI for scenarios.
 3b. ~~Asymmetric hybrid signatures on decision envelopes (finding 20).~~ Done.
-4. Make the semantic analyzer (witnesses, counterexamples, diff) run on `DecisionPolicy` and the
-   shared evaluator instead of its own model.
+4. ~~Make the semantic analyzer (witnesses, counterexamples, diff) run on `DecisionPolicy` and
+   the shared evaluator instead of its own model.~~ Done for AIPL 3: `aipc_decision::analysis`
+   builds concrete requests from each rule (one that satisfies it, plus the neighbours of every
+   threshold and set it mentions) and asks `authorize` what happens. `witness` reports rules
+   that never decide and which rule shadows them; `diff` replays the probes of both versions
+   and classifies each change as widened, narrowed or obligations changed. Every reported item
+   is a replayable request, not a claim about a model. The analysis is a search, not a proof:
+   it finds differences at the boundaries the two versions mention, and silence does not prove
+   equivalence. The legacy `aipl-analyzer` (own `SemanticProgram` model) still serves
+   pre-AIPL 3 sources only.
 5. Decide the fate of the TypeScript engine (legacy wrapper over the Rust core via FFI/WASM,
    or retirement) so there is one engine in the product.
 6. Owner items: Workbench source (16), final license (18).

@@ -537,6 +537,78 @@ fn aipl3_command(command: &str, locale: &str, inputs: &[(&str, &str)]) -> Comman
                 Err(error) => CommandOutput::failure(error),
             }
         }
+        "witness" => match aipc_decision::DecisionPolicy::from_governance_ir(&module.ir) {
+            Err(error) => CommandOutput::failure(format!("{source_id}: {error:?}")),
+            Ok(policies) => {
+                let analyses: Vec<_> = policies
+                    .iter()
+                    .map(aipc_decision::analysis::analyze)
+                    .collect();
+                let unwitnessed: usize = analyses.iter().map(|a| a.unwitnessed_rules.len()).sum();
+                let text = pretty(&json!({
+                    "schemaVersion": "aipc.cli.witness.v3",
+                    "ok": unwitnessed == 0,
+                    "policies": analyses,
+                }));
+                if unwitnessed == 0 {
+                    CommandOutput::success(text)
+                } else {
+                    CommandOutput {
+                        exit_code: 1,
+                        stdout: text,
+                        stderr: String::new(),
+                    }
+                }
+            }
+        },
+        "diff" => {
+            let (other_id, other_source) = inputs[1];
+            if !aipl_compiler::v3::is_aipl3(other_source) {
+                return CommandOutput::failure(format!(
+                    "{other_id}: `diff` compares two AIPL 3 sources (first statement `aipl 3;`)"
+                ));
+            }
+            let other = match compile_module(other_id, other_source) {
+                Ok(module) => module,
+                Err(errors) => {
+                    let lines: Vec<String> = errors
+                        .iter()
+                        .map(|error| format!("{other_id}:{error}"))
+                        .collect();
+                    return CommandOutput::failure(lines.join("\n"));
+                }
+            };
+            let lower = |id: &str, ir| {
+                aipc_decision::DecisionPolicy::from_governance_ir(ir)
+                    .map_err(|error| format!("{id}: {error:?}"))
+            };
+            let (before, after) = match (lower(source_id, &module.ir), lower(other_id, &other.ir)) {
+                (Ok(before), Ok(after)) => (before, after),
+                (Err(error), _) | (_, Err(error)) => return CommandOutput::failure(error),
+            };
+            let mut policies = Vec::new();
+            let mut removed = Vec::new();
+            for policy in &before {
+                match after.iter().find(|p| p.id == policy.id) {
+                    Some(next) => policies.push(json!({
+                        "policyId": policy.id,
+                        "diff": aipc_decision::analysis::diff(policy, next),
+                    })),
+                    None => removed.push(policy.id.clone()),
+                }
+            }
+            let added: Vec<_> = after
+                .iter()
+                .filter(|p| !before.iter().any(|b| b.id == p.id))
+                .map(|p| p.id.clone())
+                .collect();
+            CommandOutput::success(pretty(&json!({
+                "schemaVersion": "aipc.cli.diff.v3",
+                "policies": policies,
+                "addedPolicies": added,
+                "removedPolicies": removed,
+            })))
+        }
         other => {
             CommandOutput::failure(format!("`{other}` is not available for AIPL 3 sources yet"))
         }

@@ -1,3 +1,5 @@
+pub mod analysis;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 pub mod eval;
