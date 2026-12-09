@@ -64,6 +64,44 @@ paths:
           description: Missing, expired, or revoked session
         '422':
           description: The source does not compile; body is the compile result
+  /v2/mcp/tool-calls:
+    post:
+      description: >-
+        Decides an MCP `tools/call` as a gateway saw it. The Node builds the decision
+        request: action `mcp.<server>.<tool>` (no dot allowed in `server`), `toolSchemaHash`
+        from `inputSchema`, idempotency from `principalId` and `callId` (a retry returns the
+        same decision). When `reviewedToolSchemaHash` is given, `context.tool_schema_pinned`
+        is computed by comparing it with the hash of `inputSchema`; a value sent by the
+        caller is discarded, and without a reviewed hash the fact is unknown. The response
+        carries the signed decision and `outcome`: `forward`, `await_approval` or `refuse`.
+        Role `enforcement_gateway`.
+      security:
+        - bearerSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [policyId, charterId, principalId, server, tool, inputSchema, callId]
+              properties:
+                policyId: { type: string }
+                expectedPolicyHash: { type: string }
+                charterId: { type: string }
+                principalId: { type: string }
+                server: { type: string }
+                tool: { type: string }
+                arguments: { type: object }
+                inputSchema: { type: object }
+                reviewedToolSchemaHash: { type: string }
+                callId: { type: string }
+                resource: { type: string }
+                context: { type: object }
+                resourceAttributes: { type: object }
+      responses:
+        '201': { description: Decision for the tool call }
+        '403': { description: Caller is not an enforcement gateway }
+        '422': { description: 'Invalid server or tool name, unknown policy or Charter' }
   /v2/decision-keys:
     get:
       description: >-

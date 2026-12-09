@@ -72,7 +72,10 @@ behaviour; **debt** slows every future change.
 3. AIPL 3 in the Node: done for compile and decision (`/v2/compile/persist` refuses a policy
    whose scenarios fail, `/v2/compile/test` runs them on demand, `/v2/decisions` evaluates
    conditions; covered by an HTTP end-to-end test on the finance example). Still open: MCP
-   gateway path. Self-governance is ported (finding 23). The
+   gateway client in TypeScript. The Node side exists: `POST /v2/mcp/tool-calls` turns an MCP
+   `tools/call` into a decision (action naming, schema hash and the "schema is the reviewed
+   one" fact are computed by the Node, not asserted by the gateway). Self-governance is ported
+   (finding 23). The
    Workbench Studio opens on an AIPL 3 example, runs scenarios, witnesses and the diff of the
    current edit against a baseline, and shows compile errors, failing scenarios and dead rules
    as content instead of a tool failure (checked in CI against the real CLI).
@@ -87,6 +90,8 @@ behaviour; **debt** slows every future change.
    it finds differences at the boundaries the two versions mention, and silence does not prove
    equivalence. The legacy `aipl-analyzer` (own `SemanticProgram` model) still serves
    pre-AIPL 3 sources only.
-5. Decide the fate of the TypeScript engine (legacy wrapper over the Rust core via FFI/WASM,
+5. **Decided 2026-12-09 (owner): TypeScript becomes a client of the Rust Node.** The MCP gateway
+   and SDK ask the Node for decisions; the TypeScript compiler and runtime leave the launch.
+   Original item: decide the fate of the TypeScript engine (legacy wrapper over the Rust core via FFI/WASM,
    or retirement) so there is one engine in the product.
 6. Owner items: final license (18), re-signing the release governance artifacts for v3 (23).
