@@ -13,3 +13,5 @@ __pycache__/
 apps/web/out/
 .runtime/
 *.secret.json
+deploy/node/.env
+deploy/node/ca.crt

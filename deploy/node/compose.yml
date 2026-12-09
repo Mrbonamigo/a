@@ -1,0 +1,101 @@
+# AIPC Node with PostgreSQL, for evaluation on one machine.
+#
+#   cp .env.example .env    # set the two passwords
+#   docker compose up --build -d
+#   docker compose cp node:/pki/ca.crt ./ca.crt
+#   curl --cacert ca.crt https://localhost:48721/health
+#
+# TLS is on everywhere (Node listener and the connection to PostgreSQL) with a private CA
+# created on first start. Keys and certificates live in named volumes.
+name: aipc
+
+x-node-env: &node-env
+  AIPC_DB_HOST: db
+  AIPC_DB_PORT: "5432"
+  AIPC_DB_NAME: aipc
+  AIPC_DB_USER: aipc_node
+  AIPC_DB_PASSWORD: ${AIPC_DB_PASSWORD:?set AIPC_DB_PASSWORD in .env}
+  AIPC_DB_SSLMODE: verify-full
+  AIPC_DB_SSLROOTCERT: /pki/ca.crt
+  AIPC_AUTHORITY_TRUST_FILE: /keys/authority-trust.json
+  AIPC_DECISION_KEY_FILE: /keys/decision.secret.json
+  AIPC_DECISION_TRUST_FILE: /keys/decision-trust.json
+  AIPC_NODE_TLS_CERT_FILE: /pki/node.crt
+  AIPC_NODE_TLS_KEY_FILE: /pki/node.key
+
+services:
+  pki:
+    image: postgres:17
+    user: root
+    entrypoint: ["/bin/sh", "/make-pki.sh"]
+    volumes:
+      - pki:/pki
+      - ./make-pki.sh:/make-pki.sh:ro
+
+  keys:
+    build:
+      context: ../..
+      dockerfile: deploy/node/Dockerfile
+    image: aipc-node:local
+    user: root
+    entrypoint: ["/bin/sh", "/make-keys.sh"]
+    volumes:
+      - keys:/keys
+      - ./make-keys.sh:/make-keys.sh:ro
+
+  db:
+    image: postgres:17
+    depends_on:
+      pki:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_USER: pgadmin
+      POSTGRES_PASSWORD: ${AIPC_DB_ADMIN_PASSWORD:?set AIPC_DB_ADMIN_PASSWORD in .env}
+      POSTGRES_DB: aipc
+      AIPC_DB_PASSWORD: ${AIPC_DB_PASSWORD:?set AIPC_DB_PASSWORD in .env}
+    command: ["postgres", "-c", "ssl=on", "-c", "ssl_cert_file=/pki/db.crt", "-c", "ssl_key_file=/pki/db.key"]
+    volumes:
+      - db:/var/lib/postgresql/data
+      - pki:/pki:ro
+      - ./init-db.sh:/docker-entrypoint-initdb.d/10-aipc-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pgadmin -d aipc"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: aipc-node:local
+    depends_on:
+      db:
+        condition: service_healthy
+      keys:
+        condition: service_completed_successfully
+    environment:
+      <<: *node-env
+      AIPC_DB_ADMIN_USER: pgadmin
+      AIPC_DB_ADMIN_PASSWORD: ${AIPC_DB_ADMIN_PASSWORD:?set AIPC_DB_ADMIN_PASSWORD in .env}
+    command: ["db-migrate", "/opt/aipc/migrations"]
+    volumes:
+      - pki:/pki:ro
+      - keys:/keys:ro
+
+  node:
+    image: aipc-node:local
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment: *node-env
+    ports:
+      - "127.0.0.1:48721:48721"
+    volumes:
+      - pki:/pki:ro
+      - keys:/keys:ro
+      - data:/var/lib/aipc
+    restart: unless-stopped
+
+volumes:
+  pki:
+  keys:
+  db:
+  data:
