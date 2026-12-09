@@ -389,16 +389,15 @@ trait NodeBackend: Send + Sync {
         &self,
         idempotency_key: &str,
     ) -> Result<Option<(DecisionEnvelope, Option<String>)>, NodeError>;
-    fn check_and_consume_budgets(
-        &self,
-        checks: &[BudgetCheck],
-    ) -> Result<Option<(u64, u64)>, NodeError>;
+    /// Stores the decision and debits `checks` atomically. `Some((limit, window))`
+    /// means a budget would be exceeded and nothing was stored or debited.
     fn persist_decision(
         &self,
         decision: &DecisionEnvelope,
         proof: &DecisionCorrectnessProof,
         request_fingerprint: &str,
-    ) -> Result<(), NodeError>;
+        checks: &[BudgetCheck],
+    ) -> Result<Option<(u64, u64)>, NodeError>;
     fn fetch_decision(&self, decision_id: &str) -> Result<Option<DecisionEnvelope>, NodeError>;
     fn fetch_decision_correctness(
         &self,
@@ -505,19 +504,14 @@ impl NodeBackend for PostgresStore {
     ) -> Result<Option<(DecisionEnvelope, Option<String>)>, NodeError> {
         self.decision_by_idempotency_key(idempotency_key)
     }
-    fn check_and_consume_budgets(
-        &self,
-        checks: &[BudgetCheck],
-    ) -> Result<Option<(u64, u64)>, NodeError> {
-        self.check_and_consume_budgets(checks)
-    }
     fn persist_decision(
         &self,
         decision: &DecisionEnvelope,
         proof: &DecisionCorrectnessProof,
         request_fingerprint: &str,
-    ) -> Result<(), NodeError> {
-        self.persist_decision(decision, proof, request_fingerprint)
+        checks: &[BudgetCheck],
+    ) -> Result<Option<(u64, u64)>, NodeError> {
+        self.persist_decision_with_budgets(decision, proof, request_fingerprint, checks)
     }
     fn fetch_decision(&self, decision_id: &str) -> Result<Option<DecisionEnvelope>, NodeError> {
         self.fetch_decision(decision_id)
@@ -1466,7 +1460,9 @@ fn issue_decision<B: NodeBackend + ?Sized>(
         )
         .map_err(|error| ApiError::unprocessable(error.to_string()))?;
 
-    if matches!(
+    // Budgets are debited in the same transaction that stores the decision: a permit
+    // that cannot be recorded costs nothing, and a recorded permit is always paid for.
+    let checks = if matches!(
         decision.effect,
         aipc_decision::DecisionEffect::Permit | aipc_decision::DecisionEffect::Transform
     ) {
@@ -1475,42 +1471,41 @@ fn issue_decision<B: NodeBackend + ?Sized>(
         let mut all_charters = Vec::with_capacity(1 + ancestors.len());
         all_charters.push(&charter);
         all_charters.extend(ancestors.iter());
-        let checks = required_budget_checks(&all_charters, payload_bytes.len() as u64, server_now);
-        if !checks.is_empty() {
-            if let Some((_limit, _window)) = backend
-                .check_and_consume_budgets(&checks)
-                .map_err(map_node_error)?
-            {
-                let mut exceeded_usage = BTreeMap::new();
-                for check in &checks {
-                    exceeded_usage.insert(
-                        (
-                            check.charter_id.clone(),
-                            check.budget_id.clone(),
-                            check.window_bucket,
-                        ),
-                        check.limit,
-                    );
-                }
-                let (limited_decision, limited_proof) = engine
-                    .decide_with_context(
-                        &input.request,
-                        &charter,
-                        &ancestors,
-                        &policy,
-                        server_now,
-                        &exceeded_usage,
-                    )
-                    .map_err(|error| ApiError::unprocessable(error.to_string()))?;
-                decision = limited_decision;
-                correctness = limited_proof;
-            }
+        required_budget_checks(&all_charters, payload_bytes.len() as u64, server_now)
+    } else {
+        Vec::new()
+    };
+    if backend
+        .persist_decision(&decision, &correctness, &request_fingerprint, &checks)
+        .map_err(map_node_error)?
+        .is_some()
+    {
+        // Over budget: nothing was stored. Issue and record the rate-limited decision.
+        let mut exceeded_usage = BTreeMap::new();
+        for check in &checks {
+            exceeded_usage.insert(
+                (
+                    check.charter_id.clone(),
+                    check.budget_id.clone(),
+                    check.window_bucket,
+                ),
+                check.limit,
+            );
         }
+        (decision, correctness) = engine
+            .decide_with_context(
+                &input.request,
+                &charter,
+                &ancestors,
+                &policy,
+                server_now,
+                &exceeded_usage,
+            )
+            .map_err(|error| ApiError::unprocessable(error.to_string()))?;
+        backend
+            .persist_decision(&decision, &correctness, &request_fingerprint, &[])
+            .map_err(map_node_error)?;
     }
-
-    backend
-        .persist_decision(&decision, &correctness, &request_fingerprint)
-        .map_err(map_node_error)?;
     Ok(DecisionApiOutput {
         decision,
         correctness,
@@ -2285,11 +2280,21 @@ mod tests {
                 .get(id)
                 .map(|(env, _, fp)| (env.clone(), Some(fp.clone()))))
         }
-        fn check_and_consume_budgets(
+        fn persist_decision(
             &self,
+            decision: &DecisionEnvelope,
+            proof: &DecisionCorrectnessProof,
+            request_fingerprint: &str,
             checks: &[BudgetCheck],
         ) -> Result<Option<(u64, u64)>, NodeError> {
             let mut state = self.state.lock().unwrap();
+            if let Some(existing_id) = state.idempotency.get(&decision.idempotency_key) {
+                let (_, _, existing_fp) = &state.decisions[existing_id];
+                if existing_id == &decision.decision_id && existing_fp == request_fingerprint {
+                    return Ok(None);
+                }
+                return Err(NodeError::Conflict("idempotency key conflict".into()));
+            }
             for check in checks {
                 let used = state
                     .budget_usage
@@ -2315,22 +2320,6 @@ mod tests {
                     .or_insert(0);
                 *entry = entry.saturating_add(check.increment);
             }
-            Ok(None)
-        }
-        fn persist_decision(
-            &self,
-            decision: &DecisionEnvelope,
-            proof: &DecisionCorrectnessProof,
-            request_fingerprint: &str,
-        ) -> Result<(), NodeError> {
-            let mut state = self.state.lock().unwrap();
-            if let Some(existing_id) = state.idempotency.get(&decision.idempotency_key) {
-                let (_, _, existing_fp) = &state.decisions[existing_id];
-                if existing_id == &decision.decision_id && existing_fp == request_fingerprint {
-                    return Ok(());
-                }
-                return Err(NodeError::Conflict("idempotency key conflict".into()));
-            }
             state.idempotency.insert(
                 decision.idempotency_key.clone(),
                 decision.decision_id.clone(),
@@ -2343,7 +2332,7 @@ mod tests {
                     request_fingerprint.to_owned(),
                 ),
             );
-            Ok(())
+            Ok(None)
         }
         fn fetch_decision(&self, id: &str) -> Result<Option<DecisionEnvelope>, NodeError> {
             Ok(self

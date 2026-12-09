@@ -443,3 +443,162 @@ fn verified_tls_connects_and_rejects_untrusted_servers() {
         "{error}"
     );
 }
+
+/// Budget debit and decision write are one transaction: a decision that cannot be stored
+/// costs nothing, a replay is not charged twice, and concurrent decisions never exceed
+/// the limit.
+#[test]
+fn budgets_are_debited_atomically_with_the_decision() {
+    let Some(store) = store() else {
+        eprintln!("skipping: AIPC_TEST_PG_PORT not set");
+        return;
+    };
+    let store = std::sync::Arc::new(store);
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs() as i64;
+    let c = charter(&unique("charter"), now);
+    store.register_charter(&c, now).unwrap();
+    let policy = DecisionPolicy {
+        data_classes: Vec::new(),
+        id: unique("policy"),
+        semantic_hash: format!("sha256:{}", "b".repeat(64)),
+        rules: vec![DecisionRule {
+            id: "allow-read".into(),
+            action: "read".into(),
+            resource: "*".into(),
+            outcome: RuleOutcome::Permit {
+                obligations: vec![],
+            },
+            condition: None,
+            layer: Default::default(),
+        }],
+    };
+    let engine = DecisionEngine::new("node", [9u8; 32])
+        .unwrap()
+        .with_constitution(store.config().constitution.clone());
+    let base = DecisionRequest {
+        request_id: unique("race"),
+        principal_id: c.draft.principal.id.clone(),
+        charter_id: c.draft.id.clone(),
+        action: "read".into(),
+        resource: "record".into(),
+        payload: serde_json::json!({"k": "v"}),
+        tool_schema_hash: format!("sha256:{}", "a".repeat(64)),
+        nonce: unique("race-nonce"),
+        idempotency_key: unique("race-idem"),
+        requested_at_epoch: now,
+        context: serde_json::Value::Null,
+        resource_attributes: serde_json::Value::Null,
+    };
+    let (winner, proof) = engine.decide(&base, &c, &policy, now).unwrap();
+    let fingerprint = compute_request_fingerprint(&base, &policy).unwrap();
+
+    let budget = |id: &str, limit: u64| BudgetCheck {
+        charter_id: c.draft.id.clone(),
+        budget_id: id.into(),
+        window_bucket: now / 60,
+        limit,
+        window_seconds: 60,
+        increment: 1,
+    };
+    let variant = |tag: &str| {
+        let mut envelope = winner.clone();
+        envelope.decision_id = format!("{}-{tag}", winner.decision_id);
+        envelope.idempotency_key = format!("{}-{tag}", winner.idempotency_key);
+        envelope.nonce = format!("{}-{tag}", winner.nonce);
+        envelope
+    };
+
+    // A stored decision debits the budget; replaying it does not debit again.
+    let single = [budget("single", 1)];
+    let first = variant("first");
+    assert_eq!(
+        store
+            .persist_decision_with_budgets(&first, &proof, &fingerprint, &single)
+            .unwrap(),
+        None
+    );
+    assert_eq!(
+        store
+            .persist_decision_with_budgets(&first, &proof, &fingerprint, &single)
+            .unwrap(),
+        None,
+        "replay must not be charged or refused"
+    );
+    // The budget is now spent: the next decision is refused and not stored.
+    let second = variant("second");
+    assert_eq!(
+        store
+            .persist_decision_with_budgets(&second, &proof, &fingerprint, &single)
+            .unwrap(),
+        Some((1, 60))
+    );
+    assert_eq!(store.fetch_decision(&second.decision_id).unwrap(), None);
+
+    // A write that fails (nonce replay) rolls its debit back.
+    let fragile = [budget("fragile", 1)];
+    let mut replayed = variant("replayed");
+    replayed.nonce = first.nonce.clone();
+    assert!(matches!(
+        store.persist_decision_with_budgets(&replayed, &proof, &fingerprint, &fragile),
+        Err(NodeError::Contract(_))
+    ));
+    assert_eq!(
+        store
+            .persist_decision_with_budgets(&variant("after"), &proof, &fingerprint, &fragile)
+            .unwrap(),
+        None,
+        "the failed write must not have consumed the budget"
+    );
+
+    // With two budgets, exceeding the second leaves the first untouched.
+    let pair = [budget("pair-a", 1), budget("single", 1)];
+    assert!(
+        store
+            .persist_decision_with_budgets(&variant("pair"), &proof, &fingerprint, &pair)
+            .unwrap()
+            .is_some()
+    );
+    assert_eq!(
+        store
+            .persist_decision_with_budgets(
+                &variant("pair-a-only"),
+                &proof,
+                &fingerprint,
+                &[budget("pair-a", 1)]
+            )
+            .unwrap(),
+        None
+    );
+
+    // Twenty concurrent decisions against a limit of five: exactly five are stored.
+    let shared = [budget("shared", 5)];
+    let handles: Vec<_> = (0..20)
+        .map(|worker| {
+            let store = std::sync::Arc::clone(&store);
+            let envelope = variant(&format!("c{worker}"));
+            let (proof, fingerprint, shared) = (proof.clone(), fingerprint.clone(), shared.clone());
+            std::thread::spawn(move || {
+                let outcome = store
+                    .persist_decision_with_budgets(&envelope, &proof, &fingerprint, &shared)
+                    .unwrap();
+                (envelope.decision_id, outcome)
+            })
+        })
+        .collect();
+    let results: Vec<_> = handles.into_iter().map(|h| h.join().unwrap()).collect();
+    assert_eq!(
+        results.iter().filter(|(_, o)| o.is_none()).count(),
+        5,
+        "{results:?}"
+    );
+    for (decision_id, outcome) in &results {
+        assert_eq!(
+            store.fetch_decision(decision_id).unwrap().is_some(),
+            outcome.is_none(),
+            "stored iff debited: {decision_id}"
+        );
+    }
+}

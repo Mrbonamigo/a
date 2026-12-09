@@ -759,6 +759,36 @@ impl PostgresStore {
         proof: &DecisionCorrectnessProof,
         request_fingerprint: &str,
     ) -> Result<(), NodeError> {
+        self.persist_decision_with_budgets(decision, proof, request_fingerprint, &[])
+            .map(|_| ())
+    }
+
+    /// Like [`Self::persist_decision`], and consumes `checks` from the Charter budgets in
+    /// the same transaction. Either the decision is stored and every budget is debited,
+    /// or neither happens: a failed write cannot burn budget, and a replay of a stored
+    /// decision is not charged twice. Returns `Some((limit, window_seconds))` without
+    /// storing anything when a budget would be exceeded.
+    pub fn persist_decision_with_budgets(
+        &self,
+        decision: &DecisionEnvelope,
+        proof: &DecisionCorrectnessProof,
+        request_fingerprint: &str,
+        checks: &[BudgetCheck],
+    ) -> Result<Option<(u64, u64)>, NodeError> {
+        enum Written {
+            Stored,
+            Existing { same_request: bool },
+            BudgetExceeded(u64, u64),
+        }
+        // Fixed lock order across transactions, so concurrent decisions cannot deadlock.
+        let mut checks = checks.to_vec();
+        checks.sort_by(|a, b| {
+            (&a.charter_id, &a.budget_id, a.window_bucket).cmp(&(
+                &b.charter_id,
+                &b.budget_id,
+                b.window_bucket,
+            ))
+        });
         let envelope = serde_json::to_string(decision)
             .map_err(|error| NodeError::Contract(error.to_string()))?;
         let proof_json =
@@ -785,7 +815,42 @@ impl PostgresStore {
                 let existing: DecisionEnvelope = serde_json::from_str(row.get::<_, &str>(0))
                     .map_err(|error| NodeError::Contract(error.to_string()))?;
                 let existing_fp: Option<&str> = row.get(1);
-                return Ok(replay_of(&existing, existing_fp));
+                return Ok(Written::Existing {
+                    same_request: replay_of(&existing, existing_fp),
+                });
+            }
+            // Lock and verify every budget before debiting any, so an exceeded budget
+            // leaves the others untouched.
+            let mut debits = Vec::with_capacity(checks.len());
+            for check in &checks {
+                let amount = |value: u64| {
+                    i64::try_from(value)
+                        .map_err(|_| NodeError::Contract("budget amount exceeds i64".into()))
+                };
+                let (limit, increment) = (amount(check.limit)?, amount(check.increment)?);
+                tx.execute(
+                    "INSERT INTO aipc.charter_budget_usage(charter_id,budget_id,window_bucket,used_amount) VALUES ($1,$2,$3,0) ON CONFLICT (charter_id,budget_id,window_bucket) DO NOTHING",
+                    &[&check.charter_id, &check.budget_id, &check.window_bucket],
+                )
+                .map_err(db)?;
+                let used: i64 = tx
+                    .query_one(
+                        "SELECT used_amount FROM aipc.charter_budget_usage WHERE charter_id=$1 AND budget_id=$2 AND window_bucket=$3 FOR UPDATE",
+                        &[&check.charter_id, &check.budget_id, &check.window_bucket],
+                    )
+                    .map_err(db)?
+                    .get(0);
+                if used.saturating_add(increment) > limit {
+                    return Ok(Written::BudgetExceeded(check.limit, check.window_seconds));
+                }
+                debits.push((check, increment));
+            }
+            for (check, increment) in debits {
+                tx.execute(
+                    "UPDATE aipc.charter_budget_usage SET used_amount = used_amount + $4 WHERE charter_id=$1 AND budget_id=$2 AND window_bucket=$3",
+                    &[&check.charter_id, &check.budget_id, &check.window_bucket, &increment],
+                )
+                .map_err(db)?;
             }
             tx.execute(
                 "INSERT INTO aipc.decisions(decision_id,request_id,principal_id,charter_id,effect,nonce,idempotency_key,policy_hash,tool_schema_hash,request_fingerprint,expires_at,envelope,correctness_proof) \
@@ -853,11 +918,14 @@ impl PostgresStore {
                     _ => {}
                 }
             }
-            Ok(true)
+            Ok(Written::Stored)
         });
         match outcome {
-            Ok(true) => Ok(()),
-            Ok(false) => Err(NodeError::Conflict(
+            Ok(Written::Stored | Written::Existing { same_request: true }) => Ok(None),
+            Ok(Written::BudgetExceeded(limit, window)) => Ok(Some((limit, window))),
+            Ok(Written::Existing {
+                same_request: false,
+            }) => Err(NodeError::Conflict(
                 "idempotency key already binds a different decision request".into(),
             )),
             // A concurrent or earlier writer holds one of the unique keys. Same request:
@@ -868,7 +936,7 @@ impl PostgresStore {
                     Some((existing, existing_fp))
                         if replay_of(&existing, existing_fp.as_deref()) =>
                     {
-                        Ok(())
+                        Ok(None)
                     }
                     Some(_) => Err(NodeError::Conflict(
                         "idempotency key already binds a different decision request".into(),
