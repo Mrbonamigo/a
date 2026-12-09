@@ -3,8 +3,9 @@ dist/
 node_modules/
 *.log
 target/
-bin/
-obj/
+**/bin/Debug/
+**/bin/Release/
+**/obj/
 __pycache__/
 *.zip
 .aipc-demo-state/
