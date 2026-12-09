@@ -67,6 +67,7 @@ import { buildAipcValuationDossier, renderBuyerSpecificValueCasesMarkdown, rende
 import { buildFinalGateV2Report, renderFinalDemoChecklist, renderFinalGateV2Markdown, renderFinalLimitationsMarkdown, renderFinalReadme, runFinalHardPolish, validateFinalGateV2Artifacts } from '../dist/packages/final-gate-v2/src/index.js';
 import './webhook-signature.test.mjs';
 import './security-audit-fixes.test.mjs';
+import './node-gateway.test.mjs';
 
 const TEST_APPROVAL_SECRET = 'aipc-run-tests-approval-secret-32-bytes-min';
 const TEST_SESSION_SECRET = 'aipc-run-tests-session-secret-32-bytes-min';
