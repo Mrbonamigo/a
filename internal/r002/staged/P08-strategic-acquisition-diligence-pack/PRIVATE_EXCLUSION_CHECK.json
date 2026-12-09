@@ -1,7 +1,0 @@
-{
-  "schemaVersion": "aipc.r002.private-exclusion-check.v1",
-  "packageId": "P08",
-  "result": "PASS",
-  "filesScanned": 21,
-  "findings": []
-}

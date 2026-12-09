@@ -100,9 +100,10 @@ behaviour; **debt** slows every future change.
    Documentation and generated reports that described those surfaces were removed too
    (feature guides, manuals, PACK status files, sample exports, final-gate and hygiene
    reports). Kept: `docs/language`, `docs/architecture`, `docs/release-r001`, `release/canon`,
-   `release/installer`, `release/governance`. Not touched, pending an owner decision: the
-   business material (`docs/buyer-room`, `docs/valuation`, `docs/private-competitive`,
-   `docs/BROKER-BUYER-ROOM.md`, `release/buyer-room`, `internal/`), which should not be in a
-   repository that is going to be opened. Still to do: a container image and compose file
+   `release/installer`, `release/governance`. Business material that came in the v2
+   archive (buyer room, valuation, competitive analysis, `internal/`) was removed from the
+   tree on the owner's decision; it does not belong in the product repository. It is still
+   reachable in the git history, which has not been rewritten.
+   Still to do: a container image and compose file
    for the Rust Node.
 6. Owner items: final license (18), re-signing the release governance artifacts for v3 (23).
