@@ -1,0 +1,140 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Aipc.Workbench.App"
+        x:Class="Aipc.Workbench.App.MainWindow"
+        Width="1440" Height="900" MinWidth="1024" MinHeight="680"
+        Background="{DynamicResource Aipc.Brush.Obsidian}"
+        KeyDown="Window_OnKeyDown">
+  <Grid RowDefinitions="48,Auto,*,28">
+    <Border Grid.Row="0" Background="{DynamicResource Aipc.Brush.Carbon}" BorderBrush="{DynamicResource Aipc.Brush.Rule}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,0">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <TextBlock Text="AIPC" Classes="aipc-eyebrow" VerticalAlignment="Center" />
+          <TextBlock x:Name="WindowHeadingText" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Border Background="{DynamicResource Aipc.Brush.Graphite}" CornerRadius="3" Padding="7,3">
+            <TextBlock x:Name="WorkspacePathText" FontSize="11" Foreground="{DynamicResource Aipc.Brush.Muted}" Text="—" MaxWidth="480" TextTrimming="CharacterEllipsis" />
+          </Border>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Button x:Name="OpenButton" Click="OpenButton_OnClick" Padding="12,6" TabIndex="1" />
+          <Button x:Name="CompileButton" Classes="aipc-primary" Click="CompileButton_OnClick" Padding="12,6" TabIndex="2" />
+          <Button x:Name="PaletteButton" Click="PaletteButton_OnClick" Padding="12,6" TabIndex="3" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <ComboBox x:Name="RoleSelector" Width="110" SelectionChanged="RoleSelector_OnSelectionChanged" TabIndex="4">
+            <ComboBoxItem Content="Viewer" />
+            <ComboBoxItem Content="Author" IsSelected="True" />
+            <ComboBoxItem Content="Operator" />
+          </ComboBox>
+          <Button x:Name="PtBrButton" Content="pt-BR" Padding="8,5" Click="PtBrButton_OnClick" TabIndex="5" />
+          <Button x:Name="EnUsButton" Content="en-US" Padding="8,5" Click="EnUsButton_OnClick" TabIndex="6" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border x:Name="NotificationBar" Grid.Row="1" Background="#17252B" BorderBrush="{DynamicResource Aipc.Brush.CovenantTeal}" BorderThickness="0,0,0,1" Padding="14,7">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <TextBlock Text="●" Foreground="{DynamicResource Aipc.Brush.CovenantTeal}" Margin="0,0,8,0" />
+        <TextBlock x:Name="NotificationText" Grid.Column="1" TextWrapping="Wrap" />
+        <Button x:Name="DismissNotificationButton" Grid.Column="2" Content="×" Click="DismissNotificationButton_OnClick" Padding="7,1" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="2" x:Name="WorkbenchGrid" ColumnDefinitions="88,4,*,4,340" RowDefinitions="*,4,220">
+      <Border x:Name="NavigationDock" Grid.Column="0" Grid.RowSpan="3" Classes="aipc-rail">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,*,Auto" Margin="8,12">
+          <Button x:Name="ConstitutionNavButton" Grid.Row="0" Classes="aipc-rail-action" Click="ConstitutionNavButton_OnClick" TabIndex="10"><StackPanel><TextBlock Text="§" FontSize="18" HorizontalAlignment="Center" /><TextBlock x:Name="ConstitutionNavText" Text="Const." FontSize="10" HorizontalAlignment="Center" /></StackPanel></Button>
+          <Button x:Name="CharterNavButton" Grid.Row="1" Classes="aipc-rail-action" Click="CharterNavButton_OnClick" TabIndex="11"><StackPanel><TextBlock Text="C" FontWeight="Bold" HorizontalAlignment="Center" /><TextBlock x:Name="CharterNavText" Text="Charter" FontSize="10" HorizontalAlignment="Center" /></StackPanel></Button>
+          <Button x:Name="SourceNavButton" Grid.Row="2" Classes="aipc-rail-action" Click="SourceNavButton_OnClick" TabIndex="12"><StackPanel><TextBlock Text="{}{ }" FontFamily="Consolas" HorizontalAlignment="Center" /><TextBlock x:Name="SourceNavText" FontSize="10" HorizontalAlignment="Center" /></StackPanel></Button>
+          <Button x:Name="DiagnosticsNavButton" Grid.Row="4" Classes="aipc-rail-action" Click="DiagnosticsNavButton_OnClick" TabIndex="13"><StackPanel><TextBlock Text="!" FontWeight="Bold" HorizontalAlignment="Center" /><TextBlock x:Name="DiagnosticsNavText" FontSize="10" HorizontalAlignment="Center" /></StackPanel></Button>
+          <Button x:Name="NodeNavButton" Grid.Row="5" Classes="aipc-rail-action" Click="NodeNavButton_OnClick" TabIndex="14"><StackPanel><TextBlock Text="N" FontWeight="Bold" HorizontalAlignment="Center" /><TextBlock x:Name="NodeNavText" FontSize="10" HorizontalAlignment="Center" /></StackPanel></Button>
+          <Button x:Name="OperationsNavButton" Grid.Row="6" Classes="aipc-rail-action" Click="OperationsNavButton_OnClick" TabIndex="15"><StackPanel><TextBlock Text="G" FontWeight="Bold" HorizontalAlignment="Center" /><TextBlock x:Name="OperationsNavText" Text="Ops" FontSize="10" HorizontalAlignment="Center" /></StackPanel></Button>
+          <Button x:Name="ProofNavButton" Grid.Row="7" Classes="aipc-rail-action" Click="ProofNavButton_OnClick" TabIndex="16"><StackPanel><TextBlock Text="P" FontWeight="Bold" HorizontalAlignment="Center" /><TextBlock x:Name="ProofNavText" Text="Proof" FontSize="10" HorizontalAlignment="Center" /></StackPanel></Button>
+          <Button x:Name="OperationalLabNavButton" Grid.Row="8" Classes="aipc-rail-action" Click="OperationalLabNavButton_OnClick" TabIndex="17"><StackPanel><TextBlock Text="6" FontWeight="Bold" HorizontalAlignment="Center" /><TextBlock x:Name="OperationalLabNavText" Text="Lab" FontSize="10" HorizontalAlignment="Center" /></StackPanel></Button>
+          <Button x:Name="RecoveryNavButton" Grid.Row="3" Classes="aipc-rail-action" Click="RecoveryNavButton_OnClick" TabIndex="13"><StackPanel><TextBlock Text="↺" FontSize="18" HorizontalAlignment="Center" /><TextBlock x:Name="RecoveryNavText" FontSize="10" HorizontalAlignment="Center" /></StackPanel></Button>
+          <StackPanel Grid.Row="10" Spacing="6">
+            <Button Content="1" Click="FocusedLayoutButton_OnClick" ToolTip.Tip="Focused layout" TabIndex="14" />
+            <Button Content="2" Click="OperationalLayoutButton_OnClick" ToolTip.Tip="Operational layout" TabIndex="15" />
+            <Button Content="3" Click="ForensicLayoutButton_OnClick" ToolTip.Tip="Forensic layout" TabIndex="16" />
+          </StackPanel>
+        </Grid>
+      </Border>
+      <GridSplitter x:Name="NavigationSplitter" Grid.Column="1" Grid.RowSpan="3" Background="{DynamicResource Aipc.Brush.Rule}" ResizeDirection="Columns" />
+
+      <Border Grid.Column="2" Grid.Row="0" Classes="aipc-workspace-pane">
+        <TabControl x:Name="PrimaryWorkspaceTabs">
+          <TabItem x:Name="GovernanceAuthoringTab" Header="Governance authoring">
+            <local:AuthoringPanel x:Name="GovernanceAuthoringPanel" />
+          </TabItem>
+          <TabItem x:Name="PolicySourceTab" Header="Policy source">
+            <Grid RowDefinitions="38,*">
+              <Border Classes="aipc-tool-header">
+                <Grid ColumnDefinitions="*,Auto" Margin="12,0">
+                  <TextBlock x:Name="SourceLabel" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock x:Name="DirtyStateText" Foreground="{DynamicResource Aipc.Brush.Exception}" />
+                    <TextBlock x:Name="FingerprintText" Foreground="{DynamicResource Aipc.Brush.Muted}" FontFamily="Consolas" FontSize="11" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <TextBox x:Name="SourceEditor" Grid.Row="1" AcceptsReturn="True" TextWrapping="NoWrap" TextChanged="SourceEditor_OnTextChanged"
+                       FontFamily="Cascadia Mono, Consolas" FontSize="14" Background="{DynamicResource Aipc.Brush.Obsidian}"
+                       Foreground="{DynamicResource Aipc.Brush.Mist}" BorderThickness="0" Padding="18" TabIndex="20" />
+            </Grid>
+          </TabItem>
+          <TabItem x:Name="GovernanceOperationsTab" Header="Authority operations">
+            <local:GovernanceOperationsPanel x:Name="GovernanceOperationsPanel" />
+          </TabItem>
+          <TabItem x:Name="ProofSpineWorkspaceTab" Header="Proof Spine">
+            <local:ProofSpinePanel x:Name="ProofSpinePanel" />
+          </TabItem>
+          <TabItem x:Name="OperationalLabWorkspaceTab" Header="Operational Lab">
+            <local:OperationalLabPanel x:Name="OperationalLabPanel" />
+          </TabItem>
+        </TabControl>
+      </Border>
+
+      <GridSplitter x:Name="InspectorSplitter" Grid.Column="3" Grid.RowSpan="3" Background="{DynamicResource Aipc.Brush.Rule}" ResizeDirection="Columns" />
+      <Border x:Name="InspectorDock" Grid.Column="4" Grid.RowSpan="3" Classes="aipc-workspace-pane">
+        <Grid RowDefinitions="38,Auto,Auto,*">
+          <Border Classes="aipc-tool-header"><TextBlock x:Name="InspectorLabel" Margin="12,0" FontWeight="SemiBold" VerticalAlignment="Center" /></Border>
+          <Grid Grid.Row="1" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="14" ColumnSpacing="12" RowSpacing="8">
+            <TextBlock x:Name="RoleLabel" /><TextBlock x:Name="RoleValueText" Grid.Column="1" FontWeight="SemiBold" />
+            <TextBlock x:Name="NodeLabel" Grid.Row="1" /><TextBlock x:Name="NodeStateText" Grid.Row="1" Grid.Column="1" FontWeight="SemiBold" />
+            <TextBlock x:Name="LayoutLabel" Grid.Row="2" /><TextBlock x:Name="LayoutValueText" Grid.Row="2" Grid.Column="1" FontWeight="SemiBold" />
+            <TextBlock x:Name="RecoveryLabel" Grid.Row="3" /><TextBlock x:Name="RecoveryStateText" Grid.Row="3" Grid.Column="1" FontWeight="SemiBold" />
+          </Grid>
+          <Border Grid.Row="2" BorderBrush="{DynamicResource Aipc.Brush.Rule}" BorderThickness="0,1,0,1" Padding="14,10">
+            <StackPanel Spacing="5"><TextBlock x:Name="ResultLabel" FontWeight="SemiBold" /><TextBlock x:Name="StatusText" Foreground="{DynamicResource Aipc.Brush.Muted}" TextWrapping="Wrap" /></StackPanel>
+          </Border>
+          <ScrollViewer Grid.Row="3"><ItemsControl x:Name="PolicyList" Margin="14" /></ScrollViewer>
+        </Grid>
+      </Border>
+
+      <GridSplitter x:Name="BottomSplitter" Grid.Column="2" Grid.Row="1" Background="{DynamicResource Aipc.Brush.Rule}" ResizeDirection="Rows" />
+      <Border x:Name="BottomDock" Grid.Column="2" Grid.Row="2" Classes="aipc-workspace-pane">
+        <Grid RowDefinitions="38,*">
+          <Border Classes="aipc-tool-header"><Grid ColumnDefinitions="*,Auto" Margin="12,0"><TextBlock x:Name="DiagnosticsLabel" FontWeight="SemiBold" VerticalAlignment="Center" /><TextBlock x:Name="DiagnosticCountText" Grid.Column="1" Foreground="{DynamicResource Aipc.Brush.Muted}" VerticalAlignment="Center" /></Grid></Border>
+          <ListBox x:Name="DiagnosticList" Grid.Row="1" Background="Transparent" BorderThickness="0" TabIndex="30" />
+        </Grid>
+      </Border>
+
+      <Border x:Name="PaletteOverlay" Grid.Column="2" Grid.Row="0" Grid.RowSpan="3" Width="620" MaxHeight="500" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,56,0,0"
+              Background="{DynamicResource Aipc.Brush.Graphite}" BorderBrush="{DynamicResource Aipc.Brush.TraceBlue}" BorderThickness="1" CornerRadius="8" Padding="14" IsVisible="False" ZIndex="100">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+          <TextBox x:Name="PaletteSearchBox" PlaceholderText="Search commands" TextChanged="PaletteSearchBox_OnTextChanged" KeyDown="PaletteSearchBox_OnKeyDown" TabIndex="100" />
+          <ListBox x:Name="PaletteList" Grid.Row="1" DoubleTapped="PaletteList_OnDoubleTapped" TabIndex="101" />
+          <TextBlock x:Name="PaletteHintText" Grid.Row="2" Foreground="{DynamicResource Aipc.Brush.Muted}" FontSize="11" />
+        </Grid>
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="3" Background="{DynamicResource Aipc.Brush.Carbon}" BorderBrush="{DynamicResource Aipc.Brush.Rule}" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,0">
+        <TextBlock x:Name="StatusBarLeftText" FontSize="11" Foreground="{DynamicResource Aipc.Brush.Muted}" VerticalAlignment="Center" />
+        <TextBlock x:Name="StatusBarCenterText" Grid.Column="1" FontSize="11" Foreground="{DynamicResource Aipc.Brush.Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Text="Avalonia / native" FontSize="11" Foreground="{DynamicResource Aipc.Brush.CovenantTeal}" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

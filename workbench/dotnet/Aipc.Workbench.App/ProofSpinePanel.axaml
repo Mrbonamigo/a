@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Aipc.Workbench.App.ProofSpinePanel">
+  <Grid RowDefinitions="42,*">
+    <Border Classes="aipc-tool-header">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,0">
+        <TextBlock x:Name="HeadingText" Text="Decisions, Proof Spine &amp; Assurance" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <TextBlock x:Name="StatusText" Grid.Column="1" Margin="18,0" Foreground="{DynamicResource Aipc.Brush.Muted}" VerticalAlignment="Center" />
+        <Button Grid.Column="2" x:Name="RefreshButton" Content="Refresh from Node" Click="RefreshButton_OnClick" />
+      </Grid>
+    </Border>
+    <TabControl x:Name="SpineTabs" Grid.Row="1">
+      <TabItem x:Name="DecisionTab" Header="Runtime Decisions">
+        <Grid ColumnDefinitions="2*,3*" Margin="18" ColumnSpacing="18">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Signed runtime decision" FontSize="20" FontWeight="SemiBold" />
+            <Border Classes="aipc-workspace-pane" Padding="14"><Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*" RowSpacing="9" ColumnSpacing="14">
+              <TextBlock Text="Decision" /><TextBlock x:Name="DecisionIdText" Grid.Column="1" FontFamily="Consolas" TextWrapping="Wrap" />
+              <TextBlock Grid.Row="1" Text="Effect" /><TextBlock x:Name="DecisionEffectText" Grid.Row="1" Grid.Column="1" FontWeight="SemiBold" />
+              <TextBlock Grid.Row="2" Text="Policy hash" /><TextBlock x:Name="PolicyHashText" Grid.Row="2" Grid.Column="1" FontFamily="Consolas" TextWrapping="Wrap" />
+              <TextBlock Grid.Row="3" Text="Acknowledgement" /><TextBlock x:Name="AcknowledgementText" Grid.Row="3" Grid.Column="1" />
+              <TextBlock Grid.Row="4" Text="Observed outcome" /><TextBlock x:Name="OutcomeText" Grid.Row="4" Grid.Column="1" Foreground="{DynamicResource Aipc.Brush.CovenantTeal}" FontWeight="SemiBold" />
+            </Grid></Border>
+          </StackPanel>
+          <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto,*" RowSpacing="8">
+            <TextBlock Text="Reasons and obligations" FontWeight="SemiBold" />
+            <ListBox x:Name="ObligationList" Grid.Row="1" Background="Transparent" BorderThickness="0" />
+            <TextBlock Grid.Row="2" Text="Decision / correctness / enforcement" FontWeight="SemiBold" />
+            <TextBox x:Name="DecisionJsonBox" Grid.Row="3" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Cascadia Mono, Consolas" FontSize="12" />
+          </Grid>
+        </Grid>
+      </TabItem>
+      <TabItem x:Name="ProofTab" Header="Proof Spine">
+        <Grid ColumnDefinitions="310,*,350" Margin="18" ColumnSpacing="18">
+          <StackPanel Spacing="10">
+            <TextBlock Text="Bidirectional review path" FontSize="19" FontWeight="SemiBold" />
+            <Button Content="1  Claim" Click="ClaimButton_OnClick" />
+            <Button Content="2  Source policy" Click="SourceButton_OnClick" />
+            <Button Content="3  Observed outcome" Click="OutcomeButton_OnClick" />
+            <Button Content="4  Back to claim" Click="BackButton_OnClick" />
+            <Border Classes="aipc-workspace-pane" Padding="12"><StackPanel Spacing="6"><TextBlock Text="Stable source identity" FontWeight="SemiBold" /><TextBlock x:Name="SourceIdentityText" FontFamily="Consolas" TextWrapping="Wrap" /></StackPanel></Border>
+            <Button Content="Export signed PT-BR + EN-US packets" Click="ExportPacketsButton_OnClick" />
+          </StackPanel>
+          <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="10">
+            <TextBlock x:Name="ReviewSurfaceText" Text="Claim" FontSize="22" FontWeight="SemiBold" />
+            <Border Grid.Row="1" Background="#17252B" Padding="12" CornerRadius="4"><TextBlock x:Name="ClaimStateText" FontSize="18" FontWeight="SemiBold" /></Border>
+            <TextBox x:Name="ReviewDetailBox" Grid.Row="2" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas" FontSize="13" />
+          </Grid>
+          <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto,*" RowSpacing="8">
+            <TextBlock Text="Required links" FontWeight="SemiBold" />
+            <ListBox x:Name="RequiredLinkList" Grid.Row="1" Background="Transparent" BorderThickness="0" />
+            <TextBlock Grid.Row="2" Text="Orphans" FontWeight="SemiBold" />
+            <ListBox x:Name="OrphanList" Grid.Row="3" Background="Transparent" BorderThickness="0" />
+          </Grid>
+        </Grid>
+      </TabItem>
+      <TabItem x:Name="AssuranceTab" Header="Assurance">
+        <Grid ColumnDefinitions="2*,3*" Margin="18" ColumnSpacing="18">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Claim state guardrails" FontSize="20" FontWeight="SemiBold" />
+            <Border Classes="aipc-workspace-pane" Padding="14"><StackPanel Spacing="7"><TextBlock Text="Complete + fresh + in scope" /><TextBlock Text="VERIFIED" Foreground="{DynamicResource Aipc.Brush.CovenantTeal}" FontSize="18" /><TextBlock Text="Missing required link" /><TextBlock Text="UNPROVEN" Foreground="{DynamicResource Aipc.Brush.Exception}" /><TextBlock Text="Expired evidence" /><TextBlock Text="STALE" Foreground="{DynamicResource Aipc.Brush.Exception}" /><TextBlock Text="Evidence outside scope" /><TextBlock Text="LIMITED" Foreground="{DynamicResource Aipc.Brush.Exception}" /></StackPanel></Border>
+            <TextBlock x:Name="MeasureSummaryText" FontFamily="Consolas" TextWrapping="Wrap" />
+          </StackPanel>
+          <TextBox x:Name="AssuranceJsonBox" Grid.Column="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Cascadia Mono, Consolas" FontSize="12" />
+        </Grid>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

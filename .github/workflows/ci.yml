@@ -43,3 +43,23 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm test
+
+  workbench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build Node
+        run: cargo build -p aipc-node --locked
+      - name: Build Workbench solution
+        run: dotnet build AIPC.slnx -c Release
+      - name: Workbench security unit tests
+        run: |
+          dotnet run --no-build -c Release --project workbench/dotnet/Aipc.Workbench.Tests -- --security-unit
+          dotnet run --no-build -c Release --project workbench/dotnet/Aipc.AuthorityCanvas.Tests -- --security-unit
+      - name: Workbench compiles real AIPL through the Node
+        run: dotnet run --no-build -c Release --project workbench/dotnet/Aipc.Workbench.Tests -- target/debug/aipc-node examples/v2/e15

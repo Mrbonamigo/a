@@ -1,9 +1,19 @@
 <Solution>
   <Folder Name="/workbench/" />
   <Folder Name="/workbench/dotnet/">
+    <Project Path="workbench/dotnet/Aipc.Authoring.Tests/Aipc.Authoring.Tests.csproj" />
+    <Project Path="workbench/dotnet/Aipc.Authoring/Aipc.Authoring.csproj" />
+    <Project Path="workbench/dotnet/Aipc.AuthorityCanvas.Tests/Aipc.AuthorityCanvas.Tests.csproj" />
+    <Project Path="workbench/dotnet/Aipc.AuthorityCanvas/Aipc.AuthorityCanvas.csproj" />
     <Project Path="workbench/dotnet/Aipc.DesignSystem.Gallery/Aipc.DesignSystem.Gallery.csproj" />
     <Project Path="workbench/dotnet/Aipc.DesignSystem/Aipc.DesignSystem.csproj" />
     <Project Path="workbench/dotnet/Aipc.Localization/Aipc.Localization.csproj" />
+    <Project Path="workbench/dotnet/Aipc.Operations.Tests/Aipc.Operations.Tests.csproj" />
+    <Project Path="workbench/dotnet/Aipc.Operations/Aipc.Operations.csproj" />
+    <Project Path="workbench/dotnet/Aipc.OperationsCli/Aipc.OperationsCli.csproj" />
+    <Project Path="workbench/dotnet/Aipc.ProofSpine.Tests/Aipc.ProofSpine.Tests.csproj" />
+    <Project Path="workbench/dotnet/Aipc.ProofSpine/Aipc.ProofSpine.csproj" />
+    <Project Path="workbench/dotnet/Aipc.ScenarioCli/Aipc.ScenarioCli.csproj" />
     <Project Path="workbench/dotnet/Aipc.Workbench.App/Aipc.Workbench.App.csproj" />
     <Project Path="workbench/dotnet/Aipc.Workbench.Tests/Aipc.Workbench.Tests.csproj" />
   </Folder>

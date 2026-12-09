@@ -38,7 +38,7 @@ behaviour; **debt** slows every future change.
 | 13 | high | The Node talks to PostgreSQL by spawning a `psql` process per query (≈7 spawns per decision), parsing pipe-delimited text output. Hex-encoded literals prevent injection, but latency, robustness and connection reuse are poor; the nonce check runs outside the insert transaction. | **Open, next priority.** |
 | 14 | high | The Node HTTP server is hand-written HTTP/1.1, thread per connection, no TLS. | Open. |
 | 15 | debt | `package-lock.json` resolved every package from a private Artifactory mirror, so `npm ci` failed outside the original build machine. | Fixed: repointed to registry.npmjs.org. |
-| 16 | debt | `AIPC.slnx` references `workbench/dotnet/*` (the native Workbench of stages E15–E19) but that source is **not in the zip**. | Open: needs the source from the owner. |
+| 16 | debt | `AIPC.slnx` referenced `workbench/dotnet/*` (the native Avalonia Workbench of stages E15–E19) but that source was not in the v2 zip. | Source imported from the owner (bin/obj excluded); all 15 projects in `AIPC.slnx`; CI builds it and runs its tests. |
 | 17 | debt | `DecisionCorrectnessProof` / `EnforcementCorrectnessProof` are boolean checklists computed by the code they "prove"; "100/100 release-ready" scores are produced by scripts that read committed JSON artifacts. | Open: rename/replace with traces and real verification (TLA+/Kani) post-launch. |
 | 18 | debt | Licensing was inconsistent: Cargo said Apache-2.0, `package.json` said UNLICENSED. | License fields removed from all manifests while the license is decided with legal counsel; the repository `LICENSE.md` (Apache-2.0) is untouched. |
 | 19 | debt | Some TS tests rewrite tracked files under `release/` on every run. | Open. |

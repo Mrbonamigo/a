@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon>..\..\..\design\brand\generated\aipc-app-icon.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Aipc.Authoring\Aipc.Authoring.csproj" />
+    <ProjectReference Include="..\Aipc.AuthorityCanvas\Aipc.AuthorityCanvas.csproj" />
+    <ProjectReference Include="..\Aipc.ProofSpine\Aipc.ProofSpine.csproj" />
+    <ProjectReference Include="..\Aipc.Operations\Aipc.Operations.csproj" />
+    <ProjectReference Include="..\Aipc.DesignSystem\Aipc.DesignSystem.csproj" />
+    <ProjectReference Include="..\Aipc.Localization\Aipc.Localization.csproj" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+  </ItemGroup>
+</Project>

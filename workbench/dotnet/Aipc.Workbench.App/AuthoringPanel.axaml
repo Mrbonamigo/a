@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Aipc.Workbench.App.AuthoringPanel">
+  <Grid RowDefinitions="42,*">
+    <Border Background="{DynamicResource Aipc.Brush.Carbon}" BorderBrush="{DynamicResource Aipc.Brush.Rule}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,0">
+        <TextBlock x:Name="AuthoringHeading" Text="Governance authoring" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <TextBlock x:Name="AuthoringStatus" Grid.Column="1" Margin="16,0" Foreground="{DynamicResource Aipc.Brush.Muted}" VerticalAlignment="Center" Text="Draft" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button x:Name="LoadProjectButton" Content="Load reference" Click="LoadProjectButton_OnClick" />
+          <Button x:Name="ExportButton" Content="Export bundles" Click="ExportButton_OnClick" IsEnabled="False" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <TabControl x:Name="AuthoringTabs" Grid.Row="1">
+      <TabItem x:Name="ConstitutionTab" Header="Constitution">
+        <Grid ColumnDefinitions="3*,4" RowDefinitions="*">
+          <ScrollViewer Grid.Column="0">
+            <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" Margin="20" ColumnSpacing="12" RowSpacing="10">
+              <TextBlock Text="ID" VerticalAlignment="Center" />
+              <TextBox x:Name="ConstitutionIdBox" Grid.Column="1" />
+              <TextBlock Grid.Row="1" Text="Version" VerticalAlignment="Center" />
+              <TextBox x:Name="ConstitutionVersionBox" Grid.Row="1" Grid.Column="1" />
+              <TextBlock Grid.Row="2" Text="Authority" VerticalAlignment="Center" />
+              <TextBox x:Name="ConstitutionAuthorityBox" Grid.Row="2" Grid.Column="1" />
+              <TextBlock x:Name="ConstitutionPurposeLabel" Grid.Row="3" Text="Purpose" VerticalAlignment="Top" />
+              <TextBox x:Name="ConstitutionPurposeBox" Grid.Row="3" Grid.Column="1" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" />
+              <TextBlock x:Name="SelfGovernanceLabel" Grid.Row="4" Text="Self-governance" VerticalAlignment="Top" />
+              <TextBox x:Name="SelfGovernanceBox" Grid.Row="4" Grid.Column="1" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" />
+              <TextBlock x:Name="InvariantLabel" Grid.Row="5" Text="Invariant" VerticalAlignment="Center" />
+              <ComboBox x:Name="InvariantSelector" Grid.Row="5" Grid.Column="1" SelectionChanged="InvariantSelector_OnSelectionChanged" />
+              <TextBlock Grid.Row="6" Text="Action / resource" VerticalAlignment="Center" />
+              <Grid Grid.Row="6" Grid.Column="1" ColumnDefinitions="*,*" ColumnSpacing="8"><TextBox x:Name="InvariantActionBox" /><TextBox x:Name="InvariantResourceBox" Grid.Column="1" /></Grid>
+              <TextBlock x:Name="InvariantRationaleLabel" Grid.Row="7" Text="Rationale / proof" VerticalAlignment="Top" />
+              <Grid Grid.Row="7" Grid.Column="1" ColumnDefinitions="2*,*" ColumnSpacing="8"><TextBox x:Name="InvariantRationaleBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="65" /><TextBox x:Name="InvariantProofBox" Grid.Column="1" AcceptsReturn="True" TextWrapping="Wrap" /></Grid>
+              <StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button x:Name="ApplyInvariantButton" Content="Apply invariant" Click="ApplyInvariantButton_OnClick" />
+                <Button x:Name="SubmitButton" Content="Submit" Classes="aipc-primary" Click="SubmitButton_OnClick" />
+              </StackPanel>
+            </Grid>
+          </ScrollViewer>
+          <Border Grid.Column="1" Background="{DynamicResource Aipc.Brush.Rule}" />
+          <Grid Grid.Column="2" RowDefinitions="Auto,Auto,Auto,*" Margin="18" RowSpacing="12">
+            <TextBlock x:Name="AmendmentHeading" Text="Amendment and approval" FontWeight="SemiBold" />
+            <Grid Grid.Row="1" ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+              <TextBlock Text="Amendment" /><TextBox x:Name="AmendmentIdBox" Grid.Column="1" />
+              <TextBlock Grid.Row="1" Text="Reviewer" /><TextBox x:Name="ReviewerIdBox" Grid.Row="1" Grid.Column="1" />
+              <TextBlock Grid.Row="2" Text="Approver" /><TextBox x:Name="ApproverIdBox" Grid.Row="2" Grid.Column="1" />
+            </Grid>
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+              <Button x:Name="ReviewButton" Content="Review" Click="ReviewButton_OnClick" IsEnabled="False" />
+              <Button x:Name="ApproveButton" Content="Approve" Click="ApproveButton_OnClick" IsEnabled="False" />
+              <Button x:Name="CompileAuthoringButton" Content="Compile" Classes="aipc-primary" Click="CompileAuthoringButton_OnClick" IsEnabled="False" />
+            </StackPanel>
+            <ListBox x:Name="WorkflowTraceList" Grid.Row="3" Background="Transparent" BorderThickness="0" />
+          </Grid>
+        </Grid>
+      </TabItem>
+
+      <TabItem x:Name="CharterTab" Header="Charter Registry">
+        <Grid ColumnDefinitions="*,4,*" Margin="20">
+          <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+            <TextBlock Text="Charter ID" /><TextBox x:Name="CharterIdBox" Grid.Column="1" />
+            <TextBlock Grid.Row="1" Text="Principal" /><TextBox x:Name="CharterPrincipalBox" Grid.Row="1" Grid.Column="1" />
+            <TextBlock Grid.Row="2" Text="Owner" /><TextBox x:Name="CharterOwnerBox" Grid.Row="2" Grid.Column="1" />
+            <TextBlock Grid.Row="3" Text="Sponsor" /><TextBox x:Name="CharterSponsorBox" Grid.Row="3" Grid.Column="1" />
+            <TextBlock Grid.Row="4" Text="Purpose" VerticalAlignment="Top" /><TextBox x:Name="CharterPurposeBox" Grid.Row="4" Grid.Column="1" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" />
+            <TextBlock Grid.Row="5" Text="Capabilities" /><TextBox x:Name="CharterCapabilitiesBox" Grid.Row="5" Grid.Column="1" />
+            <TextBlock Grid.Row="6" Text="Prohibitions" /><TextBox x:Name="CharterProhibitionsBox" Grid.Row="6" Grid.Column="1" />
+          </Grid>
+          <Border Grid.Column="1" Background="{DynamicResource Aipc.Brush.Rule}" />
+          <Grid Grid.Column="2" ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" Margin="20,0,0,0" ColumnSpacing="12" RowSpacing="10">
+            <TextBlock Text="Budget count" /><TextBox x:Name="CharterBudgetBox" Grid.Column="1" />
+            <TextBlock Grid.Row="1" Text="Window seconds" /><TextBox x:Name="CharterWindowBox" Grid.Row="1" Grid.Column="1" />
+            <TextBlock Grid.Row="2" Text="Issued epoch" /><TextBox x:Name="CharterIssuedBox" Grid.Row="2" Grid.Column="1" />
+            <TextBlock Grid.Row="3" Text="Expires epoch" /><TextBox x:Name="CharterExpiresBox" Grid.Row="3" Grid.Column="1" />
+            <StackPanel Grid.Row="4" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
+              <Button x:Name="RegisterCharterButton" Content="Register in Node" Classes="aipc-primary" Click="RegisterCharterButton_OnClick" IsEnabled="False" />
+              <Button x:Name="TraceCharterButton" Content="Trace" Click="TraceCharterButton_OnClick" IsEnabled="False" />
+            </StackPanel>
+            <TextBox x:Name="CharterTraceBox" Grid.Row="5" Grid.ColumnSpan="2" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas" FontSize="12" />
+          </Grid>
+        </Grid>
+      </TabItem>
+
+      <TabItem x:Name="LensesTab" Header="AIPL Studio">
+        <Grid RowDefinitions="Auto,*,4,*" Margin="16">
+          <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+            <Button x:Name="AuthorLensButton" Content="Author" Click="AuthorLensButton_OnClick" />
+            <Button x:Name="CanonicalLensButton" Grid.Column="1" Content="Canonical" Click="CanonicalLensButton_OnClick" />
+            <Button x:Name="ProofLensButton" Grid.Column="2" Content="Proof" Click="ProofLensButton_OnClick" />
+            <Button x:Name="NormalizeButton" Grid.Column="3" Content="Normalize" Click="NormalizeButton_OnClick" />
+            <Button x:Name="WitnessButton" Grid.Column="4" Content="Witnesses" Click="WitnessButton_OnClick" />
+            <TextBlock x:Name="StudioHelpText" Grid.Column="5" Margin="12,0" Foreground="{DynamicResource Aipc.Brush.Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <Button x:Name="MigrateButton" Grid.Column="6" Content="Migrate" Click="MigrateButton_OnClick" />
+            <Button x:Name="DiffButton" Grid.Column="7" Content="Semantic diff" Click="DiffButton_OnClick" />
+            <Button x:Name="LspButton" Grid.Column="8" Content="LSP diagnostics" Click="LspButton_OnClick" />
+          </Grid>
+          <TextBox x:Name="StudioSourceBox" Grid.Row="1" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Cascadia Mono, Consolas" FontSize="13" Padding="14" />
+          <Border Grid.Row="2" Background="{DynamicResource Aipc.Brush.Rule}" />
+          <TextBox x:Name="LensOutputBox" Grid.Row="3" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Cascadia Mono, Consolas" FontSize="12" Padding="14" />
+        </Grid>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

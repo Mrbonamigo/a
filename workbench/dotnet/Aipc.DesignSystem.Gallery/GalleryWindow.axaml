@@ -1,0 +1,73 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ds="using:Aipc.DesignSystem.Controls"
+        x:Class="Aipc.DesignSystem.Gallery.GalleryWindow"
+        Width="1240" Height="800" MinWidth="980" MinHeight="680"
+        Title="AIPC Covenant Lattice Control Gallery">
+  <Grid RowDefinitions="Auto,*" Margin="28">
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="24" Margin="0,0,0,22">
+      <ds:CovenantMark Width="112" Height="112" />
+      <StackPanel Grid.Column="1" Spacing="7" VerticalAlignment="Center">
+        <TextBlock Classes="aipc-eyebrow" Text="AIPC / COVENANT LATTICE / 1.0" />
+        <TextBlock Classes="aipc-display" Text="Compile authority. Preserve proof." />
+        <TextBlock Foreground="{DynamicResource Aipc.Brush.Muted}" Text="Shared tokens for Workbench, Observatory, and Canon." />
+      </StackPanel>
+    </Grid>
+
+    <Grid Grid.Row="1" ColumnDefinitions="1.05*,0.95*" ColumnSpacing="18">
+      <StackPanel Grid.Column="0" Spacing="18">
+        <Border Classes="aipc-panel" Padding="18">
+          <StackPanel Spacing="14">
+            <TextBlock FontSize="{DynamicResource Aipc.Type.TitleSize}" FontWeight="SemiBold" Text="Semantic status" />
+            <TextBlock Foreground="{DynamicResource Aipc.Brush.Muted}" Text="Color is always paired with glyph, border, and text." />
+            <WrapPanel ItemSpacing="10" LineSpacing="10">
+              <ds:StatusBadge State="Verified" Label="Verified" />
+              <ds:StatusBadge State="Exception" Label="Exception expires in 2h" />
+              <ds:StatusBadge State="Violation" Label="Violation blocked" />
+              <ds:StatusBadge State="Unknown" Label="Unknown evidence" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="aipc-panel" Padding="18">
+          <StackPanel Spacing="14">
+            <TextBlock FontSize="{DynamicResource Aipc.Type.TitleSize}" FontWeight="SemiBold" Text="Typography and actions" />
+            <TextBlock Classes="aipc-display" Text="Institutional display" />
+            <TextBlock Text="Interface body stays compact, inspectable, and free of ornamental scale." />
+            <TextBlock FontFamily="JetBrains Mono, Cascadia Mono, Consolas" Foreground="{DynamicResource Aipc.Brush.TraceBlue}" Text="AIPL-E1004  policy.effect.required" />
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Button Classes="aipc-primary" Padding="16,9" Content="Compile policy" />
+              <Button Padding="16,9" Content="Inspect proof" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Grid.Column="1" Spacing="18">
+        <Border Classes="aipc-panel" Padding="18">
+          <StackPanel Spacing="12">
+            <TextBlock FontSize="{DynamicResource Aipc.Type.TitleSize}" FontWeight="SemiBold" Text="Color grammar" />
+            <Grid ColumnDefinitions="*,*,*" RowDefinitions="80,80" ColumnSpacing="8" RowSpacing="8">
+              <Border Background="{DynamicResource Aipc.Brush.CovenantTeal}" CornerRadius="4" Padding="10"><TextBlock Foreground="{DynamicResource Aipc.Brush.Obsidian}" Text="Authority" /></Border>
+              <Border Grid.Column="1" Background="{DynamicResource Aipc.Brush.TraceBlue}" CornerRadius="4" Padding="10"><TextBlock Foreground="{DynamicResource Aipc.Brush.Obsidian}" Text="Trace" /></Border>
+              <Border Grid.Column="2" Background="{DynamicResource Aipc.Brush.JurisdictionViolet}" CornerRadius="4" Padding="10"><TextBlock Foreground="{DynamicResource Aipc.Brush.Obsidian}" Text="Jurisdiction" /></Border>
+              <Border Grid.Row="1" Background="{DynamicResource Aipc.Brush.Obsidian}" BorderBrush="{DynamicResource Aipc.Brush.Rule}" BorderThickness="1" CornerRadius="4" Padding="10"><TextBlock Text="Obsidian" /></Border>
+              <Border Grid.Row="1" Grid.Column="1" Background="{DynamicResource Aipc.Brush.Carbon}" BorderBrush="{DynamicResource Aipc.Brush.Rule}" BorderThickness="1" CornerRadius="4" Padding="10"><TextBlock Text="Carbon" /></Border>
+              <Border Grid.Row="1" Grid.Column="2" Background="{DynamicResource Aipc.Brush.Graphite}" BorderBrush="{DynamicResource Aipc.Brush.Rule}" BorderThickness="1" CornerRadius="4" Padding="10"><TextBlock Text="Graphite" /></Border>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="aipc-panel" Padding="18">
+          <StackPanel Spacing="10">
+            <TextBlock FontSize="{DynamicResource Aipc.Type.TitleSize}" FontWeight="SemiBold" Text="Density and motion" />
+            <TextBlock Foreground="{DynamicResource Aipc.Brush.Muted}" Text="Focused 48 / Operational 40 / Forensic 32" />
+            <ProgressBar Height="8" Minimum="0" Maximum="100" Value="72" Foreground="{DynamicResource Aipc.Brush.CovenantTeal}" />
+            <TextBlock Text="Motion follows compile, trace, evidence reveal, or replay. Reduced motion resolves to 0 ms." TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>
+
