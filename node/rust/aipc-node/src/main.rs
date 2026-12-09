@@ -3054,6 +3054,7 @@ policy node_guard {
         backend.state.lock().unwrap().policies.insert(
             "reads".into(),
             DecisionPolicy {
+                data_classes: Vec::new(),
                 id: "reads".into(),
                 semantic_hash: format!("sha256:{}", "c".repeat(64)),
                 rules: vec![aipc_decision::DecisionRule {

@@ -164,6 +164,7 @@ fn store_round_trips_on_real_postgres() {
     // Decision policies round trip with integrity hashes, including text that would have
     // broken the v2 pipe-delimited psql output.
     let policy = DecisionPolicy {
+        data_classes: Vec::new(),
         id: unique("policy"),
         semantic_hash: format!("sha256:{}", "c".repeat(64)),
         rules: vec![DecisionRule {
@@ -316,6 +317,7 @@ fn concurrent_decisions_resolve_races_through_constraints() {
     let c = charter(&unique("charter"), now);
     store.register_charter(&c, now).unwrap();
     let policy = DecisionPolicy {
+        data_classes: Vec::new(),
         id: unique("policy"),
         semantic_hash: format!("sha256:{}", "b".repeat(64)),
         rules: vec![DecisionRule {

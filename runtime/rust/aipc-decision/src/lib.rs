@@ -138,6 +138,10 @@ pub struct DecisionPolicy {
     pub id: String,
     pub semantic_hash: String,
     pub rules: Vec<DecisionRule>,
+    /// Declared data classes. For a resource they match, `resource.classification` is
+    /// the declared value, whatever the enforcement point asserted.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub data_classes: Vec<aipl_types::DataClass>,
 }
 
 impl DecisionPolicy {
@@ -270,10 +274,19 @@ impl DecisionPolicy {
                 &right.resource,
             ))
         });
+        for class in &policy.data_classes {
+            if !aipl_types::DATA_CLASSIFICATIONS.contains(&class.classification.as_str()) {
+                return Err(DecisionError::UnsupportedPolicyConstruct(format!(
+                    "data class {} has unknown classification {}",
+                    class.pattern, class.classification
+                )));
+            }
+        }
         Ok(Self {
             id: policy.id.clone(),
             semantic_hash: ir_semantic_hash.to_owned(),
             rules,
+            data_classes: policy.data_classes.clone(),
         })
     }
 
@@ -287,10 +300,18 @@ impl DecisionPolicy {
                 &right.resource,
             ))
         });
-        let canonical = serde_json::json!({
+        let mut canonical = serde_json::json!({
             "id": self.id,
             "rules": sorted_rules,
         });
+        // Only present when declared, so policies without an inventory keep their hash.
+        if !self.data_classes.is_empty() {
+            let mut classes = self.data_classes.clone();
+            classes.sort_by(|a, b| {
+                (&a.pattern, &a.classification).cmp(&(&b.pattern, &b.classification))
+            });
+            canonical["dataClasses"] = serde_json::json!(classes);
+        }
         let bytes = serde_json::to_vec(&canonical).expect("DecisionPolicy canonical JSON");
         format!("sha256:{}", sha256_digest(&bytes))
     }
@@ -1071,9 +1092,48 @@ pub struct PolicyEvaluation {
 ///
 /// A rule whose condition fails to evaluate applies if it is restrictive and does not apply if
 /// it is enabling, so a missing or ill-typed attribute can never widen access.
+/// The classification the policy declares for `resource_id`: the most restricted
+/// among the data classes that match it, or `None` when none does.
+pub fn declared_classification<'a>(
+    policy: &'a DecisionPolicy,
+    resource_id: &str,
+) -> Option<&'a str> {
+    let rank = |value: &str| {
+        aipl_types::DATA_CLASSIFICATIONS
+            .iter()
+            .position(|known| *known == value)
+    };
+    policy
+        .data_classes
+        .iter()
+        .filter(|class| glob_match(&class.pattern, resource_id))
+        .map(|class| class.classification.as_str())
+        .max_by_key(|classification| rank(classification))
+}
+
 pub fn evaluate_policy(policy: &DecisionPolicy, ctx: &EvalContext<'_>) -> PolicyEvaluation {
     let mut applicable: Vec<&DecisionRule> = Vec::new();
     let mut reason_codes = Vec::new();
+    // The declaration is the source of truth for classification. An enforcement point
+    // that asserts something else (or nothing) does not get to relabel declared data.
+    let declared_resource;
+    let mut relabelled = false;
+    let mut ctx = *ctx;
+    if let Some(classification) = declared_classification(policy, ctx.resource_id) {
+        let asserted = ctx.resource.get("classification");
+        relabelled = asserted.is_some_and(|value| value != classification);
+        let mut attributes = match ctx.resource {
+            Value::Object(map) => map.clone(),
+            _ => serde_json::Map::new(),
+        };
+        attributes.insert(
+            "classification".into(),
+            Value::String(classification.to_owned()),
+        );
+        declared_resource = Value::Object(attributes);
+        ctx.resource = &declared_resource;
+    }
+    let ctx = &ctx;
     for rule in &policy.rules {
         if !glob_match(&rule.action, ctx.action) || !glob_match(&rule.resource, ctx.resource_id) {
             continue;
@@ -1094,6 +1154,9 @@ pub fn evaluate_policy(policy: &DecisionPolicy, ctx: &EvalContext<'_>) -> Policy
     }
     if !reason_codes.is_empty() {
         reason_codes.insert(0, "AIPC-DECISION-CONDITION-ERROR".into());
+    }
+    if relabelled {
+        reason_codes.push("AIPC-DECISION-CLASSIFICATION-OVERRIDDEN".into());
     }
     let Some(top_rank) = applicable.iter().map(|rule| rule.outcome.rank()).max() else {
         return PolicyEvaluation {
@@ -1504,6 +1567,7 @@ mod tests {
     }
     fn policy(outcome: RuleOutcome, action: &str) -> DecisionPolicy {
         DecisionPolicy {
+            data_classes: Vec::new(),
             id: "p".into(),
             semantic_hash: format!("sha256:{}", "b".repeat(64)),
             rules: vec![DecisionRule {
@@ -2016,6 +2080,7 @@ policy quarantine_policy {
 
     fn multi(rules: Vec<DecisionRule>) -> DecisionPolicy {
         DecisionPolicy {
+            data_classes: Vec::new(),
             id: "p".into(),
             semantic_hash: format!("sha256:{}", "b".repeat(64)),
             rules,
@@ -2112,6 +2177,102 @@ scenario wrong_expectation { charter bot; action "invoice.pay"; payload { amount
             .map(|r| r.id.as_str())
             .collect();
         assert_eq!(failed, vec!["wrong_expectation"], "{results:#?}");
+    }
+
+    /// Declared data classes decide `resource.classification`: the most restricted
+    /// matching declaration wins and the enforcement point cannot relabel the resource.
+    #[test]
+    fn declared_classification_overrides_what_the_request_asserts() {
+        let module = aipl_compiler::v3::compile_module(
+            "inv.aipl",
+            r#"aipl 3;
+data ledgers { resources "ledger/*"; classification "internal"; }
+data payroll { resources "ledger/payroll/*"; classification "pii"; }
+policy p {
+  permit "read" on "ledger/*" when resource.classification <= "confidential";
+  permit "read" when resource.id like "notes/*" and resource.classification <= "confidential";
+}
+"#,
+        )
+        .unwrap();
+        let policy = DecisionPolicy::from_governance_ir(&module.ir)
+            .unwrap()
+            .remove(0);
+        assert_eq!(
+            declared_classification(&policy, "ledger/2026.csv"),
+            Some("internal")
+        );
+        assert_eq!(
+            declared_classification(&policy, "ledger/payroll/may.csv"),
+            Some("pii")
+        );
+        assert_eq!(declared_classification(&policy, "notes/todo.md"), None);
+
+        let decide = |resource: &str, attributes: Value| {
+            authorize(
+                &["*"],
+                &[],
+                &policy,
+                &EvalContext {
+                    action: "read",
+                    principal_id: "agent:a",
+                    principal: &Value::Null,
+                    resource_id: resource,
+                    resource: &attributes,
+                    context: &Value::Null,
+                    payload: &Value::Null,
+                },
+            )
+        };
+        // Nothing asserted: the declaration supplies the classification.
+        assert_eq!(
+            decide("ledger/2026.csv", Value::Null).effect,
+            DecisionEffect::Permit
+        );
+        assert_eq!(
+            decide("ledger/payroll/may.csv", Value::Null).effect,
+            DecisionEffect::Forbid
+        );
+        // Asserting a lower classification does not open the payroll.
+        let lied = decide(
+            "ledger/payroll/may.csv",
+            serde_json::json!({"classification": "public"}),
+        );
+        assert_eq!(lied.effect, DecisionEffect::Forbid);
+        assert!(
+            lied.reason_codes
+                .iter()
+                .any(|code| code == "AIPC-DECISION-CLASSIFICATION-OVERRIDDEN"),
+            "{:?}",
+            lied.reason_codes
+        );
+        // Asserting a higher one does not close declared-internal data either: one truth.
+        let cautious = decide(
+            "ledger/2026.csv",
+            serde_json::json!({"classification": "secret"}),
+        );
+        assert_eq!(cautious.effect, DecisionEffect::Permit);
+        // Undeclared resources still rely on the asserted attribute, and fail closed without it.
+        assert_eq!(
+            decide(
+                "notes/todo.md",
+                serde_json::json!({"classification": "internal"})
+            )
+            .effect,
+            DecisionEffect::Permit
+        );
+        assert_eq!(
+            decide("notes/todo.md", Value::Null).effect,
+            DecisionEffect::Forbid
+        );
+
+        // The declarations are part of what the policy hash commits to.
+        let mut without = policy.clone();
+        without.data_classes.clear();
+        assert_ne!(
+            policy.compute_semantic_hash(),
+            without.compute_semantic_hash()
+        );
     }
 
     #[test]

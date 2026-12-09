@@ -668,6 +668,7 @@ mod tests {
             resource_attributes: serde_json::Value::Null,
         };
         let policy = DecisionPolicy {
+            data_classes: Vec::new(),
             id: "p".into(),
             semantic_hash: format!("sha256:{}", "b".repeat(64)),
             rules: vec![DecisionRule {

@@ -40,6 +40,7 @@ fn main() {
             source_map: source.clone(),
         }),
         Declaration::Policy(Policy {
+            data_classes: Vec::new(),
             id: "reference_policy".into(),
             version: "2.0.0".into(),
             default_effect: Effect::Forbid,

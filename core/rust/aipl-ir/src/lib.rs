@@ -221,6 +221,7 @@ mod tests {
 
     fn policy(source_id: &str, offset: usize) -> Declaration {
         Declaration::Policy(Policy {
+            data_classes: Vec::new(),
             id: "invoice".into(),
             version: "1.0.0".into(),
             default_effect: Effect::Forbid,

@@ -436,6 +436,7 @@ pub fn compile_to_governance_ir(source_name: &str, source: &str) -> Result<Gover
                 other => return Err(format!("unsupported policy effect {other}")),
             };
             Ok(Declaration::Policy(Policy {
+                data_classes: Vec::new(),
                 id: policy.id,
                 version: "1.0.0".into(),
                 default_effect,
@@ -783,6 +784,7 @@ fn compile_v2_module_to_ir(
     }
 
     declarations.push(Declaration::Policy(Policy {
+        data_classes: Vec::new(),
         id: module_name.clone(),
         version,
         default_effect: Effect::Forbid,

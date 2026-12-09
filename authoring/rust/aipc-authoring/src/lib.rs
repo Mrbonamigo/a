@@ -251,6 +251,7 @@ pub fn compile(project: &AuthoringProject) -> Result<CompiledAuthoringBundle, Au
             source_map: charter_map,
         }),
         Declaration::Policy(Policy {
+            data_classes: Vec::new(),
             id: policy_id,
             version: project.constitution.version.clone(),
             default_effect: Effect::Forbid,

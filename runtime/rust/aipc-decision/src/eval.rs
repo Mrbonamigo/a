@@ -17,18 +17,8 @@ use serde_json::Value;
 
 /// Built-in ordered enumerations. A value belongs to at most one of them.
 const ORDERED_ENUMS: &[(&str, &[&str])] = &[
-    ("risk_level", &["low", "medium", "high", "critical"]),
-    (
-        "data_classification",
-        &[
-            "public",
-            "internal",
-            "confidential",
-            "restricted",
-            "pii",
-            "secret",
-        ],
-    ),
+    ("risk_level", aipl_types::RISK_LEVELS),
+    ("data_classification", aipl_types::DATA_CLASSIFICATIONS),
     ("audit_level", &["none", "standard", "full"]),
 ];
 

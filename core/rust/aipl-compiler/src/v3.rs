@@ -7,7 +7,10 @@
 //! ```text
 //! file        := "aipl" "3" ";" module? item*
 //! module      := "module" dotted ("version" STRING)? ";"
-//! item        := constitution | charter | policy | scenario
+//! item        := constitution | charter | policy | scenario | tool | data
+//! tool        := "tool" IDENT "{" ("actions" patterns ";" | "risk" STRING ";" | "owner" STRING ";")* "}"
+//! data        := "data" IDENT "{" ("resources" patterns ";" | "classification" STRING ";"
+//!              | "owner" STRING ";")* "}"
 //! constitution:= "constitution" IDENT "{" ("authority" STRING ";" | rule)* "}"
 //! charter     := "charter" IDENT "{" charter_stmt* "}"
 //! charter_stmt:= "principal" STRING ";" | "purpose" STRING ";"
@@ -32,9 +35,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use aipl_ir::{Declaration, GOVERNANCE_IR_VERSION, GovernanceIr};
+use aipl_types::pattern::pattern_covers;
 use aipl_types::{
-    AuthorityRef, Charter, ComparisonOperator, ConditionExpression, Constitution, Effect, Policy,
-    PolicyRule, Requirement, RuleTarget, SourceMap, SourcePosition, ValueExpression,
+    AuthorityRef, Charter, ComparisonOperator, ConditionExpression, Constitution,
+    DATA_CLASSIFICATIONS, DataClass, Effect, Policy, PolicyRule, RISK_LEVELS, Requirement,
+    RuleTarget, SourceMap, SourcePosition, ValueExpression,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -93,12 +98,40 @@ pub struct CharterSpec {
     pub attributes: BTreeMap<String, Value>,
 }
 
+/// A declared tool: the actions it exposes and how dangerous they are. Once a module
+/// declares tools, enabling rules and Charter capabilities may only name declared actions.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ToolSpec {
+    pub id: String,
+    pub actions: Vec<String>,
+    pub risk: String,
+    pub owner: Option<String>,
+    pub line: usize,
+}
+
+/// A declared data set: the resources it covers and their classification. The
+/// classification is authoritative at decision time for every resource it matches.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DataSpec {
+    pub id: String,
+    pub resources: Vec<String>,
+    pub classification: String,
+    pub owner: Option<String>,
+    pub line: usize,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CompiledModule {
     pub ir: GovernanceIr,
     pub charters: Vec<CharterSpec>,
     pub scenarios: Vec<ScenarioCase>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tools: Vec<ToolSpec>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub data: Vec<DataSpec>,
 }
 
 /// True when the first statement of `source` is the AIPL 3 pragma.
@@ -386,6 +419,8 @@ struct FileAst {
     charters: Vec<CharterAst>,
     policies: Vec<PolicyAst>,
     scenarios: Vec<ScenarioCase>,
+    tools: Vec<ToolSpec>,
+    data: Vec<DataSpec>,
 }
 
 #[derive(Debug)]
@@ -587,6 +622,8 @@ impl Parser {
             charters: Vec::new(),
             policies: Vec::new(),
             scenarios: Vec::new(),
+            tools: Vec::new(),
+            data: Vec::new(),
         };
         if self.eat_word("module") {
             let mut name = self.ident()?;
@@ -616,7 +653,10 @@ impl Parser {
                 K::Ident(word) if word == "scenario" => {
                     self.scenario().map(|s| file.scenarios.push(s))
                 }
-                _ => Err(self.expected("`constitution`, `charter`, `policy` or `scenario`")),
+                K::Ident(word) if word == "tool" => self.tool().map(|t| file.tools.push(t)),
+                K::Ident(word) if word == "data" => self.data().map(|d| file.data.push(d)),
+                _ => Err(self
+                    .expected("`constitution`, `charter`, `policy`, `scenario`, `tool` or `data`")),
             };
             if let Err(error) = result {
                 self.diagnostics.push(error);
@@ -731,6 +771,93 @@ impl Parser {
         Ok(CharterAst {
             spec,
             span: self.span(&start),
+        })
+    }
+
+    /// Parses the body shared by `tool` and `data`: one pattern list, one level drawn
+    /// from an ordered enum, and an optional owner.
+    fn inventory_block(
+        &mut self,
+        kind: &str,
+        patterns_word: &str,
+        level_word: &str,
+        levels: &[&str],
+    ) -> PResult<(String, Vec<String>, String, Option<String>, usize)> {
+        let start = self.expect_word(kind)?;
+        let id = self.ident()?;
+        let mut patterns = Vec::new();
+        let mut level = None;
+        let mut owner = None;
+        self.block_items(|parser| {
+            let token = parser.peek().clone();
+            if parser.eat_word(patterns_word) {
+                patterns.extend(parser.patterns()?);
+            } else if parser.eat_word(level_word) {
+                let value = parser.string()?;
+                if !levels.contains(&value.as_str()) {
+                    return Err(parser.error_at(
+                        &token,
+                        "AIPL3-INVENTORY-LEVEL",
+                        format!("{level_word} must be one of {}", levels.join(", ")),
+                    ));
+                }
+                if level.replace(value).is_some() {
+                    return Err(parser.error_at(
+                        &token,
+                        "AIPL3-DUPLICATE",
+                        format!("{level_word} declared twice"),
+                    ));
+                }
+            } else if parser.eat_word("owner") {
+                owner = Some(parser.string()?);
+            } else {
+                return Err(
+                    parser.expected(&format!("`{patterns_word}`, `{level_word}` or `owner`"))
+                );
+            }
+            parser.expect(K::Semi, "`;`")?;
+            Ok(None::<()>)
+        })?;
+        if patterns.is_empty() {
+            return Err(self.error_at(
+                &start,
+                "AIPL3-INVENTORY-EMPTY",
+                format!("{kind} {id} must declare {patterns_word}"),
+            ));
+        }
+        // No default level: an undeclared risk or classification would have to be
+        // guessed, and either guess is wrong for someone.
+        let Some(level) = level else {
+            return Err(self.error_at(
+                &start,
+                "AIPL3-INVENTORY-LEVEL",
+                format!("{kind} {id} must declare its {level_word}"),
+            ));
+        };
+        Ok((id, patterns, level, owner, start.line))
+    }
+
+    fn tool(&mut self) -> PResult<ToolSpec> {
+        let (id, actions, risk, owner, line) =
+            self.inventory_block("tool", "actions", "risk", RISK_LEVELS)?;
+        Ok(ToolSpec {
+            id,
+            actions,
+            risk,
+            owner,
+            line,
+        })
+    }
+
+    fn data(&mut self) -> PResult<DataSpec> {
+        let (id, resources, classification, owner, line) =
+            self.inventory_block("data", "resources", "classification", DATA_CLASSIFICATIONS)?;
+        Ok(DataSpec {
+            id,
+            resources,
+            classification,
+            owner,
+            line,
         })
     }
 
@@ -1475,6 +1602,26 @@ fn lower(ast: FileAst, source_id: &str) -> Result<CompiledModule, Vec<Aipl3Diagn
         charters.push(spec.clone());
     }
 
+    for tool in &ast.tools {
+        declare(&format!("tool:{}", tool.id), tool.line, &mut diagnostics);
+    }
+    for data in &ast.data {
+        declare(&format!("data:{}", data.id), data.line, &mut diagnostics);
+    }
+    check_inventory(&ast, &mut diagnostics);
+    let data_classes: Vec<DataClass> = ast
+        .data
+        .iter()
+        .flat_map(|data| {
+            data.resources.iter().map(|pattern| DataClass {
+                pattern: pattern.clone(),
+                classification: data.classification.clone(),
+            })
+        })
+        .collect();
+    let tools = ast.tools.clone();
+    let data = ast.data.clone();
+
     let mut policies = ast.policies;
     if policies.is_empty() && !constitutional_rules.is_empty() {
         policies.push(PolicyAst {
@@ -1500,6 +1647,7 @@ fn lower(ast: FileAst, source_id: &str) -> Result<CompiledModule, Vec<Aipl3Diagn
             }
         }
         declarations.push(Declaration::Policy(Policy {
+            data_classes: data_classes.clone(),
             id: policy.id.clone(),
             version: policy.version.clone().unwrap_or_else(|| version.clone()),
             default_effect: Effect::Forbid,
@@ -1594,7 +1742,138 @@ fn lower(ast: FileAst, source_id: &str) -> Result<CompiledModule, Vec<Aipl3Diagn
         ir,
         charters,
         scenarios,
+        tools,
+        data,
     })
+}
+
+/// Cross-checks rules and Charters against the declared inventory. A kind of check is
+/// active only when the module declares at least one item of that kind, so modules
+/// without an inventory keep compiling.
+///
+/// Only enabling statements are checked. A `forbid "mcp.*"` may be as broad as it
+/// likes; what must not happen is a permit for a tool nobody declared, or a guard
+/// missing on a tool declared dangerous.
+fn check_inventory(ast: &FileAst, diagnostics: &mut Vec<Aipl3Diagnostic>) {
+    let enabling = |rule: &RuleAst| matches!(rule.effect, Effect::Permit | Effect::Defer);
+    let rules = || {
+        ast.constitutions
+            .iter()
+            .flat_map(|constitution| constitution.rules.iter())
+            .chain(ast.policies.iter().flat_map(|policy| policy.rules.iter()))
+    };
+    let mut report = |code: &str, message: String, line: usize, column: usize| {
+        diagnostics.push(Aipl3Diagnostic {
+            code: code.into(),
+            message,
+            line,
+            column,
+        });
+    };
+
+    if !ast.tools.is_empty() {
+        let declared = |action: &str| {
+            ast.tools
+                .iter()
+                .flat_map(|tool| tool.actions.iter())
+                .any(|pattern| pattern_covers(pattern, action))
+        };
+        for charter in &ast.charters {
+            for action in charter.spec.capabilities.iter().filter(|a| !declared(a)) {
+                report(
+                    "AIPL3-INVENTORY-ACTION",
+                    format!(
+                        "charter {} permits {action:?}, which no declared tool exposes",
+                        charter.spec.id
+                    ),
+                    charter.span.start.line,
+                    charter.span.start.column,
+                );
+            }
+        }
+        for rule in rules().filter(|rule| enabling(rule)) {
+            for action in rule.actions.iter().filter(|a| !declared(a)) {
+                report(
+                    "AIPL3-INVENTORY-ACTION",
+                    format!(
+                        "rule {} enables {action:?}, which no declared tool exposes",
+                        rule.id
+                    ),
+                    rule.line,
+                    rule.column,
+                );
+            }
+            // A rule can reach a tool when either pattern covers the other.
+            let reached = ast.tools.iter().filter(|tool| {
+                tool.actions.iter().any(|pattern| {
+                    rule.actions.iter().any(|action| {
+                        pattern_covers(pattern, action) || pattern_covers(action, pattern)
+                    })
+                })
+            });
+            for tool in reached {
+                let approval = rule.effect == Effect::Defer
+                    || rule
+                        .requirements
+                        .iter()
+                        .any(|requirement| matches!(requirement, Req::Approval(_)));
+                let full_audit = rule
+                    .requirements
+                    .iter()
+                    .any(|requirement| matches!(requirement, Req::Audit(level) if level == "full"));
+                if tool.risk == "critical" && !approval {
+                    report(
+                        "AIPL3-INVENTORY-RISK",
+                        format!(
+                            "rule {} permits tool {} (risk critical) without human approval: use `defer` or `require approval(...)`",
+                            rule.id, tool.id
+                        ),
+                        rule.line,
+                        rule.column,
+                    );
+                }
+                if matches!(tool.risk.as_str(), "high" | "critical") && !full_audit {
+                    report(
+                        "AIPL3-INVENTORY-RISK",
+                        format!(
+                            "rule {} enables tool {} (risk {}) without `require audit(\"full\")`",
+                            rule.id, tool.id, tool.risk
+                        ),
+                        rule.line,
+                        rule.column,
+                    );
+                }
+            }
+        }
+    }
+
+    if !ast.data.is_empty() {
+        let declared = |resource: &str| {
+            ast.data
+                .iter()
+                .flat_map(|data| data.resources.iter())
+                .any(|pattern| pattern_covers(pattern, resource))
+        };
+        // Rules without `on` target every resource and are left alone: they are about
+        // the action, not about a particular data set.
+        for rule in rules().filter(|rule| enabling(rule)) {
+            for resource in rule
+                .resources
+                .iter()
+                .filter(|r| r.as_str() != "*" && !declared(r))
+            {
+                report(
+                    "AIPL3-INVENTORY-RESOURCE",
+                    format!(
+                        "rule {} enables access to {resource:?}, which no declared data set covers",
+                        rule.id
+                    ),
+                    rule.line,
+                    rule.column,
+                );
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -1687,6 +1966,108 @@ scenario small_payment {
         assert_eq!(compiled.scenarios[0].principal_id, "agent:invoice-bot");
         // source maps survive but do not affect the semantic hash
         assert!(pay_small.source_map.start.line > 0);
+    }
+
+    const INVENTORY: &str = r#"aipl 3;
+tool reader { actions "files.read"; risk "medium"; }
+tool wire { actions "payments.wire"; risk "critical"; owner "treasury"; }
+data ledgers { resources "ledger/*"; classification "restricted"; }
+data payroll { resources "ledger/payroll/*"; classification "pii"; }
+charter clerk { principal "agent:clerk"; permit ["files.read", "payments.wire"]; }
+policy p {
+  permit "files.read" on "ledger/*" require audit("standard");
+  defer "payments.wire" require approval("treasurer"), audit("full");
+}
+"#;
+
+    fn codes(source: &str) -> Vec<(String, usize)> {
+        compile_module("inv.aipl", source)
+            .unwrap_err()
+            .into_iter()
+            .map(|error| (error.code, error.line))
+            .collect()
+    }
+
+    #[test]
+    fn inventory_is_carried_into_the_policy() {
+        let module = compile_module("inv.aipl", INVENTORY).unwrap();
+        assert_eq!(module.tools.len(), 2);
+        assert_eq!(module.data.len(), 2);
+        let Some(Declaration::Policy(policy)) = module
+            .ir
+            .declarations
+            .iter()
+            .find(|declaration| matches!(declaration, Declaration::Policy(_)))
+        else {
+            panic!("policy missing");
+        };
+        assert_eq!(policy.data_classes.len(), 2);
+        assert!(
+            policy
+                .data_classes
+                .iter()
+                .any(|class| class.pattern == "ledger/payroll/*" && class.classification == "pii")
+        );
+        // A module without inventory serializes exactly as before.
+        let plain = compile_module("p.aipl", "aipl 3;\npolicy p { permit \"a\"; }\n").unwrap();
+        let json = serde_json::to_string(&plain).unwrap();
+        assert!(
+            !json.contains("dataClasses") && !json.contains("\"tools\""),
+            "{json}"
+        );
+    }
+
+    #[test]
+    fn enabling_an_undeclared_tool_or_data_set_does_not_compile() {
+        // Rule enabling an action no tool exposes (line 8), and a typo is exactly that.
+        let typo = INVENTORY.replace("permit \"files.read\" on", "permit \"files.raed\" on");
+        assert_eq!(codes(&typo), [("AIPL3-INVENTORY-ACTION".to_string(), 8)]);
+        // Charter capability outside the inventory (line 6).
+        let wide = INVENTORY.replace("permit [\"files.read\", \"payments.wire\"]", "permit \"*\"");
+        assert_eq!(codes(&wide), [("AIPL3-INVENTORY-ACTION".to_string(), 6)]);
+        // Resource no data set covers.
+        let stray = INVENTORY.replace("on \"ledger/*\"", "on \"vault/*\"");
+        assert_eq!(codes(&stray), [("AIPL3-INVENTORY-RESOURCE".to_string(), 8)]);
+        // Restrictive rules may be as broad as they like.
+        let broad = INVENTORY.replace("policy p {", "policy p {\n  forbid \"*\" on \"vault/*\";");
+        assert!(compile_module("inv.aipl", &broad).is_ok());
+    }
+
+    #[test]
+    fn dangerous_tools_need_their_guards() {
+        // Critical tool permitted without a human.
+        let unguarded = INVENTORY.replace(
+            "defer \"payments.wire\" require approval(\"treasurer\"), audit(\"full\");",
+            "permit \"payments.wire\" require audit(\"full\");",
+        );
+        assert_eq!(codes(&unguarded), [("AIPL3-INVENTORY-RISK".to_string(), 9)]);
+        // A wildcard rule reaches the critical tool too.
+        let wildcard = INVENTORY
+            .replace("actions \"payments.wire\"", "actions \"payments.*\"")
+            .replace(
+                "defer \"payments.wire\" require approval(\"treasurer\"), audit(\"full\");",
+                "permit \"payments.wire\" require audit(\"full\");",
+            );
+        assert_eq!(codes(&wildcard), [("AIPL3-INVENTORY-RISK".to_string(), 9)]);
+        // Approval without full audit on a critical tool.
+        let quiet = INVENTORY.replace(", audit(\"full\");", ";");
+        assert_eq!(codes(&quiet), [("AIPL3-INVENTORY-RISK".to_string(), 9)]);
+    }
+
+    #[test]
+    fn inventory_declarations_are_validated() {
+        let no_risk = INVENTORY.replace(" risk \"medium\";", "");
+        assert_eq!(codes(&no_risk)[0], ("AIPL3-INVENTORY-LEVEL".to_string(), 2));
+        let odd = INVENTORY.replace("classification \"pii\"", "classification \"spicy\"");
+        assert_eq!(codes(&odd)[0], ("AIPL3-INVENTORY-LEVEL".to_string(), 5));
+        let empty = INVENTORY.replace("resources \"ledger/*\"; ", "");
+        assert_eq!(codes(&empty)[0], ("AIPL3-INVENTORY-EMPTY".to_string(), 4));
+        let twice = INVENTORY.replace("tool wire {", "tool reader {");
+        assert!(
+            codes(&twice)
+                .iter()
+                .any(|(code, _)| code == "AIPL3-DUPLICATE")
+        );
     }
 
     #[test]

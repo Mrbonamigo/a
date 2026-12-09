@@ -3,6 +3,51 @@ aipl 3;
 // who runs the server, what the tool can touch and where its output goes.
 module acme.platform.mcp version "3.0.0";
 
+// Inventory. Once tools and data are declared, a rule or Charter that enables an action
+// or a resource outside this list does not compile, and the classification of declared
+// data comes from here at decision time, not from whoever sends the request.
+tool web_search {
+  actions "mcp.search.*";
+  risk "low";
+  owner "platform-security";
+}
+
+tool file_reader {
+  actions "mcp.files.read";
+  risk "medium";
+  owner "platform-security";
+}
+
+tool code_runner {
+  actions "mcp.code.exec";
+  risk "high";
+  owner "platform-security";
+}
+
+data workspace {
+  resources "workspace/*";
+  classification "internal";
+  owner "data-governance";
+}
+
+data contracts {
+  resources "workspace/contracts/*";
+  classification "confidential";
+  owner "legal";
+}
+
+data credentials {
+  resources ["workspace/*.env", "workspace/secrets/*"];
+  classification "secret";
+  owner "platform-security";
+}
+
+data sandbox {
+  resources "sandbox/*";
+  classification "internal";
+  owner "platform-security";
+}
+
 constitution platform_security {
   authority "org:platform-security";
   // A tool call never reaches a server the gateway has not vetted. Unknown trust is
@@ -47,7 +92,7 @@ policy mcp_tools version "3.0.0" {
 
   rule code_with_network {
     defer "mcp.code.exec" on "sandbox/*" when context.network != "none"
-      require approval("security_engineer");
+      require approval("security_engineer"), audit("full");
   }
 
   // Output that leaves the organisation is a data flow, whatever tool produced it.
@@ -86,7 +131,6 @@ scenario changed_tool_schema_is_quarantined {
   charter research_agent;
   action "mcp.files.read";
   resource "workspace/notes.md";
-  resource_attributes { classification = "internal" }
   context { server_trust = "approved", tool_schema_pinned = false, destination = "internal" }
   expect quarantine;
 }
@@ -96,7 +140,6 @@ scenario sandboxed_code_runs {
   action "mcp.code.exec";
   resource "sandbox/job-7";
   payload { timeout_seconds = 30 }
-  resource_attributes { classification = "internal" }
   context { server_trust = "approved", tool_schema_pinned = true, destination = "internal",
             network = "none", risk_level = "low" }
   expect permit;
@@ -107,7 +150,6 @@ scenario code_with_network_needs_security {
   action "mcp.code.exec";
   resource "sandbox/job-8";
   payload { timeout_seconds = 30 }
-  resource_attributes { classification = "internal" }
   context { server_trust = "approved", tool_schema_pinned = true, destination = "internal",
             network = "egress", risk_level = "low" }
   expect defer approval("security_engineer");
@@ -117,16 +159,32 @@ scenario secret_files_are_out_of_reach {
   charter research_agent;
   action "mcp.files.read";
   resource "workspace/keys.env";
-  resource_attributes { classification = "secret" }
   context { server_trust = "approved", tool_schema_pinned = true, destination = "internal" }
   expect forbid;
+}
+
+// The request claims the credentials file is public. The declaration wins.
+scenario relabelling_a_secret_does_not_work {
+  charter research_agent;
+  action "mcp.files.read";
+  resource "workspace/keys.env";
+  resource_attributes { classification = "public" }
+  context { server_trust = "approved", tool_schema_pinned = true, destination = "internal" }
+  expect forbid;
+}
+
+scenario ordinary_workspace_file_is_readable {
+  charter research_agent;
+  action "mcp.files.read";
+  resource "workspace/notes.md";
+  context { server_trust = "approved", tool_schema_pinned = true, destination = "internal" }
+  expect permit;
 }
 
 scenario confidential_data_does_not_leave {
   charter research_agent;
   action "mcp.files.read";
-  resource "workspace/contract.pdf";
-  resource_attributes { classification = "confidential" }
+  resource "workspace/contracts/acme.pdf";
   context { server_trust = "approved", tool_schema_pinned = true, destination = "external" }
   expect forbid;
 }

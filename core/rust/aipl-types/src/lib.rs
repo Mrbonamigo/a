@@ -178,7 +178,31 @@ pub struct Policy {
     pub rules: Vec<PolicyRule>,
     pub evidence: Vec<EvidenceRequirement>,
     pub source_map: SourceMap,
+    /// Declared data classes (AIPL 3 `data` declarations). The classification of a
+    /// resource they match comes from here, not from the enforcement point.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub data_classes: Vec<DataClass>,
 }
+
+/// Resources matching `pattern` carry `classification`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DataClass {
+    pub pattern: String,
+    pub classification: String,
+}
+
+/// Risk levels, least to most severe.
+pub const RISK_LEVELS: &[&str] = &["low", "medium", "high", "critical"];
+/// Data classifications, least to most restricted.
+pub const DATA_CLASSIFICATIONS: &[&str] = &[
+    "public",
+    "internal",
+    "confidential",
+    "restricted",
+    "pii",
+    "secret",
+];
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

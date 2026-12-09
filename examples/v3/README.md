@@ -10,7 +10,7 @@ aipc-cli test examples/v3/finance-agent.aipl
 | File | Shows |
 |---|---|
 | `finance-agent.aipl` | Amount thresholds, evidence preconditions, two-person approval, quarantine of fresh counterparties. |
-| `mcp-tool-governance.aipl` | Server trust and pinned tool schemas as constitutional rules, sandboxed code execution, data egress by classification. |
+| `mcp-tool-governance.aipl` | Declared inventory of tools and data, server trust and pinned tool schemas as constitutional rules, sandboxed code execution, data egress by declared classification. |
 | `support-pii-agent.aipl` | Redaction before sending, data residency from a signed Charter attribute, refund limits, escalation to humans. |
 | `code-agent-production.aipl` | Branch protection, no self-approval, approvals by blast radius, change freeze, migrations without backup. |
 

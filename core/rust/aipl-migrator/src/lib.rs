@@ -166,6 +166,7 @@ pub fn migrate_source(source_path: &str, source: &str) -> MigrationOutcome {
 
     let source_map = map(source_path, &policy.range);
     let typed_policy = Policy {
+        data_classes: Vec::new(),
         id: policy_id.clone(),
         version,
         default_effect,

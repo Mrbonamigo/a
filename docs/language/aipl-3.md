@@ -58,7 +58,10 @@ scenario large_payment_needs_two_people {
 ```text
 file        := "aipl" "3" ";" module? item*
 module      := "module" dotted ("version" STRING)? ";"
-item        := constitution | charter | policy | scenario
+item        := constitution | charter | policy | scenario | tool | data
+tool        := "tool" IDENT "{" ("actions" patterns ";" | "risk" STRING ";" | "owner" STRING ";")* "}"
+data        := "data" IDENT "{" ("resources" patterns ";" | "classification" STRING ";"
+             | "owner" STRING ";")* "}"
 constitution:= "constitution" IDENT "{" ("authority" STRING ";" | rule)* "}"
 charter     := "charter" IDENT "{" charter_stmt* "}"
 charter_stmt:= "principal" STRING ";" | "purpose" STRING ";"
@@ -98,6 +101,7 @@ every resource.
 | `principal.<attr>` | `attribute` entries of the signed Charter | signed by the issuing authority |
 | `resource.id` | the request resource | asserted by the enforcement point (PEP) |
 | `resource.<attr>` | `resourceAttributes` of the request | asserted by the PEP, hash-bound into the decision |
+| `resource.classification` | the `data` declaration matching the resource, if any | declared in the policy; overrides the PEP |
 | `context.<attr>` | `context` of the request | asserted by the PEP, hash-bound into the decision |
 | `payload.<attr>` | tool call arguments | hash-bound; enforcement re-checks the payload digest |
 | `action` | the request action | |
@@ -118,6 +122,37 @@ coming from v1 sources.
   (`none < standard < full`). Other strings are not ordered: a lexical order would silently
   depend on spelling and locale.
 - `x in [..]`, `list contains x`, `string contains substring`, `string like "glob*"`.
+
+### Inventory
+
+```aipl
+tool code_runner { actions "mcp.code.exec"; risk "high"; owner "platform-security"; }
+data contracts   { resources "workspace/contracts/*"; classification "confidential"; }
+```
+
+`tool` declares the actions a tool exposes and their risk (`low`, `medium`, `high`,
+`critical`). `data` declares a set of resources and its classification. Both levels are
+mandatory: there is no safe default to assume.
+
+Declarations are checked, not decorative. Each kind of check switches on when the module
+declares at least one item of that kind:
+
+| Code | Refused |
+|---|---|
+| `AIPL3-INVENTORY-ACTION` | A `permit`/`defer` rule, or a Charter `permit`, naming an action no declared tool exposes. Catches typos and tools that were never reviewed. |
+| `AIPL3-INVENTORY-RESOURCE` | A `permit`/`defer` rule with an `on` pattern no declared data set covers. |
+| `AIPL3-INVENTORY-RISK` | A rule enabling a `critical` tool without `defer` or `require approval(...)`, or enabling a `high`/`critical` tool without `require audit("full")`. |
+
+Restrictive rules are never checked against the inventory: a `forbid "*"` may be as broad as
+it likes. Coverage uses a conservative pattern test, so the compiler may ask you to spell a
+pattern out, and never accepts one that reaches outside the inventory.
+
+At decision time the declaration is the source of truth for classification. For a resource
+matched by one or more `data` declarations, `resource.classification` is the most restricted
+declared value; whatever the enforcement point asserted is replaced, and a differing
+assertion is recorded as `AIPC-DECISION-CLASSIFICATION-OVERRIDDEN`. Resources outside the
+inventory keep relying on the asserted attribute. Data classes are part of the policy's
+semantic hash.
 
 ### Requirements
 
