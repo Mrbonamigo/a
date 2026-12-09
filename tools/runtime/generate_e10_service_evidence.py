@@ -146,7 +146,7 @@ def database_report(env: dict[str, str], run_id: str) -> dict:
     pg_env["PGPASSWORD"] = env["AIPC_DB_PASSWORD"]
     prefix = f"e10-{run_id}-%"
     query = (
-        "SELECT count(*),count(*) FILTER (WHERE (correctness_proof->>'correct')::boolean),"
+        "SELECT count(*),count(*) FILTER (WHERE (self_check->>'consistent')::boolean),"
         "(SELECT count(*) FROM aipc.enforcement_results e JOIN aipc.decisions d USING(decision_id) WHERE d.request_id LIKE '" + prefix + "'),"
         "(SELECT count(*) FROM aipc.enforcement_acknowledgements a JOIN aipc.decisions d USING(decision_id) WHERE d.request_id LIKE '" + prefix + "'),"
         "(SELECT count(*) FROM aipc.compensations c JOIN aipc.decisions d USING(decision_id) WHERE d.request_id LIKE '" + prefix + "') "
@@ -297,16 +297,16 @@ policy e10_block_{run_id} {{
             request_body = decision_input(run_id, case, action, resource, pid, phash, payload)
             decision_status, issued = http("POST", "/v2/decisions", request_body, token)
             decision = issued.get("decision", {})
-            correctness = issued.get("correctness", {})
+            correctness = issued.get("selfCheck", {})
             enforcement_status, enforced = http(
                 "POST",
                 "/v2/enforcement/reference",
                 enforce_input(decision, payload, adapter_kind, behavior, run_id, case),
                 token,
             )
-            decision_rows.append({"case": case, "statusCode": decision_status, "expectedEffect": expected_effect, "actualEffect": decision.get("effect"), "signaturePresent": len(decision.get("signature", "")) == 64, "proofCorrect": correctness.get("correct")})
-            enforcement_rows.append({"case": case, "statusCode": enforcement_status, "adapterKind": adapter_kind, "expectedOutcome": expected_outcome, "actualOutcome": enforced.get("outcome"), "proofCorrect": enforced.get("proof", {}).get("correct"), "externalActionAttempted": enforced.get("proof", {}).get("externalActionAttempted"), "acknowledgementObserved": enforced.get("proof", {}).get("acknowledgementObserved"), "compensationCompleted": enforced.get("proof", {}).get("compensationCompleted")})
-            trace_rows.append({"case": case, "requestId": decision.get("requestId"), "decisionId": decision.get("decisionId"), "effect": decision.get("effect"), "outcome": enforced.get("outcome"), "adapterKind": adapter_kind, "decisionProof": correctness.get("correct"), "enforcementProof": enforced.get("proof", {}).get("correct")})
+            decision_rows.append({"case": case, "statusCode": decision_status, "expectedEffect": expected_effect, "actualEffect": decision.get("effect"), "signaturePresent": len(decision.get("signature", "")) == 64, "proofCorrect": correctness.get("consistent")})
+            enforcement_rows.append({"case": case, "statusCode": enforcement_status, "adapterKind": adapter_kind, "expectedOutcome": expected_outcome, "actualOutcome": enforced.get("outcome"), "proofCorrect": enforced.get("selfCheck", {}).get("consistent"), "externalActionAttempted": enforced.get("proof", {}).get("externalActionAttempted"), "acknowledgementObserved": enforced.get("proof", {}).get("acknowledgementObserved"), "compensationCompleted": enforced.get("proof", {}).get("compensationCompleted")})
+            trace_rows.append({"case": case, "requestId": decision.get("requestId"), "decisionId": decision.get("decisionId"), "effect": decision.get("effect"), "outcome": enforced.get("outcome"), "adapterKind": adapter_kind, "decisionProof": correctness.get("consistent"), "enforcementProof": enforced.get("selfCheck", {}).get("consistent")})
             outputs[case] = (request_body, issued, enforced)
 
         retry_decision_status, retry_issued = http("POST", "/v2/decisions", outputs["permit"][0], token)

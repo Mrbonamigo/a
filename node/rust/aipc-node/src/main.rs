@@ -17,7 +17,7 @@ use aipc_authority::{
     VerificationResult,
 };
 use aipc_decision::{
-    BudgetCheck, DecisionCorrectnessProof, DecisionEngine, DecisionEnvelope, DecisionPolicy,
+    BudgetCheck, DecisionSelfCheck, DecisionEngine, DecisionEnvelope, DecisionPolicy,
     DecisionRequest, compute_request_fingerprint, required_budget_checks,
 };
 use aipc_enforcement::{
@@ -173,8 +173,8 @@ fn main() {
                 .fetch_decision(id)
                 .map_err(|error| error.to_string())?
                 .ok_or("decision is unknown")?;
-            let correctness = store
-                .fetch_decision_correctness(id)
+            let self_check = store
+                .fetch_decision_self_check(id)
                 .map_err(|error| error.to_string())?;
             let enforcement = store
                 .fetch_enforcement(id)
@@ -186,7 +186,7 @@ fn main() {
                     "decisionId": decision.decision_id
                 },
                 "decision": decision,
-                "correctness": correctness,
+                "selfCheck": self_check,
                 "enforcement": enforcement
             }));
             Ok(())
@@ -394,15 +394,15 @@ trait NodeBackend: Send + Sync {
     fn persist_decision(
         &self,
         decision: &DecisionEnvelope,
-        proof: &DecisionCorrectnessProof,
+        proof: &DecisionSelfCheck,
         request_fingerprint: &str,
         checks: &[BudgetCheck],
     ) -> Result<Option<(u64, u64)>, NodeError>;
     fn fetch_decision(&self, decision_id: &str) -> Result<Option<DecisionEnvelope>, NodeError>;
-    fn fetch_decision_correctness(
+    fn fetch_decision_self_check(
         &self,
         decision_id: &str,
-    ) -> Result<Option<DecisionCorrectnessProof>, NodeError>;
+    ) -> Result<Option<DecisionSelfCheck>, NodeError>;
     fn persist_enforcement(&self, result: &EnforcementResult) -> Result<(), NodeError>;
     fn fetch_enforcement(&self, decision_id: &str) -> Result<Option<EnforcementResult>, NodeError>;
     fn evidence_ledger(&self) -> Result<EvidenceLedger, NodeError>;
@@ -507,7 +507,7 @@ impl NodeBackend for PostgresStore {
     fn persist_decision(
         &self,
         decision: &DecisionEnvelope,
-        proof: &DecisionCorrectnessProof,
+        proof: &DecisionSelfCheck,
         request_fingerprint: &str,
         checks: &[BudgetCheck],
     ) -> Result<Option<(u64, u64)>, NodeError> {
@@ -516,11 +516,11 @@ impl NodeBackend for PostgresStore {
     fn fetch_decision(&self, decision_id: &str) -> Result<Option<DecisionEnvelope>, NodeError> {
         self.fetch_decision(decision_id)
     }
-    fn fetch_decision_correctness(
+    fn fetch_decision_self_check(
         &self,
         decision_id: &str,
-    ) -> Result<Option<DecisionCorrectnessProof>, NodeError> {
-        self.fetch_decision_correctness(decision_id)
+    ) -> Result<Option<DecisionSelfCheck>, NodeError> {
+        self.fetch_decision_self_check(decision_id)
     }
     fn persist_enforcement(&self, result: &EnforcementResult) -> Result<(), NodeError> {
         self.persist_enforcement(result)
@@ -1401,7 +1401,7 @@ struct DecisionApiInput {
 #[serde(rename_all = "camelCase")]
 struct DecisionApiOutput {
     decision: aipc_decision::DecisionEnvelope,
-    correctness: aipc_decision::DecisionCorrectnessProof,
+    self_check: aipc_decision::DecisionSelfCheck,
 }
 
 /// An MCP `tools/call` as a gateway sees it. The Node, not the gateway, turns it into a
@@ -1446,7 +1446,7 @@ struct McpToolCallOutput {
     resource: String,
     tool_schema_hash: String,
     decision: aipc_decision::DecisionEnvelope,
-    correctness: aipc_decision::DecisionCorrectnessProof,
+    self_check: aipc_decision::DecisionSelfCheck,
 }
 
 fn mcp_tool_schema_hash(input_schema: &Value) -> Result<String, ApiError> {
@@ -1547,7 +1547,7 @@ fn decide_mcp_tool_call<B: NodeBackend + ?Sized>(
         resource,
         tool_schema_hash,
         decision: output.decision,
-        correctness: output.correctness,
+        self_check: output.self_check,
     })
 }
 
@@ -1580,14 +1580,14 @@ fn issue_decision<B: NodeBackend + ?Sized>(
             ));
         }
         let proof = backend
-            .fetch_decision_correctness(&existing.decision_id)
+            .fetch_decision_self_check(&existing.decision_id)
             .map_err(map_node_error)?
             .ok_or_else(|| {
-                ApiError::unprocessable("stored decision correctness proof is missing")
+                ApiError::unprocessable("stored decision self-check is missing")
             })?;
         return Ok(DecisionApiOutput {
             decision: existing,
-            correctness: proof,
+            self_check: proof,
         });
     }
 
@@ -1604,7 +1604,7 @@ fn issue_decision<B: NodeBackend + ?Sized>(
 
     let server_now = now_epoch();
     let empty_usage = BTreeMap::new();
-    let (mut decision, mut correctness) = engine
+    let (mut decision, mut self_check) = engine
         .decide_with_context(
             &input.request,
             &charter,
@@ -1631,7 +1631,7 @@ fn issue_decision<B: NodeBackend + ?Sized>(
         Vec::new()
     };
     if backend
-        .persist_decision(&decision, &correctness, &request_fingerprint, &checks)
+        .persist_decision(&decision, &self_check, &request_fingerprint, &checks)
         .map_err(map_node_error)?
         .is_some()
     {
@@ -1647,7 +1647,7 @@ fn issue_decision<B: NodeBackend + ?Sized>(
                 check.limit,
             );
         }
-        (decision, correctness) = engine
+        (decision, self_check) = engine
             .decide_with_context(
                 &input.request,
                 &charter,
@@ -1658,12 +1658,12 @@ fn issue_decision<B: NodeBackend + ?Sized>(
             )
             .map_err(|error| ApiError::unprocessable(error.to_string()))?;
         backend
-            .persist_decision(&decision, &correctness, &request_fingerprint, &[])
+            .persist_decision(&decision, &self_check, &request_fingerprint, &[])
             .map_err(map_node_error)?;
     }
     Ok(DecisionApiOutput {
         decision,
-        correctness,
+        self_check,
     })
 }
 
@@ -1688,9 +1688,9 @@ fn enforce_decision<B: NodeBackend + ?Sized>(
         .map_err(map_node_error)?
     {
         existing.outcome = EnforcementOutcome::IdempotentReplay;
-        existing.proof.replay_state = "persistent_idempotent_replay".into();
-        existing.proof.observed_outcome = EnforcementOutcome::IdempotentReplay;
-        existing.proof.correct = true;
+        existing.self_check.replay_state = "persistent_idempotent_replay".into();
+        existing.self_check.observed_outcome = EnforcementOutcome::IdempotentReplay;
+        existing.self_check.consistent = true;
         return Ok(existing);
     }
     let decision = backend
@@ -1733,9 +1733,9 @@ fn enforce_decision_locked<B: NodeBackend + ?Sized>(
         .map_err(map_node_error)?
     {
         existing.outcome = EnforcementOutcome::IdempotentReplay;
-        existing.proof.replay_state = "persistent_idempotent_replay".into();
-        existing.proof.observed_outcome = EnforcementOutcome::IdempotentReplay;
-        existing.proof.correct = true;
+        existing.self_check.replay_state = "persistent_idempotent_replay".into();
+        existing.self_check.observed_outcome = EnforcementOutcome::IdempotentReplay;
+        existing.self_check.consistent = true;
         return Ok(existing);
     }
     let decision = backend
@@ -2276,7 +2276,7 @@ mod tests {
         sessions: BTreeMap<String, AuthenticatedSession>,
         policies: BTreeMap<String, DecisionPolicy>,
         charters: BTreeMap<String, CharterEnvelope>,
-        decisions: BTreeMap<String, (DecisionEnvelope, DecisionCorrectnessProof, String)>,
+        decisions: BTreeMap<String, (DecisionEnvelope, DecisionSelfCheck, String)>,
         idempotency: BTreeMap<String, String>,
         enforcements: BTreeMap<String, EnforcementResult>,
         budget_usage: BTreeMap<(String, String, i64), u64>,
@@ -2478,7 +2478,7 @@ mod tests {
         fn persist_decision(
             &self,
             decision: &DecisionEnvelope,
-            proof: &DecisionCorrectnessProof,
+            proof: &DecisionSelfCheck,
             request_fingerprint: &str,
             checks: &[BudgetCheck],
         ) -> Result<Option<(u64, u64)>, NodeError> {
@@ -2538,10 +2538,10 @@ mod tests {
                 .get(id)
                 .map(|(env, _, _)| env.clone()))
         }
-        fn fetch_decision_correctness(
+        fn fetch_decision_self_check(
             &self,
             id: &str,
-        ) -> Result<Option<DecisionCorrectnessProof>, NodeError> {
+        ) -> Result<Option<DecisionSelfCheck>, NodeError> {
             Ok(self
                 .state
                 .lock()

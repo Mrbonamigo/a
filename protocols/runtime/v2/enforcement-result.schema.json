@@ -14,9 +14,9 @@
     "obligationExecutions": { "type": "array", "items": { "type": "object" } },
     "acknowledgement": { "type": ["object", "null"] },
     "compensation": { "type": ["object", "null"] },
-    "proof": {
+    "selfCheck": {
       "type": "object",
-      "required": ["schemaVersion", "decisionId", "decisionSignatureVerified", "expectedEffect", "observedOutcome", "externalActionAttempted", "acknowledgementObserved", "compensationCompleted", "limitations", "correct"]
+      "required": ["schemaVersion", "decisionId", "decisionSignatureVerified", "expectedEffect", "observedOutcome", "externalActionAttempted", "acknowledgementObserved", "compensationCompleted", "limitations", "consistent"]
     }
   }
 }

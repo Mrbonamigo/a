@@ -26,7 +26,7 @@ def main() -> None:
     run_id = json.loads((EVIDENCE / "service-vertical-slice.json").read_text(encoding="utf-8"))["runId"]
     psql = Path(environment["AIPC_PG_BIN"]) / "psql.exe"; environment["PGPASSWORD"] = environment["AIPC_DB_PASSWORD"]
     query = (
-        "SELECT coalesce(jsonb_agg(jsonb_build_object('decision',d.envelope,'decisionCorrectness',d.correctness_proof,'enforcement',e.result) ORDER BY d.request_id),'[]'::jsonb)::text "
+        "SELECT coalesce(jsonb_agg(jsonb_build_object('decision',d.envelope,'decisionCorrectness',d.self_check,'enforcement',e.result) ORDER BY d.request_id),'[]'::jsonb)::text "
         "FROM aipc.decisions d JOIN aipc.enforcement_results e USING(decision_id) WHERE d.request_id LIKE 'e10-" + run_id + "-%';"
     )
     completed = subprocess.run([str(psql),"-X","-q","-t","-A","-h",environment["AIPC_DB_HOST"],"-p",environment["AIPC_DB_PORT"],"-U",environment["AIPC_DB_USER"],"-d",environment["AIPC_DB_NAME"],"-c",query],text=True,encoding="utf-8",capture_output=True,env=environment,check=True)
@@ -38,7 +38,7 @@ def main() -> None:
     for record in records:
         enforcement = record["enforcement"]
         kind = enforcement["adapterKind"]
-        by_adapter.setdefault(kind, []).append({"decisionId":enforcement["decisionId"],"outcome":enforcement["outcome"],"proofCorrect":enforcement["proof"]["correct"]})
+        by_adapter.setdefault(kind, []).append({"decisionId":enforcement["decisionId"],"outcome":enforcement["outcome"],"proofCorrect":enforcement["selfCheck"]["consistent"]})
         for obligation in enforcement["obligationExecutions"]:
             obligation_rows.append({"decisionId":enforcement["decisionId"],**obligation})
     required = {"mcp","http","kubernetes","webhook"}

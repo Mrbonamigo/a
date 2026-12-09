@@ -55,7 +55,7 @@ def main() -> None:
             and all(row["proofCorrect"] for row in decision["cases"]),
         "enforcementCorrectnessSeparateAndGreen": enforcement.get("gateSatisfied") is True
             and all(row["proofCorrect"] for row in enforcement["cases"] if row["case"] != "uncompensated"),
-        "proofTypesAreDistinct": all(record["decisionCorrectness"]["schemaVersion"] == "aipc.decision-correctness-proof.v2" and record["enforcement"]["proof"]["schemaVersion"] == "aipc.enforcement-correctness-proof.v2" for record in records),
+        "proofTypesAreDistinct": all(record["decisionCorrectness"]["schemaVersion"] == "aipc.decision-self-check.v3" and record["enforcement"]["selfCheck"]["schemaVersion"] == "aipc.enforcement-self-check.v3" for record in records),
         "signedDecisionFormat": all(len(record["decision"]["signature"]) == 64 and record["decision"]["signatureScheme"] == "hmac-sha256-v1" for record in records)
             and "hmac_sha256_matches_rfc_4231_vector" in runtime_source,
         "decisionHashesNonceExpiryBound": all(all(record["decision"].get(field) for field in ["policyHash","charterHash","toolSchemaHash","payloadSha256","nonce","idempotencyKey","expiresAtEpoch"]) for record in records),

@@ -14,7 +14,7 @@ use aipc_authority::{
     RevocationRecord, VerificationResult, apply_revocation, verify_charter_chain,
 };
 use aipc_decision::{
-    BudgetCheck, DecisionCorrectnessProof, DecisionEnvelope, DecisionPolicy, Obligation,
+    BudgetCheck, DecisionSelfCheck, DecisionEnvelope, DecisionPolicy, Obligation,
 };
 use aipc_enforcement::EnforcementResult;
 use aipc_evidence::{
@@ -756,7 +756,7 @@ impl PostgresStore {
     pub fn persist_decision(
         &self,
         decision: &DecisionEnvelope,
-        proof: &DecisionCorrectnessProof,
+        proof: &DecisionSelfCheck,
         request_fingerprint: &str,
     ) -> Result<(), NodeError> {
         self.persist_decision_with_budgets(decision, proof, request_fingerprint, &[])
@@ -771,7 +771,7 @@ impl PostgresStore {
     pub fn persist_decision_with_budgets(
         &self,
         decision: &DecisionEnvelope,
-        proof: &DecisionCorrectnessProof,
+        proof: &DecisionSelfCheck,
         request_fingerprint: &str,
         checks: &[BudgetCheck],
     ) -> Result<Option<(u64, u64)>, NodeError> {
@@ -853,7 +853,7 @@ impl PostgresStore {
                 .map_err(db)?;
             }
             tx.execute(
-                "INSERT INTO aipc.decisions(decision_id,request_id,principal_id,charter_id,effect,nonce,idempotency_key,policy_hash,tool_schema_hash,request_fingerprint,expires_at,envelope,correctness_proof) \
+                "INSERT INTO aipc.decisions(decision_id,request_id,principal_id,charter_id,effect,nonce,idempotency_key,policy_hash,tool_schema_hash,request_fingerprint,expires_at,envelope,self_check) \
                  VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12::text::jsonb,$13::text::jsonb)",
                 &[
                     &decision.decision_id,
@@ -984,7 +984,7 @@ impl PostgresStore {
                 .map_err(|error| NodeError::Contract(error.to_string()))?;
             sql.push_str(&format!(" INSERT INTO aipc.compensations(decision_id,compensation,completed) VALUES ({},{}::jsonb,{}) ON CONFLICT (decision_id) DO UPDATE SET compensation=EXCLUDED.compensation,completed=EXCLUDED.completed,recorded_at=clock_timestamp();", sql_text(&result.decision_id), sql_text(&json), compensation.completed));
         }
-        sql.push_str(&format!(" INSERT INTO aipc.audit_events(event_type,actor_id,subject_id,payload) VALUES ('enforcement.completed','aipc-node',{},jsonb_build_object('outcome',{},'correct',{})); COMMIT;", sql_text(&result.decision_id), sql_text(&outcome), result.proof.correct));
+        sql.push_str(&format!(" INSERT INTO aipc.audit_events(event_type,actor_id,subject_id,payload) VALUES ('enforcement.completed','aipc-node',{},jsonb_build_object('outcome',{},'consistent',{})); COMMIT;", sql_text(&result.decision_id), sql_text(&outcome), result.self_check.consistent));
         self.psql(&sql)?;
         Ok(())
     }
@@ -1005,12 +1005,12 @@ impl PostgresStore {
             .map_err(|error| NodeError::Contract(error.to_string()))
     }
 
-    pub fn fetch_decision_correctness(
+    pub fn fetch_decision_self_check(
         &self,
         decision_id: &str,
-    ) -> Result<Option<DecisionCorrectnessProof>, NodeError> {
+    ) -> Result<Option<DecisionSelfCheck>, NodeError> {
         let value = self.psql(&format!(
-            "SELECT correctness_proof::text FROM aipc.decisions WHERE decision_id={};",
+            "SELECT self_check::text FROM aipc.decisions WHERE decision_id={};",
             sql_text(decision_id)
         ))?;
         if value.is_empty() {

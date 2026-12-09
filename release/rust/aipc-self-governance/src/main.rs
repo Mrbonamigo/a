@@ -6,7 +6,7 @@ use aipc_authority::{
 };
 use aipc_crypto::sha256_digest;
 use aipc_decision::{
-    DecisionCorrectnessProof, DecisionEffect, DecisionEngine, DecisionEnvelope, DecisionPolicy,
+    DecisionSelfCheck, DecisionEffect, DecisionEngine, DecisionEnvelope, DecisionPolicy,
     DecisionRequest,
 };
 use aipl_ir::{Declaration, GovernanceIr};
@@ -21,7 +21,7 @@ struct EvaluatedScenario {
     actor: String,
     semantic_hash: String,
     decision: DecisionEnvelope,
-    correctness: DecisionCorrectnessProof,
+    self_check: DecisionSelfCheck,
 }
 
 struct CompiledGovernanceContext {
@@ -205,7 +205,7 @@ fn evaluate_change(
         }),
         resource_attributes: serde_json::Value::Null,
     };
-    let (decision, correctness) = engine
+    let (decision, self_check) = engine
         .decide(&request, charter, &ctx.policy, now)
         .map_err(|e| e.to_string())?;
     Ok(EvaluatedScenario {
@@ -214,7 +214,7 @@ fn evaluate_change(
         actor: actor.into(),
         semantic_hash: ctx.semantic_hash.clone(),
         decision,
-        correctness,
+        self_check,
     })
 }
 

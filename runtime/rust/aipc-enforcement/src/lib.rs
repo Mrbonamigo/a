@@ -95,9 +95,12 @@ pub struct CompensationRecord {
     pub detail: String,
 }
 
+/// What the coordinator observed while enforcing a decision, and whether the observed
+/// outcome is consistent with the decided effect. A self-check by the enforcing code, not
+/// a proof and not an independent observation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct EnforcementCorrectnessProof {
+pub struct EnforcementSelfCheck {
     pub schema_version: String,
     pub decision_id: String,
     pub decision_signature_verified: bool,
@@ -108,7 +111,7 @@ pub struct EnforcementCorrectnessProof {
     pub acknowledgement_observed: bool,
     pub compensation_completed: bool,
     pub limitations: Vec<String>,
-    pub correct: bool,
+    pub consistent: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -122,7 +125,7 @@ pub struct EnforcementResult {
     pub obligation_executions: Vec<ObligationExecution>,
     pub acknowledgement: Option<Acknowledgement>,
     pub compensation: Option<CompensationRecord>,
-    pub proof: EnforcementCorrectnessProof,
+    pub self_check: EnforcementSelfCheck,
 }
 
 pub struct EnforcementCoordinator {
@@ -180,9 +183,9 @@ impl EnforcementCoordinator {
             if let Some(existing) = self.results.get(&decision.decision_id) {
                 let mut result = existing.clone();
                 result.outcome = EnforcementOutcome::IdempotentReplay;
-                result.proof.replay_state = "idempotent_replay".into();
-                result.proof.observed_outcome = EnforcementOutcome::IdempotentReplay;
-                result.proof.correct = true;
+                result.self_check.replay_state = "idempotent_replay".into();
+                result.self_check.observed_outcome = EnforcementOutcome::IdempotentReplay;
+                result.self_check.consistent = true;
                 return Ok(result);
             }
         }
@@ -250,7 +253,7 @@ impl EnforcementCoordinator {
             !matches!(item.status.as_str(), "required" | "planned" | "failed")
                 && (item.status != "pending" || outcome == EnforcementOutcome::AwaitingApproval)
         });
-        let correct = correctness(
+        let consistent = self_consistent(
             decision.effect,
             outcome,
             action_attempted,
@@ -259,7 +262,7 @@ impl EnforcementCoordinator {
         ) && obligations_satisfied;
         let result = EnforcementResult {
             schema_version: ENFORCEMENT_PROTOCOL_VERSION.into(), decision_id:decision.decision_id.clone(),adapter_id:adapter.id().into(),adapter_kind:adapter.kind(),outcome,obligation_executions:obligations,acknowledgement,compensation,
-            proof: EnforcementCorrectnessProof { schema_version:"aipc.enforcement-correctness-proof.v2".into(),decision_id:decision.decision_id.clone(),decision_signature_verified:true,replay_state:"accepted".into(),expected_effect:decision.effect,observed_outcome:outcome,external_action_attempted:action_attempted,acknowledgement_observed:ack_observed,compensation_completed,limitations:vec!["Enforcement correctness covers the declared adapter boundary and its acknowledgement; independent observation is added by the evidence plane.".into()],correct },
+            self_check: EnforcementSelfCheck { schema_version:"aipc.enforcement-self-check.v3".into(),decision_id:decision.decision_id.clone(),decision_signature_verified:true,replay_state:"accepted".into(),expected_effect:decision.effect,observed_outcome:outcome,external_action_attempted:action_attempted,acknowledgement_observed:ack_observed,compensation_completed,limitations:vec!["The self-check covers the declared adapter boundary and its acknowledgement; independent observation is added by the evidence plane.".into()],consistent },
         };
         self.results
             .insert(decision.decision_id.clone(), result.clone());
@@ -463,7 +466,7 @@ fn compensate_after_missing_ack(
     })
 }
 
-fn correctness(
+fn self_consistent(
     effect: DecisionEffect,
     outcome: EnforcementOutcome,
     attempted: bool,
@@ -589,7 +592,7 @@ mod tests {
         apply_revocation,
     };
     use aipc_decision::{
-        DecisionCorrectnessProof, DecisionEngine, DecisionPolicy, DecisionRequest, DecisionRule,
+        DecisionSelfCheck, DecisionEngine, DecisionPolicy, DecisionRequest, DecisionRule,
         RuleOutcome,
     };
 
@@ -621,7 +624,7 @@ mod tests {
         CharterEnvelope,
         ConstitutionAuthorityPolicy,
         Value,
-        DecisionCorrectnessProof,
+        DecisionSelfCheck,
     ) {
         let auth_signer = signer();
         let auth_mldsa = signer_mldsa();
@@ -713,7 +716,7 @@ mod tests {
             .unwrap();
         assert_eq!(result.outcome, EnforcementOutcome::Blocked);
         assert_eq!(adapter.apply_calls, 0);
-        assert!(result.proof.correct);
+        assert!(result.self_check.consistent);
     }
     #[test]
     fn transform_changes_observed_payload() {
@@ -754,7 +757,7 @@ mod tests {
                 .unwrap(),
             original
         );
-        assert!(result.proof.correct);
+        assert!(result.self_check.consistent);
     }
     #[test]
     fn missing_ack_triggers_compensation() {
@@ -784,7 +787,7 @@ mod tests {
             .unwrap();
         assert_eq!(result.outcome, EnforcementOutcome::Compensated);
         assert_eq!(adapter.compensate_calls, 1);
-        assert!(result.proof.correct);
+        assert!(result.self_check.consistent);
     }
     #[test]
     fn failure_before_apply_is_fail_closed() {
@@ -811,7 +814,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(result.outcome, EnforcementOutcome::FailedClosed);
-        assert!(result.proof.correct);
+        assert!(result.self_check.consistent);
     }
     #[test]
     fn identical_retry_is_idempotent() {
