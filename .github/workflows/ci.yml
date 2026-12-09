@@ -71,3 +71,34 @@ jobs:
         run: dotnet run --no-build -c Release --project workbench/dotnet/Aipc.Workbench.Tests -- target/debug/aipc-node examples/v2/e15
       - name: Workbench Studio runs AIPL 3 through the CLI
         run: dotnet run --no-build -c Release --project workbench/dotnet/Aipc.Authoring.Tests -- --aipl3-studio target/debug/aipc-cli examples/v3
+      - name: Build release signer
+        run: |
+          cargo build -p aipc-self-governance --locked
+          dotnet build release/dotnet/Aipc.Release.Signer -c Release
+      - name: Committed release signature verifies against the published trust stores
+        run: |
+          trust=release/governance/trust
+          if [ ! -f "$trust/release-trust-store.json" ]; then
+            echo "::warning::release governance artifacts are not signed yet (run scripts/release/sign-release.ps1)"
+            exit 0
+          fi
+          dotnet run --no-build -c Release --project release/dotnet/Aipc.Release.Signer -- verify \
+            release/governance/signed-build-chain.json \
+            --release-trust-store "$trust/release-trust-store.json" \
+            --independent-trust-store "$trust/independent-trust-store.json" \
+            --repo-root .
+      - name: Release signing round trip with throwaway keys
+        run: |
+          set -euo pipefail
+          keys="$RUNNER_TEMP/release-keys"; mkdir -p "$keys"
+          signer() { dotnet run --no-build -c Release --project release/dotnet/Aipc.Release.Signer -- "$@"; }
+          signer keygen-release "$keys/release.secret.json" "$keys/release-trust.json"
+          signer keygen-independent "$keys/independent.secret.json" "$keys/independent-trust.json"
+          target/debug/aipc-self-governance "$PWD"
+          signer sign-release "$PWD" "$keys/release.secret.json"
+          signer attest-independent "$PWD" "$keys/independent.secret.json" --release-trust-store "$keys/release-trust.json"
+          verify() { signer verify release/governance/signed-build-chain.json --release-trust-store "$keys/release-trust.json" --independent-trust-store "$keys/independent-trust.json" --repo-root "$PWD"; }
+          verify
+          # A signed file changed after signing must be caught.
+          echo "// tampered" >> release/governance/aipc-self-governance.aipl
+          if verify; then echo "tampered artifact was accepted"; exit 1; fi

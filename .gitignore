@@ -11,3 +11,5 @@ __pycache__/
 .aipc-demo-state/
 .registry*/
 apps/web/out/
+.runtime/
+*.secret.json

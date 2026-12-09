@@ -7,10 +7,10 @@ const string ReleaseSignatureSchemaVersion = "aipc.release-signature.v3";
 const string BuildChainSchemaVersion = "aipc.signed-build-chain.v3";
 const string ReleaseDomain = "aipc.release-signature.v3";
 const string IndependentDomain = "aipc.independent-build-attestation.v3";
-const string ReleaseIssuerId = "aipc-e22-release-authority";
-const string IndependentIssuerId = "reference-independent-build-replica";
-const string ReleaseKeyId = "e22-release-pqc-1";
-const string IndependentKeyId = "e22-independent-pqc-1";
+const string ReleaseIssuerId = "aipc-release-authority";
+const string IndependentIssuerId = "aipc-independent-build-verifier";
+const string ReleaseKeyId = "aipc-release-v3-1";
+const string IndependentKeyId = "aipc-independent-v3-1";
 string[] requiredAlgs = [PqcCrypto.AlgMlDsa65, PqcCrypto.AlgSlhDsaSha2128s];
 
 if (args.Length < 2)
@@ -43,7 +43,8 @@ static string Usage() =>
         "  keygen-independent <secret-bundle-out> <trust-store-out>",
         "  sign-release <repo-root> <release-key-bundle-path>",
         "  attest-independent <repo-root> <independent-key-bundle-path> --release-trust-store <release-trust-store.json>",
-        "  verify <signed-build-chain.json> (--trust-store <combined.json> | --release-trust-store <rel.json> --independent-trust-store <ind.json>)");
+        "  verify <signed-build-chain.json> (--trust-store <combined.json> | --release-trust-store <rel.json> --independent-trust-store <ind.json>) [--repo-root <root>]",
+        "    --repo-root also re-hashes every artifact the signed payload lists; without it only the signatures are checked.");
 
 int CmdKeygen(string[] rest, string issuerId, string keyId)
 {
@@ -145,7 +146,7 @@ int CmdSignRelease(string[] rest)
         privateKeysEmbedded = false,
     };
     File.WriteAllText(Path.Combine(governance, "release-signature.json"), JsonSerializer.Serialize(releaseEnvelope, PqcJson.Options) + Environment.NewLine);
-    Console.WriteLine("E22 PQC release signature created (awaiting separate attest-independent step)");
+    Console.WriteLine("PQC release signature created (awaiting separate attest-independent step)");
     return 0;
 }
 
@@ -254,7 +255,7 @@ int CmdAttestIndependent(string[] rest)
     Directory.CreateDirectory(evidence);
     File.WriteAllText(Path.Combine(governance, "signed-build-chain.json"), json);
     File.WriteAllText(Path.Combine(evidence, "signed-provenance.json"), json);
-    Console.WriteLine("E22 signed build chain: separated release and independent-role PQC signatures verified");
+    Console.WriteLine("Signed build chain: separated release and independent-role PQC signatures verified");
     return 0;
 }
 
@@ -263,7 +264,8 @@ int CmdVerify(string[] rest)
     var combinedPath = ExtractFlag(rest, "--trust-store");
     var releaseTrustPath = ExtractFlag(rest, "--release-trust-store");
     var indTrustPath = ExtractFlag(rest, "--independent-trust-store");
-    var positional = StripFlags(rest, "--trust-store", "--release-trust-store", "--independent-trust-store");
+    var repoRoot = ExtractFlag(rest, "--repo-root");
+    var positional = StripFlags(rest, "--trust-store", "--release-trust-store", "--independent-trust-store", "--repo-root");
     if (positional.Count != 1)
     {
         Console.Error.WriteLine(Usage());
@@ -325,8 +327,27 @@ int CmdVerify(string[] rest)
     var indOk = FixedAsciiEqual(actualAttDigest, declaredAttDigest)
         && PqcCrypto.VerifyEnvelope(IndependentDomain, BuildChainSchemaVersion, declaredAttDigest, indSigs, indTrust, IndependentIssuerId);
 
-    var verified = releaseOk && indOk;
-    Console.WriteLine(JsonSerializer.Serialize(new { verified, releaseOk, independentOk = indOk, requiredAlgs }, PqcJson.Options));
+    // A valid signature over a list of hashes says nothing about the files unless they are
+    // hashed again: with --repo-root every listed artifact must exist and match.
+    var mismatched = new List<string>();
+    bool? artifactsOk = null;
+    if (!string.IsNullOrWhiteSpace(repoRoot))
+    {
+        var root = Path.GetFullPath(repoRoot);
+        foreach (var artifact in rootEl.GetProperty("payload").GetProperty("artifacts").EnumerateObject())
+        {
+            var path = Path.GetFullPath(Path.Combine(root, artifact.Name));
+            var inside = path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+            var actual = inside && File.Exists(path)
+                ? "sha256:" + Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path)))
+                : string.Empty;
+            if (!FixedAsciiEqual(actual, artifact.Value.GetString() ?? "missing")) mismatched.Add(artifact.Name);
+        }
+        artifactsOk = mismatched.Count == 0;
+    }
+
+    var verified = releaseOk && indOk && artifactsOk != false;
+    Console.WriteLine(JsonSerializer.Serialize(new { verified, releaseOk, independentOk = indOk, artifactsChecked = artifactsOk is not null, mismatchedArtifacts = mismatched, requiredAlgs }, PqcJson.Options));
     return verified ? 0 : 1;
 }
 
