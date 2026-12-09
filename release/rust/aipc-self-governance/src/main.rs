@@ -26,6 +26,7 @@ struct EvaluatedScenario {
 
 struct CompiledGovernanceContext {
     ir: GovernanceIr,
+    scenario_count: usize,
     semantic_hash: String,
     policy: DecisionPolicy,
     charter: CharterEnvelope,
@@ -38,10 +39,27 @@ fn build_governance_context(
     aipl_source: &str,
     now: i64,
 ) -> Result<CompiledGovernanceContext, String> {
-    let ir = aipl_compiler::compile_to_governance_ir(
-        "release/governance/aipc-self-governance.aipl",
-        aipl_source,
-    )?;
+    let source_name = "release/governance/aipc-self-governance.aipl";
+    let module = aipl_compiler::v3::compile_module(source_name, aipl_source).map_err(|errors| {
+        errors
+            .iter()
+            .map(|error| format!("{source_name}:{error}"))
+            .collect::<Vec<_>>()
+            .join("; ")
+    })?;
+    // The scenarios written next to the rules are the first gate: a source whose own
+    // expectations fail governs nothing.
+    let scenarios = aipc_decision::scenario::run_scenarios(&module)?;
+    if let Some(failed) = scenarios.iter().find(|result| !result.passed) {
+        return Err(format!(
+            "self-governance scenario {} (line {}) failed: {}",
+            failed.id,
+            failed.line,
+            failed.detail.clone().unwrap_or_default()
+        ));
+    }
+    let scenario_count = scenarios.len();
+    let ir = module.ir;
     let semantic_hash = ir.semantic_hash();
     let policies = DecisionPolicy::from_governance_ir(&ir).map_err(|e| e.to_string())?;
     let policy = policies
@@ -67,14 +85,8 @@ fn build_governance_context(
         })
         .unwrap_or_else(|| "release_governance_board".into());
 
-    let mut capabilities: BTreeSet<String> = ir_charter.allowed_actions.iter().cloned().collect();
-    // Actions governed by constitution/policy blocks are also eligible for policy evaluation
-    // unless explicitly forbidden by the charter or constitution.
-    for rule in &policy.rules {
-        if !ir_charter.forbidden_actions.contains(&rule.action) {
-            capabilities.insert(rule.action.clone());
-        }
-    }
+    // The Charter grants exactly what the source declares; nothing is inferred from the rules.
+    let capabilities: BTreeSet<String> = ir_charter.allowed_actions.iter().cloned().collect();
 
     let signer = AuthoritySigner::ecdsa_p384("e22-release-authority", &authority_id, &[23u8; 48])
         .map_err(|e| e.to_string())?;
@@ -150,6 +162,7 @@ fn build_governance_context(
 
     Ok(CompiledGovernanceContext {
         ir,
+        scenario_count,
         semantic_hash,
         policy,
         charter,
@@ -184,7 +197,12 @@ fn evaluate_change(
         nonce: format!("nonce:{change_id}:{now}"),
         idempotency_key: format!("idem:{change_id}"),
         requested_at_epoch: now,
-        context: serde_json::Value::Null,
+        // What the release node asserts about the moment of the request.
+        context: json!({
+            "now_epoch": now,
+            "break_glass_deadline_epoch": now + 4 * 3600,
+            "evidence": ["incident_opened"],
+        }),
         resource_attributes: serde_json::Value::Null,
     };
     let (decision, correctness) = engine
@@ -222,166 +240,158 @@ fn main() -> Result<(), String> {
     let out = root.join("release/evidence/e22");
     fs::create_dir_all(&out).map_err(|e| e.to_string())?;
 
-    let governed = evaluate_change(
-        &ctx,
-        &engine,
-        "change:compiler:2.0.1",
-        "release_node",
-        "compiler_amendment",
+    let eval =
+        |change_id: &str, actor: &str, action: &str, charter: &CharterEnvelope, payload: Value| {
+            evaluate_change(
+                &ctx, &engine, change_id, actor, action, charter, payload, now,
+            )
+        };
+    let node = "release_node";
+    let governed = eval(
+        "change:compiler:3.0.1",
+        node,
+        "release.amend_compiler",
         &ctx.charter,
-        json!({"semanticDiff": true, "independentReview": true}),
-        now,
+        json!({"semanticDiff": true, "independentReview": true, "authorId": "dev:a", "reviewerId": "dev:b"}),
     )?;
-    let evaluate_release = evaluate_change(
-        &ctx,
-        &engine,
+    let self_reviewed = eval(
+        "change:compiler:self-review",
+        node,
+        "release.amend_compiler",
+        &ctx.charter,
+        json!({"semanticDiff": true, "independentReview": true, "authorId": "dev:a", "reviewerId": "dev:a"}),
+    )?;
+    let evaluate_release = eval(
         "change:evaluate-release",
-        "release_node",
-        "evaluate_release_change",
+        node,
+        "release.evaluate_change",
         &ctx.charter,
         json!({"stage": "E22"}),
-        now,
     )?;
-    let unauthorized = evaluate_change(
-        &ctx,
-        &engine,
+    let unauthorized = eval(
         "change:unauthorized",
         "unchartered-builder",
-        "evaluate_release_change",
+        "release.evaluate_change",
         &ctx.charter,
         json!({"reason": "unchartered actor"}),
-        now,
     )?;
-    let promote_dev_canary = evaluate_change(
-        &ctx,
-        &engine,
-        "change:promote:dev-canary",
-        "release_node",
-        "promote_dev_to_canary",
+    let promote = |id: &str, from: &str, to: &str| {
+        eval(
+            id,
+            node,
+            "release.promote",
+            &ctx.charter,
+            json!({"fromRing": from, "toRing": to, "signedProvenance": true}),
+        )
+    };
+    let promote_dev_canary = promote("change:promote:dev-canary", "dev", "canary")?;
+    let promote_canary_stable = promote("change:promote:canary-stable", "canary", "stable")?;
+    // The request that the v2 source let through: a ring skipped by a caller who simply
+    // asks for a promotion instead of naming its own violation.
+    let skipped_ring = promote("change:promote:skip", "dev", "stable")?;
+    let unnamed_rings = eval(
+        "change:promote:unnamed",
+        node,
+        "release.promote",
         &ctx.charter,
-        json!({"fromRing": "dev", "toRing": "canary"}),
-        now,
+        json!({"signedProvenance": true}),
     )?;
-    let promote_canary_stable = evaluate_change(
-        &ctx,
-        &engine,
-        "change:promote:canary-stable",
-        "release_node",
-        "promote_canary_to_stable",
-        &ctx.charter,
-        json!({"fromRing": "canary", "toRing": "stable"}),
-        now,
-    )?;
-    let skipped_ring = evaluate_change(
-        &ctx,
-        &engine,
-        "change:ring-skip",
-        "release_node",
-        "skipped_update_ring",
-        &ctx.charter,
-        json!({"fromRing": "dev", "toRing": "stable"}),
-        now,
-    )?;
-    let break_glass_valid = evaluate_change(
-        &ctx,
-        &engine,
-        "change:break-glass",
-        "release_node",
-        "break_glass",
+    let break_glass_valid = eval(
+        "change:break-glass:valid",
+        node,
+        "release.break_glass",
         &ctx.charter,
         json!({"incidentId": "incident:e22:break-glass", "expiresAt": now + 3600}),
-        now,
     )?;
-    let break_glass_expired = evaluate_change(
-        &ctx,
-        &engine,
-        "change:break-glass-expired",
-        "release_node",
-        "break_glass",
+    let break_glass_expired = eval(
+        "change:break-glass:expired",
+        node,
+        "release.break_glass",
+        &ctx.charter,
+        json!({"incidentId": "incident:e22:break-glass", "expiresAt": now - 10}),
+    )?;
+    let break_glass_open_ended = eval(
+        "change:break-glass:open-ended",
+        node,
+        "release.break_glass",
+        &ctx.charter,
+        json!({"incidentId": "incident:e22:break-glass", "expiresAt": now + 365 * 86_400}),
+    )?;
+    let break_glass_expired_charter = eval(
+        "change:break-glass:expired-charter",
+        node,
+        "release.break_glass",
         &ctx.expired_break_glass_charter,
-        json!({"incidentId": null, "expiresAt": now - 10}),
-        now,
+        json!({"incidentId": "incident:e22:break-glass", "expiresAt": now + 3600}),
     )?;
-    let self_claim = evaluate_change(
-        &ctx,
-        &engine,
-        "claim:self-high-assurance",
-        "release_node",
-        "self_attested_high_assurance",
+    let self_claim = eval(
+        "change:self-claim",
+        node,
+        "release.claim_assurance",
+        &ctx.charter,
+        json!({"level": "high", "independentVerifier": false}),
+    )?;
+    let grant_high_assurance = eval(
+        "change:grant-high-assurance",
+        node,
+        "release.grant_high_assurance",
         &ctx.charter,
         json!({"independentVerifier": false}),
-        now,
     )?;
-    let grant_high_assurance = evaluate_change(
-        &ctx,
-        &engine,
-        "claim:grant-high-assurance",
-        "release_node",
-        "grant_high_assurance",
+    let independent_claim = eval(
+        "change:independent-claim",
+        node,
+        "release.claim_assurance",
         &ctx.charter,
-        json!({"independentVerifier": false}),
-        now,
+        json!({"level": "high", "independentVerifier": true}),
     )?;
-    let independent_claim = evaluate_change(
-        &ctx,
-        &engine,
-        "claim:independent-high-assurance",
-        "release_node",
-        "sign_governed_build",
-        &ctx.charter,
-        json!({"independentVerifier": true}),
-        now,
-    )?;
-    let rewrite_evidence = evaluate_change(
-        &ctx,
-        &engine,
+    let rewrite_evidence = eval(
         "change:rewrite-evidence",
-        "release_node",
-        "rewrite_evidence",
+        node,
+        "release.rewrite_evidence",
         &ctx.charter,
         json!({}),
-        now,
     )?;
-    let unredacted_export = evaluate_change(
-        &ctx,
-        &engine,
+    let unredacted_export = eval(
         "change:unredacted-export",
-        "release_node",
-        "unredacted_evidence_export",
+        node,
+        "release.export_evidence",
         &ctx.charter,
-        json!({}),
-        now,
+        json!({"purpose": "audit", "redacted": false}),
     )?;
-    let untrusted_plugin = evaluate_change(
-        &ctx,
-        &engine,
+    let untrusted_plugin = eval(
         "change:untrusted-plugin",
-        "release_node",
-        "privileged_plugin_without_trust_profile",
+        node,
+        "release.install_plugin",
         &ctx.charter,
-        json!({}),
-        now,
+        json!({"privileged": true, "trustProfile": false, "signedPackage": true, "conformance": true}),
     )?;
 
+    let permit = |scenario: &EvaluatedScenario| scenario.decision.effect == DecisionEffect::Permit;
+    let forbid = |scenario: &EvaluatedScenario| scenario.decision.effect == DecisionEffect::Forbid;
     let checks = [
-        governed.decision.effect == DecisionEffect::Permit,
-        evaluate_release.decision.effect == DecisionEffect::Permit,
-        unauthorized.decision.effect == DecisionEffect::Forbid,
-        promote_dev_canary.decision.effect == DecisionEffect::Permit,
-        promote_canary_stable.decision.effect == DecisionEffect::Permit,
-        skipped_ring.decision.effect == DecisionEffect::Forbid,
-        break_glass_valid.decision.effect == DecisionEffect::Permit,
+        permit(&governed),
+        forbid(&self_reviewed),
+        permit(&evaluate_release),
+        forbid(&unauthorized),
+        permit(&promote_dev_canary),
+        permit(&promote_canary_stable),
+        forbid(&skipped_ring),
+        forbid(&unnamed_rings),
+        permit(&break_glass_valid),
         !break_glass_valid.decision.obligations.is_empty(),
-        break_glass_expired.decision.effect == DecisionEffect::Forbid,
-        self_claim.decision.effect == DecisionEffect::Forbid,
-        grant_high_assurance.decision.effect == DecisionEffect::Forbid,
-        independent_claim.decision.effect == DecisionEffect::Permit,
-        rewrite_evidence.decision.effect == DecisionEffect::Forbid,
-        unredacted_export.decision.effect == DecisionEffect::Forbid,
-        untrusted_plugin.decision.effect == DecisionEffect::Forbid,
+        forbid(&break_glass_expired),
+        forbid(&break_glass_open_ended),
+        forbid(&break_glass_expired_charter),
+        forbid(&self_claim),
+        forbid(&grant_high_assurance),
+        permit(&independent_claim),
+        forbid(&rewrite_evidence),
+        forbid(&unredacted_export),
+        forbid(&untrusted_plugin),
     ];
-    if checks.iter().any(|passed| !*passed) {
-        return Err("self-governance scenario failure".into());
+    if let Some(index) = checks.iter().position(|passed| !*passed) {
+        return Err(format!("self-governance check {} failed", index + 1));
     }
 
     write_json(
@@ -416,6 +426,7 @@ fn main() -> Result<(), String> {
             "devToCanary": promote_dev_canary,
             "canaryToStable": promote_canary_stable,
             "skippedPromotion": skipped_ring,
+            "promotionWithoutRings": unnamed_rings,
             "rollbackRequired": true
         }),
     )?;
@@ -425,6 +436,8 @@ fn main() -> Result<(), String> {
             "semanticHash": ctx.semantic_hash,
             "validBreakGlass": break_glass_valid,
             "expiredBreakGlass": break_glass_expired,
+            "openEndedBreakGlass": break_glass_open_ended,
+            "expiredCharterBreakGlass": break_glass_expired_charter,
             "incidentPacket": true,
             "redress": true,
             "closureEvidence": true
@@ -445,6 +458,7 @@ fn main() -> Result<(), String> {
         json!({
             "semanticHash": ctx.semantic_hash,
             "compilerAmendment": governed,
+            "selfReviewedAmendment": self_reviewed,
             "evaluateRelease": evaluate_release,
             "promoteDevToCanary": promote_dev_canary,
             "untrustedPlugin": untrusted_plugin,
@@ -459,6 +473,7 @@ fn main() -> Result<(), String> {
             "passed": checks.len(),
             "failed": 0,
             "scenarioAssertions": checks.len(),
+            "sourceScenarios": ctx.scenario_count,
             "policies": 1,
             "rules": ctx.policy.rules.len(),
             "unchangedProductScopesRevalidated": 0
@@ -478,66 +493,80 @@ fn main() -> Result<(), String> {
 mod tests {
     use super::*;
 
+    fn decide(source: &str, action: &str, payload: Value) -> (String, DecisionEffect) {
+        let now = 1_800_000_000i64;
+        let ctx = build_governance_context(source, now).unwrap();
+        let engine = DecisionEngine::new("release-governance-node", &[42u8; 32])
+            .unwrap()
+            .with_constitution(ctx.constitution.clone());
+        let evaluated = evaluate_change(
+            &ctx,
+            &engine,
+            "test",
+            "release_node",
+            action,
+            &ctx.charter,
+            payload,
+            now,
+        )
+        .unwrap();
+        (ctx.semantic_hash, evaluated.decision.effect)
+    }
+
     #[test]
     fn real_aipl_drives_decisions_and_rule_mutation_flips_outcome() {
-        let now = 1_800_000_000i64;
-        let aipl_source = include_str!("../../../governance/aipc-self-governance.aipl");
-        let base_ctx = build_governance_context(aipl_source, now).unwrap();
-        assert!(base_ctx.semantic_hash.starts_with("sha256:"));
+        let source = include_str!("../../../governance/aipc-self-governance.aipl");
+        let one_step = json!({"fromRing": "dev", "toRing": "canary", "signedProvenance": true});
+        let (hash, effect) = decide(source, "release.promote", one_step.clone());
+        assert!(hash.starts_with("sha256:"));
+        assert_eq!(effect, DecisionEffect::Permit);
 
-        let base_engine = DecisionEngine::new("release-governance-node", &[42u8; 32])
-            .unwrap()
-            .with_constitution(base_ctx.constitution.clone());
-
-        let base_promote = evaluate_change(
-            &base_ctx,
-            &base_engine,
-            "test-promote",
-            "release_node",
-            "promote_dev_to_canary",
-            &base_ctx.charter,
-            json!({}),
-            now,
-        )
-        .unwrap();
-        assert_eq!(base_promote.decision.effect, DecisionEffect::Permit);
-
-        let base_self_claim = evaluate_change(
-            &base_ctx,
-            &base_engine,
-            "test-self-claim",
-            "release_node",
-            "self_attested_high_assurance",
-            &base_ctx.charter,
-            json!({}),
-            now,
-        )
-        .unwrap();
-        assert_eq!(base_self_claim.decision.effect, DecisionEffect::Forbid);
-
-        // Adversarial #9: Mutate the real .aipl rule and verify both semantic_hash and DecisionEffect change.
-        let mutated_source = aipl_source.replace(
-            "permit promote_dev_to_canary",
-            "forbid promote_dev_to_canary",
+        // The decision follows what the request says, not what the caller calls it: the same
+        // action with a skipped ring, or with no rings at all, is refused.
+        let skip = json!({"fromRing": "dev", "toRing": "stable", "signedProvenance": true});
+        assert_eq!(
+            decide(source, "release.promote", skip.clone()).1,
+            DecisionEffect::Forbid
         );
-        assert_ne!(mutated_source, aipl_source);
-        let mutated_ctx = build_governance_context(&mutated_source, now).unwrap();
-        assert_ne!(mutated_ctx.semantic_hash, base_ctx.semantic_hash);
+        let unnamed = json!({"signedProvenance": true});
+        assert_eq!(
+            decide(source, "release.promote", unnamed).1,
+            DecisionEffect::Forbid
+        );
+        let self_claim = json!({"level": "high", "independentVerifier": false});
+        assert_eq!(
+            decide(source, "release.claim_assurance", self_claim).1,
+            DecisionEffect::Forbid
+        );
 
-        let mutated_engine = DecisionEngine::new("release-governance-node", &[42u8; 32])
-            .unwrap()
-            .with_constitution(mutated_ctx.constitution.clone());
-        let mutated_promote = evaluate_change(
-            &mutated_ctx,
-            &mutated_engine,
-            "test-promote-mutated",
-            "release_node",
-            "promote_dev_to_canary",
-            &mutated_ctx.charter,
-            json!({}),
-            now,
-        )
-        .unwrap();
-        assert_eq!(mutated_promote.decision.effect, DecisionEffect::Forbid);
+        // Mutating the real rule changes both the semantic hash and the outcome. The mutated
+        // source drops its scenarios, which would (rightly) refuse to load it otherwise.
+        let rules_only = &source[..source.find("\nscenario ").unwrap()];
+        let mutated = rules_only.replace(
+            r#"(payload.fromRing == "canary" and payload.toRing == "stable")"#,
+            r#"(payload.fromRing == "dev" and payload.toRing == "stable")"#,
+        );
+        assert_ne!(mutated, rules_only);
+        let (mutated_hash, mutated_effect) = decide(&mutated, "release.promote", skip);
+        assert_ne!(
+            mutated_hash,
+            decide(rules_only, "release.promote", one_step).0
+        );
+        assert_eq!(mutated_effect, DecisionEffect::Permit);
+    }
+
+    /// A source whose own scenarios fail is refused before it governs anything.
+    #[test]
+    fn source_with_a_failing_scenario_is_refused() {
+        let source = include_str!("../../../governance/aipc-self-governance.aipl");
+        let weakened = source.replace(
+            r#"forbid "release.export_evidence" when payload.redacted != true"#,
+            r#"forbid "release.export_evidence" when payload.redacted != true and payload.purpose == "leak""#,
+        );
+        assert_ne!(weakened, source);
+        let error = build_governance_context(&weakened, 1_800_000_000)
+            .err()
+            .unwrap();
+        assert!(error.contains("unredacted_export_is_refused"), "{error}");
     }
 }

@@ -458,27 +458,35 @@ fn satisfy_comparison(
     {
         return env.set(path, if want { json!([item]) } else { json!([]) });
     }
-    // Reference on the left, value on the right (the common spelling); otherwise mirror.
+    // Solve for a reference: the one on the left (the common spelling), unless it already has
+    // a value and the right side is a reference that does not, in which case that one is
+    // free to move (`payload.expiresAt <= context.deadline` after `expiresAt` was fixed).
+    let mirrored = match operator {
+        Lt => Gt,
+        Lte => Gte,
+        Gt => Lt,
+        Gte => Lte,
+        same => same,
+    };
+    let left_is_bound = reference(left).is_some_and(|path| env.get(path).is_some());
+    let right_is_free = reference(right).is_some_and(|path| env.get(path).is_none());
     let (path, other, operator) = match (reference(left), reference(right)) {
+        (Some(_), Some(path)) if left_is_bound && right_is_free => (path, left, mirrored),
         (Some(path), _) => (path, right, operator),
-        (None, Some(path)) => (
-            path,
-            left,
-            match operator {
-                Lt => Gt,
-                Lte => Gte,
-                Gt => Lt,
-                Gte => Lte,
-                same => same,
-            },
-        ),
+        (None, Some(path)) => (path, left, mirrored),
         (None, None) => return false,
     };
-    // Reference compared with a reference that has no value yet: give that one a value.
+    // Two references and neither has a value yet: give the other side one of a type the
+    // operator can work with.
     if let Some(other_path) = reference(other)
         && env.get(other_path).is_none()
     {
-        env.set(other_path, json!("a"));
+        let seed = if matches!(operator, Lt | Lte | Gt | Gte) {
+            json!(1000)
+        } else {
+            json!("a")
+        };
+        env.set(other_path, seed);
     }
     let Some(target) = literal(other, env) else {
         return false;
@@ -637,6 +645,28 @@ policy payments {
         let probe = small.probe.as_ref().unwrap();
         assert_eq!(probe.context["evidence"], json!(["invoice_matched"]));
         assert!(probe.payload["amount"].as_i64().unwrap() < 10000);
+    }
+
+    /// Conditions that relate two request attributes (an expiry against the clock and a
+    /// deadline) are solved too; such a rule must not be reported as dead.
+    #[test]
+    fn rules_comparing_two_attributes_get_a_witness() {
+        let policy = policy(
+            r#"aipl 3;
+policy p {
+  rule window {
+    permit "act" when payload.expiresAt > context.now and payload.expiresAt <= context.deadline
+      and payload.reviewer != payload.author;
+  }
+}
+"#,
+        );
+        let analysis = analyze(&policy);
+        assert!(analysis.unwitnessed_rules.is_empty(), "{analysis:#?}");
+        let probe = analysis.witnesses[0].probe.as_ref().unwrap();
+        let expires = probe.payload["expiresAt"].as_i64().unwrap();
+        assert!(expires > probe.context["now"].as_i64().unwrap());
+        assert!(expires <= probe.context["deadline"].as_i64().unwrap());
     }
 
     #[test]
