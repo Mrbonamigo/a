@@ -86,16 +86,18 @@
 
       <TabItem x:Name="LensesTab" Header="AIPL Studio">
         <Grid RowDefinitions="Auto,*,4,*" Margin="16">
-          <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+          <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
             <Button x:Name="AuthorLensButton" Content="Author" Click="AuthorLensButton_OnClick" />
             <Button x:Name="CanonicalLensButton" Grid.Column="1" Content="Canonical" Click="CanonicalLensButton_OnClick" />
             <Button x:Name="ProofLensButton" Grid.Column="2" Content="Proof" Click="ProofLensButton_OnClick" />
             <Button x:Name="NormalizeButton" Grid.Column="3" Content="Normalize" Click="NormalizeButton_OnClick" />
             <Button x:Name="WitnessButton" Grid.Column="4" Content="Witnesses" Click="WitnessButton_OnClick" />
-            <TextBlock x:Name="StudioHelpText" Grid.Column="5" Margin="12,0" Foreground="{DynamicResource Aipc.Brush.Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-            <Button x:Name="MigrateButton" Grid.Column="6" Content="Migrate" Click="MigrateButton_OnClick" />
-            <Button x:Name="DiffButton" Grid.Column="7" Content="Semantic diff" Click="DiffButton_OnClick" />
-            <Button x:Name="LspButton" Grid.Column="8" Content="LSP diagnostics" Click="LspButton_OnClick" />
+            <Button x:Name="ScenariosButton" Grid.Column="5" Content="Scenarios" Classes="aipc-primary" Click="ScenariosButton_OnClick" />
+            <TextBlock x:Name="StudioHelpText" Grid.Column="6" Margin="12,0" Foreground="{DynamicResource Aipc.Brush.Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <Button x:Name="MigrateButton" Grid.Column="7" Content="Migrate" Click="MigrateButton_OnClick" />
+            <Button x:Name="BaselineButton" Grid.Column="8" Content="Set baseline" Click="BaselineButton_OnClick" />
+            <Button x:Name="DiffButton" Grid.Column="9" Content="Semantic diff" Click="DiffButton_OnClick" />
+            <Button x:Name="LspButton" Grid.Column="10" Content="LSP diagnostics" Click="LspButton_OnClick" />
           </Grid>
           <TextBox x:Name="StudioSourceBox" Grid.Row="1" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Cascadia Mono, Consolas" FontSize="13" Padding="14" />
           <Border Grid.Row="2" Background="{DynamicResource Aipc.Brush.Rule}" />

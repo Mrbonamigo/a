@@ -1,6 +1,8 @@
 //! Authority key management and hybrid Charter signing (ECDSA P-384 + ML-DSA-65).
 //!
 //!   aipc-authority-keys keygen <issuer-id> <key-id> <secret-out> <trust-out>
+//!   aipc-authority-keys rotate <current-secret> <new-key-id> <new-secret-out> <trust-file>
+//!   aipc-authority-keys retire <trust-file> <key-id>
 //!   aipc-authority-keys sign   <secret-file> <issuer-id> <key-id>   < charter.json > signed.json
 //!   aipc-authority-keys verify <trust-file> [now-epoch]             < charter.json
 //!   aipc-authority-keys mldsa65-sign-raw <seed-hex> <message-hex>
@@ -9,6 +11,11 @@
 //! The secret file holds private key material and must stay on the issuing side, outside the
 //! repository. The trust file holds public keys only and is what nodes load through
 //! AIPC_AUTHORITY_TRUST_FILE.
+//!
+//! `rotate` creates the successor of a key for the same issuer and adds its public keys to the
+//! trust file next to the old ones, so what the old key signed stays verifiable. `retire`
+//! removes a key id from the trust file: from then on nothing it signed is accepted, which is
+//! what a compromised key needs and what an old key gets when its retention period ends.
 
 use std::{env, fs, io::Read, io::Write, path::Path, process::ExitCode};
 
@@ -42,6 +49,10 @@ fn main() -> ExitCode {
         ["keygen", issuer, key_id, secret_out, trust_out] => {
             keygen(issuer, key_id, secret_out, trust_out)
         }
+        ["rotate", current_secret, new_key_id, secret_out, trust_file] => {
+            rotate(current_secret, new_key_id, secret_out, trust_file)
+        }
+        ["retire", trust_file, key_id] => retire(trust_file, key_id),
         ["sign", secret_file, issuer, key_id] => sign(secret_file, issuer, key_id),
         ["verify", trust_file] => verify(trust_file, None),
         ["verify", trust_file, now] => now
@@ -63,7 +74,7 @@ fn main() -> ExitCode {
     }
 }
 
-const USAGE: &str = "usage:\n  aipc-authority-keys keygen <issuer-id> <key-id> <secret-out> <trust-out>\n  aipc-authority-keys sign <secret-file> <issuer-id> <key-id> < charter.json\n  aipc-authority-keys verify <trust-file> [now-epoch] < charter.json\n  aipc-authority-keys mldsa65-sign-raw <seed-hex> <message-hex>\n  aipc-authority-keys mldsa65-verify-raw <pubkey-hex> <message-hex> <signature-hex>";
+const USAGE: &str = "usage:\n  aipc-authority-keys keygen <issuer-id> <key-id> <secret-out> <trust-out>\n  aipc-authority-keys rotate <current-secret> <new-key-id> <new-secret-out> <trust-file>\n  aipc-authority-keys retire <trust-file> <key-id>\n  aipc-authority-keys sign <secret-file> <issuer-id> <key-id> < charter.json\n  aipc-authority-keys verify <trust-file> [now-epoch] < charter.json\n  aipc-authority-keys mldsa65-sign-raw <seed-hex> <message-hex>\n  aipc-authority-keys mldsa65-verify-raw <pubkey-hex> <message-hex> <signature-hex>";
 
 fn keygen(
     issuer: &str,
@@ -116,6 +127,124 @@ fn keygen(
         "hybrid secret key bundle written to {secret_out} (keep it off verifiers and out of the repository)"
     );
     eprintln!("public keys added to {trust_out}");
+    Ok(ExitCode::SUCCESS)
+}
+
+fn rotate(
+    current_secret: &str,
+    new_key_id: &str,
+    secret_out: &str,
+    trust_file: &str,
+) -> Result<ExitCode, String> {
+    let raw = fs::read_to_string(current_secret)
+        .map_err(|error| format!("cannot read {current_secret}: {error}"))?;
+    let current: AuthorityKeyBundle = serde_json::from_str(raw.trim())
+        .map_err(|error| format!("invalid authority key bundle JSON: {error}"))?;
+    if current.schema_version != KEY_BUNDLE_SCHEMA_VERSION {
+        return Err(format!(
+            "unsupported authority key bundle schemaVersion: {}",
+            current.schema_version
+        ));
+    }
+    if current.key_id == new_key_id {
+        return Err(format!("the new key id must differ from {new_key_id}"));
+    }
+    // The current key must stay verifiable after the rotation. If the trust file does not
+    // know it yet (or does not exist), its public keys are derived from the secret and added.
+    let current_signers = load_signers_from_secret(&raw, &current.issuer_id, &current.key_id)?;
+    let mut trust = if Path::new(trust_file).exists() {
+        serde_json::from_str::<AuthorityTrustStore>(
+            &fs::read_to_string(trust_file).map_err(|error| error.to_string())?,
+        )
+        .map_err(|error| format!("existing trust file is invalid: {error}"))?
+    } else {
+        AuthorityTrustStore::default()
+    };
+    if trust.keys.iter().any(|key| key.key_id == new_key_id) {
+        return Err(format!("trust file already has key id {new_key_id}"));
+    }
+    if Path::new(secret_out).exists() {
+        return Err(format!(
+            "refusing to write {secret_out}: it exists (existing keys are never overwritten)"
+        ));
+    }
+    let mut carried = 0;
+    for signer in &current_signers {
+        let public = signer.trusted_key();
+        match trust
+            .keys
+            .iter()
+            .find(|key| key.key_id == public.key_id && key.alg == public.alg)
+        {
+            Some(known) if known.public_key != public.public_key => {
+                return Err(format!(
+                    "trust file lists key id {} with a different {} public key than {current_secret} holds",
+                    public.key_id, public.alg
+                ));
+            }
+            Some(_) => {}
+            None => {
+                trust.keys.push(public);
+                carried += 1;
+            }
+        }
+    }
+    if trust.required_algs.is_empty() {
+        trust.required_algs = vec![ALG_ECDSA_P384_SHA384.into(), ALG_ML_DSA_65.into()];
+    }
+    if carried > 0 {
+        fs::write(
+            trust_file,
+            serde_json::to_vec_pretty(&trust).map_err(|error| error.to_string())?,
+        )
+        .map_err(|error| error.to_string())?;
+    }
+    keygen(&current.issuer_id, new_key_id, secret_out, trust_file)?;
+    eprintln!(
+        "rotated {} of {}: {new_key_id} is the successor; {} stays in {trust_file} so earlier signatures verify",
+        current.key_id, current.issuer_id, current.key_id
+    );
+    eprintln!(
+        "order of deployment: distribute {trust_file} to every verifier first, then switch signers to {secret_out}, then destroy {current_secret}"
+    );
+    Ok(ExitCode::SUCCESS)
+}
+
+fn retire(trust_file: &str, key_id: &str) -> Result<ExitCode, String> {
+    let mut trust: AuthorityTrustStore = serde_json::from_str(
+        &fs::read_to_string(trust_file)
+            .map_err(|error| format!("cannot read {trust_file}: {error}"))?,
+    )
+    .map_err(|error| format!("invalid trust file: {error}"))?;
+    let before = trust.keys.len();
+    let issuers: Vec<String> = trust
+        .keys
+        .iter()
+        .filter(|key| key.key_id == key_id)
+        .map(|key| key.issuer_id.clone())
+        .collect();
+    if issuers.is_empty() {
+        return Err(format!("trust file has no key id {key_id}"));
+    }
+    trust.keys.retain(|key| key.key_id != key_id);
+    // Retiring the last key of an issuer would leave it unable to be verified at all; that is
+    // a decommission, not a rotation, and is not done by accident.
+    for issuer in &issuers {
+        if !trust.keys.iter().any(|key| &key.issuer_id == issuer) {
+            return Err(format!(
+                "{key_id} is the only key of {issuer}; rotate first, then retire"
+            ));
+        }
+    }
+    fs::write(
+        trust_file,
+        serde_json::to_vec_pretty(&trust).map_err(|error| error.to_string())?,
+    )
+    .map_err(|error| error.to_string())?;
+    eprintln!(
+        "retired {key_id}: {} public keys removed from {trust_file}; nothing it signed is accepted once verifiers load this file",
+        before - trust.keys.len()
+    );
     Ok(ExitCode::SUCCESS)
 }
 

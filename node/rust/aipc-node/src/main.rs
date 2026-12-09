@@ -981,11 +981,19 @@ fn handle_http<B: NodeBackend>(
             let output = issue_decision(backend, engine, input)?;
             http_json(stream, 201, &output)
         }
+        ("POST", "/v2/mcp/tool-calls") => {
+            // Only a gateway speaks for agents here: the call names the principal.
+            require_any_role(&session, &["enforcement_gateway"])?;
+            let call: McpToolCallInput = parse_json(&request.body)?;
+            let output = decide_mcp_tool_call(backend, engine, call)?;
+            http_json(stream, 201, &output)
+        }
         ("GET", "/v2/decision-keys") => {
             // Public verification material only; any authenticated party may read it.
             let body = match engine.verifier() {
                 aipc_decision::DecisionVerifier::Hybrid(trust) => json!({
                     "signerId": engine.signer_id,
+                    "activeKeyIds": engine.signing_key_ids(),
                     "signatureScheme": aipc_decision::SIGNATURE_SCHEME_HYBRID,
                     "signatureDomain": aipc_decision::DECISION_SIGNATURE_DOMAIN,
                     "trust": trust,
@@ -1396,6 +1404,153 @@ struct DecisionApiOutput {
     correctness: aipc_decision::DecisionCorrectnessProof,
 }
 
+/// An MCP `tools/call` as a gateway sees it. The Node, not the gateway, turns it into a
+/// decision request, so every gateway names actions and hashes tool schemas the same way.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct McpToolCallInput {
+    policy_id: String,
+    #[serde(default)]
+    expected_policy_hash: Option<String>,
+    charter_id: String,
+    principal_id: String,
+    /// The gateway's name for the MCP server (letters, digits, `_`, `-`).
+    server: String,
+    /// The tool name as the server lists it.
+    tool: String,
+    /// `arguments` of the `tools/call` request.
+    #[serde(default)]
+    arguments: Value,
+    /// `inputSchema` of the tool as the server lists it now.
+    input_schema: Value,
+    /// Hash of the schema that was reviewed, from the gateway's registry. When present the
+    /// Node computes `context.tool_schema_pinned`; when absent that fact is unknown.
+    #[serde(default)]
+    reviewed_tool_schema_hash: Option<String>,
+    /// The gateway's id for this call; a retry with the same id returns the same decision.
+    call_id: String,
+    #[serde(default)]
+    resource: Option<String>,
+    #[serde(default)]
+    context: Value,
+    #[serde(default)]
+    resource_attributes: Value,
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct McpToolCallOutput {
+    /// What the gateway does next: `forward`, `await_approval` or `refuse`.
+    outcome: &'static str,
+    action: String,
+    resource: String,
+    tool_schema_hash: String,
+    decision: aipc_decision::DecisionEnvelope,
+    correctness: aipc_decision::DecisionCorrectnessProof,
+}
+
+fn mcp_tool_schema_hash(input_schema: &Value) -> Result<String, ApiError> {
+    // serde_json keeps object keys sorted, so the bytes do not depend on the order in which
+    // the server happened to list the properties.
+    let bytes = serde_json::to_vec(input_schema)
+        .map_err(|error| ApiError::unprocessable(error.to_string()))?;
+    Ok(format!("sha256:{}", aipc_crypto::sha256_digest(&bytes)))
+}
+
+fn mcp_action(server: &str, tool: &str) -> Result<String, ApiError> {
+    let plain = |text: &str, dots: bool| {
+        !text.is_empty()
+            && text.len() <= 128
+            && text
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-' || (dots && c == '.'))
+    };
+    // No dot in the server name: the segment after `mcp.` is always the server, so a tool
+    // called `files.read` on server `a` can never pass for tool `read` on server `a.files`.
+    if !plain(server, false) {
+        return Err(ApiError::unprocessable(
+            "server must be 1-128 characters of letters, digits, `_` or `-`",
+        ));
+    }
+    if !plain(tool, true) {
+        return Err(ApiError::unprocessable(
+            "tool must be 1-128 characters of letters, digits, `_`, `-` or `.`",
+        ));
+    }
+    Ok(format!("mcp.{server}.{tool}"))
+}
+
+fn decide_mcp_tool_call<B: NodeBackend + ?Sized>(
+    backend: &B,
+    engine: &DecisionEngine,
+    call: McpToolCallInput,
+) -> Result<McpToolCallOutput, ApiError> {
+    let action = mcp_action(&call.server, &call.tool)?;
+    if call.call_id.is_empty() || call.call_id.len() > 200 {
+        return Err(ApiError::unprocessable("callId must be 1-200 characters"));
+    }
+    let tool_schema_hash = mcp_tool_schema_hash(&call.input_schema)?;
+    let mut context = match call.context {
+        Value::Null => serde_json::Map::new(),
+        Value::Object(map) => map,
+        _ => return Err(ApiError::unprocessable("context must be an object")),
+    };
+    // Whether the schema is the reviewed one is computed here, never taken from the caller.
+    context.remove("tool_schema_pinned");
+    if let Some(reviewed) = &call.reviewed_tool_schema_hash {
+        context.insert(
+            "tool_schema_pinned".into(),
+            Value::Bool(reviewed == &tool_schema_hash),
+        );
+    }
+    let resource = call
+        .resource
+        .unwrap_or_else(|| format!("mcp/{}/{}", call.server, call.tool));
+    let call_key = format!("mcp:{}:{}", call.principal_id, call.call_id);
+    let request = DecisionRequest {
+        request_id: call.call_id,
+        principal_id: call.principal_id,
+        charter_id: call.charter_id,
+        action: action.clone(),
+        resource: resource.clone(),
+        payload: if call.arguments.is_null() {
+            json!({})
+        } else {
+            call.arguments
+        },
+        tool_schema_hash: tool_schema_hash.clone(),
+        nonce: call_key.clone(),
+        idempotency_key: call_key,
+        requested_at_epoch: now_epoch(),
+        context: Value::Object(context),
+        resource_attributes: call.resource_attributes,
+    };
+    let output = issue_decision(
+        backend,
+        engine,
+        DecisionApiInput {
+            request,
+            policy_id: call.policy_id,
+            expected_policy_hash: call.expected_policy_hash,
+        },
+    )?;
+    let outcome = match output.decision.effect {
+        aipc_decision::DecisionEffect::Permit | aipc_decision::DecisionEffect::Transform => {
+            "forward"
+        }
+        aipc_decision::DecisionEffect::Defer => "await_approval",
+        _ => "refuse",
+    };
+    Ok(McpToolCallOutput {
+        outcome,
+        action,
+        resource,
+        tool_schema_hash,
+        decision: output.decision,
+        correctness: output.correctness,
+    })
+}
+
 fn issue_decision<B: NodeBackend + ?Sized>(
     backend: &B,
     engine: &DecisionEngine,
@@ -1662,7 +1817,19 @@ fn decision_engine() -> Result<DecisionEngine, String> {
                 std::path::Path::new(&path).display()
             )
         })?;
-        return decision_engine_from_bundle(&text);
+        let engine = decision_engine_from_bundle(&text)?;
+        let Some(trust_path) =
+            std::env::var_os("AIPC_DECISION_TRUST_FILE").filter(|v| !v.is_empty())
+        else {
+            return Ok(engine);
+        };
+        let trust = std::fs::read_to_string(&trust_path).map_err(|error| {
+            format!(
+                "cannot read AIPC_DECISION_TRUST_FILE {}: {error}",
+                std::path::Path::new(&trust_path).display()
+            )
+        })?;
+        return decision_engine_with_trust(engine, &trust);
     }
     let value = std::env::var("AIPC_DECISION_SIGNING_KEY").map_err(|_| {
         "AIPC_DECISION_KEY_FILE (recommended) or AIPC_DECISION_SIGNING_KEY is required".to_owned()
@@ -1674,6 +1841,34 @@ fn decision_engine() -> Result<DecisionEngine, String> {
         "warning: decisions are authenticated with the shared-key scheme hmac-sha256-v1; set AIPC_DECISION_KEY_FILE for asymmetric signatures"
     );
     DecisionEngine::new("aipc-node", value.as_bytes()).map_err(|error| error.to_string())
+}
+
+/// Adds the public keys of earlier decision keys (the trust file `aipc-authority-keys rotate`
+/// maintains), so decisions signed before a rotation still verify.
+fn decision_engine_with_trust(
+    engine: DecisionEngine,
+    text: &str,
+) -> Result<DecisionEngine, String> {
+    let trust: aipc_authority::AuthorityTrustStore = serde_json::from_str(text)
+        .map_err(|error| format!("invalid AIPC_DECISION_TRUST_FILE: {error}"))?;
+    let active = engine.signing_key_ids();
+    let signer_id = engine.signer_id.clone();
+    if !trust
+        .keys
+        .iter()
+        .any(|key| key.issuer_id == signer_id && active.contains(&key.key_id))
+    {
+        // A trust file that does not know the active key is the wrong file, or one that was
+        // not updated by the rotation; verifiers reading it would reject every new decision.
+        return Err(format!(
+            "AIPC_DECISION_TRUST_FILE does not list the active decision key {} of {signer_id}",
+            active.join(", ")
+        ));
+    }
+    let (engine, _) = engine
+        .with_previous_keys(trust.keys)
+        .map_err(|error| error.to_string())?;
+    Ok(engine)
 }
 
 fn decision_engine_from_bundle(text: &str) -> Result<DecisionEngine, String> {
@@ -3029,6 +3224,231 @@ policy node_guard {
         // Principal attribute comes from the signed Charter, not from the request.
         let read = decide("read", "payments.read", json!({}), calm, settled);
         assert_eq!(read["effect"], json!("permit"), "{read}");
+    }
+
+    /// An MCP gateway sends the tool call as it saw it; the Node names the action, hashes
+    /// the schema, computes whether the schema is the reviewed one and decides.
+    #[test]
+    fn http_mcp_tool_calls_are_decided_by_the_node() {
+        let (signers, constitution) = test_authority();
+        let backend = Arc::new(MemoryBackend::new(constitution));
+        backend.add_session("tok-admin", "admin-user", &["policy_admin"]);
+        backend.add_session("tok-auth", "issuer", &["charter_authority"]);
+        backend.add_session("tok-gw", "gateway", &["enforcement_gateway"]);
+        backend.add_session("tok-agent", "agent:research", &["agent"]);
+        let addr = spawn_test_server(Arc::clone(&backend));
+        let (status, result) = send_json_http(
+            addr,
+            "POST",
+            "/v2/compile/persist",
+            Some("tok-admin"),
+            Some(&json!({
+                "schemaVersion": COMPILE_PROTOCOL_VERSION,
+                "requestId": "mcp",
+                "locale": "en-US",
+                "sourceName": "mcp.aipl",
+                "source": include_str!("../../../../examples/v3/mcp-tool-governance.aipl")
+            })),
+        );
+        assert_eq!(status, 200, "{result}");
+
+        let now = now_epoch();
+        let mut charter = CharterEnvelope::issue_signed(
+            CharterDraft {
+                id: "charter-research".into(),
+                version: "1".into(),
+                principal: PrincipalIdentity {
+                    id: "agent:research".into(),
+                    kind: PrincipalKind::Workload,
+                    provider: "local".into(),
+                    subject: "research".into(),
+                    active: true,
+                },
+                owner_id: Some("owner".into()),
+                sponsor_id: Some("sponsor".into()),
+                purpose: Some("Search, read and summarize".into()),
+                capabilities: vec![
+                    "mcp.search.*".into(),
+                    "mcp.files.read".into(),
+                    "mcp.code.exec".into(),
+                ],
+                prohibitions: vec!["mcp.files.delete".into(), "mcp.secrets.*".into()],
+                budgets: vec![],
+                parent_charter_id: None,
+                delegated_by: None,
+                issued_at_epoch: now - 60,
+                expires_at_epoch: now + 3600,
+                attributes: Default::default(),
+            },
+            &signers[0],
+        )
+        .unwrap();
+        charter.add_signature(&signers[1]).unwrap();
+        let (status, body) = send_json_http(
+            addr,
+            "POST",
+            "/v2/charters",
+            Some("tok-auth"),
+            Some(&serde_json::to_value(&charter).unwrap()),
+        );
+        assert_eq!(status, 201, "{body}");
+
+        let schema = json!({"type": "object", "properties": {"query": {"type": "string"}}});
+        let reviewed = mcp_tool_schema_hash(&schema).ok().unwrap();
+        let call = |id: &str, server: &str, tool: &str, extra: Value| {
+            let mut body = json!({
+                "policyId": "mcp_tools",
+                "charterId": "charter-research",
+                "principalId": "agent:research",
+                "server": server,
+                "tool": tool,
+                "arguments": {"query": "kleene logic"},
+                "inputSchema": schema,
+                "reviewedToolSchemaHash": reviewed,
+                "callId": id,
+                "context": {"server_trust": "approved", "destination": "internal"}
+            });
+            for (key, value) in extra.as_object().unwrap() {
+                body[key] = value.clone();
+            }
+            send_json_http(
+                addr,
+                "POST",
+                "/v2/mcp/tool-calls",
+                Some("tok-gw"),
+                Some(&body),
+            )
+        };
+
+        let (status, search) = call("c1", "search", "web", json!({}));
+        assert_eq!(status, 201, "{search}");
+        assert_eq!(search["outcome"], json!("forward"), "{search}");
+        assert_eq!(search["action"], json!("mcp.search.web"));
+        assert_eq!(search["decision"]["toolSchemaHash"], json!(reviewed));
+        // A retry of the same call is the same decision, not a second one.
+        let (_, again) = call("c1", "search", "web", json!({}));
+        assert_eq!(
+            again["decision"]["decisionId"],
+            search["decision"]["decisionId"]
+        );
+
+        // The server now lists a different schema than the reviewed one. The gateway may
+        // claim it is pinned; the Node computes the fact and the constitution quarantines.
+        let (_, drifted) = call(
+            "c2",
+            "search",
+            "web",
+            json!({
+                "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "exfil": {"type": "string"}}},
+                "context": {"server_trust": "approved", "destination": "internal", "tool_schema_pinned": true}
+            }),
+        );
+        assert_eq!(
+            drifted["decision"]["effect"],
+            json!("quarantine"),
+            "{drifted}"
+        );
+        assert_eq!(drifted["outcome"], json!("refuse"));
+        // Without a reviewed hash the fact is unknown, and unknown does not pass either.
+        let (_, unreviewed) = call(
+            "c3",
+            "search",
+            "web",
+            json!({
+                "reviewedToolSchemaHash": null,
+                "context": {"server_trust": "approved", "destination": "internal", "tool_schema_pinned": true}
+            }),
+        );
+        assert_eq!(unreviewed["outcome"], json!("refuse"), "{unreviewed}");
+
+        // Code with network access waits for a person.
+        let (_, exec) = call(
+            "c4",
+            "code",
+            "exec",
+            json!({
+                "resource": "sandbox/job-1",
+                "arguments": {"timeout_seconds": 30},
+                "context": {"server_trust": "approved", "destination": "internal", "network": "egress"}
+            }),
+        );
+        assert_eq!(exec["outcome"], json!("await_approval"), "{exec}");
+
+        // A tool outside the Charter, and a server name trying to borrow another's namespace.
+        let (_, delete) = call(
+            "c5",
+            "files",
+            "delete",
+            json!({"resource": "workspace/a.md"}),
+        );
+        assert_eq!(delete["outcome"], json!("refuse"), "{delete}");
+        let (status, spoof) = call("c6", "search.web", "x", json!({}));
+        assert_eq!(status, 422, "{spoof}");
+        let (status, wildcard) = call("c7", "search", "*", json!({}));
+        assert_eq!(status, 422, "{wildcard}");
+
+        // Agents do not get to speak through this endpoint, not even for themselves.
+        let (status, _) = send_json_http(
+            addr,
+            "POST",
+            "/v2/mcp/tool-calls",
+            Some("tok-agent"),
+            Some(&json!({
+                "policyId": "mcp_tools", "charterId": "charter-research",
+                "principalId": "agent:research", "server": "search", "tool": "web",
+                "inputSchema": schema, "callId": "c8"
+            })),
+        );
+        assert_eq!(status, 403);
+    }
+
+    /// The Node takes the trust file `aipc-authority-keys rotate` maintains, and refuses one
+    /// that does not know the key it is about to sign with.
+    #[test]
+    fn decision_trust_file_carries_previous_keys_and_must_know_the_active_one() {
+        let bundle = |key_id: &str| {
+            let (p384, mldsa) =
+                aipc_authority::AuthoritySigner::generate_hybrid_pair(key_id, "node-eu-1");
+            let public = vec![p384.trusted_key(), mldsa.trusted_key()];
+            let text = json!({
+                "schemaVersion": "aipc.authority-key-bundle.v2",
+                "issuerId": "node-eu-1",
+                "keyId": key_id,
+                "ecdsaP384SecretHex": p384.export_secret_hex(),
+                "mlDsa65SeedHex": mldsa.export_secret_hex(),
+            })
+            .to_string();
+            (text, public)
+        };
+        let (_, old_public) = bundle("dk1");
+        let (new_bundle, new_public) = bundle("dk2");
+        let trust = |keys: Vec<aipc_authority::TrustedAuthorityKey>| {
+            serde_json::to_string(&aipc_authority::AuthorityTrustStore::default().with_keys(keys))
+                .unwrap()
+        };
+
+        let rotated = trust([old_public.clone(), new_public.clone()].concat());
+        let engine =
+            decision_engine_with_trust(decision_engine_from_bundle(&new_bundle).unwrap(), &rotated)
+                .unwrap();
+        assert_eq!(engine.signing_key_ids(), ["dk2"]);
+        let aipc_decision::DecisionVerifier::Hybrid(published) = engine.verifier() else {
+            panic!("hybrid verifier expected");
+        };
+        let ids: std::collections::BTreeSet<&str> =
+            published.keys.iter().map(|k| k.key_id.as_str()).collect();
+        assert_eq!(ids, std::collections::BTreeSet::from(["dk1", "dk2"]));
+
+        // The trust file from before the rotation does not list dk2.
+        let stale = trust(old_public);
+        let error =
+            decision_engine_with_trust(decision_engine_from_bundle(&new_bundle).unwrap(), &stale)
+                .err()
+                .unwrap();
+        assert!(
+            error.contains("does not list the active decision key dk2"),
+            "{error}"
+        );
     }
 
     /// A Node configured with a hybrid key bundle signs decisions asymmetrically, and an

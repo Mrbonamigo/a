@@ -6,6 +6,7 @@ rust-version.workspace = true
 
 [dependencies]
 aipc-authority = { path = "../../../authority/rust/aipc-authority" }
+aipc-crypto = { path = "../../../core/rust/aipc-crypto" }
 aipc-decision = { path = "../../../runtime/rust/aipc-decision" }
 aipc-enforcement = { path = "../../../runtime/rust/aipc-enforcement" }
 aipc-evidence = { path = "../../../evidence/rust/aipc-evidence" }

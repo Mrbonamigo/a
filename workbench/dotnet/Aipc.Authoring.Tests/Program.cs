@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Aipc.Authoring;
 
+if (args.Length == 3 && args[0] == "--aipl3-studio") return await Aipl3Studio(Path.GetFullPath(args[1]), Path.GetFullPath(args[2]));
+
 if (args.Length != 7)
 {
     Console.Error.WriteLine("usage: Aipc.Authoring.Tests <authoring> <cli> <lsp> <node> <project-json> <studio-dir> <evidence-dir>");
@@ -107,6 +109,47 @@ var output = Path.Combine(evidenceDirectory, "authoring-scenarios.json");
 await File.WriteAllTextAsync(output, JsonSerializer.Serialize(report, AuthoringJson.Options) + Environment.NewLine);
 Console.WriteLine(JsonSerializer.Serialize(report, AuthoringJson.Options));
 return 0;
+
+// What the Studio shows for AIPL 3: scenarios, dead rules, the diff of an edit, and errors as
+// content. Runs against the real CLI; needs no Node and no database.
+static async Task<int> Aipl3Studio(string cliExe, string examplesDirectory)
+{
+    Require(File.Exists(cliExe), $"Missing input: {cliExe}");
+    var studio = new AiplStudioClient();
+    var finance = Path.Combine(examplesDirectory, "finance-agent.aipl");
+    var scratch = Directory.CreateTempSubdirectory("aipc-studio-").FullName;
+
+    var scenarios = await studio.RunAsync(cliExe, "test", [finance], "en-US");
+    Require(scenarios.Succeeded && scenarios.Output.Contains("0 failed"), $"Scenarios of the shipped example must pass: {scenarios.Output}");
+
+    var witnesses = await studio.RunAsync(cliExe, "witness", [finance], "en-US");
+    Require(witnesses.Succeeded, $"Shipped example must have no dead rules: {witnesses.Output}");
+    using (var report = JsonDocument.Parse(witnesses.Output))
+        Require(report.RootElement.GetProperty("schemaVersion").GetString() == "aipc.cli.witness.v3", "Witnesses must come from the AIPL 3 analysis.");
+
+    var source = await File.ReadAllTextAsync(finance);
+    var edited = source.Replace("payload.amount < 10000", "payload.amount < 50000").Replace("payload.amount >= 10000", "payload.amount >= 50000");
+    Require(edited != source, "Fixture edit must change the example.");
+    var editedPath = Path.Combine(scratch, "edited.aipl");
+    await File.WriteAllTextAsync(editedPath, edited);
+    var diff = await studio.RunAsync(cliExe, "diff", [finance, editedPath], "en-US");
+    Require(diff.Succeeded, $"Diff must run: {diff.Output}");
+    using (var report = JsonDocument.Parse(diff.Output))
+        Require(report.RootElement.GetProperty("policies")[0].GetProperty("diff").GetProperty("widened").GetInt32() > 0, "Diff must report that the edit widened the policy.");
+
+    var failingPath = Path.Combine(scratch, "failing.aipl");
+    await File.WriteAllTextAsync(failingPath, source + "\nscenario studio_expects_the_wrong_thing {\n  action \"payments.execute\";\n  resource \"payment/1\";\n  payload { amount = 5000000, currency = \"USD\" }\n  expect permit;\n}\n");
+    var failing = await studio.RunAsync(cliExe, "test", [failingPath], "en-US");
+    Require(!failing.Succeeded && failing.Output.Contains("FAIL") && failing.Output.Contains("studio_expects_the_wrong_thing"), $"A failing scenario must be shown, not thrown: {failing.Output}");
+
+    var brokenPath = Path.Combine(scratch, "broken.aipl");
+    await File.WriteAllTextAsync(brokenPath, "aipl 3;\ntool mail { actions \"mail.send\"; risk \"extreme\"; }\npolicy p { rule r { permit \"mail.send\"; } }\n");
+    var broken = await studio.RunAsync(cliExe, "check", [brokenPath], "en-US");
+    Require(!broken.Succeeded && broken.Output.Contains("AIPL3-"), $"Compile errors must carry their code and position: {broken.Output}");
+
+    Console.WriteLine("aipl3 studio: ok");
+    return 0;
+}
 
 static void Require(bool condition, string message)
 {

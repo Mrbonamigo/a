@@ -1,3 +1,5 @@
+pub mod analysis;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 pub mod eval;
@@ -753,6 +755,55 @@ impl DecisionEngine {
     /// Public material a third party needs to verify this engine's decisions.
     pub fn verifier(&self) -> &DecisionVerifier {
         &self.verifier
+    }
+
+    /// Also accepts decisions signed with these public keys, without being able to sign with
+    /// them. This is what keeps decisions issued before a key rotation verifiable: the engine
+    /// signs with the new key and still recognises the previous ones. Only keys of this
+    /// signer are taken; the number added is returned with the engine.
+    pub fn with_previous_keys(
+        mut self,
+        keys: impl IntoIterator<Item = aipc_authority::TrustedAuthorityKey>,
+    ) -> Result<(Self, usize), DecisionError> {
+        let DecisionVerifier::Hybrid(trust) = &mut self.verifier else {
+            return Err(DecisionError::Contract(
+                "previous decision keys require the hybrid signature scheme".into(),
+            ));
+        };
+        let mut added = 0;
+        for key in keys {
+            if key.issuer_id != self.signer_id {
+                continue;
+            }
+            if let Some(known) = trust
+                .keys
+                .iter()
+                .find(|known| known.key_id == key.key_id && known.alg == key.alg)
+            {
+                if known.public_key != key.public_key {
+                    return Err(DecisionError::Contract(format!(
+                        "decision key id {} ({}) is declared with two different public keys",
+                        key.key_id, key.alg
+                    )));
+                }
+                continue;
+            }
+            trust.keys.push(key);
+            added += 1;
+        }
+        Ok((self, added))
+    }
+
+    /// Key ids this engine signs with (empty for the shared-key scheme).
+    pub fn signing_key_ids(&self) -> Vec<String> {
+        match &self.signer {
+            DecisionSigner::Hmac(_) => Vec::new(),
+            DecisionSigner::Hybrid(signers) => {
+                let mut ids: Vec<String> = signers.iter().map(|s| s.key_id().to_owned()).collect();
+                ids.dedup();
+                ids
+            }
+        }
     }
 
     fn sign(&self, envelope: &mut DecisionEnvelope) -> Result<(), DecisionError> {
@@ -1735,6 +1786,64 @@ mod tests {
             },
             "read",
         )
+    }
+
+    /// After a key rotation the engine signs with the new key and still recognises what the
+    /// old key signed; a retired key (absent from the trust set) is recognised by nobody.
+    #[test]
+    fn rotated_engine_verifies_decisions_signed_before_the_rotation() {
+        let constitution = engine().constitution.clone();
+        let pair = |key_id: &str| {
+            let (p384, mldsa) = AuthoritySigner::generate_hybrid_pair(key_id, "aipc-node");
+            vec![p384, mldsa]
+        };
+        let old_keys = pair("dk1");
+        let old_public: Vec<_> = old_keys.iter().map(AuthoritySigner::trusted_key).collect();
+        let before = DecisionEngine::with_hybrid_signers("aipc-node", old_keys)
+            .unwrap()
+            .with_constitution(constitution.clone());
+        let (old_decision, _) = before
+            .decide(&request("read"), &charter(), &permit_read(), 500)
+            .unwrap();
+
+        let fresh = || {
+            DecisionEngine::with_hybrid_signers("aipc-node", pair("dk2"))
+                .unwrap()
+                .with_constitution(constitution.clone())
+        };
+        // Without the previous public keys the old decision is refused.
+        let forgetful = fresh();
+        assert!(!forgetful.verifier().verify(&old_decision).unwrap());
+
+        let (after, added) = fresh().with_previous_keys(old_public.clone()).unwrap();
+        assert_eq!(added, 2);
+        assert_eq!(after.signing_key_ids(), ["dk2"]);
+        assert!(after.verifier().verify(&old_decision).unwrap());
+        let (new_decision, proof) = after
+            .decide(&request("read"), &charter(), &permit_read(), 500)
+            .unwrap();
+        assert!(proof.signature_valid);
+        assert!(
+            new_decision
+                .signatures
+                .iter()
+                .all(|signature| signature.key_id == "dk2")
+        );
+        // The old engine was never told about dk2 and does not accept it.
+        assert!(!before.verifier().verify(&new_decision).unwrap());
+
+        // Keys of another signer are ignored, and a key id cannot be redefined.
+        let (foreign, _) = AuthoritySigner::generate_hybrid_pair("dk9", "someone-else");
+        let (_, added) = fresh().with_previous_keys([foreign.trusted_key()]).unwrap();
+        assert_eq!(added, 0);
+        let (impostor, _) = AuthoritySigner::generate_hybrid_pair("dk2", "aipc-node");
+        assert!(
+            fresh()
+                .with_previous_keys([impostor.trusted_key()])
+                .is_err()
+        );
+        // The shared-key scheme has no public keys to carry over.
+        assert!(engine().with_previous_keys(old_public).is_err());
     }
 
     /// A third party holding only public keys verifies a hybrid decision, and nothing

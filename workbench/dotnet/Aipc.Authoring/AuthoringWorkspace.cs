@@ -244,6 +244,21 @@ public sealed class AuthoringCompilerClient
     }
 }
 
+public sealed record StudioRun(string Command, bool Succeeded, string Output)
+{
+    internal static string Pretty(string text)
+    {
+        var trimmed = text.Trim();
+        if (trimmed.Length == 0 || (trimmed[0] != '{' && trimmed[0] != '[')) return trimmed;
+        try
+        {
+            using var document = JsonDocument.Parse(trimmed);
+            return JsonSerializer.Serialize(document.RootElement, AuthoringJson.Options);
+        }
+        catch (JsonException) { return trimmed; }
+    }
+}
+
 public sealed class AiplStudioClient
 {
     public async Task<JsonDocument> InvokeCliAsync(string executable, string command, IReadOnlyList<string> files, string locale, CancellationToken cancellationToken = default)
@@ -253,6 +268,20 @@ public sealed class AiplStudioClient
         var result = await ProcessBoundary.RunAsync(executable, arguments, null, null, cancellationToken);
         result.DemandSuccess($"AIPL {command}");
         return JsonDocument.Parse(result.StandardOutput);
+    }
+
+    /// <summary>
+    /// Runs a CLI command and returns what it said instead of throwing on a non-zero exit.
+    /// In AIPL 3 a compile error, a failing scenario or a rule that never decides is the answer
+    /// the author asked for, so the Studio shows it rather than reporting a broken tool.
+    /// </summary>
+    public async Task<StudioRun> RunAsync(string executable, string command, IReadOnlyList<string> files, string locale, CancellationToken cancellationToken = default)
+    {
+        var arguments = new List<string> { $"--locale={locale}", command };
+        arguments.AddRange(files.Select(Path.GetFullPath));
+        var result = await ProcessBoundary.RunAsync(executable, arguments, null, null, cancellationToken);
+        var text = string.IsNullOrWhiteSpace(result.StandardOutput) ? result.StandardError : result.StandardOutput;
+        return new(command, result.ExitCode == 0, StudioRun.Pretty(text));
     }
 
     public async Task<JsonDocument> DiagnoseAsync(string lspExecutable, string path, string source, string locale, CancellationToken cancellationToken = default)

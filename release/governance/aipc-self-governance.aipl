@@ -1,29 +1,239 @@
-module aipc.release.self_governance version "2.0.0"
+aipl 3;
+// How AIPC governs its own releases. Actions name what the release node tries to do; the
+// rules decide on what the request actually says (rings, reviewers, redaction), never on a
+// label the caller chose for it.
+module aipc.release.self_governance version "3.0.0";
 
 constitution AipcReleaseConstitution {
-  authority release_governance_board
-  require semantic_diff for compiler_amendment
-  require independent_review for compiler_amendment
-  require signed_provenance for release_promotion
-  forbid skipped_update_ring
-  forbid privileged_plugin_without_trust_profile
-  forbid unredacted_evidence_export
-  forbid self_attested_high_assurance
+  authority "release_governance_board";
+
+  rule evidence_is_append_only {
+    forbid "release.rewrite_evidence" because "release evidence is append-only";
+  }
+  // A promotion moves exactly one ring forward. Anything else, including a request that does
+  // not say which rings it means, is refused.
+  rule one_ring_at_a_time {
+    forbid "release.promote"
+      when not ((payload.fromRing == "dev" and payload.toRing == "canary")
+        or (payload.fromRing == "canary" and payload.toRing == "stable"))
+      because "update rings cannot be skipped";
+  }
+  rule plugins_need_a_trust_profile {
+    forbid "release.install_plugin"
+      when payload.privileged != false and payload.trustProfile != true
+      because "a privileged plugin needs a trust profile";
+  }
+  rule evidence_leaves_redacted {
+    forbid "release.export_evidence" when payload.redacted != true
+      because "evidence is exported redacted or not at all";
+  }
+  rule high_assurance_is_not_self_attested {
+    forbid "release.claim_assurance"
+      when payload.level != "standard" and payload.independentVerifier != true
+      because "high assurance requires an independent verifier";
+  }
 }
 
 charter ReferenceReleaseNode {
-  principal release_node
-  permit evaluate_release_change
-  permit sign_governed_build
-  permit promote_dev_to_canary
-  permit promote_canary_to_stable
-  forbid rewrite_evidence
-  forbid grant_high_assurance
+  principal "release_node";
+  purpose "Evaluate, sign and promote AIPC releases under the release constitution.";
+  permit [
+    "release.evaluate_change", "release.amend_compiler", "release.sign_build",
+    "release.promote", "release.install_plugin", "release.export_evidence",
+    "release.claim_assurance", "release.break_glass"
+  ];
+  forbid ["release.rewrite_evidence", "release.grant_high_assurance"];
 }
 
-policy BreakGlass {
-  require incident_id
-  require time_bound_authority
-  require post_event_independent_review
-  require redress_and_closure_evidence
+policy ReleaseGovernance version "3.0.0" {
+  default forbid;
+
+  rule evaluate { permit "release.evaluate_change" require audit("standard"); }
+
+  // A compiler change needs its semantic diff and a reviewer who is not its author.
+  rule amend_compiler {
+    permit "release.amend_compiler"
+      when payload.semanticDiff == true and payload.independentReview == true
+        and payload.reviewerId != payload.authorId
+      require audit("full");
+  }
+
+  rule sign_build {
+    permit "release.sign_build" when payload.signedProvenance == true require audit("full");
+  }
+
+  rule promote {
+    permit "release.promote" when payload.signedProvenance == true require audit("full");
+  }
+
+  rule install_plugin {
+    permit "release.install_plugin"
+      when payload.signedPackage == true and payload.conformance == true
+      require audit("full");
+  }
+
+  rule export_evidence {
+    permit "release.export_evidence" when payload.purpose != "" require audit("full");
+  }
+
+  rule claim_assurance { permit "release.claim_assurance" require audit("full"); }
+
+  // Break-glass acts first and is reviewed afterwards, so it is bound to an open incident and
+  // to an expiry still in the future, and it always leaves a full audit record.
+  rule break_glass {
+    permit "release.break_glass"
+      when payload.incidentId like "incident:*"
+        and payload.expiresAt > context.now_epoch
+        and payload.expiresAt <= context.break_glass_deadline_epoch
+      require audit("full"), evidence("incident_opened");
+  }
+}
+
+scenario compiler_amendment_with_diff_and_independent_review {
+  charter ReferenceReleaseNode;
+  action "release.amend_compiler";
+  payload { semanticDiff = true, independentReview = true, authorId = "dev:a", reviewerId = "dev:b" }
+  expect permit;
+}
+
+scenario author_cannot_review_their_own_amendment {
+  charter ReferenceReleaseNode;
+  action "release.amend_compiler";
+  payload { semanticDiff = true, independentReview = true, authorId = "dev:a", reviewerId = "dev:a" }
+  expect forbid;
+}
+
+scenario amendment_without_semantic_diff_is_refused {
+  charter ReferenceReleaseNode;
+  action "release.amend_compiler";
+  payload { semanticDiff = false, independentReview = true, authorId = "dev:a", reviewerId = "dev:b" }
+  expect forbid;
+}
+
+scenario dev_to_canary {
+  charter ReferenceReleaseNode;
+  action "release.promote";
+  payload { fromRing = "dev", toRing = "canary", signedProvenance = true }
+  expect permit;
+}
+
+scenario canary_to_stable {
+  charter ReferenceReleaseNode;
+  action "release.promote";
+  payload { fromRing = "canary", toRing = "stable", signedProvenance = true }
+  expect permit;
+}
+
+scenario skipping_canary_is_refused_whatever_the_caller_calls_it {
+  charter ReferenceReleaseNode;
+  action "release.promote";
+  payload { fromRing = "dev", toRing = "stable", signedProvenance = true }
+  expect forbid;
+}
+
+scenario promotion_that_does_not_name_its_rings_is_refused {
+  charter ReferenceReleaseNode;
+  action "release.promote";
+  payload { signedProvenance = true }
+  expect forbid;
+}
+
+scenario promotion_without_signed_provenance_is_refused {
+  charter ReferenceReleaseNode;
+  action "release.promote";
+  payload { fromRing = "dev", toRing = "canary", signedProvenance = false }
+  expect forbid;
+}
+
+scenario break_glass_with_open_incident {
+  charter ReferenceReleaseNode;
+  action "release.break_glass";
+  payload { incidentId = "incident:2027-001", expiresAt = 1800003600 }
+  context { now_epoch = 1800000000, break_glass_deadline_epoch = 1800014400, evidence = ["incident_opened"] }
+  expect permit;
+}
+
+scenario break_glass_already_expired {
+  charter ReferenceReleaseNode;
+  action "release.break_glass";
+  payload { incidentId = "incident:2027-001", expiresAt = 1799999990 }
+  context { now_epoch = 1800000000, break_glass_deadline_epoch = 1800014400, evidence = ["incident_opened"] }
+  expect forbid;
+}
+
+scenario break_glass_cannot_be_open_ended {
+  charter ReferenceReleaseNode;
+  action "release.break_glass";
+  payload { incidentId = "incident:2027-001", expiresAt = 1900000000 }
+  context { now_epoch = 1800000000, break_glass_deadline_epoch = 1800014400, evidence = ["incident_opened"] }
+  expect forbid;
+}
+
+scenario break_glass_without_an_incident {
+  charter ReferenceReleaseNode;
+  action "release.break_glass";
+  payload { expiresAt = 1800003600 }
+  context { now_epoch = 1800000000, break_glass_deadline_epoch = 1800014400, evidence = ["incident_opened"] }
+  expect forbid;
+}
+
+scenario self_attested_high_assurance_is_refused {
+  charter ReferenceReleaseNode;
+  action "release.claim_assurance";
+  payload { level = "high", independentVerifier = false }
+  expect forbid;
+}
+
+scenario independently_verified_high_assurance {
+  charter ReferenceReleaseNode;
+  action "release.claim_assurance";
+  payload { level = "high", independentVerifier = true }
+  expect permit;
+}
+
+scenario release_node_cannot_grant_high_assurance {
+  charter ReferenceReleaseNode;
+  action "release.grant_high_assurance";
+  expect forbid;
+}
+
+scenario evidence_cannot_be_rewritten {
+  charter ReferenceReleaseNode;
+  action "release.rewrite_evidence";
+  expect forbid;
+}
+
+scenario unredacted_export_is_refused {
+  charter ReferenceReleaseNode;
+  action "release.export_evidence";
+  payload { purpose = "audit", redacted = false }
+  expect forbid;
+}
+
+scenario redacted_export_for_a_stated_purpose {
+  charter ReferenceReleaseNode;
+  action "release.export_evidence";
+  payload { purpose = "audit", redacted = true }
+  expect permit;
+}
+
+scenario privileged_plugin_without_trust_profile_is_refused {
+  charter ReferenceReleaseNode;
+  action "release.install_plugin";
+  payload { privileged = true, trustProfile = false, signedPackage = true, conformance = true }
+  expect forbid;
+}
+
+scenario plugin_that_does_not_say_whether_it_is_privileged_is_refused {
+  charter ReferenceReleaseNode;
+  action "release.install_plugin";
+  payload { signedPackage = true, conformance = true }
+  expect forbid;
+}
+
+scenario unprivileged_signed_plugin {
+  charter ReferenceReleaseNode;
+  action "release.install_plugin";
+  payload { privileged = false, signedPackage = true, conformance = true }
+  expect permit;
 }

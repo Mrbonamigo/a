@@ -194,6 +194,22 @@ expected effect, optionally with the expected approvers. Scenarios run the same 
 function as the decision engine. They do not exercise Charter signatures, validity windows or
 budgets. Scenarios are not part of the semantic hash.
 
+## Analysis
+
+`aipc-cli witness file.aipl` builds, for every rule, a concrete request that the rule decides and
+reports the verdict the evaluator gives it. A rule for which no such request is found is listed
+in `unwitnessedRules` with the rules that decided instead (`shadowedBy`); the command exits 1.
+
+`aipc-cli diff before.aipl after.aipl` generates requests from both versions (a satisfying request
+per rule, plus the values next to every threshold and set either version mentions), evaluates
+them against both, and reports each request whose verdict differs as `widened` (more permissive
+effect), `narrowed`, or `obligationsChanged`. Scenarios tell you the cases you thought of still
+hold; the diff tells you what else moved.
+
+Both use the production evaluator, so every reported item can be replayed with `aipc-cli decide`.
+They are a directed search, not a proof: an empty diff means no difference was found at the
+boundaries the policies mention, not that the two policies are equivalent.
+
 ## Diagnostics
 
 Every error has a stable code (`AIPL3-…`) and a 1-based line and column. The parser recovers at
