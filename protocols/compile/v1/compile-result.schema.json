@@ -10,7 +10,7 @@
     "requestId": { "type": "string" },
     "ok": { "type": "boolean" },
     "sourceName": { "type": "string" },
-    "sourceFingerprint": { "type": "string", "pattern": "^fnv1a64:[0-9a-f]{16}$" },
+    "sourceFingerprint": { "type": "string", "pattern": "^(sha256:[0-9a-f]{64}|fnv1a64:[0-9a-f]{16})$" },
     "policies": {
       "type": "array",
       "items": {

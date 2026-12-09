@@ -9,6 +9,8 @@ use aipc_authority::{
 use aipc_crypto::{constant_time_eq, hmac_sha256, sha256_digest};
 use aipl_ir::{Declaration, GovernanceIr};
 use aipl_types::pattern::{any_match, glob_match};
+
+pub mod scenario;
 use aipl_types::{
     ConditionExpression, Effect, EvidenceKind, Policy as AiplPolicy, Requirement, UnitValue,
 };
@@ -676,22 +678,6 @@ impl DecisionEngine {
                 vec!["AIPC-DECISION-IDENTITY-MISMATCH".into()],
                 vec![],
             )
-        } else if any_match(&charter.draft.prohibitions, &request.action)
-            || ancestors
-                .iter()
-                .any(|ancestor| any_match(&ancestor.draft.prohibitions, &request.action))
-        {
-            (
-                DecisionEffect::Forbid,
-                vec!["AIPC-DECISION-CHARTER-PROHIBITION".into()],
-                vec![],
-            )
-        } else if !any_match(&charter.draft.capabilities, &request.action) {
-            (
-                DecisionEffect::Forbid,
-                vec!["AIPC-DECISION-CAPABILITY-ABSENT".into()],
-                vec![],
-            )
         } else {
             let principal_attributes = Value::Object(
                 charter
@@ -710,87 +696,52 @@ impl DecisionEngine {
                 context: &request.context,
                 payload: &request.payload,
             };
-            let evaluation = evaluate_policy(policy, &ctx);
-            matched_rules = evaluation.matched_rule_ids.clone();
-            let mut reason_codes = evaluation.reason_codes.clone();
-            match evaluation.outcome {
-                Some(outcome @ (RuleOutcome::Permit { .. } | RuleOutcome::Transform { .. })) => {
-                    let checks = required_budget_checks(
-                        &all_charters,
-                        payload_bytes.len() as u64,
-                        server_now_epoch,
-                    );
-                    if let Some(exceeded) = checks.iter().find(|check| {
-                        let used = budget_usage
-                            .get(&(
-                                check.charter_id.clone(),
-                                check.budget_id.clone(),
-                                check.window_bucket,
-                            ))
-                            .copied()
-                            .unwrap_or(0);
-                        used.saturating_add(check.increment) > check.limit
-                    }) {
-                        reason_codes.insert(0, "AIPC-DECISION-BUDGET-EXCEEDED".into());
-                        (
-                            DecisionEffect::RateLimited,
-                            reason_codes,
-                            vec![Obligation::RateLimit {
-                                limit: exceeded.limit,
-                                window_seconds: exceeded.window_seconds,
-                            }],
-                        )
-                    } else if let RuleOutcome::Transform {
-                        profile,
-                        obligations,
-                    } = outcome
-                    {
-                        let mut obligations = obligations;
-                        obligations.push(Obligation::Transform { profile });
-                        reason_codes.insert(0, "AIPC-DECISION-TRANSFORM".into());
-                        (DecisionEffect::Transform, reason_codes, obligations)
-                    } else if let RuleOutcome::Permit { obligations } = outcome {
-                        reason_codes.insert(0, "AIPC-DECISION-RULE-PERMIT".into());
-                        (DecisionEffect::Permit, reason_codes, obligations)
-                    } else {
-                        unreachable!("outcome is permit or transform")
-                    }
-                }
-                Some(RuleOutcome::Forbid { .. }) => {
-                    reason_codes.insert(0, "AIPC-DECISION-RULE-FORBID".into());
-                    (DecisionEffect::Forbid, reason_codes, vec![])
-                }
-                Some(RuleOutcome::Quarantine { .. }) => {
-                    reason_codes.insert(0, "AIPC-DECISION-RULE-QUARANTINE".into());
-                    (DecisionEffect::Quarantine, reason_codes, vec![])
-                }
-                Some(RuleOutcome::DeferForApproval { roles }) => {
-                    reason_codes.insert(0, "AIPC-DECISION-APPROVAL-REQUIRED".into());
-                    (
-                        DecisionEffect::Defer,
-                        reason_codes,
-                        vec![Obligation::Approval { roles }],
-                    )
-                }
-                Some(RuleOutcome::RateLimit {
-                    limit,
-                    window_seconds,
-                }) => {
-                    reason_codes.insert(0, "AIPC-DECISION-RATE-LIMIT".into());
-                    (
-                        DecisionEffect::RateLimited,
-                        reason_codes,
-                        vec![Obligation::RateLimit {
-                            limit,
-                            window_seconds,
-                        }],
-                    )
-                }
-                None => {
-                    reason_codes.insert(0, "AIPC-DECISION-NO-MATCHING-RULE".into());
-                    (DecisionEffect::Forbid, reason_codes, vec![])
+            let mut prohibitions: Vec<&str> = charter
+                .draft
+                .prohibitions
+                .iter()
+                .map(String::as_str)
+                .collect();
+            for ancestor in ancestors {
+                prohibitions.extend(ancestor.draft.prohibitions.iter().map(String::as_str));
+            }
+            let capabilities: Vec<&str> = charter
+                .draft
+                .capabilities
+                .iter()
+                .map(String::as_str)
+                .collect();
+            let verdict = authorize(&capabilities, &prohibitions, policy, &ctx);
+            matched_rules = verdict.matched_rule_ids;
+            let mut reason_codes = verdict.reason_codes;
+            let mut obligations = verdict.obligations;
+            let mut effect = verdict.effect;
+            if matches!(effect, DecisionEffect::Permit | DecisionEffect::Transform) {
+                let checks = required_budget_checks(
+                    &all_charters,
+                    payload_bytes.len() as u64,
+                    server_now_epoch,
+                );
+                if let Some(exceeded) = checks.iter().find(|check| {
+                    let used = budget_usage
+                        .get(&(
+                            check.charter_id.clone(),
+                            check.budget_id.clone(),
+                            check.window_bucket,
+                        ))
+                        .copied()
+                        .unwrap_or(0);
+                    used.saturating_add(check.increment) > check.limit
+                }) {
+                    reason_codes.insert(0, "AIPC-DECISION-BUDGET-EXCEEDED".into());
+                    effect = DecisionEffect::RateLimited;
+                    obligations = vec![Obligation::RateLimit {
+                        limit: exceeded.limit,
+                        window_seconds: exceeded.window_seconds,
+                    }];
                 }
             }
+            (effect, reason_codes, obligations)
         };
         let mut envelope = DecisionEnvelope {
             schema_version: DECISION_PROTOCOL_VERSION.into(),
@@ -830,6 +781,94 @@ impl DecisionEngine {
             limitations: vec!["Decision correctness does not by itself prove that an external action was enforced.".into()], correct,
         };
         Ok((envelope, proof))
+    }
+}
+
+/// Authorization verdict before budgets: the part of a decision that depends only on the
+/// Charter's (pattern) capabilities and prohibitions, the policy and the request attributes.
+/// Shared verbatim by the decision engine and by in-language `scenario` tests.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Verdict {
+    pub effect: DecisionEffect,
+    pub reason_codes: Vec<String>,
+    pub obligations: Vec<Obligation>,
+    pub matched_rule_ids: Vec<String>,
+}
+
+pub fn authorize(
+    capabilities: &[&str],
+    prohibitions: &[&str],
+    policy: &DecisionPolicy,
+    ctx: &EvalContext<'_>,
+) -> Verdict {
+    let verdict = |effect, code: &str| Verdict {
+        effect,
+        reason_codes: vec![code.to_owned()],
+        obligations: Vec::new(),
+        matched_rule_ids: Vec::new(),
+    };
+    if any_match(prohibitions, ctx.action) {
+        return verdict(DecisionEffect::Forbid, "AIPC-DECISION-CHARTER-PROHIBITION");
+    }
+    if !any_match(capabilities, ctx.action) {
+        return verdict(DecisionEffect::Forbid, "AIPC-DECISION-CAPABILITY-ABSENT");
+    }
+    let evaluation = evaluate_policy(policy, ctx);
+    let mut reason_codes = evaluation.reason_codes;
+    let (effect, code, obligations) = match evaluation.outcome {
+        Some(RuleOutcome::Permit { obligations }) => (
+            DecisionEffect::Permit,
+            "AIPC-DECISION-RULE-PERMIT",
+            obligations,
+        ),
+        Some(RuleOutcome::Transform {
+            profile,
+            mut obligations,
+        }) => {
+            obligations.push(Obligation::Transform { profile });
+            (
+                DecisionEffect::Transform,
+                "AIPC-DECISION-TRANSFORM",
+                obligations,
+            )
+        }
+        Some(RuleOutcome::Forbid { .. }) => {
+            (DecisionEffect::Forbid, "AIPC-DECISION-RULE-FORBID", vec![])
+        }
+        Some(RuleOutcome::Quarantine { .. }) => (
+            DecisionEffect::Quarantine,
+            "AIPC-DECISION-RULE-QUARANTINE",
+            vec![],
+        ),
+        Some(RuleOutcome::DeferForApproval { roles }) => (
+            DecisionEffect::Defer,
+            "AIPC-DECISION-APPROVAL-REQUIRED",
+            vec![Obligation::Approval { roles }],
+        ),
+        Some(RuleOutcome::RateLimit {
+            limit,
+            window_seconds,
+        }) => (
+            DecisionEffect::RateLimited,
+            "AIPC-DECISION-RATE-LIMIT",
+            vec![Obligation::RateLimit {
+                limit,
+                window_seconds,
+            }],
+        ),
+        None => (
+            DecisionEffect::Forbid,
+            "AIPC-DECISION-NO-MATCHING-RULE",
+            vec![],
+        ),
+    };
+    reason_codes.insert(0, code.to_owned());
+    Verdict {
+        effect,
+        reason_codes,
+        obligations,
+        matched_rule_ids: evaluation.matched_rule_ids,
     }
 }
 

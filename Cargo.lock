@@ -208,6 +208,8 @@ dependencies = [
  "aipl-ir",
  "aipl-migrator",
  "aipl-types",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

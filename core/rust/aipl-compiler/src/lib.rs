@@ -12,6 +12,8 @@ use aipl_types::{
 
 pub use aipl_analyzer::*;
 
+pub mod v3;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum TokenKind {
     Word,
@@ -43,6 +45,37 @@ pub fn compile(request: &CompileRequest) -> CompileResult {
             column: 1,
         });
         return result(request, Vec::new(), diagnostics);
+    }
+
+    if v3::is_aipl3(&request.source) {
+        return match v3::compile_module(&request.source_name, &request.source) {
+            Ok(module) => {
+                let policies = module
+                    .ir
+                    .declarations
+                    .iter()
+                    .filter_map(|decl| match decl {
+                        Declaration::Policy(policy) => Some(CompiledPolicy {
+                            id: policy.id.clone(),
+                            effect: "forbid".into(),
+                            source_line: policy.source_map.start.line.max(1),
+                        }),
+                        _ => None,
+                    })
+                    .collect();
+                result(request, policies, diagnostics)
+            }
+            Err(errors) => {
+                diagnostics.extend(errors.into_iter().map(|error| Diagnostic {
+                    code: error.code,
+                    severity: "error".into(),
+                    message: error.message,
+                    line: error.line,
+                    column: error.column,
+                }));
+                result(request, Vec::new(), diagnostics)
+            }
+        };
     }
 
     let tokens = tokenize(&request.source);
@@ -215,7 +248,7 @@ fn result(
         request_id: request.request_id.clone(),
         ok: diagnostics.iter().all(|item| item.severity != "error"),
         source_name: request.source_name.clone(),
-        source_fingerprint: fnv1a64(&request.source),
+        source_fingerprint: source_fingerprint(&request.source),
         policies,
         diagnostics,
     }
@@ -237,13 +270,11 @@ fn diagnostic(
     }
 }
 
-fn fnv1a64(source: &str) -> String {
-    let mut hash = 0xcbf29ce484222325u64;
-    for byte in source.as_bytes() {
-        hash ^= u64::from(*byte);
-        hash = hash.wrapping_mul(0x100000001b3);
-    }
-    format!("fnv1a64:{hash:016x}")
+/// Content address of a source text. v2 used FNV-1a/64, which is not collision resistant:
+/// two different sources could be crafted to share one fingerprint, and the fingerprint is the
+/// unique key of the policy system of record.
+fn source_fingerprint(source: &str) -> String {
+    format!("sha256:{}", aipl_ir::sha256_digest(source.as_bytes()))
 }
 
 fn tokenize(source: &str) -> Vec<Token> {
@@ -332,6 +363,17 @@ pub fn compile_to_governance_ir(source_name: &str, source: &str) -> Result<Gover
         .collect();
     if trimmed_lines.is_empty() {
         return Err("AIPL source is empty".into());
+    }
+    if v3::is_aipl3(source) {
+        return v3::compile_module(source_name, source)
+            .map(|module| module.ir)
+            .map_err(|errors| {
+                errors
+                    .iter()
+                    .map(ToString::to_string)
+                    .collect::<Vec<_>>()
+                    .join("; ")
+            });
     }
     if trimmed_lines[0].1.starts_with("module ") {
         return compile_v2_module_to_ir(source_name, &trimmed_lines);

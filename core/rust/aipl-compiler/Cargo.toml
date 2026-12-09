@@ -12,3 +12,5 @@ aipl-migrator = { path = "../aipl-migrator" }
 aipl-types = { path = "../aipl-types" }
 aipc-localization = { path = "../aipc-localization" }
 aipc-protocol = { path = "../aipc-protocol" }
+serde.workspace = true
+serde_json.workspace = true

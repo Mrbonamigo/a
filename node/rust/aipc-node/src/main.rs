@@ -1788,7 +1788,8 @@ fn write_failure(request_id: &str, code: &str, detail: &str, exit_code: i32) {
         request_id: request_id.into(),
         ok: false,
         source_name: "<stdin>".into(),
-        source_fingerprint: "fnv1a64:0000000000000000".into(),
+        source_fingerprint:
+            "sha256:0000000000000000000000000000000000000000000000000000000000000000".into(),
         policies: Vec::new(),
         diagnostics: vec![Diagnostic {
             code: code.into(),

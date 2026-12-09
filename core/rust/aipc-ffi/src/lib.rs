@@ -51,7 +51,8 @@ fn protocol_failure(request_id: &str, code: &str, message: &str) -> CompileResul
         request_id: request_id.into(),
         ok: false,
         source_name: "<ffi>".into(),
-        source_fingerprint: "fnv1a64:0000000000000000".into(),
+        source_fingerprint:
+            "sha256:0000000000000000000000000000000000000000000000000000000000000000".into(),
         policies: Vec::new(),
         diagnostics: vec![Diagnostic {
             code: code.into(),

@@ -10,9 +10,7 @@ aipc-authority = { path = "../../../authority/rust/aipc-authority" }
 aipc-crypto = { path = "../../../core/rust/aipc-crypto" }
 aipl-ir = { path = "../../../core/rust/aipl-ir" }
 aipl-types = { path = "../../../core/rust/aipl-types" }
+aipl-compiler = { path = "../../../core/rust/aipl-compiler" }
 serde.workspace = true
 serde_json.workspace = true
-
-[dev-dependencies]
-aipl-compiler = { path = "../../../core/rust/aipl-compiler" }
 
