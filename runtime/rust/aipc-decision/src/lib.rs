@@ -200,6 +200,32 @@ impl DecisionPolicy {
                 )));
             }
             let outcome = lower_rule_outcome(rule)?;
+            // v2 lowered `max_risk(level)` to an audit label and never checked it, so a
+            // critical-risk request passed a `max_risk("medium")` rule. It is a precondition
+            // of enabling rules: the rule applies only when context.risk_level <= level.
+            let mut effective_condition = rule.condition.clone();
+            if !outcome.is_restrictive() || matches!(outcome, RuleOutcome::DeferForApproval { .. })
+            {
+                for requirement in &rule.requirements {
+                    if let Requirement::MaximumRisk { level } = requirement {
+                        let bound = ConditionExpression::Comparison {
+                            operator: aipl_types::ComparisonOperator::Lte,
+                            left: aipl_types::ValueExpression::Reference {
+                                path: vec!["context".into(), "risk_level".into()],
+                            },
+                            right: aipl_types::ValueExpression::String {
+                                value: level.clone(),
+                            },
+                        };
+                        effective_condition = Some(match effective_condition.take() {
+                            None => bound,
+                            Some(existing) => ConditionExpression::All {
+                                operands: vec![existing, bound],
+                            },
+                        });
+                    }
+                }
+            }
             let mut pairs = BTreeSet::new();
             for action in &rule.target.actions {
                 for resource in &rule.target.resources {
@@ -224,7 +250,7 @@ impl DecisionPolicy {
                     action,
                     resource,
                     outcome: outcome.clone(),
-                    condition: rule.condition.clone(),
+                    condition: effective_condition.clone(),
                     layer,
                 });
             }
@@ -1555,9 +1581,21 @@ policy runtime_guard {
         let policy = &lowered[0];
         assert_eq!(policy.semantic_hash, ir.semantic_hash());
 
-        let (permit_decision, permit_proof) = engine()
+        // max_risk("low") is a precondition: no declared risk level means no permit...
+        let (unknown_risk, _) = engine()
             .decide(&request("read"), &charter(), policy, 500)
             .unwrap();
+        assert_eq!(unknown_risk.effect, DecisionEffect::Forbid);
+        // ...a critical request is refused...
+        let mut critical = request("read");
+        critical.context = serde_json::json!({"risk_level": "critical"});
+        let (critical_decision, _) = engine().decide(&critical, &charter(), policy, 500).unwrap();
+        assert_eq!(critical_decision.effect, DecisionEffect::Forbid);
+        // ...and a low-risk request is permitted.
+        let mut low = request("read");
+        low.context = serde_json::json!({"risk_level": "low"});
+        let (permit_decision, permit_proof) =
+            engine().decide(&low, &charter(), policy, 500).unwrap();
         assert_eq!(permit_decision.effect, DecisionEffect::Permit);
         assert!(permit_proof.correct);
         assert!(
@@ -1660,6 +1698,92 @@ policy quarantine_policy {
         RuleOutcome::Permit {
             obligations: vec![],
         }
+    }
+
+    fn lower_one(source: &str) -> DecisionPolicy {
+        let ir = aipl_compiler::compile_to_governance_ir("legacy.aipl", source).unwrap();
+        DecisionPolicy::from_governance_ir(&ir).unwrap().remove(0)
+    }
+
+    #[test]
+    fn legacy_module_require_approval_defers_instead_of_permitting() {
+        // v2 compiled this to a permit with an audit label "approval": no approval at all.
+        let policy = lower_one(
+            "module m\nconstitution c {\n  authority root\n}\npolicy Read {\n  require approval:owner\n}\n",
+        );
+        let (decision, _) = engine()
+            .decide(&request("read"), &charter(), &policy, 500)
+            .unwrap();
+        assert_eq!(decision.effect, DecisionEffect::Defer);
+        assert_eq!(
+            decision.obligations,
+            vec![Obligation::Approval {
+                roles: vec!["owner".into()]
+            }]
+        );
+        // A bare `require approval` names no approver and is rejected at compile time.
+        assert!(
+            aipl_compiler::compile_to_governance_ir(
+                "x",
+                "module m\npolicy Read {\n  require approval\n}\n"
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn legacy_module_requirements_are_preconditions_and_never_grants() {
+        // `require X for read` used to create a standalone permit for `read`.
+        let policy = lower_one(
+            "module m\nconstitution c {\n  authority root\n  require review for read\n}\ncharter a {\n  principal agent\n  permit draft # comment\n}\n",
+        );
+        let (decision, _) = engine()
+            .decide(&request("read"), &charter(), &policy, 500)
+            .unwrap();
+        assert_eq!(decision.effect, DecisionEffect::Forbid);
+        assert!(policy.rules.iter().all(|rule| !rule.action.contains('#')));
+        // A permit that exists elsewhere gets the precondition attached.
+        let policy = lower_one(
+            "module m\nconstitution c {\n  authority root\n  permit read\n  require review for read\n}\n",
+        );
+        let (without, _) = engine()
+            .decide(&request("read"), &charter(), &policy, 500)
+            .unwrap();
+        assert_eq!(without.effect, DecisionEffect::Forbid);
+        let mut with = request("read");
+        with.context = serde_json::json!({"evidence": ["review"]});
+        let (with, _) = engine().decide(&with, &charter(), &policy, 500).unwrap();
+        assert_eq!(with.effect, DecisionEffect::Permit);
+    }
+
+    #[test]
+    fn aipl3_scenarios_run_on_the_production_evaluator() {
+        let source = r#"
+aipl 3;
+module demo;
+constitution root { authority "board"; forbid "*" when context.contains_pii == true; }
+charter bot { principal "agent:bot"; permit ["invoice.*"]; forbid "invoice.delete"; attribute team = "fin"; }
+policy invoices {
+  default forbid;
+  rule read { permit "invoice.read" when principal.team == "fin"; }
+  rule pay { defer "invoice.pay" when payload.amount >= 1000 require approval("cfo"); }
+  rule pay_small { permit "invoice.pay" when payload.amount < 1000 require audit("full"); }
+}
+scenario read_ok { charter bot; action "invoice.read"; context { contains_pii = false } expect permit; }
+scenario pii_blocks { charter bot; action "invoice.read"; context { contains_pii = true } expect forbid; }
+scenario pii_unknown_blocks { charter bot; action "invoice.read"; expect forbid; }
+scenario delete_prohibited { charter bot; action "invoice.delete"; context { contains_pii = false } expect forbid; }
+scenario big_pay { charter bot; action "invoice.pay"; payload { amount = 5000 } context { contains_pii = false } expect defer approval("cfo"); }
+scenario wrong_expectation { charter bot; action "invoice.pay"; payload { amount = 5 } context { contains_pii = false } expect forbid; }
+"#;
+        let module = aipl_compiler::v3::compile_module("demo.aipl", source).unwrap();
+        let results = scenario::run_scenarios(&module).unwrap();
+        let failed: Vec<_> = results
+            .iter()
+            .filter(|r| !r.passed)
+            .map(|r| r.id.as_str())
+            .collect();
+        assert_eq!(failed, vec!["wrong_expectation"], "{results:#?}");
     }
 
     #[test]

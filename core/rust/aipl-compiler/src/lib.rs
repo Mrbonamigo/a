@@ -455,6 +455,17 @@ fn compile_v2_module_to_ir(
     source_name: &str,
     lines: &[(usize, &str)],
 ) -> Result<GovernanceIr, String> {
+    // v2 kept trailing comments inside directive values (`permit read # note` permitted the
+    // action "read # note"). Strip them before interpreting the line.
+    let stripped: Vec<(usize, String)> = lines
+        .iter()
+        .map(|(line_no, line)| (*line_no, strip_trailing_comment(line).to_owned()))
+        .collect();
+    let lines: Vec<(usize, &str)> = stripped
+        .iter()
+        .map(|(line_no, line)| (*line_no, line.as_str()))
+        .collect();
+    let lines = lines.as_slice();
     let header = lines[0].1;
     let rest = header
         .strip_prefix("module ")
@@ -653,19 +664,18 @@ fn compile_v2_module_to_ir(
                         source_map: SourceMap::detached(),
                     });
                 }
+                let (policy_requirements, policy_condition) =
+                    legacy_requirements(&local_policy_requires, line_no)?;
                 for action in local_policy_permits {
                     policy_rules.push(PolicyRule {
                         id: format!("policy:{block_id}:permit:{action}"),
-                        effect: Effect::Permit,
+                        effect: legacy_effect(&policy_requirements),
                         target: RuleTarget {
                             actions: vec![action],
                             resources: vec!["*".into()],
                         },
-                        condition: None,
-                        requirements: local_policy_requires
-                            .iter()
-                            .map(|req| Requirement::Audit { level: req.clone() })
-                            .collect(),
+                        condition: policy_condition.clone(),
+                        requirements: policy_requirements.clone(),
                         reason: None,
                         tags: vec![block_id.clone()],
                         source_map: SourceMap::detached(),
@@ -677,16 +687,13 @@ fn compile_v2_module_to_ir(
                 {
                     policy_rules.push(PolicyRule {
                         id: format!("policy:{block_id}:{action_name}"),
-                        effect: Effect::Permit,
+                        effect: legacy_effect(&policy_requirements),
                         target: RuleTarget {
                             actions: vec![action_name],
                             resources: vec!["*".into()],
                         },
-                        condition: None,
-                        requirements: local_policy_requires
-                            .into_iter()
-                            .map(|req| Requirement::Audit { level: req })
-                            .collect(),
+                        condition: policy_condition,
+                        requirements: policy_requirements,
                         reason: None,
                         tags: vec![block_id],
                         source_map: SourceMap::detached(),
@@ -724,12 +731,6 @@ fn compile_v2_module_to_ir(
         if all_forbids.contains(action) {
             continue;
         }
-        let requirements = constitution_requires
-            .get(action)
-            .into_iter()
-            .flatten()
-            .map(|req| Requirement::Audit { level: req.clone() })
-            .collect();
         policy_rules.push(PolicyRule {
             id: format!("permit:{action}"),
             effect: Effect::Permit,
@@ -738,33 +739,44 @@ fn compile_v2_module_to_ir(
                 resources: vec!["*".into()],
             },
             condition: None,
-            requirements,
+            requirements: Vec::new(),
             reason: None,
             tags: vec!["charter".into()],
             source_map: SourceMap::detached(),
         });
     }
 
-    for (action, reqs) in &constitution_requires {
-        if all_forbids.contains(action) || all_permits.contains(action) {
+    // v2 turned `require X for A` into a standalone *permit* of A, so a requirement granted
+    // the very action it was meant to constrain, and every requirement was an audit label.
+    // v3: constitutional requirements attach to the enabling rules that already target A
+    // (approval makes them defer, other words become evidence preconditions). They never
+    // grant anything on their own.
+    for rule in &mut policy_rules {
+        if !matches!(rule.effect, Effect::Permit | Effect::Defer) {
             continue;
         }
-        policy_rules.push(PolicyRule {
-            id: format!("require:{action}"),
-            effect: Effect::Permit,
-            target: RuleTarget {
-                actions: vec![action.clone()],
-                resources: vec!["*".into()],
-            },
-            condition: None,
-            requirements: reqs
-                .iter()
-                .map(|req| Requirement::Audit { level: req.clone() })
-                .collect(),
-            reason: None,
-            tags: vec!["constitution".into()],
-            source_map: SourceMap::detached(),
-        });
+        let words: Vec<String> = rule
+            .target
+            .actions
+            .iter()
+            .filter_map(|action| constitution_requires.get(action))
+            .flatten()
+            .cloned()
+            .collect();
+        if words.is_empty() {
+            continue;
+        }
+        let (requirements, condition) = legacy_requirements(&words, 0)?;
+        rule.requirements.extend(requirements);
+        rule.effect = legacy_effect(&rule.requirements);
+        if let Some(extra) = condition {
+            rule.condition = Some(match rule.condition.take() {
+                None => extra,
+                Some(existing) => aipl_types::ConditionExpression::All {
+                    operands: vec![existing, extra],
+                },
+            });
+        }
     }
 
     declarations.push(Declaration::Policy(Policy {
@@ -790,6 +802,101 @@ fn compile_v2_module_to_ir(
     };
     ir.normalize();
     Ok(ir)
+}
+
+fn strip_trailing_comment(line: &str) -> &str {
+    let mut in_string = false;
+    let chars: Vec<(usize, char)> = line.char_indices().collect();
+    for (index, (offset, ch)) in chars.iter().enumerate() {
+        match ch {
+            '"' => in_string = !in_string,
+            '#' if !in_string => return line[..*offset].trim_end(),
+            '/' if !in_string && chars.get(index + 1).is_some_and(|(_, next)| *next == '/') => {
+                return line[..*offset].trim_end();
+            }
+            _ => {}
+        }
+    }
+    line
+}
+
+fn legacy_effect(requirements: &[Requirement]) -> Effect {
+    if requirements
+        .iter()
+        .any(|requirement| matches!(requirement, Requirement::Approval { .. }))
+    {
+        Effect::Defer
+    } else {
+        Effect::Permit
+    }
+}
+
+/// Lowers v2 line-syntax `require <word>` directives.
+///
+/// v2 lowered every requirement to an audit label, so `require approval` let the action run
+/// with no approval at all and `require incident_id` was never checked. v3 semantics:
+/// - `approval:<role>[+<role>...]` requires approval (the rule becomes `defer`); a bare
+///   `approval` is rejected because nobody could approve it;
+/// - `audit` / `audit:<level>` is an audit obligation;
+/// - anything else is an evidence precondition: the rule applies only when the enforcement
+///   point attests that evidence id in `context.evidence`.
+fn legacy_requirements(
+    words: &[String],
+    line_no: usize,
+) -> Result<(Vec<Requirement>, Option<aipl_types::ConditionExpression>), String> {
+    use aipl_types::{ComparisonOperator, ConditionExpression, ValueExpression};
+    let mut requirements = Vec::new();
+    let mut preconditions = Vec::new();
+    for word in words {
+        let word = word.trim();
+        if word == "approval" {
+            return Err(format!(
+                "`require approval` near line {line_no} names no approver; write `require approval:<role>` or use AIPL 3 `require approval(\"role\")`"
+            ));
+        } else if let Some(roles) = word.strip_prefix("approval:") {
+            let roles: Vec<String> = roles
+                .split(['+', ','])
+                .map(str::trim)
+                .filter(|role| !role.is_empty())
+                .map(str::to_owned)
+                .collect();
+            if roles.is_empty() {
+                return Err(format!(
+                    "`require {word}` near line {line_no} names no approver"
+                ));
+            }
+            requirements.push(Requirement::Approval {
+                mode: "any".into(),
+                roles,
+            });
+        } else if word == "audit" {
+            requirements.push(Requirement::Audit {
+                level: "standard".into(),
+            });
+        } else if let Some(level) = word.strip_prefix("audit:") {
+            requirements.push(Requirement::Audit {
+                level: level.trim().to_owned(),
+            });
+        } else {
+            preconditions.push(ConditionExpression::Comparison {
+                operator: ComparisonOperator::In,
+                left: ValueExpression::String {
+                    value: word.to_owned(),
+                },
+                right: ValueExpression::Reference {
+                    path: vec!["context".into(), "evidence".into()],
+                },
+            });
+        }
+    }
+    let condition = match preconditions.len() {
+        0 => None,
+        1 => preconditions.pop(),
+        _ => Some(ConditionExpression::All {
+            operands: preconditions,
+        }),
+    };
+    Ok((requirements, condition))
 }
 
 fn pascal_to_snake(value: &str) -> String {
