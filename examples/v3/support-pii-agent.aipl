@@ -1,0 +1,158 @@
+aipl 3;
+// Customer support agent: answers tickets, sees personal data only as far as the ticket
+// needs it, and never sends unredacted personal data outside without a human.
+module acme.support.agents version "3.0.0";
+
+constitution privacy_office {
+  authority "org:privacy-office";
+  rule no_bulk_export {
+    forbid "customers.export" because "bulk export of customer data is not an agent task";
+  }
+  // Applies to every policy below. If the redaction status is unknown the rule still
+  // applies, because a restrictive rule fails closed.
+  rule redact_before_sending {
+    forbid "tickets.reply" when resource.contains_pii == true and context.redacted != true
+      because "replies with personal data must be redacted first";
+  }
+}
+
+charter support_agent {
+  principal "agent:support";
+  purpose "Resolve customer tickets in the assigned region.";
+  permit ["tickets.*", "customers.read", "refunds.issue"];
+  forbid "customers.delete";
+  attribute region = "eu";
+  attribute tier = "l1";
+}
+
+policy support version "3.0.0" {
+  default forbid;
+
+  rule read_ticket {
+    permit "tickets.read" on "ticket/*" require audit("standard");
+  }
+
+  // Data residency: the agent's signed region must match the customer's.
+  rule read_customer {
+    permit "customers.read" on "customer/*"
+      when resource.region == principal.region and resource.classification <= "pii"
+      require audit("full");
+  }
+
+  rule reply {
+    permit "tickets.reply" on "ticket/*"
+      when context.channel in ["email", "chat"]
+      require audit("full"), max_risk("medium");
+  }
+
+  rule small_refund {
+    permit "refunds.issue" on "order/*"
+      when payload.amount <= 50 and context.refunds_today < 3
+      require audit("full"), evidence("order_verified");
+  }
+
+  rule larger_refund {
+    defer "refunds.issue" on "order/*" when payload.amount > 50
+      require approval("support_lead");
+  }
+
+  rule angry_vip {
+    defer "tickets.reply" when resource.customer_tier == "vip" and context.sentiment == "hostile"
+      require approval("support_lead", "account_manager");
+  }
+}
+
+scenario plain_reply {
+  charter support_agent;
+  action "tickets.reply";
+  resource "ticket/100";
+  resource_attributes { contains_pii = false, customer_tier = "standard" }
+  context { channel = "email", risk_level = "low", sentiment = "neutral", redacted = false }
+  expect permit;
+}
+
+scenario unredacted_pii_reply_is_refused {
+  charter support_agent;
+  action "tickets.reply";
+  resource "ticket/101";
+  resource_attributes { contains_pii = true, customer_tier = "standard" }
+  context { channel = "email", risk_level = "low", sentiment = "neutral", redacted = false }
+  expect forbid;
+}
+
+scenario redacted_pii_reply_goes_out {
+  charter support_agent;
+  action "tickets.reply";
+  resource "ticket/102";
+  resource_attributes { contains_pii = true, customer_tier = "standard" }
+  context { channel = "email", risk_level = "low", sentiment = "neutral", redacted = true }
+  expect permit;
+}
+
+scenario unknown_redaction_status_is_refused {
+  charter support_agent;
+  action "tickets.reply";
+  resource "ticket/103";
+  resource_attributes { contains_pii = true, customer_tier = "standard" }
+  context { channel = "email", risk_level = "low", sentiment = "neutral" }
+  expect forbid;
+}
+
+scenario hostile_vip_goes_to_a_human {
+  charter support_agent;
+  action "tickets.reply";
+  resource "ticket/104";
+  resource_attributes { contains_pii = false, customer_tier = "vip" }
+  context { channel = "chat", risk_level = "low", sentiment = "hostile", redacted = false }
+  expect defer approval("support_lead", "account_manager");
+}
+
+scenario customer_in_another_region_is_off_limits {
+  charter support_agent;
+  action "customers.read";
+  resource "customer/55";
+  resource_attributes { region = "us", classification = "pii" }
+  expect forbid;
+}
+
+scenario customer_in_own_region_is_readable {
+  charter support_agent;
+  action "customers.read";
+  resource "customer/56";
+  resource_attributes { region = "eu", classification = "pii" }
+  expect permit;
+}
+
+scenario small_verified_refund {
+  charter support_agent;
+  action "refunds.issue";
+  resource "order/9001";
+  payload { amount = 20 }
+  context { refunds_today = 1, evidence = ["order_verified"] }
+  expect permit;
+}
+
+scenario refund_without_verified_order_is_refused {
+  charter support_agent;
+  action "refunds.issue";
+  resource "order/9002";
+  payload { amount = 20 }
+  context { refunds_today = 1, evidence = [] }
+  expect forbid;
+}
+
+scenario larger_refund_needs_the_lead {
+  charter support_agent;
+  action "refunds.issue";
+  resource "order/9003";
+  payload { amount = 180 }
+  context { refunds_today = 0, evidence = ["order_verified"] }
+  expect defer approval("support_lead");
+}
+
+scenario bulk_export_is_never_allowed {
+  charter support_agent;
+  action "customers.export";
+  resource "customer/*";
+  expect forbid;
+}

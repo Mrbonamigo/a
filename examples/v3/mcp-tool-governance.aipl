@@ -1,0 +1,140 @@
+aipl 3;
+// MCP tool governance: which tools an agent may call through the gateway, depending on
+// who runs the server, what the tool can touch and where its output goes.
+module acme.platform.mcp version "3.0.0";
+
+constitution platform_security {
+  authority "org:platform-security";
+  // A tool call never reaches a server the gateway has not vetted. Unknown trust is
+  // treated as untrusted: the rule is restrictive, so a missing fact still forbids.
+  rule vetted_servers_only {
+    forbid "mcp.*" when context.server_trust != "approved"
+      because "MCP server is not on the approved list";
+  }
+  // Tool descriptions changed since review are a classic injection path.
+  rule pinned_tool_schema {
+    quarantine "mcp.*" when context.tool_schema_pinned != true
+      because "tool schema differs from the reviewed version";
+  }
+}
+
+charter research_agent {
+  principal "agent:research";
+  purpose "Search, read and summarize; run code only in the sandbox.";
+  permit ["mcp.search.*", "mcp.files.read", "mcp.code.exec"];
+  forbid ["mcp.files.delete", "mcp.secrets.*"];
+  attribute team = "research";
+}
+
+policy mcp_tools version "3.0.0" {
+  default forbid;
+
+  rule search {
+    permit "mcp.search.*" require audit("standard");
+  }
+
+  rule read_workspace {
+    permit "mcp.files.read" on "workspace/*"
+      when resource.classification <= "confidential"
+      require audit("standard");
+  }
+
+  rule sandboxed_code {
+    permit "mcp.code.exec" on "sandbox/*"
+      when context.network == "none" and payload.timeout_seconds <= 60
+      require audit("full"), max_risk("medium");
+  }
+
+  rule code_with_network {
+    defer "mcp.code.exec" on "sandbox/*" when context.network != "none"
+      require approval("security_engineer");
+  }
+
+  // Output that leaves the organisation is a data flow, whatever tool produced it.
+  rule no_restricted_egress {
+    forbid "mcp.*" when context.destination == "external" and resource.classification > "internal"
+      because "restricted data must not leave through a tool call";
+  }
+}
+
+scenario search_is_allowed {
+  charter research_agent;
+  action "mcp.search.web";
+  resource "query/1";
+  resource_attributes { classification = "public" }
+  context { server_trust = "approved", tool_schema_pinned = true, destination = "internal" }
+  expect permit;
+}
+
+scenario unvetted_server_is_refused {
+  charter research_agent;
+  action "mcp.search.web";
+  resource "query/2";
+  resource_attributes { classification = "public" }
+  context { server_trust = "community", tool_schema_pinned = true, destination = "internal" }
+  expect forbid;
+}
+
+scenario missing_trust_fact_is_refused {
+  charter research_agent;
+  action "mcp.search.web";
+  resource "query/3";
+  expect forbid;
+}
+
+scenario changed_tool_schema_is_quarantined {
+  charter research_agent;
+  action "mcp.files.read";
+  resource "workspace/notes.md";
+  resource_attributes { classification = "internal" }
+  context { server_trust = "approved", tool_schema_pinned = false, destination = "internal" }
+  expect quarantine;
+}
+
+scenario sandboxed_code_runs {
+  charter research_agent;
+  action "mcp.code.exec";
+  resource "sandbox/job-7";
+  payload { timeout_seconds = 30 }
+  resource_attributes { classification = "internal" }
+  context { server_trust = "approved", tool_schema_pinned = true, destination = "internal",
+            network = "none", risk_level = "low" }
+  expect permit;
+}
+
+scenario code_with_network_needs_security {
+  charter research_agent;
+  action "mcp.code.exec";
+  resource "sandbox/job-8";
+  payload { timeout_seconds = 30 }
+  resource_attributes { classification = "internal" }
+  context { server_trust = "approved", tool_schema_pinned = true, destination = "internal",
+            network = "egress", risk_level = "low" }
+  expect defer approval("security_engineer");
+}
+
+scenario secret_files_are_out_of_reach {
+  charter research_agent;
+  action "mcp.files.read";
+  resource "workspace/keys.env";
+  resource_attributes { classification = "secret" }
+  context { server_trust = "approved", tool_schema_pinned = true, destination = "internal" }
+  expect forbid;
+}
+
+scenario confidential_data_does_not_leave {
+  charter research_agent;
+  action "mcp.files.read";
+  resource "workspace/contract.pdf";
+  resource_attributes { classification = "confidential" }
+  context { server_trust = "approved", tool_schema_pinned = true, destination = "external" }
+  expect forbid;
+}
+
+scenario charter_never_grants_secrets {
+  charter research_agent;
+  action "mcp.secrets.get";
+  resource "vault/api-key";
+  context { server_trust = "approved", tool_schema_pinned = true, destination = "internal" }
+  expect forbid;
+}
