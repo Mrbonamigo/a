@@ -117,15 +117,15 @@
     },
     "signatureScheme": {
       "enum": [
-        "hmac-sha256-v1",
-        "hybrid-ecdsa-p384-ml-dsa-65-v1"
+        "hmac-sha256-jcs-v2",
+        "hybrid-ecdsa-p384-ml-dsa-65-v2"
       ],
-      "description": "hmac-sha256-v1: shared-key MAC (v2). hybrid-ecdsa-p384-ml-dsa-65-v1: both asymmetric signatures in `signatures` are required."
+      "description": "hmac-sha256-jcs-v2: shared-key MAC. hybrid-ecdsa-p384-ml-dsa-65-v2: both asymmetric signatures in `signatures` are required."
     },
     "signature": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$",
-      "description": "hmac-sha256-v1: the MAC. Hybrid scheme: SHA-256 of the envelope serialized without `signature` and `signatures`, which is the digest the signatures cover."
+      "description": "hmac-sha256-jcs-v2: the MAC. Hybrid scheme: SHA-256 of the RFC 8785 canonical JSON of the envelope with `signature` set to \"\" and `signatures` removed; the digest the signatures cover."
     },
     "contextSha256": {
       "type": "string",
@@ -174,7 +174,7 @@
       "if": {
         "properties": {
           "signatureScheme": {
-            "const": "hybrid-ecdsa-p384-ml-dsa-65-v1"
+            "const": "hybrid-ecdsa-p384-ml-dsa-65-v2"
           }
         }
       },

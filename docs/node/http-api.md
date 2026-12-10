@@ -68,7 +68,7 @@ The scenarios run on the evaluator that decides live requests. A policy that pas
 | Route | Roles | What it does |
 |---|---|---|
 | `POST /v2/decisions` | enforcement_gateway, or agent for its own principal | Decides a request against a registered policy and a Charter. Returns `{decision, selfCheck}`. |
-| `POST /v2/mcp/tool-calls` | enforcement_gateway | Decides an MCP `tools/call`. The Node derives the action `mcp.<server>.<tool>` and the tool schema hash itself. Returns `{outcome, action, resource, toolSchemaHash, decision, selfCheck}` with `outcome` one of `forward`, `await_approval`, `refuse`. |
+| `POST /v2/mcp/tool-calls` | enforcement_gateway | Decides an MCP `tools/call`. The gateway sends the tool exactly as `tools/list` returned it (`toolDefinition`); the Node derives the action `mcp.<server>.<tool>` and hashes the whole definition (RFC 8785 canonical JSON), so a description changed after review is a different tool. Returns `{outcome, action, resource, toolSchemaHash, decision, selfCheck}` with `outcome` one of `forward`, `await_approval`, `refuse`. |
 | `GET /v2/decision-keys` | any session | Public keys and scheme needed to verify decision signatures, with `activeKeyIds`. |
 | `POST /v2/enforcement/reference` | enforcement_gateway | Runs a decision through the reference enforcement coordinator. |
 
@@ -85,8 +85,15 @@ Retries are safe: the same idempotency key with the same request returns the sto
 decision; with a different request it is a `409`. For MCP calls the key is derived from
 the principal and the gateway's `callId`.
 
-A gateway forwards a tool call only on `forward`. Anything else, including an
-unreachable Node, is a refusal. `apps/mcp-gateway` implements that rule.
+A gateway forwards a tool call only on `forward`, and only after verifying the decision
+itself: both signatures against the Node's public keys (configured out of band, never
+fetched from the Node it is checking), effect `permit`, and action, principal, Charter,
+call id, tool-definition hash and argument digest equal to the call it is about to make.
+Anything else, including an unreachable Node, is a refusal. `apps/mcp-gateway` implements
+that rule with `packages/node-client`'s verifier.
+
+All hashes in a decision (`payloadSha256`, `toolSchemaHash`, the signed digest) are over
+RFC 8785 canonical JSON, so any language can recompute them from the JSON it received.
 
 ## Evidence and claims
 

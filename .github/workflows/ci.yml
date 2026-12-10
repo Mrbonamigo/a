@@ -71,6 +71,10 @@ jobs:
         run: dotnet run --no-build -c Release --project workbench/dotnet/Aipc.Workbench.Tests -- target/debug/aipc-node examples/v2/e15
       - name: Workbench Studio runs AIPL 3 through the CLI
         run: dotnet run --no-build -c Release --project workbench/dotnet/Aipc.Authoring.Tests -- --aipl3-studio target/debug/aipc-cli examples/v3
+      - name: PQC envelopes and Rust/.NET ML-DSA interop
+        run: |
+          cargo build -p aipc-authority --bin aipc-authority-keys --locked
+          dotnet run -c Release --project core/dotnet/Aipc.Crypto.Pqc.Tests -- target/debug/aipc-authority-keys
       - name: Build release signer
         run: |
           cargo build -p aipc-self-governance --locked

@@ -7,18 +7,7 @@
 //! `trust.effective_required_algs()` (`["ecdsa-p384-sha384", "ml-dsa-65"]` by default) so
 //! stripping a signature or downgrading to HMAC fails closed.
 
-use core::{
-    hint::black_box,
-    ptr::write_volatile,
-    sync::atomic::{Ordering, compiler_fence},
-};
-
-use ml_dsa::{
-    EncodedVerifyingKey, Keypair, MlDsa65, Seed as MlDsaSeed, Signature as MlDsaSignature,
-    SigningKey as MlDsaSigningKey, VerifyingKey as MlDsaVerifyingKey,
-};
-use p384::ecdsa::signature::{Signer, Verifier};
-use p384::ecdsa::{Signature, SigningKey, VerifyingKey};
+use aipc_crypto::hybrid::{self, HybridSigningKey, signing_message};
 use serde::{Deserialize, Serialize};
 
 use crate::{
@@ -26,8 +15,7 @@ use crate::{
     validate_payload,
 };
 
-pub const ALG_ECDSA_P384_SHA384: &str = "ecdsa-p384-sha384";
-pub const ALG_ML_DSA_65: &str = "ml-dsa-65";
+pub use aipc_crypto::hybrid::{ALG_ECDSA_P384_SHA384, ALG_ML_DSA_65};
 pub const ATTESTATION_SIGNATURE_DOMAIN: &str = "aipc.evidence-attestation.v2";
 pub const LEDGER_CHECKPOINT_SCHEMA_VERSION: &str = "aipc.ledger-checkpoint.v2";
 pub const LEDGER_CHECKPOINT_SIGNATURE_DOMAIN: &str = "aipc.ledger-checkpoint.v2";
@@ -113,24 +101,10 @@ impl VerifierTrustStore {
             if is_hmac_alg(&key.alg) {
                 return Err(EvidenceError::SymmetricSchemeForbidden);
             }
-            let raw = hex_decode(&key.public_key).ok_or_else(|| {
-                EvidenceError::Crypto(format!("invalid hex publicKey for key {}", key.key_id))
-            })?;
             match key.alg.as_str() {
-                ALG_ECDSA_P384_SHA384 => {
-                    VerifyingKey::from_sec1_bytes(&raw).map_err(|_| {
-                        EvidenceError::Crypto(format!(
-                            "invalid P-384 SEC1 publicKey for key {}",
-                            key.key_id
-                        ))
-                    })?;
-                }
-                ALG_ML_DSA_65 => {
-                    EncodedVerifyingKey::<MlDsa65>::try_from(raw.as_slice()).map_err(|_| {
-                        EvidenceError::Crypto(format!(
-                            "invalid ML-DSA-65 publicKey length for key {}",
-                            key.key_id
-                        ))
+                ALG_ECDSA_P384_SHA384 | ALG_ML_DSA_65 => {
+                    hybrid::validate_public_key(&key.alg, &key.public_key).map_err(|error| {
+                        EvidenceError::Crypto(format!("{error} for key {}", key.key_id))
                     })?;
                 }
                 other => {
@@ -144,11 +118,6 @@ impl VerifierTrustStore {
     }
 }
 
-enum VerifierSigningKey {
-    EcdsaP384(SigningKey),
-    MlDsa65(Box<MlDsaSigningKey<MlDsa65>>),
-}
-
 /// Asymmetric signer for independent verifiers and external ledger checkpoint custody.
 /// Holds private key material; never load inside `aipc-node`.
 pub struct VerifierSigner {
@@ -156,7 +125,7 @@ pub struct VerifierSigner {
     verifier_id: String,
     verifier_type: String,
     kind: VerifierKind,
-    key: VerifierSigningKey,
+    key: HybridSigningKey,
 }
 
 impl std::fmt::Debug for VerifierSigner {
@@ -173,7 +142,27 @@ impl std::fmt::Debug for VerifierSigner {
     }
 }
 
+fn crypto(error: hybrid::HybridError) -> EvidenceError {
+    EvidenceError::Crypto(format!("verifier {error}"))
+}
+
 impl VerifierSigner {
+    fn with(
+        key_id: impl Into<String>,
+        verifier_id: impl Into<String>,
+        verifier_type: impl Into<String>,
+        kind: VerifierKind,
+        key: HybridSigningKey,
+    ) -> Self {
+        Self {
+            key_id: key_id.into(),
+            verifier_id: verifier_id.into(),
+            verifier_type: verifier_type.into(),
+            kind,
+            key,
+        }
+    }
+
     /// `secret_scalar` is the 48-byte big-endian P-384 private scalar.
     pub fn ecdsa_p384(
         key_id: impl Into<String>,
@@ -182,18 +171,8 @@ impl VerifierSigner {
         kind: VerifierKind,
         secret_scalar: &[u8],
     ) -> Result<Self, EvidenceError> {
-        let key = SigningKey::from_slice(secret_scalar).map_err(|_| {
-            EvidenceError::Crypto(
-                "verifier signing key must be a valid 48-byte P-384 scalar".into(),
-            )
-        })?;
-        Ok(Self {
-            key_id: key_id.into(),
-            verifier_id: verifier_id.into(),
-            verifier_type: verifier_type.into(),
-            kind,
-            key: VerifierSigningKey::EcdsaP384(key),
-        })
+        let key = HybridSigningKey::ecdsa_p384(secret_scalar).map_err(crypto)?;
+        Ok(Self::with(key_id, verifier_id, verifier_type, kind, key))
     }
 
     /// Generates a fresh P-384 key from the operating system CSPRNG.
@@ -203,24 +182,11 @@ impl VerifierSigner {
         verifier_type: impl Into<String>,
         kind: VerifierKind,
     ) -> Self {
-        loop {
-            let mut scalar = [0u8; 48];
-            getrandom::fill(&mut scalar).expect("operating system CSPRNG unavailable");
-            let candidate = SigningKey::from_slice(&scalar);
-            zeroize_slice(&mut scalar);
-            if let Ok(key) = candidate {
-                return Self {
-                    key_id: key_id.into(),
-                    verifier_id: verifier_id.into(),
-                    verifier_type: verifier_type.into(),
-                    kind,
-                    key: VerifierSigningKey::EcdsaP384(key),
-                };
-            }
-        }
+        let key = HybridSigningKey::generate(ALG_ECDSA_P384_SHA384).expect("supported algorithm");
+        Self::with(key_id, verifier_id, verifier_type, kind, key)
     }
 
-    /// Loads a P-384 signer from a hex-encoded 48-byte scalar, zeroizing temporary decoded bytes.
+    /// Loads a P-384 signer from a hex-encoded 48-byte scalar.
     pub fn ecdsa_p384_from_hex(
         key_id: impl Into<String>,
         verifier_id: impl Into<String>,
@@ -228,12 +194,9 @@ impl VerifierSigner {
         kind: VerifierKind,
         secret_scalar_hex: &str,
     ) -> Result<Self, EvidenceError> {
-        let mut bytes = hex_decode(secret_scalar_hex.trim()).ok_or_else(|| {
-            EvidenceError::Crypto("verifier signing key must be valid hex".into())
-        })?;
-        let result = Self::ecdsa_p384(key_id, verifier_id, verifier_type, kind, &bytes);
-        zeroize_slice(&mut bytes);
-        result
+        let key = HybridSigningKey::from_secret_hex(ALG_ECDSA_P384_SHA384, secret_scalar_hex)
+            .map_err(crypto)?;
+        Ok(Self::with(key_id, verifier_id, verifier_type, kind, key))
     }
 
     /// `seed_32` is the 32-byte FIPS 204 ML-DSA-65 seed.
@@ -244,23 +207,8 @@ impl VerifierSigner {
         kind: VerifierKind,
         seed_32: &[u8],
     ) -> Result<Self, EvidenceError> {
-        if seed_32.len() != 32 {
-            return Err(EvidenceError::Crypto(
-                "verifier ML-DSA-65 seed must be exactly 32 bytes".into(),
-            ));
-        }
-        let mut seed_arr = [0u8; 32];
-        seed_arr.copy_from_slice(seed_32);
-        let seed = MlDsaSeed::from(seed_arr);
-        let key = Box::new(MlDsaSigningKey::<MlDsa65>::from_seed(&seed));
-        zeroize_slice(&mut seed_arr);
-        Ok(Self {
-            key_id: key_id.into(),
-            verifier_id: verifier_id.into(),
-            verifier_type: verifier_type.into(),
-            kind,
-            key: VerifierSigningKey::MlDsa65(key),
-        })
+        let key = HybridSigningKey::ml_dsa_65(seed_32).map_err(crypto)?;
+        Ok(Self::with(key_id, verifier_id, verifier_type, kind, key))
     }
 
     /// Generates a fresh FIPS 204 ML-DSA-65 key from the operating system CSPRNG.
@@ -270,21 +218,11 @@ impl VerifierSigner {
         verifier_type: impl Into<String>,
         kind: VerifierKind,
     ) -> Self {
-        let mut seed_arr = [0u8; 32];
-        getrandom::fill(&mut seed_arr).expect("operating system CSPRNG unavailable");
-        let seed = MlDsaSeed::from(seed_arr);
-        let key = Box::new(MlDsaSigningKey::<MlDsa65>::from_seed(&seed));
-        zeroize_slice(&mut seed_arr);
-        Self {
-            key_id: key_id.into(),
-            verifier_id: verifier_id.into(),
-            verifier_type: verifier_type.into(),
-            kind,
-            key: VerifierSigningKey::MlDsa65(key),
-        }
+        let key = HybridSigningKey::generate(ALG_ML_DSA_65).expect("supported algorithm");
+        Self::with(key_id, verifier_id, verifier_type, kind, key)
     }
 
-    /// Loads an ML-DSA-65 signer from a hex-encoded 32-byte seed, zeroizing temporary bytes.
+    /// Loads an ML-DSA-65 signer from a hex-encoded 32-byte seed.
     pub fn ml_dsa_65_from_hex(
         key_id: impl Into<String>,
         verifier_id: impl Into<String>,
@@ -292,12 +230,8 @@ impl VerifierSigner {
         kind: VerifierKind,
         seed_hex: &str,
     ) -> Result<Self, EvidenceError> {
-        let mut bytes = hex_decode(seed_hex.trim()).ok_or_else(|| {
-            EvidenceError::Crypto("verifier ML-DSA-65 seed must be valid hex".into())
-        })?;
-        let result = Self::ml_dsa_65(key_id, verifier_id, verifier_type, kind, &bytes);
-        zeroize_slice(&mut bytes);
-        result
+        let key = HybridSigningKey::from_secret_hex(ALG_ML_DSA_65, seed_hex).map_err(crypto)?;
+        Ok(Self::with(key_id, verifier_id, verifier_type, kind, key))
     }
 
     /// Generates a matched hybrid `(ECDSA P-384, ML-DSA-65)` signer pair.
@@ -316,22 +250,11 @@ impl VerifierSigner {
     /// Hex of the private material (48-byte P-384 scalar or 32-byte ML-DSA-65 seed).
     /// Never embed in Node.
     pub fn export_secret_hex(&self) -> String {
-        match &self.key {
-            VerifierSigningKey::EcdsaP384(key) => {
-                let mut raw = key.to_bytes();
-                let hex = hex_encode(&raw);
-                zeroize_slice(raw.as_mut_slice());
-                hex
-            }
-            VerifierSigningKey::MlDsa65(key) => hex_encode(key.as_seed().as_slice()),
-        }
+        self.key.export_secret_hex()
     }
 
     pub fn alg(&self) -> &'static str {
-        match &self.key {
-            VerifierSigningKey::EcdsaP384(_) => ALG_ECDSA_P384_SHA384,
-            VerifierSigningKey::MlDsa65(_) => ALG_ML_DSA_65,
-        }
+        self.key.alg()
     }
 
     pub fn key_id(&self) -> &str {
@@ -352,12 +275,7 @@ impl VerifierSigner {
 
     /// Public half suitable for `VerifierTrustStore`.
     pub fn trusted_key(&self) -> TrustedVerifierKey {
-        let public_key = match &self.key {
-            VerifierSigningKey::EcdsaP384(key) => {
-                hex_encode(VerifyingKey::from(key).to_sec1_point(true).as_bytes())
-            }
-            VerifierSigningKey::MlDsa65(key) => hex_encode(&key.verifying_key().encode()),
-        };
+        let public_key = self.key.public_key_hex();
         TrustedVerifierKey {
             key_id: self.key_id.clone(),
             verifier_id: self.verifier_id.clone(),
@@ -377,7 +295,7 @@ impl VerifierSigner {
         {
             return Err(EvidenceError::IncompatibleVerifier);
         }
-        let message = attestation_signing_message(attestation, self.alg(), &self.key_id);
+        let message = attestation_signing_message(attestation, self.alg(), &self.key_id)?;
         self.sign_message(&message)
     }
 
@@ -432,7 +350,7 @@ impl VerifierSigner {
         if checkpoint.signer_id != self.verifier_id {
             return Err(EvidenceError::IncompatibleVerifier);
         }
-        let message = checkpoint_signing_message(checkpoint, self.alg(), &self.key_id);
+        let message = checkpoint_signing_message(checkpoint, self.alg(), &self.key_id)?;
         self.sign_message(&message)
     }
 
@@ -476,23 +394,10 @@ impl VerifierSigner {
     }
 
     fn sign_message(&self, message: &[u8]) -> Result<AttestationSignature, EvidenceError> {
-        let signature_hex = match &self.key {
-            VerifierSigningKey::EcdsaP384(key) => {
-                let signature: Signature = key.sign(message);
-                hex_encode(&signature.to_bytes())
-            }
-            VerifierSigningKey::MlDsa65(key) => {
-                let sig = key
-                    .expanded_key()
-                    .sign_deterministic(message, &[])
-                    .map_err(|_| EvidenceError::Crypto("ML-DSA-65 signing failed".into()))?;
-                hex_encode(&sig.encode())
-            }
-        };
         Ok(AttestationSignature {
             alg: self.alg().into(),
             key_id: self.key_id.clone(),
-            signature: signature_hex,
+            signature: self.key.sign(message).map_err(crypto)?,
         })
     }
 }
@@ -569,18 +474,25 @@ pub fn attestation_signing_message(
     attestation: &AttestationEnvelope,
     alg: &str,
     key_id: &str,
-) -> Vec<u8> {
-    format!(
-        "{ATTESTATION_SIGNATURE_DOMAIN}\nattestationId={}\nevidenceId={}\nevidencePayloadSha256={}\nverifierId={}\nverifierType={}\nissuedAtEpoch={}\nexpiresAtEpoch={}\nalg={alg}\nkeyId={key_id}\n",
-        attestation.attestation_id,
-        attestation.evidence_id,
-        attestation.evidence_payload_sha256,
-        attestation.verifier_id,
-        attestation.verifier_type,
-        attestation.issued_at_epoch,
-        attestation.expires_at_epoch,
+) -> Result<Vec<u8>, EvidenceError> {
+    signing_message(
+        ATTESTATION_SIGNATURE_DOMAIN,
+        &[
+            ("attestationId", &attestation.attestation_id),
+            ("evidenceId", &attestation.evidence_id),
+            (
+                "evidencePayloadSha256",
+                &attestation.evidence_payload_sha256,
+            ),
+            ("verifierId", &attestation.verifier_id),
+            ("verifierType", &attestation.verifier_type),
+            ("issuedAtEpoch", &attestation.issued_at_epoch.to_string()),
+            ("expiresAtEpoch", &attestation.expires_at_epoch.to_string()),
+            ("alg", alg),
+            ("keyId", key_id),
+        ],
     )
-    .into_bytes()
+    .map_err(|error| EvidenceError::Crypto(error.0))
 }
 
 /// Canonical domain-separated bytes signed for `LedgerCheckpoint`.
@@ -588,17 +500,21 @@ pub fn checkpoint_signing_message(
     checkpoint: &LedgerCheckpoint,
     alg: &str,
     key_id: &str,
-) -> Vec<u8> {
-    format!(
-        "{LEDGER_CHECKPOINT_SIGNATURE_DOMAIN}\nschemaVersion={}\nsequence={}\nentryCount={}\nheadSha256={}\nissuedAtEpoch={}\nsignerId={}\nalg={alg}\nkeyId={key_id}\n",
-        checkpoint.schema_version,
-        checkpoint.sequence,
-        checkpoint.entry_count,
-        checkpoint.head_sha256,
-        checkpoint.issued_at_epoch,
-        checkpoint.signer_id,
+) -> Result<Vec<u8>, EvidenceError> {
+    signing_message(
+        LEDGER_CHECKPOINT_SIGNATURE_DOMAIN,
+        &[
+            ("schemaVersion", &checkpoint.schema_version),
+            ("sequence", &checkpoint.sequence.to_string()),
+            ("entryCount", &checkpoint.entry_count.to_string()),
+            ("headSha256", &checkpoint.head_sha256),
+            ("issuedAtEpoch", &checkpoint.issued_at_epoch.to_string()),
+            ("signerId", &checkpoint.signer_id),
+            ("alg", alg),
+            ("keyId", key_id),
+        ],
     )
-    .into_bytes()
+    .map_err(|error| EvidenceError::Crypto(error.0))
 }
 
 pub(crate) fn verify_signatures_for_signer(
@@ -606,7 +522,7 @@ pub(crate) fn verify_signatures_for_signer(
     expected_verifier_type: Option<&str>,
     signatures: &[AttestationSignature],
     trust: &VerifierTrustStore,
-    build_message: impl Fn(&str, &str) -> Vec<u8>,
+    build_message: impl Fn(&str, &str) -> Result<Vec<u8>, EvidenceError>,
 ) -> Result<TrustedVerifierKey, EvidenceError> {
     if trust.keys.is_empty() || signatures.is_empty() {
         return Err(EvidenceError::InvalidSignature);
@@ -620,7 +536,8 @@ pub(crate) fn verify_signatures_for_signer(
             .iter()
             .filter(|sig| sig.alg == alg)
             .find_map(|sig| {
-                let message = build_message(&sig.alg, &sig.key_id);
+                // A field that cannot be framed (a line break) verifies nothing.
+                let message = build_message(&sig.alg, &sig.key_id).ok()?;
                 trust
                     .keys
                     .iter()
@@ -631,7 +548,7 @@ pub(crate) fn verify_signatures_for_signer(
                             && expected_verifier_type
                                 .is_none_or(|expected| key.verifier_type == expected)
                     })
-                    .find(|key| verify_message(&message, sig, key))
+                    .find(|key| hybrid::verify(alg, &key.public_key, &message, &sig.signature))
                     .cloned()
             });
         let Some(verified_key) = message_and_key else {
@@ -650,86 +567,4 @@ pub(crate) fn verify_signatures_for_signer(
 
 pub(crate) fn is_hmac_alg(scheme: &str) -> bool {
     scheme.trim().to_ascii_lowercase().starts_with("hmac")
-}
-
-fn verify_message(
-    message: &[u8],
-    signature: &AttestationSignature,
-    key: &TrustedVerifierKey,
-) -> bool {
-    match key.alg.as_str() {
-        ALG_ECDSA_P384_SHA384 => {
-            let Some(public) = hex_decode(&key.public_key) else {
-                return false;
-            };
-            let Ok(verifying) = VerifyingKey::from_sec1_bytes(&public) else {
-                return false;
-            };
-            let Some(raw) = hex_decode(&signature.signature) else {
-                return false;
-            };
-            let Ok(parsed) = Signature::from_slice(&raw) else {
-                return false;
-            };
-            verifying.verify(message, &parsed).is_ok()
-        }
-        ALG_ML_DSA_65 => {
-            let Some(public) = hex_decode(&key.public_key) else {
-                return false;
-            };
-            let Ok(enc_vk) = EncodedVerifyingKey::<MlDsa65>::try_from(public.as_slice()) else {
-                return false;
-            };
-            let vk = Box::new(MlDsaVerifyingKey::<MlDsa65>::decode(&enc_vk));
-            let Some(raw) = hex_decode(&signature.signature) else {
-                return false;
-            };
-            let Ok(sig) = MlDsaSignature::<MlDsa65>::try_from(raw.as_slice()).map(Box::new) else {
-                return false;
-            };
-            vk.verify_with_context(message, &[], &sig)
-        }
-        _ => false,
-    }
-}
-
-fn zeroize_slice(bytes: &mut [u8]) {
-    for byte in bytes.iter_mut() {
-        // SAFETY: `byte` points to valid initialized mutable memory inside `bytes`.
-        unsafe {
-            write_volatile(byte as *mut u8, 0);
-        }
-    }
-    black_box(bytes);
-    compiler_fence(Ordering::SeqCst);
-}
-
-fn hex_encode(bytes: &[u8]) -> String {
-    const DIGITS: &[u8; 16] = b"0123456789abcdef";
-    let mut out = String::with_capacity(bytes.len() * 2);
-    for byte in bytes {
-        out.push(DIGITS[(byte >> 4) as usize] as char);
-        out.push(DIGITS[(byte & 0x0f) as usize] as char);
-    }
-    out
-}
-
-fn hex_decode(value: &str) -> Option<Vec<u8>> {
-    if value.len() % 2 != 0 {
-        return None;
-    }
-    value
-        .as_bytes()
-        .chunks_exact(2)
-        .map(|pair| Some((nibble(pair[0])? << 4) | nibble(pair[1])?))
-        .collect()
-}
-
-fn nibble(value: u8) -> Option<u8> {
-    match value {
-        b'0'..=b'9' => Some(value - b'0'),
-        b'a'..=b'f' => Some(value - b'a' + 10),
-        b'A'..=b'F' => Some(value - b'A' + 10),
-        _ => None,
-    }
 }

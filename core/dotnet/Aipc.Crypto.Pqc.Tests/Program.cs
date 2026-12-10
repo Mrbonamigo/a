@@ -95,6 +95,22 @@ if (!PqcCrypto.VerifyEnvelope("aipc.obs.v3", "v3", canonicalHash, hybridSigs, hy
     throw new InvalidOperationException("Valid ECDSA-P384 + ML-DSA-65 envelope failed verification.");
 }
 
+// 4. Issuer binding: two issuers in one combined store cannot satisfy the AND together.
+var otherIssuer = PqcCrypto.GenerateKeyBundle("other-issuer", "k-pqc-1", [PqcCrypto.AlgMlDsa65, PqcCrypto.AlgSlhDsaSha2128s]);
+var otherSigs = PqcCrypto.SignEnvelope("aipc.test.v1", "v1", canonicalHash, otherIssuer, [PqcCrypto.AlgMlDsa65, PqcCrypto.AlgSlhDsaSha2128s]);
+var combined = PqcCrypto.CombineTrustStores(slhTrust, PqcCrypto.ToTrustStore(otherIssuer));
+var mixed = new[] { slhSigs.First(s => s.Alg == PqcCrypto.AlgMlDsa65), otherSigs.First(s => s.Alg == PqcCrypto.AlgSlhDsaSha2128s) };
+if (PqcCrypto.VerifyEnvelope("aipc.test.v1", "v1", canonicalHash, mixed, combined, "test-issuer")
+    || PqcCrypto.VerifyEnvelope("aipc.test.v1", "v1", canonicalHash, mixed, combined, "other-issuer")
+    || PqcCrypto.VerifyEnvelope("aipc.test.v1", "v1", canonicalHash, slhSigs, combined, ""))
+{
+    throw new InvalidOperationException("Signatures from two issuers satisfied one envelope, or an empty issuer was accepted.");
+}
+if (PqcCrypto.VerifyEnvelope("aipc.test.v1", "v1\nissuerId=x", canonicalHash, slhSigs, slhTrust, "test-issuer"))
+{
+    throw new InvalidOperationException("A line break in a signed field was accepted.");
+}
+
 Console.WriteLine(JsonSerializer.Serialize(new
 {
     schemaVersion = "aipc.lote6.pqc-interop-tests.v1",

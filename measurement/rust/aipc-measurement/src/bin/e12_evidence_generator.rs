@@ -23,7 +23,7 @@ fn run() -> Result<(), String> {
     let repo = std::env::args()
         .nth(1)
         .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(r"G:\AIPC v2\AIPC"));
+        .ok_or("usage: e12_evidence_generator <repository root>")?;
     let evidence_root = repo.join("release/evidence/e12");
     let dataset_root = repo.join("examples/v2/e12/datasets");
     let catalog_root = repo.join("catalog/measures");

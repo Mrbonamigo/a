@@ -77,7 +77,7 @@ impl LspSession {
                             "full": true
                         }
                     },
-                    "serverInfo": {"name":"aipl-lsp","version":"0.2.0","protocol":EDITOR_PROTOCOL_VERSION}
+                    "serverInfo": {"name":"aipl-lsp","version":env!("CARGO_PKG_VERSION"),"protocol":EDITOR_PROTOCOL_VERSION}
                 }),
             )],
             "shutdown" => vec![response(id, Value::Null)],

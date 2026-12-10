@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "aipc-assurance"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipc-conformance",
  "aipc-crypto",
@@ -14,7 +14,7 @@ dependencies = [
 
 [[package]]
 name = "aipc-authoring"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipc-authority",
  "aipl-analyzer",
@@ -27,20 +27,18 @@ dependencies = [
 
 [[package]]
 name = "aipc-authority"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
+ "aipc-crypto",
  "aipl-ir",
  "aipl-types",
- "getrandom 0.3.4",
- "ml-dsa",
- "p384",
  "serde",
  "serde_json",
 ]
 
 [[package]]
 name = "aipc-canon-builder"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -48,7 +46,7 @@ dependencies = [
 
 [[package]]
 name = "aipc-cli"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipc-decision",
  "aipc-localization",
@@ -64,7 +62,7 @@ dependencies = [
 
 [[package]]
 name = "aipc-conformance"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipc-crypto",
  "serde",
@@ -73,11 +71,18 @@ dependencies = [
 
 [[package]]
 name = "aipc-crypto"
-version = "0.2.0"
+version = "3.0.0-rc.1"
+dependencies = [
+ "getrandom 0.3.4",
+ "ml-dsa",
+ "p384",
+ "serde_json",
+ "zeroize",
+]
 
 [[package]]
 name = "aipc-decision"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipc-authority",
  "aipc-crypto",
@@ -90,7 +95,7 @@ dependencies = [
 
 [[package]]
 name = "aipc-enforcement"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipc-authority",
  "aipc-decision",
@@ -101,19 +106,16 @@ dependencies = [
 
 [[package]]
 name = "aipc-evidence"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipc-crypto",
- "getrandom 0.3.4",
- "ml-dsa",
- "p384",
  "serde",
  "serde_json",
 ]
 
 [[package]]
 name = "aipc-ffi"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipc-node-core",
  "aipc-protocol",
@@ -123,14 +125,14 @@ dependencies = [
 
 [[package]]
 name = "aipc-localization"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "aipc-measurement"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipl-types",
  "serde",
@@ -139,7 +141,7 @@ dependencies = [
 
 [[package]]
 name = "aipc-node"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipc-authority",
  "aipc-crypto",
@@ -162,7 +164,7 @@ dependencies = [
 
 [[package]]
 name = "aipc-node-core"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipc-authority",
  "aipc-decision",
@@ -183,14 +185,14 @@ dependencies = [
 
 [[package]]
 name = "aipc-protocol"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "aipc-self-governance"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipc-authority",
  "aipc-crypto",
@@ -203,7 +205,7 @@ dependencies = [
 
 [[package]]
 name = "aipl-analyzer"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipl-types",
  "serde",
@@ -212,7 +214,7 @@ dependencies = [
 
 [[package]]
 name = "aipl-compiler"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipc-localization",
  "aipc-protocol",
@@ -226,7 +228,7 @@ dependencies = [
 
 [[package]]
 name = "aipl-ir"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipc-crypto",
  "aipl-types",
@@ -236,7 +238,7 @@ dependencies = [
 
 [[package]]
 name = "aipl-lsp"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipc-localization",
  "aipl-syntax",
@@ -246,7 +248,7 @@ dependencies = [
 
 [[package]]
 name = "aipl-migrator"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipl-ir",
  "aipl-syntax",
@@ -257,7 +259,7 @@ dependencies = [
 
 [[package]]
 name = "aipl-syntax"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "aipc-localization",
  "serde",
@@ -266,7 +268,7 @@ dependencies = [
 
 [[package]]
 name = "aipl-types"
-version = "0.2.0"
+version = "3.0.0-rc.1"
 dependencies = [
  "serde",
  "serde_json",

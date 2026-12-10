@@ -1,11 +1,15 @@
 //! Shared symmetric cryptographic primitives for AIPC.
 //!
 //! Provides a single audited implementation of SHA-256, HMAC-SHA256 (with explicit volatile
-//! key-buffer zeroization), and constant-time equality verification.
+//! key-buffer zeroization), constant-time equality verification, and canonical JSON.
+
+mod canonical;
+pub use canonical::{canonical_json, canonical_sha256};
+
+pub mod hybrid;
 
 use core::hint::black_box;
-use core::ptr::write_volatile;
-use core::sync::atomic::{Ordering, compiler_fence};
+use zeroize::Zeroize;
 
 /// Computes the raw 32-byte SHA-256 digest of `input`.
 pub fn sha256_bytes(input: &[u8]) -> [u8; 32] {
@@ -144,7 +148,8 @@ pub fn constant_time_eq(left: &str, right: &str) -> bool {
     black_box(diff) == 0
 }
 
-fn hex_encode(bytes: &[u8]) -> String {
+/// Lowercase hex.
+pub fn hex_encode(bytes: &[u8]) -> String {
     const DIGITS: &[u8; 16] = b"0123456789abcdef";
     let mut out = String::with_capacity(bytes.len() * 2);
     for &byte in bytes {
@@ -154,24 +159,30 @@ fn hex_encode(bytes: &[u8]) -> String {
     out
 }
 
-fn zeroize_slice(buf: &mut [u8]) {
-    for byte in buf.iter_mut() {
-        // SAFETY: `byte` is a valid, aligned, mutable reference to an initialized `u8`.
-        unsafe {
-            write_volatile(byte, 0);
-        }
+/// Hex in either case; `None` for odd length or a non-hex character.
+pub fn hex_decode(value: &str) -> Option<Vec<u8>> {
+    if value.len() % 2 != 0 {
+        return None;
     }
-    compiler_fence(Ordering::SeqCst);
+    let nibble = |value: u8| match value {
+        b'0'..=b'9' => Some(value - b'0'),
+        b'a'..=b'f' => Some(value - b'a' + 10),
+        b'A'..=b'F' => Some(value - b'A' + 10),
+        _ => None,
+    };
+    value
+        .as_bytes()
+        .chunks_exact(2)
+        .map(|pair| Some((nibble(pair[0])? << 4) | nibble(pair[1])?))
+        .collect()
+}
+
+fn zeroize_slice(buf: &mut [u8]) {
+    buf.zeroize();
 }
 
 fn zeroize_u32_slice(buf: &mut [u32]) {
-    for word in buf.iter_mut() {
-        // SAFETY: `word` is a valid, aligned, mutable reference to an initialized `u32`.
-        unsafe {
-            write_volatile(word, 0);
-        }
-    }
-    compiler_fence(Ordering::SeqCst);
+    buf.zeroize();
 }
 
 #[cfg(test)]

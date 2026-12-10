@@ -12,18 +12,8 @@
 //! algorithms, or keys. Verification is an AND over the trust store's required algorithms
 //! (`["ecdsa-p384-sha384", "ml-dsa-65"]` by default): stripping one signature fails closed.
 
-use core::{
-    hint::black_box,
-    ptr::write_volatile,
-    sync::atomic::{Ordering, compiler_fence},
-};
-
-use ml_dsa::{
-    EncodedVerifyingKey, Keypair, MlDsa65, Seed as MlDsaSeed, Signature as MlDsaSignature,
-    SigningKey as MlDsaSigningKey, VerifyingKey as MlDsaVerifyingKey,
-};
-use p384::ecdsa::signature::{Signer, Verifier};
-use p384::ecdsa::{Signature, SigningKey, VerifyingKey};
+use aipc_crypto::hex_decode;
+use aipc_crypto::hybrid::{self, HybridSigningKey, signing_message};
 use serde::{Deserialize, Serialize};
 
 use crate::{AuthorityError, CharterEnvelope, DelegationGrant, RevocationRecord};
@@ -31,8 +21,7 @@ use crate::{AuthorityError, CharterEnvelope, DelegationGrant, RevocationRecord};
 pub const CHARTER_SIGNATURE_DOMAIN: &str = "aipc.charter-signature.v1";
 pub const DELEGATION_GRANT_SIGNATURE_DOMAIN: &str = "aipc.delegation-grant-signature.v1";
 pub const REVOCATION_SIGNATURE_DOMAIN: &str = "aipc.revocation-signature.v1";
-pub const ALG_ECDSA_P384_SHA384: &str = "ecdsa-p384-sha384";
-pub const ALG_ML_DSA_65: &str = "ml-dsa-65";
+pub use aipc_crypto::hybrid::{ALG_ECDSA_P384_SHA384, ALG_ML_DSA_65};
 
 /// One asymmetric signature over a Charter, DelegationGrant, or RevocationRecord.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -91,16 +80,11 @@ impl AuthorityTrustStore {
     }
 }
 
-enum AuthoritySigningKey {
-    EcdsaP384(SigningKey),
-    MlDsa65(Box<MlDsaSigningKey<MlDsa65>>),
-}
-
 /// Issuing side. Holds private key material; keep it out of verifiers and out of the repository.
 pub struct AuthoritySigner {
     key_id: String,
     issuer_id: String,
-    key: AuthoritySigningKey,
+    key: HybridSigningKey,
 }
 
 impl std::fmt::Debug for AuthoritySigner {
@@ -115,40 +99,37 @@ impl std::fmt::Debug for AuthoritySigner {
     }
 }
 
+fn contract(error: hybrid::HybridError) -> AuthorityError {
+    AuthorityError::Contract(error.0)
+}
+
 impl AuthoritySigner {
+    fn with(
+        key_id: impl Into<String>,
+        issuer_id: impl Into<String>,
+        key: HybridSigningKey,
+    ) -> Self {
+        Self {
+            key_id: key_id.into(),
+            issuer_id: issuer_id.into(),
+            key,
+        }
+    }
+
     /// `secret_scalar` is the 48-byte big-endian P-384 private scalar.
     pub fn ecdsa_p384(
         key_id: impl Into<String>,
         issuer_id: impl Into<String>,
         secret_scalar: &[u8],
     ) -> Result<Self, AuthorityError> {
-        let key = SigningKey::from_slice(secret_scalar).map_err(|_| {
-            AuthorityError::Contract(
-                "authority signing key must be a valid 48-byte P-384 scalar".into(),
-            )
-        })?;
-        Ok(Self {
-            key_id: key_id.into(),
-            issuer_id: issuer_id.into(),
-            key: AuthoritySigningKey::EcdsaP384(key),
-        })
+        let key = HybridSigningKey::ecdsa_p384(secret_scalar).map_err(contract)?;
+        Ok(Self::with(key_id, issuer_id, key))
     }
 
     /// Generates a fresh ECDSA P-384 key from the operating system's CSPRNG.
     pub fn generate_ecdsa_p384(key_id: impl Into<String>, issuer_id: impl Into<String>) -> Self {
-        loop {
-            let mut scalar = [0u8; 48];
-            getrandom::fill(&mut scalar).expect("operating system CSPRNG unavailable");
-            let candidate = SigningKey::from_slice(&scalar);
-            zeroize_slice(&mut scalar);
-            if let Ok(key) = candidate {
-                return Self {
-                    key_id: key_id.into(),
-                    issuer_id: issuer_id.into(),
-                    key: AuthoritySigningKey::EcdsaP384(key),
-                };
-            }
-        }
+        let key = HybridSigningKey::generate(ALG_ECDSA_P384_SHA384).expect("supported algorithm");
+        Self::with(key_id, issuer_id, key)
     }
 
     /// Hex-encoded 48-byte P-384 private scalar.
@@ -157,11 +138,9 @@ impl AuthoritySigner {
         issuer_id: impl Into<String>,
         secret_scalar_hex: &str,
     ) -> Result<Self, AuthorityError> {
-        let mut bytes = hex_decode(secret_scalar_hex.trim())
-            .ok_or_else(|| AuthorityError::Contract("authority signing key must be hex".into()))?;
-        let res = Self::ecdsa_p384(key_id, issuer_id, &bytes);
-        zeroize_slice(&mut bytes);
-        res
+        let key = HybridSigningKey::from_secret_hex(ALG_ECDSA_P384_SHA384, secret_scalar_hex)
+            .map_err(contract)?;
+        Ok(Self::with(key_id, issuer_id, key))
     }
 
     /// `seed_32` is the 32-byte FIPS 204 ML-DSA-65 seed.
@@ -170,35 +149,14 @@ impl AuthoritySigner {
         issuer_id: impl Into<String>,
         seed_32: &[u8],
     ) -> Result<Self, AuthorityError> {
-        if seed_32.len() != 32 {
-            return Err(AuthorityError::Contract(
-                "ML-DSA-65 signing seed must be exactly 32 bytes".into(),
-            ));
-        }
-        let mut seed_arr = [0u8; 32];
-        seed_arr.copy_from_slice(seed_32);
-        let seed = MlDsaSeed::from(seed_arr);
-        let key = Box::new(MlDsaSigningKey::<MlDsa65>::from_seed(&seed));
-        zeroize_slice(&mut seed_arr);
-        Ok(Self {
-            key_id: key_id.into(),
-            issuer_id: issuer_id.into(),
-            key: AuthoritySigningKey::MlDsa65(key),
-        })
+        let key = HybridSigningKey::ml_dsa_65(seed_32).map_err(contract)?;
+        Ok(Self::with(key_id, issuer_id, key))
     }
 
     /// Generates a fresh FIPS 204 ML-DSA-65 keypair from a 32-byte OS CSPRNG seed.
     pub fn generate_ml_dsa_65(key_id: impl Into<String>, issuer_id: impl Into<String>) -> Self {
-        let mut seed_arr = [0u8; 32];
-        getrandom::fill(&mut seed_arr).expect("operating system CSPRNG unavailable");
-        let seed = MlDsaSeed::from(seed_arr);
-        let key = Box::new(MlDsaSigningKey::<MlDsa65>::from_seed(&seed));
-        zeroize_slice(&mut seed_arr);
-        Self {
-            key_id: key_id.into(),
-            issuer_id: issuer_id.into(),
-            key: AuthoritySigningKey::MlDsa65(key),
-        }
+        let key = HybridSigningKey::generate(ALG_ML_DSA_65).expect("supported algorithm");
+        Self::with(key_id, issuer_id, key)
     }
 
     /// Hex-encoded 32-byte FIPS 204 ML-DSA-65 seed.
@@ -207,11 +165,8 @@ impl AuthoritySigner {
         issuer_id: impl Into<String>,
         seed_hex: &str,
     ) -> Result<Self, AuthorityError> {
-        let mut bytes = hex_decode(seed_hex.trim())
-            .ok_or_else(|| AuthorityError::Contract("ML-DSA-65 seed must be hex".into()))?;
-        let res = Self::ml_dsa_65(key_id, issuer_id, &bytes);
-        zeroize_slice(&mut bytes);
-        res
+        let key = HybridSigningKey::from_secret_hex(ALG_ML_DSA_65, seed_hex).map_err(contract)?;
+        Ok(Self::with(key_id, issuer_id, key))
     }
 
     /// Generates a matched hybrid `(ECDSA P-384, ML-DSA-65)` signer pair sharing `(key_id, issuer_id)`.
@@ -225,22 +180,11 @@ impl AuthoritySigner {
     /// Hex of the private material (48-byte P-384 scalar or 32-byte ML-DSA-65 seed).
     /// Never log or commit this value.
     pub fn export_secret_hex(&self) -> String {
-        match &self.key {
-            AuthoritySigningKey::EcdsaP384(key) => {
-                let mut raw = key.to_bytes();
-                let hex = hex_encode(&raw);
-                zeroize_slice(raw.as_mut_slice());
-                hex
-            }
-            AuthoritySigningKey::MlDsa65(key) => hex_encode(key.as_seed().as_slice()),
-        }
+        self.key.export_secret_hex()
     }
 
     pub fn alg(&self) -> &'static str {
-        match &self.key {
-            AuthoritySigningKey::EcdsaP384(_) => ALG_ECDSA_P384_SHA384,
-            AuthoritySigningKey::MlDsa65(_) => ALG_ML_DSA_65,
-        }
+        self.key.alg()
     }
 
     pub fn key_id(&self) -> &str {
@@ -253,17 +197,11 @@ impl AuthoritySigner {
 
     /// The public half, ready to be placed in a Constitution's trust store.
     pub fn trusted_key(&self) -> TrustedAuthorityKey {
-        let public_key = match &self.key {
-            AuthoritySigningKey::EcdsaP384(key) => {
-                hex_encode(VerifyingKey::from(key).to_sec1_point(true).as_bytes())
-            }
-            AuthoritySigningKey::MlDsa65(key) => hex_encode(&key.verifying_key().encode()),
-        };
         TrustedAuthorityKey {
             key_id: self.key_id.clone(),
             issuer_id: self.issuer_id.clone(),
             alg: self.alg().into(),
-            public_key,
+            public_key: self.key.public_key_hex(),
         }
     }
 
@@ -274,7 +212,7 @@ impl AuthoritySigner {
                 self.issuer_id, charter.attestation.issuer_id
             )));
         }
-        let message = charter_signing_message(charter, self.alg(), &self.key_id);
+        let message = charter_signing_message(charter, self.alg(), &self.key_id)?;
         self.sign_message(&message)
     }
 
@@ -288,7 +226,7 @@ impl AuthoritySigner {
                 self.issuer_id, grant.delegator_id
             )));
         }
-        let message = delegation_grant_signing_message(grant, self.alg(), &self.key_id);
+        let message = delegation_grant_signing_message(grant, self.alg(), &self.key_id)?;
         self.sign_message(&message)
     }
 
@@ -302,7 +240,7 @@ impl AuthoritySigner {
                 self.issuer_id, revocation.issuer_id
             )));
         }
-        let message = revocation_signing_message(revocation, self.alg(), &self.key_id);
+        let message = revocation_signing_message(revocation, self.alg(), &self.key_id)?;
         self.sign_message(&message)
     }
 
@@ -327,23 +265,10 @@ impl AuthoritySigner {
     }
 
     fn sign_message(&self, message: &[u8]) -> Result<CharterSignature, AuthorityError> {
-        let signature_hex = match &self.key {
-            AuthoritySigningKey::EcdsaP384(key) => {
-                let signature: Signature = key.sign(message);
-                hex_encode(&signature.to_bytes())
-            }
-            AuthoritySigningKey::MlDsa65(key) => {
-                let sig = key
-                    .expanded_key()
-                    .sign_deterministic(message, &[])
-                    .map_err(|_| AuthorityError::Contract("ML-DSA-65 signing failed".into()))?;
-                hex_encode(&sig.encode())
-            }
-        };
         Ok(CharterSignature {
             alg: self.alg().into(),
             key_id: self.key_id.clone(),
-            signature: signature_hex,
+            signature: self.key.sign(message).map_err(contract)?,
         })
     }
 }
@@ -364,24 +289,27 @@ pub fn mldsa65_sign_raw(
 
 /// Raw FIPS 204 ML-DSA-65 verification helper for cross-implementation interoperability tests.
 pub fn mldsa65_verify_raw(public_key: &[u8], message: &[u8], signature: &[u8]) -> bool {
-    let Ok(enc_vk) = EncodedVerifyingKey::<MlDsa65>::try_from(public_key) else {
-        return false;
-    };
-    let vk = Box::new(MlDsaVerifyingKey::<MlDsa65>::decode(&enc_vk));
-    let Ok(sig) = MlDsaSignature::<MlDsa65>::try_from(signature).map(Box::new) else {
-        return false;
-    };
-    vk.verify_with_context(message, &[], &sig)
+    hybrid::mldsa65_verify_raw(public_key, message, signature)
 }
 
 /// Canonical, language-neutral bytes covered by a Charter signature. Other implementations
 /// (C#, JavaScript) must reproduce exactly this layout.
-pub fn charter_signing_message(charter: &CharterEnvelope, alg: &str, key_id: &str) -> Vec<u8> {
-    format!(
-        "{CHARTER_SIGNATURE_DOMAIN}\nschemaVersion={}\nissuerId={}\ncontentSha256={}\nalg={alg}\nkeyId={key_id}\n",
-        charter.schema_version, charter.attestation.issuer_id, charter.content_sha256
+pub fn charter_signing_message(
+    charter: &CharterEnvelope,
+    alg: &str,
+    key_id: &str,
+) -> Result<Vec<u8>, AuthorityError> {
+    signing_message(
+        CHARTER_SIGNATURE_DOMAIN,
+        &[
+            ("schemaVersion", &charter.schema_version),
+            ("issuerId", &charter.attestation.issuer_id),
+            ("contentSha256", &charter.content_sha256),
+            ("alg", alg),
+            ("keyId", key_id),
+        ],
     )
-    .into_bytes()
+    .map_err(contract)
 }
 
 /// Canonical, language-neutral bytes covered by a DelegationGrant signature.
@@ -389,7 +317,7 @@ pub fn delegation_grant_signing_message(
     grant: &DelegationGrant,
     alg: &str,
     key_id: &str,
-) -> Vec<u8> {
+) -> Result<Vec<u8>, AuthorityError> {
     let mut sorted_capabilities = grant.capabilities.clone();
     sorted_capabilities.sort_unstable();
     let capabilities_json =
@@ -397,15 +325,21 @@ pub fn delegation_grant_signing_message(
     let revoked_at = grant
         .revoked_at_epoch
         .map_or_else(|| "none".to_owned(), |epoch| epoch.to_string());
-    format!(
-        "{DELEGATION_GRANT_SIGNATURE_DOMAIN}\nid={}\ndelegatorId={}\ndelegateId={}\ncapabilities={capabilities_json}\nissuedAtEpoch={}\nexpiresAtEpoch={}\nrevokedAtEpoch={revoked_at}\nalg={alg}\nkeyId={key_id}\n",
-        grant.id,
-        grant.delegator_id,
-        grant.delegate_id,
-        grant.issued_at_epoch,
-        grant.expires_at_epoch,
+    signing_message(
+        DELEGATION_GRANT_SIGNATURE_DOMAIN,
+        &[
+            ("id", &grant.id),
+            ("delegatorId", &grant.delegator_id),
+            ("delegateId", &grant.delegate_id),
+            ("capabilities", &capabilities_json),
+            ("issuedAtEpoch", &grant.issued_at_epoch.to_string()),
+            ("expiresAtEpoch", &grant.expires_at_epoch.to_string()),
+            ("revokedAtEpoch", &revoked_at),
+            ("alg", alg),
+            ("keyId", key_id),
+        ],
     )
-    .into_bytes()
+    .map_err(contract)
 }
 
 /// Canonical, language-neutral bytes covered by a RevocationRecord signature.
@@ -413,17 +347,25 @@ pub fn revocation_signing_message(
     revocation: &RevocationRecord,
     alg: &str,
     key_id: &str,
-) -> Vec<u8> {
+) -> Result<Vec<u8>, AuthorityError> {
     let reason_json = serde_json::to_string(&revocation.reason).expect("String must serialize");
-    format!(
-        "{REVOCATION_SIGNATURE_DOMAIN}\nid={}\nsubjectId={}\nissuerId={}\nreason={reason_json}\nissuedAtEpoch={}\neffectiveAtEpoch={}\nalg={alg}\nkeyId={key_id}\n",
-        revocation.id,
-        revocation.subject_id,
-        revocation.issuer_id,
-        revocation.issued_at_epoch,
-        revocation.effective_at_epoch,
+    signing_message(
+        REVOCATION_SIGNATURE_DOMAIN,
+        &[
+            ("id", &revocation.id),
+            ("subjectId", &revocation.subject_id),
+            ("issuerId", &revocation.issuer_id),
+            ("reason", &reason_json),
+            ("issuedAtEpoch", &revocation.issued_at_epoch.to_string()),
+            (
+                "effectiveAtEpoch",
+                &revocation.effective_at_epoch.to_string(),
+            ),
+            ("alg", alg),
+            ("keyId", key_id),
+        ],
     )
-    .into_bytes()
+    .map_err(contract)
 }
 
 /// Canonical bytes covered by a detached signature: the same line layout as a Charter
@@ -437,24 +379,17 @@ pub fn detached_signing_message(
     alg: &str,
     key_id: &str,
 ) -> Result<Vec<u8>, AuthorityError> {
-    for field in [
+    signing_message(
         domain,
-        schema_version,
-        issuer_id,
-        content_sha256,
-        alg,
-        key_id,
-    ] {
-        if field.contains(['\n', '\r']) {
-            return Err(AuthorityError::Contract(
-                "signed fields must not contain line breaks".into(),
-            ));
-        }
-    }
-    Ok(format!(
-        "{domain}\nschemaVersion={schema_version}\nissuerId={issuer_id}\ncontentSha256={content_sha256}\nalg={alg}\nkeyId={key_id}\n"
+        &[
+            ("schemaVersion", schema_version),
+            ("issuerId", issuer_id),
+            ("contentSha256", content_sha256),
+            ("alg", alg),
+            ("keyId", key_id),
+        ],
     )
-    .into_bytes())
+    .map_err(contract)
 }
 
 /// Verifies detached signatures produced by [`AuthoritySigner::sign_detached`]: every
@@ -468,7 +403,14 @@ pub fn verify_detached_signatures(
     signatures: &[CharterSignature],
     trust: &AuthorityTrustStore,
 ) -> Result<(), String> {
-    let canonical = |alg: &str, key_id: &str| {
+    if detached_signing_message(domain, schema_version, issuer_id, content_sha256, "", "").is_err()
+        || signatures.iter().any(|signature| {
+            detached_signing_message(domain, "", "", "", &signature.alg, &signature.key_id).is_err()
+        })
+    {
+        return Err(format!("{kind} signature fields are not canonical"));
+    }
+    verify_signatures_for_issuer(kind, issuer_id, signatures, trust, |alg, key_id| {
         detached_signing_message(
             domain,
             schema_version,
@@ -477,15 +419,6 @@ pub fn verify_detached_signatures(
             alg,
             key_id,
         )
-    };
-    if signatures
-        .iter()
-        .any(|signature| canonical(&signature.alg, &signature.key_id).is_err())
-    {
-        return Err(format!("{kind} signature fields are not canonical"));
-    }
-    verify_signatures_for_issuer(kind, issuer_id, signatures, trust, |alg, key_id| {
-        canonical(alg, key_id).expect("checked above")
     })
 }
 
@@ -539,7 +472,7 @@ fn verify_signatures_for_issuer(
     issuer_id: &str,
     signatures: &[CharterSignature],
     trust: &AuthorityTrustStore,
-    build_message: impl Fn(&str, &str) -> Vec<u8>,
+    build_message: impl Fn(&str, &str) -> Result<Vec<u8>, AuthorityError>,
 ) -> Result<(), String> {
     if trust.keys.is_empty() {
         return Err("the Constitution declares no trusted authority keys".into());
@@ -552,7 +485,10 @@ fn verify_signatures_for_issuer(
             .iter()
             .filter(|signature| signature.alg == alg)
             .any(|signature| {
-                let message = build_message(&signature.alg, &signature.key_id);
+                // A field that cannot be framed (a line break) verifies nothing.
+                let Ok(message) = build_message(&signature.alg, &signature.key_id) else {
+                    return false;
+                };
                 trust
                     .keys
                     .iter()
@@ -561,7 +497,7 @@ fn verify_signatures_for_issuer(
                             && key.alg == alg
                             && key.issuer_id == issuer_id
                     })
-                    .any(|key| verify_message(&message, signature, key))
+                    .any(|key| hybrid::verify(alg, &key.public_key, &message, &signature.signature))
             });
         if !satisfied {
             return Err(format!(
@@ -570,75 +506,4 @@ fn verify_signatures_for_issuer(
         }
     }
     Ok(())
-}
-
-fn verify_message(message: &[u8], signature: &CharterSignature, key: &TrustedAuthorityKey) -> bool {
-    match key.alg.as_str() {
-        ALG_ECDSA_P384_SHA384 => {
-            let Some(public) = hex_decode(&key.public_key) else {
-                return false;
-            };
-            let Ok(verifying) = VerifyingKey::from_sec1_bytes(&public) else {
-                return false;
-            };
-            let Some(raw) = hex_decode(&signature.signature) else {
-                return false;
-            };
-            let Ok(parsed) = Signature::from_slice(&raw) else {
-                return false;
-            };
-            verifying.verify(message, &parsed).is_ok()
-        }
-        ALG_ML_DSA_65 => {
-            let Some(public) = hex_decode(&key.public_key) else {
-                return false;
-            };
-            let Some(raw) = hex_decode(&signature.signature) else {
-                return false;
-            };
-            mldsa65_verify_raw(&public, message, &raw)
-        }
-        _ => false,
-    }
-}
-
-fn zeroize_slice(bytes: &mut [u8]) {
-    for byte in bytes.iter_mut() {
-        // SAFETY: `byte` points to valid initialized mutable memory inside `bytes`.
-        unsafe {
-            write_volatile(byte as *mut u8, 0);
-        }
-    }
-    black_box(bytes);
-    compiler_fence(Ordering::SeqCst);
-}
-
-fn hex_encode(bytes: &[u8]) -> String {
-    const DIGITS: &[u8; 16] = b"0123456789abcdef";
-    let mut out = String::with_capacity(bytes.len() * 2);
-    for byte in bytes {
-        out.push(DIGITS[(byte >> 4) as usize] as char);
-        out.push(DIGITS[(byte & 0x0f) as usize] as char);
-    }
-    out
-}
-
-fn hex_decode(value: &str) -> Option<Vec<u8>> {
-    if value.len() % 2 != 0 {
-        return None;
-    }
-    value
-        .as_bytes()
-        .chunks_exact(2)
-        .map(|pair| Some((nibble(pair[0])? << 4) | nibble(pair[1])?))
-        .collect()
-}
-
-fn nibble(value: u8) -> Option<u8> {
-    match value {
-        b'0'..=b'9' => Some(value - b'0'),
-        b'a'..=b'f' => Some(value - b'a' + 10),
-        b'A'..=b'F' => Some(value - b'A' + 10),
-        _ => None,
-    }
 }

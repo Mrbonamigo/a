@@ -28,7 +28,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.2.0"
+version = "3.0.0-rc.1"
 edition = "2024"
 rust-version = "1.96"
 
@@ -39,3 +39,4 @@ thiserror = "=2.0.18"
 p384 = { version = "0.14.0", default-features = false, features = ["ecdsa"] }
 ml-dsa = { version = "0.1.2", default-features = false, features = ["alloc", "zeroize"] }
 getrandom = "0.3.3"
+zeroize = "1.9.2"

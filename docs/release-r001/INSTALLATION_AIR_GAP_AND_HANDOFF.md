@@ -1,8 +1,8 @@
 # Installation, air-gap operation, and handoff
 
-1. Extract `AIPC-Reference-Edition-R001-Windows-x64.zip` to G:.
+1. Extract `AIPC-Reference-Edition-R001-Windows-x64.zip` to a local folder.
 2. Verify the adjacent ZIP SHA-256 and `manifests/CHECKSUMS.sha256`.
-3. Run `install/Install-AIPC-ReferenceEdition.ps1`. The default destination is `G:\AIPC Reference Edition R001`.
+3. Run `install/Install-AIPC-ReferenceEdition.ps1`. Pass the destination folder explicitly.
 4. Launch Workbench with `Launch-Workbench.cmd`. Configure the local Node from `components/node/config/aipc-node.env.example` before durable service operation.
 5. Serve `components/observatory` and `components/canon` from any local static HTTP server; neither requires an internet dependency.
 
