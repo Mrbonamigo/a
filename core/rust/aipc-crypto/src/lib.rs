@@ -1,7 +1,10 @@
 //! Shared symmetric cryptographic primitives for AIPC.
 //!
 //! Provides a single audited implementation of SHA-256, HMAC-SHA256 (with explicit volatile
-//! key-buffer zeroization), and constant-time equality verification.
+//! key-buffer zeroization), constant-time equality verification, and canonical JSON.
+
+mod canonical;
+pub use canonical::{canonical_json, canonical_sha256};
 
 use core::hint::black_box;
 use core::ptr::write_volatile;

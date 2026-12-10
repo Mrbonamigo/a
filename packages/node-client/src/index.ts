@@ -41,9 +41,9 @@ export interface McpToolCall {
   server: string;
   tool: string;
   arguments?: Record<string, unknown>;
-  /** `inputSchema` of the tool as the server lists it now. */
-  inputSchema: unknown;
-  /** Hash of the schema that was reviewed; the Node computes whether the current one matches. */
+  /** The tool exactly as the server lists it now in `tools/list` (name, description, inputSchema, ...). */
+  toolDefinition: Record<string, unknown>;
+  /** `toolDefinitionHash` of the definition that was reviewed; the Node computes whether the current one matches. */
   reviewedToolSchemaHash?: string;
   /** Stable id of this call; a retry with the same id returns the same decision. */
   callId: string;
@@ -60,6 +60,9 @@ export interface McpToolCallDecision {
   decision: DecisionEnvelope;
   selfCheck: Record<string, unknown>;
 }
+
+export * from './canonical.js';
+export * from './verify.js';
 
 export interface DecisionKeys {
   signerId: string;

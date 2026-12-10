@@ -9,7 +9,7 @@ use aipc_authority::{
     AuthorityTrustStore, CharterEnvelope, CharterSignature, ConstitutionAuthorityPolicy,
     verify_charter, verify_charter_chain, verify_detached_signatures,
 };
-use aipc_crypto::{constant_time_eq, hmac_sha256, sha256_digest};
+use aipc_crypto::{canonical_json, canonical_sha256, constant_time_eq, hmac_sha256, sha256_digest};
 use aipl_ir::{Declaration, GovernanceIr};
 use aipl_types::pattern::{any_match, glob_match};
 
@@ -25,10 +25,10 @@ pub const DECISION_PROTOCOL_VERSION: &str = "aipc.decision.v2";
 pub const MAX_DECISION_TTL_SECONDS: i64 = 300;
 /// v2 scheme: HMAC-SHA256 under a key shared by issuer and verifier. Whoever can verify
 /// can also forge; kept for v2 deployments and for verifying their envelopes.
-pub const SIGNATURE_SCHEME_HMAC: &str = "hmac-sha256-v1";
+pub const SIGNATURE_SCHEME_HMAC: &str = "hmac-sha256-jcs-v2";
 /// v3 scheme: ECDSA P-384 and ML-DSA-65 signatures, both required, over the envelope
 /// digest. Verifiers hold public keys only.
-pub const SIGNATURE_SCHEME_HYBRID: &str = "hybrid-ecdsa-p384-ml-dsa-65-v1";
+pub const SIGNATURE_SCHEME_HYBRID: &str = "hybrid-ecdsa-p384-ml-dsa-65-v2";
 pub const DECISION_SIGNATURE_DOMAIN: &str = "aipc.decision-signature.v1";
 pub const DEFAULT_MAX_CLOCK_SKEW_SECONDS: i64 = 60;
 
@@ -314,8 +314,7 @@ impl DecisionPolicy {
             });
             canonical["dataClasses"] = serde_json::json!(classes);
         }
-        let bytes = serde_json::to_vec(&canonical).expect("DecisionPolicy canonical JSON");
-        format!("sha256:{}", sha256_digest(&bytes))
+        canonical_sha256(&canonical)
     }
 }
 
@@ -591,9 +590,9 @@ pub struct DecisionEnvelope {
     pub matched_rule_ids: Vec<String>,
     pub signer_id: String,
     pub signature_scheme: String,
-    /// `hmac-sha256-v1`: the MAC. Hybrid scheme: the SHA-256 digest that `signatures` cover.
+    /// `hmac-sha256-jcs-v2`: the MAC. Hybrid scheme: the SHA-256 digest that `signatures` cover.
     pub signature: String,
-    /// Asymmetric signatures of the hybrid scheme; absent in `hmac-sha256-v1` envelopes.
+    /// Asymmetric signatures of the hybrid scheme; absent in `hmac-sha256-jcs-v2` envelopes.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub signatures: Vec<CharterSignature>,
 }
@@ -609,7 +608,7 @@ enum DecisionSigner {
 /// scheme, so an attacker cannot downgrade a hybrid deployment to the shared-key MAC.
 #[derive(Debug, Clone)]
 pub enum DecisionVerifier {
-    /// Shared key of the v2 `hmac-sha256-v1` scheme.
+    /// Shared key of the v2 `hmac-sha256-jcs-v2` scheme.
     Hmac(Vec<u8>),
     /// Public keys trusted to sign decisions, keyed by `signerId` as issuer.
     Hybrid(AuthorityTrustStore),
@@ -907,7 +906,7 @@ impl DecisionEngine {
             verify_charter_chain(charter, ancestors, server_now_epoch, &self.constitution)
         };
 
-        let payload_bytes = serde_json::to_vec(&request.payload).map_err(serialization)?;
+        let payload_bytes = canonical_json(&request.payload).into_bytes();
         let mut all_charters = Vec::with_capacity(1 + ancestors.len());
         all_charters.push(charter);
         all_charters.extend(ancestors.iter());
@@ -1309,8 +1308,7 @@ fn context_digest(request: &DecisionRequest) -> Result<String, DecisionError> {
         "context": request.context,
         "resourceAttributes": request.resource_attributes,
     });
-    let bytes = serde_json::to_vec(&canonical).map_err(serialization)?;
-    Ok(sha256_digest(&bytes))
+    Ok(sha256_digest(canonical_json(&canonical).as_bytes()))
 }
 
 /// Computes a deterministic request fingerprint binding principal, charter, action, resource,
@@ -1319,8 +1317,7 @@ pub fn compute_request_fingerprint(
     request: &DecisionRequest,
     policy: &DecisionPolicy,
 ) -> Result<String, DecisionError> {
-    let payload_bytes = serde_json::to_vec(&request.payload).map_err(serialization)?;
-    let payload_sha256 = sha256_digest(&payload_bytes);
+    let payload_sha256 = payload_digest(&request.payload);
     let canonical = serde_json::json!({
         "principalId": request.principal_id,
         "charterId": request.charter_id,
@@ -1331,8 +1328,7 @@ pub fn compute_request_fingerprint(
         "toolSchemaHash": request.tool_schema_hash,
         "payloadSha256": payload_sha256,
     });
-    let bytes = serde_json::to_vec(&canonical).map_err(serialization)?;
-    Ok(format!("sha256:{}", sha256_digest(&bytes)))
+    Ok(canonical_sha256(&canonical))
 }
 
 /// Computes the canonical request fingerprint from an issued `DecisionEnvelope`.
@@ -1346,22 +1342,30 @@ pub fn envelope_request_fingerprint(envelope: &DecisionEnvelope) -> String {
         "toolSchemaHash": envelope.tool_schema_hash,
         "payloadSha256": envelope.payload_sha256,
     });
-    let bytes = serde_json::to_vec(&canonical).expect("envelope fingerprint JSON");
-    format!("sha256:{}", sha256_digest(&bytes))
+    canonical_sha256(&canonical)
 }
 
-/// Verifies a v2 `hmac-sha256-v1` envelope with the shared key.
+/// Verifies a v2 `hmac-sha256-jcs-v2` envelope with the shared key.
 pub fn verify_signature(envelope: &DecisionEnvelope, key: &[u8]) -> Result<bool, DecisionError> {
     DecisionVerifier::Hmac(key.to_vec()).verify(envelope)
 }
 
 /// Canonical bytes every scheme authenticates: the envelope with its signature material
 /// removed. The scheme name stays in, so a signature cannot be moved between schemes.
+///
+/// The bytes are RFC 8785 canonical JSON, so a verifier in another language (the TypeScript
+/// gateway) reproduces them from the JSON it received, without knowing the struct layout.
 fn unsigned_bytes(envelope: &DecisionEnvelope) -> Result<Vec<u8>, DecisionError> {
     let mut unsigned = envelope.clone();
     unsigned.signature.clear();
     unsigned.signatures.clear();
-    serde_json::to_vec(&unsigned).map_err(serialization)
+    let value = serde_json::to_value(&unsigned).map_err(serialization)?;
+    Ok(canonical_json(&value).into_bytes())
+}
+
+/// SHA-256 (hex) over the canonical JSON of a payload: what `payloadSha256` binds.
+pub fn payload_digest(payload: &Value) -> String {
+    sha256_digest(canonical_json(payload).as_bytes())
 }
 
 fn hmac_envelope(envelope: &DecisionEnvelope, key: &[u8]) -> Result<String, DecisionError> {
@@ -1372,7 +1376,7 @@ fn envelope_digest(envelope: &DecisionEnvelope) -> Result<String, DecisionError>
     Ok(sha256_digest(&unsigned_bytes(envelope)?))
 }
 
-/// v2 entry point: validates an `hmac-sha256-v1` envelope with the shared key.
+/// v2 entry point: validates an `hmac-sha256-jcs-v2` envelope with the shared key.
 pub fn validate_for_enforcement(
     envelope: &DecisionEnvelope,
     key: &[u8],
@@ -1416,8 +1420,7 @@ pub fn validate_for_enforcement_with(
     if envelope.tool_schema_hash != expected_tool_schema_hash {
         return Err(DecisionError::ToolSchemaMismatch);
     }
-    let payload = serde_json::to_vec(expected_payload).map_err(serialization)?;
-    if envelope.payload_sha256 != sha256_digest(&payload) {
+    if envelope.payload_sha256 != payload_digest(expected_payload) {
         return Err(DecisionError::PayloadMismatch);
     }
     if !verifier.verify(envelope)? {
@@ -1851,6 +1854,87 @@ mod tests {
         assert!(engine().with_previous_keys(old_public).is_err());
     }
 
+    /// A signed MCP decision shared with the TypeScript gateway tests
+    /// (`tests/fixtures/mcp-decision.json`): both languages verify the same bytes, so a
+    /// change to canonicalization or signing that one side does not follow fails here or
+    /// there. Regenerate with `AIPC_WRITE_FIXTURES=1 cargo test -p aipc-decision fixture`.
+    #[test]
+    fn cross_language_decision_fixture() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../tests/fixtures/mcp-decision.json");
+        let trust = AuthorityTrustStore::default().with_keys(
+            decision_signers("aipc-node")
+                .iter()
+                .map(AuthoritySigner::trusted_key),
+        );
+        if std::env::var("AIPC_WRITE_FIXTURES").is_ok() {
+            let tool_definition = serde_json::json!({
+                "name": "web",
+                "title": "Web search",
+                "description": "Searches the public web.",
+                "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "limit": {"type": "number"}}},
+                "annotations": {"readOnlyHint": true}
+            });
+            let arguments = serde_json::json!({"query": "lógica de Kleene \u{1f600}", "limit": 12.5, "page": 1.0});
+            let mut mcp_charter = charter();
+            mcp_charter.draft.capabilities = vec!["mcp.search.web".into()];
+            let mut mcp_charter =
+                CharterEnvelope::issue_signed(mcp_charter.draft, &signer()).unwrap();
+            mcp_charter.add_signature(&signer_mldsa()).unwrap();
+            let mut policy = permit_read();
+            policy.rules[0].action = "mcp.search.web".into();
+            policy.rules[0].resource = "mcp/search/web".into();
+            let request = DecisionRequest {
+                request_id: "call-1".into(),
+                principal_id: "agent".into(),
+                charter_id: "c".into(),
+                action: "mcp.search.web".into(),
+                resource: "mcp/search/web".into(),
+                payload: arguments.clone(),
+                tool_schema_hash: canonical_sha256(&tool_definition),
+                nonce: "mcp:agent:call-1".into(),
+                idempotency_key: "mcp:agent:call-1".into(),
+                requested_at_epoch: 500,
+                context: serde_json::json!({"server_trust": "approved"}),
+                resource_attributes: serde_json::Value::Null,
+            };
+            let (decision, _) = hybrid_engine()
+                .decide(&request, &mcp_charter, &policy, 500)
+                .unwrap();
+            assert_eq!(decision.effect, DecisionEffect::Permit, "{decision:?}");
+            let fixture = serde_json::json!({
+                "description": "Signed by aipc-decision with throwaway test keys; verified by both languages.",
+                "now": 500,
+                "server": "search",
+                "callId": "call-1",
+                "principalId": "agent",
+                "charterId": "c",
+                "toolDefinition": tool_definition,
+                "arguments": arguments,
+                "trust": trust,
+                "decision": decision,
+            });
+            std::fs::write(
+                &path,
+                serde_json::to_string_pretty(&fixture).unwrap() + "\n",
+            )
+            .unwrap();
+        }
+        let fixture: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        let decision: DecisionEnvelope =
+            serde_json::from_value(fixture["decision"].clone()).unwrap();
+        let verifier = DecisionVerifier::hybrid(trust).unwrap();
+        validate_for_enforcement_with(
+            &decision,
+            &verifier,
+            500,
+            &canonical_sha256(&fixture["toolDefinition"]),
+            &fixture["arguments"],
+        )
+        .unwrap();
+    }
+
     /// A third party holding only public keys verifies a hybrid decision, and nothing
     /// short of both private keys produces an envelope it accepts.
     #[test]
@@ -1971,7 +2055,7 @@ mod tests {
         // v2 envelopes keep their wire shape: no `signatures` member is emitted.
         let wire = serde_json::to_value(&hmac_decision).unwrap();
         assert!(wire.get("signatures").is_none());
-        assert_eq!(wire["signatureScheme"], "hmac-sha256-v1");
+        assert_eq!(wire["signatureScheme"], "hmac-sha256-jcs-v2");
     }
 
     #[test]

@@ -69,11 +69,16 @@ paths:
       description: >-
         Decides an MCP `tools/call` as a gateway saw it. The Node builds the decision
         request: action `mcp.<server>.<tool>` (no dot allowed in `server`), `toolSchemaHash`
-        from `inputSchema`, idempotency from `principalId` and `callId` (a retry returns the
-        same decision). When `reviewedToolSchemaHash` is given, `context.tool_schema_pinned`
-        is computed by comparing it with the hash of `inputSchema`; a value sent by the
-        caller is discarded, and without a reviewed hash the fact is unknown. The response
-        carries the signed decision and `outcome`: `forward`, `await_approval` or `refuse`.
+        = `sha256:` over the RFC 8785 canonical JSON of `toolDefinition`, the tool exactly as
+        `tools/list` returns it (name, description, inputSchema, annotations and any other
+        field: a description rewritten after review changes the hash), idempotency from
+        `principalId` and `callId` (a retry returns the same decision). When
+        `reviewedToolSchemaHash` is given, `context.tool_schema_pinned` is computed by
+        comparing it with that hash; a value sent by the caller is discarded, and without a
+        reviewed hash the fact is unknown. The response carries the signed decision and
+        `outcome`: `forward` (permit only), `await_approval` or `refuse` (including
+        `transform`, which a gateway cannot apply). A gateway verifies the decision
+        signature and its bindings before forwarding; see `apps/mcp-gateway`.
         Role `enforcement_gateway`.
       security:
         - bearerSession: []
@@ -83,7 +88,7 @@ paths:
           application/json:
             schema:
               type: object
-              required: [policyId, charterId, principalId, server, tool, inputSchema, callId]
+              required: [policyId, charterId, principalId, server, tool, toolDefinition, callId]
               properties:
                 policyId: { type: string }
                 expectedPolicyHash: { type: string }
@@ -92,7 +97,7 @@ paths:
                 server: { type: string }
                 tool: { type: string }
                 arguments: { type: object }
-                inputSchema: { type: object }
+                toolDefinition: { type: object, required: [name, inputSchema] }
                 reviewedToolSchemaHash: { type: string }
                 callId: { type: string }
                 resource: { type: string }

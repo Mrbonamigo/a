@@ -2,6 +2,7 @@
   "name": "aipc",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "TypeScript clients of the AIPC Node: Node client and MCP gateway. Policies are compiled and decided by the Rust Node.",
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -9,6 +10,10 @@
     "test": "npm run build && node --test \"tests/**/*.test.mjs\""
   },
   "devDependencies": {
+    "@types/node": "22.20.5",
     "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.7.1"
   }
 }
