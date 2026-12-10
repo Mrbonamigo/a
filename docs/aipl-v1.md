@@ -1,5 +1,7 @@
 # AIPL v1 Agent-Native Language — PACK-01
 
+> Legacy dialect, kept for reference. The current language is [AIPL 3](language/aipl-3.md).
+
 AIPL v1 extends legacy rule-based AIPC policies with explicit agent-governance entities. The goal is to describe who the agent is, what tools it can touch, which data it may access, which approvals are required, what evidence must be retained, how memory behaves, and how deployment is controlled.
 
 AIPL v1 is still declarative. It is not a general-purpose programming language.
@@ -98,14 +100,17 @@ The compiler preserves agent-native blocks in `manifest.agentic`:
 
 Runtime rule behavior is still driven by `rule` blocks in this pack. Later packs will turn the preserved agentic metadata into Graph IR, plan/apply deltas, blast-radius scoring, MCP governance, and UI metadata.
 
-## Migration command
+## Reading v1 sources today
+
+The TypeScript CLI that rewrote v0 files to v1 was removed in AIPC v3. Legacy sources are
+read by the Rust CLI, which checks them and prints the migrated IR:
 
 ```bash
-npm run build
-node dist/apps/cli/src/index.js migrate examples/finance-transfer.aipl --from v0 --to v1 --out-dir .artifacts/migrations
+cargo run -p aipc-cli -- check examples/finance-transfer.aipl
+cargo run -p aipc-cli -- migrate examples/finance-transfer.aipl
 ```
 
-The migrator preserves all legacy rules and adds explicit `schema_version = "aipl.v1"` plus starter `ai_system` and `deployment` scaffolding.
+New policies are written in AIPL 3; see [language/aipl-3.md](language/aipl-3.md).
 
 ## Buyer-safety language
 

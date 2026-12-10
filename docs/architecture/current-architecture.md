@@ -1,74 +1,51 @@
-# AIPC Current Architecture — PACK-00
-
-## Textual architecture diagram
+# AIPC v3 architecture
 
 ```text
-AIPL source files
+AIPL 3 source (.aipl)
+  │  aipl-syntax → aipl-compiler::v3 (types, inventory, scenarios)
+  ▼
+DecisionPolicy (IR, semantic hash)
   │
-  ▼
-packages/aipl-parser
-  │  parse legacy rules + AIPL v1 agentic blocks
-  ▼
-packages/aipl-ast
-  │  typed policy document + normalized manifest contracts
-  ▼
-packages/compiler
-  │  validate → normalize → attach lifecycle/approval/agentic metadata
-  ├──────────────► packages/rego-emitter → policy.rego
-  ├──────────────► packages/compliance-mapper → compliance-report.json
-  └──────────────► normalized manifest → runtime/registry/UI-ready artifact
-
-Normalized manifest
-  ├──────────────► packages/runtime-js → decision trace / allow-deny result
-  ├──────────────► packages/semantic-diff → change/compliance deltas
-  ├──────────────► packages/registry → immutable content-addressed storage
-  ├──────────────► packages/governance-core → promotion/waiver reports
-  ├──────────────► packages/diligence-reporter → buyer-ready report
-  ├──────────────► packages/integration-sdk → programmatic engine/middleware
-  └──────────────► packages/accountability-ledger → hash-chain events/proofs/incidents
-
-apps/cli
-  ├──────────────► validates, compiles, migrates, decides, diffs, exports evidence
-  ├──────────────► registers/promotes policies
-  ├──────────────► records/verifies ledger evidence
-  └──────────────► serves minimal HTTP policy decision endpoints
+  ├─► aipc-cli: check · test · witness · diff         (no network, no database)
+  │
+  └─► aipc-node (HTTPS, PostgreSQL)
+        POST /v2/compile/test | /v2/compile/persist   policy accepted only if its scenarios pass
+        POST /v2/decisions | /v2/mcp/tool-calls       aipc_decision::authorize + budgets
+              │                                        → signed DecisionEnvelope
+              ▼                                          (ECDSA P-384 + ML-DSA-65)
+        enforcement point (apps/mcp-gateway, aipc-enforcement)
+              verifies the signature and the bindings itself, then acts
+              ▼
+        evidence ledger · attestations · claims · proof bundles · measures
 ```
 
-## Runtime decision flow
+## Invariants
 
-```text
-RuntimeInput
-  │
-  ▼
-evaluateManifestDetailed(manifest, input)
-  │
-  ├─ lifecycle gate: is the manifest allowed for the requested stage?
-  ├─ rule matching: action/resource + condition evaluation
-  ├─ requirement checks: approval, audit, max_risk
-  ├─ precedence: most_specific_wins_deny_tiebreak
-  └─ trace output: finalEffect, winningRules, skipped requirements, approvals used
-```
+- **One evaluator.** `aipc_decision::authorize` is the only interpreter of a policy. The CLI,
+  the Node, in-file scenarios and the Workbench all call it, so a passing scenario describes
+  production behaviour.
+- **Fail closed.** Unknown facts (`when` conditions in Kleene logic), unverifiable Charters,
+  an unreachable Node and an unverifiable decision all end in refusal.
+- **Decisions are verifiable offline.** Every hash in a decision is over RFC 8785 canonical
+  JSON and both signatures are required, so any party holding the public keys
+  (`aipc-authority-keys` trust file) verifies a decision without trusting the transport.
+- **Authority is signed.** Charters, delegation grants and revocations carry hybrid
+  signatures from keys declared by the constitution; the Node holds only public keys for them.
 
-## Evidence flow
+## Components
 
-```text
-Compiled policy + runtime decision trace
-  │
-  ├─ evidence command → manifest/compliance/decision/evidence package
-  ├─ diligence command → buyer summary + compliance + trace + change summary
-  └─ ledger-record → append-only event chain
-        ├─ ledger-verify → tamper detection
-        ├─ ledger-proof → selected proof bundle
-        └─ incident-reconstruct → timeline + accountability map + control failure matrix
-```
+| Crate / project | Role |
+|---|---|
+| `core/rust/aipl-*` | Lexer, parser, types, IR, AIPL 3 compiler, legacy migrator |
+| `core/rust/aipc-crypto` | SHA-256, HMAC, canonical JSON, hybrid signatures (one implementation) |
+| `runtime/rust/aipc-decision` | Evaluator, decision engine, signing, analysis (`witness`, `diff`) |
+| `runtime/rust/aipc-enforcement` | Reference enforcement coordinator and adapters |
+| `authority/rust/aipc-authority` | Charters, delegation, revocation, key tool |
+| `evidence/rust`, `measurement/rust` | Evidence ledger, attestations, claims, measures |
+| `node/rust/aipc-node(-core)` | HTTP API, TLS, PostgreSQL store, migrations in `database/postgresql` |
+| `packages/node-client`, `apps/mcp-gateway` | TypeScript client, decision verifier, MCP gateway |
+| `workbench/dotnet` | Avalonia Workbench (Studio runs AIPL 3 through the CLI) |
+| `deploy/node` | Container image and compose stack |
 
-## Current constraints
-
-- The current registry is local filesystem-based.
-- The service layer is a minimal HTTP adapter inside the CLI, not a full enterprise API app yet.
-- AIPL v1 support is intentionally backward-compatible and metadata-first in PACK-01; graph IR, plan/apply, blast-radius, MCP gateway, and UI command center remain future packs.
-- Compliance outputs are technical governance evidence, not legal opinions.
-
-## Architecture principle for future packs
-
-Every new layer must either strengthen enforcement, evidence, explainability, runtime integration, or buyer self-comprehension. Decorative complexity is not accepted as product depth.
+The HTTP contract is [`docs/node/http-api.md`](../node/http-api.md); the language is
+[`docs/language/aipl-3.md`](../language/aipl-3.md).
