@@ -172,6 +172,14 @@ public static class PqcCrypto
         return new PqcTrustStore(keys, required);
     }
 
+    /// <summary>
+    /// Bytes a .NET envelope signature covers. This layout signs <c>payloadSha256=</c> and no
+    /// <c>issuerId=</c> line, unlike the Rust authority layout (<c>issuerId=</c>,
+    /// <c>contentSha256=</c>); the two cover different artifacts and are not interchangeable.
+    /// The issuer is bound at verification: <see cref="VerifyEnvelope"/> accepts only keys of
+    /// the expected issuer. No field may contain a line break, otherwise two different inputs
+    /// could frame to the same bytes.
+    /// </summary>
     public static byte[] BuildSigningMessage(
         string domain,
         string schemaVersion,
@@ -179,6 +187,13 @@ public static class PqcCrypto
         string alg,
         string keyId)
     {
+        foreach (var field in new[] { domain, schemaVersion, payloadSha256, alg, keyId })
+        {
+            if (field is null || field.IndexOfAny(['\n', '\r']) >= 0)
+            {
+                throw new ArgumentException("Signed fields must not be null or contain line breaks.");
+            }
+        }
         var text = $"{domain}\nschemaVersion={schemaVersion}\npayloadSha256={payloadSha256}\nalg={alg}\nkeyId={keyId}\n";
         return Encoding.UTF8.GetBytes(text);
     }
@@ -225,9 +240,13 @@ public static class PqcCrypto
         string payloadSha256,
         IReadOnlyList<PqcSignatureEntry>? signatures,
         PqcTrustStore? pinnedTrustStore,
-        string? expectedIssuerId = null)
+        string expectedIssuerId)
     {
-        if (signatures is null
+        // The issuer is mandatory: the message does not carry it, so without this filter a
+        // combined trust store would let one issuer's ML-DSA key and another's SLH-DSA key
+        // satisfy the AND together.
+        if (string.IsNullOrEmpty(expectedIssuerId)
+            || signatures is null
             || signatures.Count == 0
             || pinnedTrustStore is null
             || pinnedTrustStore.Keys.Count == 0
@@ -256,11 +275,19 @@ public static class PqcCrypto
                     continue;
                 }
 
-                var message = BuildSigningMessage(domain, schemaVersion, payloadSha256, sig.Alg, sig.KeyId);
+                byte[] message;
+                try
+                {
+                    message = BuildSigningMessage(domain, schemaVersion, payloadSha256, sig.Alg, sig.KeyId);
+                }
+                catch (ArgumentException)
+                {
+                    return false;
+                }
                 foreach (var trustedKey in pinnedTrustStore.Keys.Where(k =>
                     string.Equals(k.Alg, alg, StringComparison.Ordinal)
                     && string.Equals(k.KeyId, sig.KeyId, StringComparison.Ordinal)
-                    && (expectedIssuerId is null || string.Equals(k.IssuerId, expectedIssuerId, StringComparison.Ordinal))))
+                    && string.Equals(k.IssuerId, expectedIssuerId, StringComparison.Ordinal)))
                 {
                     byte[] pubBytes;
                     try

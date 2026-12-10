@@ -1319,6 +1319,26 @@ mod tests {
         assert!(has_issue(&result, "AIPC-AUTH-SIGNATURE"));
     }
 
+    /// Every signed message refuses line breaks, not only detached ones: a subject id that
+    /// smuggles a `\nissuerId=` line could otherwise reuse a signature over other fields.
+    #[test]
+    fn signed_fields_with_line_breaks_are_neither_signed_nor_verified() {
+        let record = RevocationRecord {
+            id: "rev-1".into(),
+            subject_id: "charter-a\nissuerId=issuer".into(),
+            issuer_id: "issuer".into(),
+            reason: "compromised key".into(),
+            issued_at_epoch: 450,
+            effective_at_epoch: 450,
+            signatures: vec![],
+        };
+        assert!(revocation_signing_message(&record, "ml-dsa-65", "k").is_err());
+        assert!(signer().sign_revocation(&record).is_err());
+        let mut charter = root();
+        charter.attestation.issuer_id = "issuer\r".into();
+        assert!(charter_signing_message(&charter, "ml-dsa-65", "k").is_err());
+    }
+
     #[test]
     fn revocation_requires_valid_signature_from_declared_issuer() {
         let mut charter = root();

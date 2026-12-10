@@ -29,11 +29,9 @@ dependencies = [
 name = "aipc-authority"
 version = "0.2.0"
 dependencies = [
+ "aipc-crypto",
  "aipl-ir",
  "aipl-types",
- "getrandom 0.3.4",
- "ml-dsa",
- "p384",
  "serde",
  "serde_json",
 ]
@@ -75,7 +73,11 @@ dependencies = [
 name = "aipc-crypto"
 version = "0.2.0"
 dependencies = [
+ "getrandom 0.3.4",
+ "ml-dsa",
+ "p384",
  "serde_json",
+ "zeroize",
 ]
 
 [[package]]
@@ -107,9 +109,6 @@ name = "aipc-evidence"
 version = "0.2.0"
 dependencies = [
  "aipc-crypto",
- "getrandom 0.3.4",
- "ml-dsa",
- "p384",
  "serde",
  "serde_json",
 ]
